@@ -1,6 +1,0 @@
-Use the attached image as the exact character reference (the {DIRECTION} pose). Keep identical
-identity, proportions, outfit, palette, outline and pixel size.
-SUBJECT: a 3-frame walk cycle facing {DIRECTION}, in one row, left to right: contact pose with
-left foot forward, passing pose, contact pose with right foot forward. Arms swing opposite to legs.
-TECHNICAL OUTPUT: flat solid pure magenta background (#FF00FF), equal spacing, wide empty gaps
-between frames, all frames the same height with feet on the same line. No labels, no motion lines.

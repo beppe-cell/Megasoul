@@ -32,9 +32,8 @@ Cupo, opprimente, frustrante. Il negozio vuole che tu fallisca.
    Questo diventa il riferimento fisso.
 2. **Turnaround.** Genera fronte, retro e lato destro in una riga, allegando il seme:
    `player-turnaround.txt`.
-3. **Camminata.** Per ogni direzione genera 3 frame, allegando la posa di quella direzione:
-   `player-walk.txt` con `--var DIRECTION=right` (o `front`, `back`).
-4. **Pixelizza.** `pixelize.py` toglie lo sfondo magenta, separa le pose, le riduce a 16×24,
+3. **Animazioni.** Chiavi e in-between, come descritto in `art/animazioni.md`.
+4. **Pixelizza.** `pixelize.py` toglie lo sfondo magenta, separa le pose, le riduce a 32×48,
    le porta sulla palette e crea il lato sinistro specchiando il destro.
 5. **Controlla** a grandezza reale e nel gioco (vedi "Controlli").
 
@@ -63,15 +62,13 @@ Pixelizzare:
 
 ```bash
 # sprite: una o più pose su sfondo magenta
-python tools/pixelize.py art/raw/player-turnaround.png --size 16x24 \
+python tools/pixelize.py art/raw/player-turnaround.png --size 32x48 --content-height 46 \
   --names front,back,right --out art/sprites/player --preview 8
-python tools/pixelize.py art/raw/player-walk-right.png --size 16x24 \
-  --names 1,0,2 --prefix walk-right- --mirror "" --out art/sprites/player
-python tools/pixelize.py art/raw/boss-bilancia.png --size 32x40 --no-split \
+python tools/pixelize.py art/raw/boss-bilancia.png --size 64x80 --no-split \
   --names idle --prefix bilancia- --out art/sprites/bosses
 
 # texture per i blocchi della mappa 3D
-python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 16x16 \
+python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 32x32 \
   --out art/textures/floor-corsie.png
 ```
 
@@ -83,10 +80,10 @@ troppo spessi (alza) o troppo sottili (abbassa).
 
 | Asset | Canvas | Note |
 |---|---|---|
-| Protagonista | 16×24 | 4 direzioni: fronte, retro, destra; sinistra = specchio |
-| Nemici comuni | 24×24 | Svuotato con carrello |
-| Boss | 32×40 | Boss enormi (Smistatore, Trenino) diventano modelli 3D low-poly |
-| Texture blocchi | 16×16 per metro | Pavimenti, scaffali, muri: altezza = 16 px per unità |
+| Protagonista | 32×48 | alto 46 px; fronte, retro, destra; sinistra = specchio; ~190 frame |
+| Nemici comuni | 48×48 | Svuotato con carrello |
+| Boss | 64×80 o più | Boss enormi (Smistatore, Trenino) diventano modelli 3D low-poly |
+| Texture blocchi | 32×32 per unità | 1 px = 1/32 di unità; protagonista alto 1,5 unità |
 
 Ancoraggio sempre in basso al centro. Nel motore: filtro nearest, niente mipmap.
 
@@ -104,7 +101,7 @@ Nano Banana non costruisce la mappa 3D giocabile. Serve per tre cose:
 
 ```bash
 python .claude/skills/create-game-assets/scripts/asset_report.py art/sprites/player/*.png \
-  --expect-size 16x24 --require-alpha --max-colors 32 --json
+  --expect-size 32x48 --require-alpha --max-colors 32 --json
 python .claude/skills/create-game-assets/scripts/build_preview_sheet.py art/sprites/player/*.png \
   --out art/preview-player.png --columns 4 --cell-size 192
 ```

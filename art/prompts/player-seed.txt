@@ -2,6 +2,6 @@ SUBJECT: one young supermarket employee standing in a tired, slightly hunched id
 Red polo shirt with a yellow stripe across the chest, small white name badge, dark trousers,
 black work shoes, short dark brown hair, dark circles under hollow eyes, a box cutter hanging from the right hand. The uniform is faded and stained.
 VIEW: front view, slight three-quarter top-down angle (camera about 55 degrees above), full body.
-GAME-SCALE READ: must still read at 16x24 pixels: big head, clear red torso, dark legs.
+PIXEL GRID: the character is exactly 46 pixels tall on the pixel grid (one visible pixel = one block). Big head, clear red torso, dark legs.
 TECHNICAL OUTPUT: exactly one character, centred, full body with feet visible, on a flat solid
 pure magenta background (#FF00FF) filling the whole image. No floor, no shadow, no scenery.

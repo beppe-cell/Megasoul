@@ -11,9 +11,9 @@ Generated "pixel art" is high-res, anti-aliased and has no real alpha. This scri
 Tile mode skips background removal and anchoring and makes a square texture instead.
 
 Examples:
-  python tools/pixelize.py art/raw/player-turnaround.png --size 16x24 \
+  python tools/pixelize.py art/raw/player-turnaround.png --size 32x48 \
       --names front,back,right --out art/sprites/player
-  python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 16x16 \
+  python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 32x32 \
       --out art/textures/floor-corsie.png
 """
 from __future__ import annotations
@@ -150,14 +150,21 @@ def run_sprite(args, img, pal):
     tallest = max(p.shape[0] for p in poses)
     widest = max(p.shape[1] for p in poses)
     usable_h = ch - args.margin_top
-    src_per_px = max(tallest / usable_h, widest / cw)
+    if args.px:
+        src_per_px = args.px
+    elif args.content_height:
+        src_per_px = tallest / args.content_height
+    else:
+        src_per_px = max(tallest / usable_h, widest / cw)
+    print(f"scale: {src_per_px:.3f} source px per game px (reuse with --px to keep frames consistent)",
+          file=sys.stderr)
     names = args.names.split(",") if args.names else [str(i) for i in range(len(poses))]
     if len(names) != len(poses):
         print(f"warning: found {len(poses)} poses but {len(names)} names; using indexes",
               file=sys.stderr)
         names = [str(i) for i in range(len(poses))]
     os.makedirs(args.out, exist_ok=True)
-    report = []
+    report, frames = [], []
     for name, pose in zip(names, poses):
         ow = max(1, round(pose.shape[1] / src_per_px))
         oh = max(1, round(pose.shape[0] / src_per_px))
@@ -166,7 +173,10 @@ def run_sprite(args, img, pal):
         canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
         x = (cw - ow) // 2
         y = ch - oh
+        if ow > cw or oh > ch:
+            sys.exit(f"pose {name} is {ow}x{oh}, bigger than the {cw}x{ch} canvas: lower --px or raise --size")
         canvas[y:y + oh, x:x + ow] = small
+        frames.append(canvas)
         path = os.path.join(args.out, f"{args.prefix}{name}.png")
         Image.fromarray(canvas, "RGBA").save(path)
         if args.mirror and name == args.mirror.split(":")[0]:
@@ -176,6 +186,10 @@ def run_sprite(args, img, pal):
         colours = len({tuple(p) for p in canvas[canvas[..., 3] > 0][:, :3]})
         report.append({"file": path, "content": f"{ow}x{oh}", "canvas": f"{cw}x{ch}",
                        "colours": colours})
+    if args.strip:
+        strip = np.concatenate(frames, axis=1)
+        Image.fromarray(strip, "RGBA").save(args.strip)
+        report.append({"strip": args.strip, "frames": len(frames), "frame_size": f"{cw}x{ch}"})
     return report
 
 
@@ -198,7 +212,7 @@ def main():
     ap.add_argument("input")
     ap.add_argument("--out", required=True, help="folder (sprite) or .png path (tile)")
     ap.add_argument("--mode", choices=["sprite", "tile"], default="sprite")
-    ap.add_argument("--size", default="16x24", help="canvas WxH: 16x24 player, 32x40 boss, 16x16 tile")
+    ap.add_argument("--size", default="32x48", help="canvas WxH: 32x48 player, 64x80 boss, 32x32 tile")
     ap.add_argument("--palette", default=DEFAULT_PALETTE)
     ap.add_argument("--key", default="#FF00FF", help="background colour, or 'auto' from the border")
     ap.add_argument("--tol", type=int, default=90, help="background colour tolerance")
@@ -207,6 +221,9 @@ def main():
     ap.add_argument("--names", default="", help="comma list of pose names, left to right")
     ap.add_argument("--prefix", default="", help="filename prefix, e.g. player-walk-")
     ap.add_argument("--mirror", default="right:left", help="'src:dst' pose to mirror, '' to skip")
+    ap.add_argument("--px", type=float, default=0, help="fixed source px per game px, shared by all strips of a character")
+    ap.add_argument("--content-height", type=int, default=0, help="game height in px of the tallest pose")
+    ap.add_argument("--strip", default="", help="also save all frames left to right in one PNG strip")
     ap.add_argument("--margin-top", type=int, default=0, help="empty rows kept above the tallest pose")
     ap.add_argument("--alpha-cut", type=float, default=0.5, help="cell coverage needed to be opaque")
     ap.add_argument("--preview", type=int, default=0, help="also save an xN nearest preview")
@@ -217,6 +234,8 @@ def main():
     report = run_sprite(args, img, pal) if args.mode == "sprite" else run_tile(args, img, pal)
     if args.preview:
         for r in report:
+            if "file" not in r:
+                continue
             im = Image.open(r["file"])
             im.resize((im.width * args.preview, im.height * args.preview), Image.NEAREST).save(
                 r["file"].replace(".png", f"@{args.preview}x.png"))

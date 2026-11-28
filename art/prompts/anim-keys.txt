@@ -1,0 +1,12 @@
+Use the attached images as the exact character reference: the first is the approved character,
+the second is the {DIRECTION} pose. Keep identical identity, proportions, outfit, palette,
+outline thickness and pixel size (character exactly 46 pixels tall on the pixel grid).
+SUBJECT: animation key poses for "{ACTION}", facing {DIRECTION}, {N} frames in one row, left
+to right: {FRAMES}
+ANIMATION STYLE: snappy and elastic, cartoon timing: clear anticipation before every action,
+strong squash and stretch (the body visibly compresses and stretches by a few pixels), follow-
+through on hair and loose cloth, exaggerated but readable silhouettes. Every frame must differ
+clearly from its neighbours.
+TECHNICAL OUTPUT: flat solid pure magenta background (#FF00FF), equal spacing, wide empty gaps
+between frames, feet on the same baseline unless the frame is airborne. No labels, no numbers,
+no motion lines, no ground shadow.

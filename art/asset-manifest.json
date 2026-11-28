@@ -8,17 +8,17 @@
       "role": "protagonista, Matricola 0000, idle in 4 direzioni",
       "path": "art/sprites/player/{front,back,right,left}.png",
       "status": "planned",
-      "technical": {"dimensions": "16x24", "alpha": true, "anchor": "bottom-center", "frames": 1, "filtering": "nearest"},
+      "technical": {"dimensions": "32x48", "alpha": true, "anchor": "bottom-center", "frames": 1, "filtering": "nearest"},
       "visual_locks": ["palette", "silhouette", "proportions", "outline", "light-direction"],
-      "source": {"kind": "ai-generated", "url_or_tool": "Gemini API (Nano Banana) + tools/pixelize.py", "creator": "", "created_at": "", "license": "", "attribution": "", "prompt_or_source_record": "art/raw/player-turnaround.png.json"},
+      "source": {"kind": "ai-generated", "url_or_tool": "Gemini API (Nano Banana) + tools/pixelize.py", "creator": "", "created_at": "", "license": "", "attribution": "", "prompt_or_source_record": "art/raw/player-seed.jpg (seme approvato, generato nell'app Gemini dall'utente)"},
       "verification": {"native_scale_reviewed": false, "in_engine_reviewed": false, "technical_checks_passed": false, "approved_by": ""}
     },
     {
       "id": "player-walk",
-      "role": "protagonista, camminata 3 frame per direzione",
-      "path": "art/sprites/player/walk-{front,back,right,left}-{0,1,2}.png",
+      "role": "protagonista, tutte le animazioni (vedi art/animazioni.md), ~190 frame",
+      "path": "art/sprites/player/{animazione}-{direzione}.png (strisce)",
       "status": "planned",
-      "technical": {"dimensions": "16x24", "alpha": true, "anchor": "bottom-center", "frames": 3, "filtering": "nearest"},
+      "technical": {"dimensions": "32x48", "alpha": true, "anchor": "bottom-center", "frames": 190, "filtering": "nearest"},
       "visual_locks": ["palette", "silhouette", "proportions", "outline", "light-direction"],
       "source": {"kind": "ai-generated", "url_or_tool": "Gemini API (Nano Banana) + tools/pixelize.py", "creator": "", "created_at": "", "license": "", "attribution": "", "prompt_or_source_record": ""},
       "verification": {"native_scale_reviewed": false, "in_engine_reviewed": false, "technical_checks_passed": false, "approved_by": ""}
@@ -28,7 +28,7 @@
       "role": "8 boss dell'Atto I, idle",
       "path": "art/sprites/bosses/{carrellista,bilancia,macellaio,demo,megamico,gemelle,vice,direttore}-idle.png",
       "status": "planned",
-      "technical": {"dimensions": "32x40", "alpha": true, "anchor": "bottom-center", "frames": 1, "filtering": "nearest"},
+      "technical": {"dimensions": "64x80", "alpha": true, "anchor": "bottom-center", "frames": 1, "filtering": "nearest"},
       "visual_locks": ["palette", "outline", "light-direction", "pixel-size-matches-player"],
       "source": {"kind": "ai-generated", "url_or_tool": "Gemini API (Nano Banana) + tools/pixelize.py", "creator": "", "created_at": "", "license": "", "attribution": "", "prompt_or_source_record": ""},
       "verification": {"native_scale_reviewed": false, "in_engine_reviewed": false, "technical_checks_passed": false, "approved_by": ""}
@@ -38,7 +38,7 @@
       "role": "texture dei blocchi dell'Atto I: pavimenti per reparto, scaffale, scaffalatura magazzino, muro, banco frigo, cassa",
       "path": "art/textures/*.png",
       "status": "planned",
-      "technical": {"dimensions": "16x16 per unità", "alpha": false, "anchor": "n/a", "frames": 1, "filtering": "nearest"},
+      "technical": {"dimensions": "32x32 per unità", "alpha": false, "anchor": "n/a", "frames": 1, "filtering": "nearest"},
       "visual_locks": ["palette", "pixel-size", "seamless-edges"],
       "source": {"kind": "ai-generated", "url_or_tool": "Gemini API (Nano Banana) + tools/pixelize.py", "creator": "", "created_at": "", "license": "", "attribution": "", "prompt_or_source_record": ""},
       "verification": {"native_scale_reviewed": false, "in_engine_reviewed": false, "technical_checks_passed": false, "approved_by": ""}

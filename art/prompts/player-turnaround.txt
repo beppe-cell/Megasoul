@@ -2,6 +2,6 @@ Use the attached image as the exact character reference. Keep identical identity
 outfit, palette, outline thickness and pixel size.
 SUBJECT: a turnaround sheet of the same employee in the same idle pose, three poses in one row,
 left to right: FRONT (facing viewer), BACK (facing away), RIGHT SIDE (facing right).
-VIEW: same slight top-down angle as the reference, all three the same height, feet on the same line.
+VIEW: same slight top-down angle as the reference, all three exactly 46 pixels tall on the same pixel grid as the reference, feet on the same line.
 TECHNICAL OUTPUT: flat solid pure magenta background (#FF00FF), wide empty magenta gaps between
 poses, nothing overlapping, nothing cropped. No labels.

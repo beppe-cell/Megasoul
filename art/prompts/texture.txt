@@ -1,5 +1,5 @@
 SUBJECT: one square, seamlessly tiling texture of {SURFACE}.
 VIEW: perfectly flat orthographic, straight on, no perspective, no vanishing point, even lighting.
 TECHNICAL OUTPUT: the texture fills the whole square edge to edge, left edge continues into right
-edge and top into bottom. Large pixels: the whole square is about {GRID} pixels across.
+edge and top into bottom. Large pixels: the whole square is exactly 32 pixels across.
 No objects on top, no borders, no text, no labels, no brand names.

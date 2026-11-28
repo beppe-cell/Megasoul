@@ -10,8 +10,8 @@ the only strong colour. In-game text is in Italian.
 
 - Target engine: **Godot 4**, GDScript. No `project.godot` yet.
 - `prototipo/`: single-file three.js r128 web prototypes (CDN, no build). Not the real game.
-- Visual style: pixel-art billboard sprites (16×24 player, 32×40 bosses, 1 px = 1/16 world
-  unit) on a low-res 3D map (~290 px tall render, nearest upscale). Fixed camera pitch ~55°,
+- Visual style: pixel-art billboard sprites (32×48 player drawn 46 px tall, 64×80 bosses,
+  1 px = 1/32 world unit; the prototype still uses the old 16×24) on a low-res 3D map (~290 px tall render, nearest upscale). Fixed camera pitch ~55°,
   rotation only in 90° steps, so sprites need 4 directions (front, back, side mirrored).
   Blob shadows and ground telegraphs keep hit depth readable.
 - Gamedev skills live in `.claude/skills/` (subset of awesome-gamedev-agent-skills, Apache-2.0,
@@ -27,6 +27,10 @@ the only strong colour. In-game text is in Italian.
   `art/palette/mega32.hex`, bottom-centre anchor. Generated images are drafts; only its output ships.
 - The playable 3D map is built from grid blocks; Nano Banana provides block textures, top-down
   layout sketches and mood concepts, never the map itself.
+
+- Animation: many fluid, elastic frames (anticipation, squash and stretch, follow-through) at
+  12 fps; ~190 player frames, plan in `art/animazioni.md`. Approved player seed:
+  `art/raw/player-seed.jpg`.
 
 ## Structure (three acts)
 
