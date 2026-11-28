@@ -61,10 +61,18 @@ def shift_rows(a, dy):
     return out
 
 
+def top(a):
+    return int(np.nonzero(a[..., 3].any(1))[0].min())
+
+
 def tween(upper_src, lower_src):
-    """Upper body of one frame over the legs of another, aligned on the waist."""
-    wu, wl = waist_row(upper_src), waist_row(lower_src)
-    up = shift_rows(upper_src, wl - wu)
+    """Upper body of one frame over the legs of another. The head is placed halfway between the
+    two frames' head heights (no vertical jump) and the feet stay where the second frame has them;
+    the waist seam absorbs the difference."""
+    ta, tb = top(upper_src), top(lower_src)
+    dy = int(round((ta + tb) / 2)) - ta
+    up = shift_rows(upper_src, dy)
+    wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)
     out = compose(up, lower_src, wl, full, full)
     # close the seam at the waist: a gap of up to 4 rows with body above and below is body too
@@ -117,11 +125,6 @@ def main():
     for f in seq:
         if not frames or not np.array_equal(frames[-1], f):
             frames.append(f)
-    def same(a, b):  # nearly identical frames would only stall the motion
-        return ((a[..., 3] > 0) != (b[..., 3] > 0)).sum() < 25
-    frames = [f for i, f in enumerate(frames) if i == 0 or not same(f, frames[i - 1])]
-    while len(frames) > 1 and same(frames[-1], frames[0]):
-        frames.pop()
     n = len(frames)
     for f in list(__import__("glob").glob(DST.replace("{}", "*"))):
         import os; os.remove(f)

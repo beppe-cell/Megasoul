@@ -172,3 +172,7 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   le braccia seguono le gambe con mezzo frame di ritardo. Frame quasi identici eliminati.
 - 16 frame per ciclo da 52 ms (ciclo 0,84 s), avanzamento costante 5 px per frame.
 - Tutto in `tools/runside.py`.
+- Correzione scatti: negli intermedi la testa ora sta a metà altezza tra i due frame vicini (prima
+  l'allineamento in vita la faceva saltare fino a 19 px); i piedi restano dove li ha il frame
+  successivo. Altezza della testa nel ciclo: 12, 16, 19, 16, 12, 10, 9, 10 (due volte). Tenuti
+  tutti i 16 frame, senza eliminare doppioni, per un loop regolare.
