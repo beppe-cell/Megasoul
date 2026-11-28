@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the run strips and write their timing and root motion to animations.json.
 
-Exhausted jog: one step in 330 ms (about 180 steps per minute). In the side frames the planted
+Exhausted jog: one step in 420 ms (about 143 steps per minute). In the side frames the planted
 foot moves back about 40 px over one step, so the body advances 10, 12, 10, 8 px across contact,
 down, push and flight. Front and back use the same timing.
 """
@@ -9,7 +9,7 @@ import json
 from PIL import Image, ImageDraw
 
 FR = "art/sprites/player/frames/run-{}-{}.png"
-DUR = [80, 90, 80, 80] * 2
+DUR = [110, 120, 100, 90] * 2
 ROOT = [10, 12, 10, 8] * 2
 PX_PER_UNIT = 77
 W, H = 96, 128

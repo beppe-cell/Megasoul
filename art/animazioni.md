@@ -145,3 +145,15 @@ del piede dietro, passaggio, poi contatto dell'altro piede.
   common`) così il frame di volo resta sollevato.
 - Tempi (`tools/runtiming.py`): passo 330 ms (circa 180 passi al minuto, corsa sfinita), frame
   80, 90, 80, 80 ms; avanzamento 10, 12, 10, 8 px per frame; circa 1,6 unità/s (1,85 m/s).
+
+## Corsa, versione 2
+
+Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si alternavano):
+
+- **Tempi:** passo 420 ms invece di 330 (circa 143 passi al minuto), frame 110, 120, 100, 90 ms;
+  ciclo 0,84 s. Velocità circa 1,24 unità/s.
+- **Scatto in basso:** nel frame "giù" Gemini abbassava il corpo di 10-11 px. Le cosce del
+  frame vengono allungate ripetendo una riga dei pantaloni, così l'abbassamento è di 4 px.
+- **Braccia:** fronte e spalle ora alternano le braccia nel secondo passo (frame 5 = busto del 3
+  sulle gambe specchiate dell'1, frame 7 = busto dell'1 sulle gambe specchiate del 3).
+- Tutto in `tools/runbuild.py`, che parte dai 4 frame puliti in `frames/src/`.

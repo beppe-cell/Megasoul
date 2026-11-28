@@ -83,7 +83,15 @@ def main():
                  "avg_speed_units_per_s": round(speed, 3), "planted_foot_shift_px": shift},
         "animations": anims,
     }
-    with open("art/sprites/player/animations.json", "w", encoding="utf-8") as fh:
+    path = "art/sprites/player/animations.json"
+    try:  # keep the other animations (idle, run) already in the file
+        old = json.load(open(path, encoding="utf-8"))
+        old.update({k: v for k, v in out.items() if k != "animations"})
+        old.setdefault("animations", {}).update(out["animations"])
+        out = old
+    except (OSError, ValueError):
+        pass
+    with open(path, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
     print(json.dumps(out["walk"]), durations)
 

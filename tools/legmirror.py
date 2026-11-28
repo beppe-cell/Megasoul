@@ -32,6 +32,15 @@ def mirror_legs(img, pad=2):
     opaque = img[..., 3] > 0
     # trousers are navy, shoes and outline neutral: anything reddish (blade, handle) is not leg
     dark = (lum(rgb) <= 62) & ((rgb[..., 0] - rgb[..., 2]) <= 12)
+    # dark maroon outline of the red blade/handle is not trouser, but only right next to the blade
+    blade = opaque & ((rgb[..., 0] - rgb[..., 2]) > 45) & (rgb[..., 0] > 90)
+    nb = blade.copy()
+    for _ in range(3):
+        g2 = nb.copy()
+        g2[1:] |= nb[:-1]; g2[:-1] |= nb[1:]; g2[:, 1:] |= nb[:, :-1]; g2[:, :-1] |= nb[:, 1:]
+        nb = g2
+    maroon = ((rgb[..., 0] - rgb[..., 2]) > 4) & ((rgb[..., 0] - rgb[..., 1]) > 8)
+    dark &= ~(maroon & nb)
     # leg span measured low on the legs, where no hands hang beside them
     probe = range(min(h - 1, cut + 22), min(h, cut + 26))
     spans = [np.nonzero(opaque[y])[0] for y in probe]
