@@ -353,7 +353,6 @@
       }
     },
     "run_right": {
-      "strip": "art/sprites/player/run-right.png",
       "frame_size": [
         112,
         128
@@ -416,10 +415,11 @@
           0.52,
           0.52
         ]
-      }
+      },
+      "recipe": "art/anims/run_right.json",
+      "strip": "art/sprites/player/run-right.png"
     },
     "run_left": {
-      "strip": "art/sprites/player/run-left.png",
       "frame_size": [
         112,
         128
@@ -482,10 +482,11 @@
           0.52,
           0.52
         ]
-      }
+      },
+      "recipe": "art/anims/run_right.json",
+      "strip": "art/sprites/player/run-left.png"
     },
     "run_front": {
-      "strip": "art/sprites/player/run-front.png",
       "frame_size": [
         96,
         128
@@ -548,10 +549,11 @@
           0.52,
           0.52
         ]
-      }
+      },
+      "recipe": "art/anims/run_front.json",
+      "strip": "art/sprites/player/run-front.png"
     },
     "run_back": {
-      "strip": "art/sprites/player/run-back.png",
       "frame_size": [
         96,
         128
@@ -602,7 +604,9 @@
           0.7,
           0.7
         ]
-      }
+      },
+      "recipe": "art/anims/run_back.json",
+      "strip": "art/sprites/player/run-back.png"
     }
   },
   "run": {

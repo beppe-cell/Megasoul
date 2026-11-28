@@ -1,0 +1,22 @@
+{
+  "anim": "run_back",
+  "frame_size": [96, 128],
+  "prop_hand": "image_right",
+  "sources": {"s1": "art/sprites/player/frames/src/run-back-1.png", "s2": "art/sprites/player/frames/src/run-back-2.png",
+              "s3": "art/sprites/player/frames/src/run-back-3.png", "s4": "art/sprites/player/frames/src/run-back-4.png"},
+  "derived": [
+    {"name": "fwd", "from": "s3", "ops": [{"op": "clear", "box": [64, 82, 78, 94]}, {"op": "swap_arms"},
+                                         {"op": "add_prop", "style": "down"}]},
+    {"name": "s2k", "from": "s2", "ops": [{"op": "add_prop", "style": "down"}]},
+    {"name": "m1", "from": "s1", "ops": [{"op": "mirror_legs"}]},
+    {"name": "m2", "from": "s2k", "ops": [{"op": "mirror_legs"}]},
+    {"name": "m4", "from": "s4", "ops": [{"op": "mirror_legs"}]}
+  ],
+  "keys": ["s1", "s2k", {"upper": "fwd", "lower": "s4"}, {"upper": "fwd", "lower": "m1"}, "m2",
+           {"upper": "s1", "lower": "m4"}],
+  "inbetweens": "arms_lead",
+  "cycle_ms": 840,
+  "root_motion_px": 5.0,
+  "out": {"frames": "art/sprites/player/frames/run-back-{}.png", "strip": "art/sprites/player/run-back.png", "preview": "art/preview-run-back.gif"},
+  "notes": "Gemini sheet art/raw/run-back-1-4.jpg (imported with --flip: the box cutter was in the wrong hand). Gemini kicked a different foot in every frame: keys regrouped by leg. Left arm always bent in the sheet: swap_arms on key 3 (box cutter cleared first)."
+}

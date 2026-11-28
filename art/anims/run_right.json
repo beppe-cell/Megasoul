@@ -1,0 +1,71 @@
+{
+  "anim": "run_right",
+  "frame_size": [
+    112,
+    128
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "s1": "art/sprites/player/frames/src/runside-1.png",
+    "s2": "art/sprites/player/frames/src/runside-2.png",
+    "s3": "art/sprites/player/frames/src/runside-3.png",
+    "s4": "art/sprites/player/frames/src/runside-4.png"
+  },
+  "derived": [
+    {
+      "name": "k4",
+      "from": "s4",
+      "ops": [
+        {
+          "op": "add_prop",
+          "style": "fist",
+          "fist": [
+            66,
+            56,
+            77,
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "upper": "s3",
+      "lower": "s1"
+    },
+    {
+      "name": "k7",
+      "upper": "s1",
+      "lower": "s3"
+    },
+    {
+      "name": "k8",
+      "upper": "s1",
+      "lower": "k4"
+    }
+  ],
+  "keys": [
+    "s1",
+    "s2",
+    "s3",
+    "k4",
+    "k5",
+    "s2",
+    "k7",
+    "k8"
+  ],
+  "inbetweens": "arms_lead",
+  "cycle_ms": 840,
+  "root_motion_px": 5.0,
+  "out": {
+    "frames": "art/sprites/player/frames/run-right-{}.png",
+    "strip": "art/sprites/player/run-right.png",
+    "preview": "art/preview-run-right.gif"
+  },
+  "mirror": {
+    "anim": "run_left",
+    "strip": "art/sprites/player/run-left.png"
+  },
+  "notes": "Gemini sheet art/raw/run-right-A.jpg. Side view: legs look the same in both steps, so keys 5-8 reuse the leg poses with the opposite arm phase. Key 4: Gemini dropped the box cutter, redrawn in the fist.",
+  "waist_slack": 7
+}

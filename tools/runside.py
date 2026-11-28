@@ -19,6 +19,7 @@ DST = "art/sprites/player/frames/run-right-{}.png"
 CYCLE_MS = 840
 STRIDE_PX = 40  # one step, as measured on the drawn feet
 W = 112
+SLACK = 3  # how far (px) the shirt hem may sit from the trousers' top in a composed frame
 
 
 def load(i):
@@ -103,7 +104,7 @@ def tween(upper_src, lower_src):
     dy = int(round((ta + tb) / 2)) - ta
     # keep the shirt hem within 3 px of the trousers' top so the waist never opens up
     fit = waist_row(lower_src) - waist_row(upper_src)
-    dy = max(fit - 3, min(fit + 3, dy))
+    dy = max(fit - SLACK, min(fit + SLACK, dy))
     up = shift_rows(upper_src, dy)
     wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)

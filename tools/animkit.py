@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""animkit: turn Gemini (Nano Banana) pose sheets into game-ready sprite animations.
+
+One tool for every character, boss and animation. The steps that used to live in one-off scripts
+(runside.py, runfb.py) are generic operations driven by a JSON recipe in art/anims/.
+
+Commands
+  import   SHEET --out DIR --prefix P --names 1,2,3,4 [--flip] [--size WxH] [--align head|feet]
+           Gemini sheet -> clean frames on the sheet's own pixel grid, palette-snapped, shared
+           ground line, touching poses separated along a seam.
+  inspect  FRAME.png ...   Report head height, waist, feet and prop per frame, and flag the
+           problems we met before: head jumps, height drift, a different foot kicking in every
+           frame (incoherent leg order), the prop missing from the right hand.
+  build    RECIPE.json     Build an animation: derived frames (mirror legs, swap arms, add the prop,
+           clear a box), keys, in-betweens (arms lead, legs follow), timing, strips (+ mirrored
+           copy), preview GIF, animations.json entry and the asset QA.
+  sheet    FRAME.png ... --out PNG    Contact sheet on green, to check cut-outs by eye.
+
+Recipe (art/anims/<name>.json)
+  {
+    "anim": "run_back",                 animations.json key
+    "frame_size": [96, 128],
+    "prop_hand": "image_right",         where the RIGHT hand is: image_left (front view),
+                                        image_right (back view), near (side view)
+    "sources": {"s1": "path.png", ...}, cleaned frames (from `import`)
+    "derived": [                        evaluated in order; each adds a named frame
+      {"name": "fwd", "from": "s3", "ops": [
+          {"op": "clear", "box": [x0, y0, x1, y1]},      erase (e.g. a prop) and close the edge
+          {"op": "swap_arms"},                           back/front view: mirror what is beside
+                                                         the torso, keep the torso as drawn
+          {"op": "add_prop", "style": "down"},           box cutter down out of the right fist
+          {"op": "add_prop", "style": "fist", "fist": [x0, y0, x1, y1]},  side view, forward-up
+          {"op": "mirror_legs"}]},                       other leg forward, arms untouched
+      {"name": "k5", "upper": "s3", "lower": "s1"}       upper body of one frame on the legs of
+    ],                                                   another (head halfway, waist fitted)
+    "keys": ["s1", "s2", "fwd", ...],   key poses in the order of the movement (one cycle)
+    "inbetweens": "arms_lead",          or "none"
+    "waist_slack": 3,                   px the head may follow its own height instead of the
+                                        legs' waist in composed frames (more = smoother head,
+                                        risk of a gap at the waist)
+    "cycle_ms": 840,
+    "root_motion_px": 5.0,              per frame
+    "out": {"frames": "art/.../run-back-{}.png", "strip": "art/.../run-back.png",
+            "preview": "art/preview-run-back.gif"},
+    "mirror": {"anim": "run_left", "strip": "art/.../run-left.png"}      optional
+  }
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import runside  # noqa: E402
+import runfb  # noqa: E402
+from legmirror import mirror_legs, waist_row  # noqa: E402
+from runbuild import clean  # noqa: E402
+
+ANIM_JSON = "art/sprites/player/animations.json"
+QA = os.path.join(HERE, "..", ".claude", "skills", "create-game-assets", "scripts", "asset_report.py")
+OUTLINE = (11, 13, 18, 255)
+
+
+# ------------------------------------------------------------------ analysis helpers
+def rgba(path):
+    return np.array(Image.open(path).convert("RGBA"))
+
+
+def head_top(a):
+    return int(np.nonzero(a[..., 3].any(1))[0].min())
+
+
+def feet(a):
+    """Lowest row of the left and right half of the legs (split at the head centre)."""
+    op = a[..., 3] > 0
+    t = head_top(a)
+    cols = np.nonzero(op[t:t + 12].any(0))[0]
+    cx = int(cols.mean()) if len(cols) else a.shape[1] // 2
+    out = []
+    for lo, hi in ((0, cx), (cx, a.shape[1])):
+        ys = np.nonzero(op[a.shape[0] - 32:, lo:hi].any(1))[0]
+        out.append(a.shape[0] - 32 + int(ys.max()) if len(ys) else None)
+    return out
+
+
+def prop_pixels(a, hand):
+    r = a[..., :3].astype(int)
+    op = a[..., 3] > 0
+    red = op & (r[..., 0] > 70) & (r[..., 1] < 60) & (r[..., 0] - r[..., 2] > 40)
+    ys = np.arange(a.shape[0])[:, None]
+    xs = np.arange(a.shape[1])[None, :]
+    w = a.shape[1]
+    zone = {"image_left": xs < w * 0.38, "image_right": xs > w * 0.62}.get(hand, xs >= 0)
+    return int((red & zone & (ys > waist_row(a) - 25) & (ys < a.shape[0] - 10)).sum())
+
+
+def inspect(paths, hand="near", expect=None):
+    rows, problems = [], []
+    for p in paths:
+        a = rgba(p)
+        f = feet(a)
+        rows.append({"file": os.path.basename(p), "top": head_top(a), "waist": waist_row(a),
+                     "foot_left": f[0], "foot_right": f[1],
+                     "height": int(a.shape[0] - head_top(a)), "prop_px": prop_pixels(a, hand)})
+    for i, r in enumerate(rows):
+        nxt = rows[(i + 1) % len(rows)]
+        if abs(nxt["top"] - r["top"]) > 4:
+            problems.append(f"head jumps {abs(nxt['top'] - r['top'])} px: {r['file']} -> {nxt['file']}")
+        if expect and abs(r["height"] - expect) > expect * 0.04:
+            problems.append(f"{r['file']}: {r['height']} px tall, expected about {expect} (pixel size drift)")
+        if hand != "near" and r["prop_px"] < 4:
+            problems.append(f"{r['file']}: no box cutter in the right hand ({hand})")
+    # which foot is off the ground (the higher of the two) in each frame
+    up = []
+    for r in rows:
+        l, rr = r["foot_left"] or 0, r["foot_right"] or 0
+        up.append("L" if l < rr - 1 else "R" if rr < l - 1 else "-")
+    flips = sum(1 for i in range(1, len(up)) if up[i] != "-" and up[i - 1] != "-" and up[i] != up[i - 1])
+    if len(up) >= 4 and flips >= len(up) - 2:
+        problems.append("the raised foot changes side in almost every frame: frames are not one "
+                        "coherent step; regroup them by leg (" + "".join(up) + ")")
+    return rows, up, problems
+
+
+# ------------------------------------------------------------------ frame operations
+def op_clear(a, box):
+    x0, y0, x1, y1 = box
+    out = a.copy()
+    out[y0:y1, x0:x1] = 0
+    for x in range(x0, x1):  # close the cut with an outline on the pixel just above it
+        col = np.nonzero(out[max(y0 - 22, 0):y0, x, 3])[0]
+        if len(col):
+            out[max(y0 - 22, 0) + col.max(), x] = OUTLINE
+    return out
+
+
+def op_add_prop(a, hand, style, fist=None):
+    if style == "fist":
+        return runside.add_knife_to_fist(a, tuple(fist))
+    return runfb.add_knife(a, "front" if hand == "image_left" else "back")
+
+
+def apply_ops(a, ops, hand):
+    for o in ops:
+        kind = o["op"]
+        if kind == "clear":
+            a = op_clear(a, o["box"])
+        elif kind == "swap_arms":
+            a = runfb.swap(a, **{k: v for k, v in o.items() if k in ("cx", "half", "y0", "y1")})
+        elif kind == "add_prop":
+            a = op_add_prop(a, hand, o.get("style", "down"), o.get("fist"))
+        elif kind == "mirror_legs":
+            a = mirror_legs(a)[0]
+        else:
+            raise SystemExit(f"unknown op {kind}")
+    return a
+
+
+def compose(upper, lower, hand):
+    """Upper body of `upper` over the legs of `lower` (head halfway, waist fitted, hand whole)."""
+    if hand in ("image_left", "image_right"):
+        runfb.DIR["d"] = "front" if hand == "image_left" else "back"
+        return runfb.tween(upper, lower)
+    return runside.tween(upper, lower)
+
+
+# ------------------------------------------------------------------ build
+def build(recipe_path):
+    R = json.load(open(recipe_path, encoding="utf-8"))
+    W, H = R["frame_size"]
+    runside.W = W
+    runfb.W = W
+    runside.SLACK = R.get("waist_slack", 3)
+    hand = R.get("prop_hand", "near")
+    F = {k: rgba(v) for k, v in R["sources"].items()}
+    for d in R.get("derived", []):
+        if "upper" in d:
+            F[d["name"]] = compose(F[d["upper"]], F[d["lower"]], hand)
+        else:
+            F[d["name"]] = apply_ops(F[d["from"]].copy(), d.get("ops", []), hand)
+    keys = []
+    for k in R["keys"]:
+        keys.append(F[k] if isinstance(k, str) else compose(F[k["upper"]], F[k["lower"]], hand))
+    frames = []
+    for i, k in enumerate(keys):
+        frames.append(k)
+        if R.get("inbetweens", "arms_lead") == "arms_lead":
+            frames.append(compose(keys[(i + 1) % len(keys)], k, hand))  # arms lead, legs follow
+    frames = [clean(np.ascontiguousarray(f)) for f in frames]
+    n = len(frames)
+    out = R["out"]
+    for f in glob.glob(out["frames"].format("*")):
+        os.remove(f)
+    strip = Image.new("RGBA", (W * n, H), (0, 0, 0, 0))
+    gif = []
+    for i, f in enumerate(frames, 1):
+        im = Image.fromarray(f, "RGBA")
+        im.save(out["frames"].format(i))
+        strip.paste(im, (W * (i - 1), 0))
+        b = Image.new("RGBA", (W, H), (46, 48, 56, 255)); b.alpha_composite(im)
+        gif.append(b.convert("RGB").resize((W * 3, H * 3), Image.NEAREST))
+    strip.save(out["strip"])
+    dur = [round(R.get("cycle_ms", 840) / n)] * n
+    gif[0].save(out["preview"], save_all=True, append_images=gif[1:], duration=dur[0], loop=0)
+    data = json.load(open(ANIM_JSON, encoding="utf-8"))
+    entry = {"frame_size": [W, H], "frames": n, "loop": R.get("loop", True), "duration_ms": dur,
+             "root_motion_px": [R.get("root_motion_px", 0.0)] * n,
+             "godot": {"speed_fps": 10, "frame_duration": [t / 100 for t in dur]},
+             "recipe": recipe_path}
+    data["animations"][R["anim"]] = dict(entry, strip=out["strip"])
+    if R.get("mirror"):
+        m = Image.new("RGBA", strip.size, (0, 0, 0, 0))
+        for i, f in enumerate(frames):
+            m.paste(Image.fromarray(f, "RGBA").transpose(Image.FLIP_LEFT_RIGHT), (W * i, 0))
+        m.save(R["mirror"]["strip"])
+        data["animations"][R["mirror"]["anim"]] = dict(entry, strip=R["mirror"]["strip"])
+    json.dump(data, open(ANIM_JSON, "w", encoding="utf-8"), indent=2)
+    files = [out["frames"].format(i) for i in range(1, n + 1)]
+    qa = subprocess.run([sys.executable, QA, *files, "--expect-size", f"{W}x{H}", "--require-alpha",
+                         "--max-colors", "64", "--json"], capture_output=True, text=True)
+    ok = '"ok": true' in qa.stdout
+    rows, up, problems = inspect(files, hand)
+    print(f"{R['anim']}: {n} frames x {dur[0]} ms, QA {'ok' if ok else 'FAILED'}")
+    print("  head heights", [r["top"] for r in rows], " raised foot", "".join(up))
+    for p in problems:
+        print("  warning:", p)
+    return 0 if ok else 1
+
+
+# ------------------------------------------------------------------ cli
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    pi = sub.add_parser("import")
+    pi.add_argument("sheet"); pi.add_argument("--out", required=True); pi.add_argument("--prefix", required=True)
+    pi.add_argument("--names", default="1,2,3,4"); pi.add_argument("--flip", action="store_true")
+    pi.add_argument("--size", default="96x128"); pi.add_argument("--align", default="head")
+    pi.add_argument("--palette", default="art/palette/player.hex"); pi.add_argument("--expect-height", default="115")
+    ps = sub.add_parser("inspect"); ps.add_argument("frames", nargs="+")
+    ps.add_argument("--hand", default="near"); ps.add_argument("--expect-height", type=int)
+    pb = sub.add_parser("build"); pb.add_argument("recipe")
+    pc = sub.add_parser("sheet"); pc.add_argument("frames", nargs="+"); pc.add_argument("--out", required=True)
+    pc.add_argument("--columns", type=int, default=8); pc.add_argument("--scale", type=int, default=2)
+    a = ap.parse_args()
+
+    if a.cmd == "import":
+        sheet, names = a.sheet, a.names
+        if a.flip:  # e.g. a back view drawn with the prop in the wrong hand: mirror the sheet;
+            os.makedirs(a.out, exist_ok=True)  # the left-to-right order of the poses reverses too
+            sheet = os.path.join(a.out, "_flipped.png")
+            Image.open(a.sheet).transpose(Image.FLIP_LEFT_RIGHT).save(sheet)
+            names = ",".join(reversed(a.names.split(",")))
+        cmd = [sys.executable, os.path.join(HERE, "pixelize.py"), sheet, "--grid", "auto", "--size", a.size,
+               "--baseline", "common", "--align", a.align, "--palette", a.palette, "--expect-height",
+               a.expect_height, "--tol", "110", "--mirror", "", "--gap", "1", "--names", names,
+               "--prefix", a.prefix, "--out", a.out]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        sys.stderr.write("".join(l + "\n" for l in r.stderr.splitlines() if "warning" in l or "note" in l))
+        if a.flip:
+            os.remove(sheet)
+        if r.returncode:
+            sys.exit(r.stderr)
+        files = [os.path.join(a.out, f"{a.prefix}{n}.png") for n in a.names.split(",")]
+        rows, up, problems = inspect(files, expect=int(a.expect_height))
+        for row in rows:
+            print(row)
+        print("raised foot per frame:", "".join(up))
+        for p in problems:
+            print("warning:", p)
+    elif a.cmd == "inspect":
+        rows, up, problems = inspect(a.frames, a.hand, a.expect_height)
+        for row in rows:
+            print(row)
+        print("raised foot per frame:", "".join(up))
+        for p in problems:
+            print("warning:", p)
+    elif a.cmd == "build":
+        sys.exit(build(a.recipe))
+    elif a.cmd == "sheet":
+        ims = [Image.open(f).convert("RGBA") for f in a.frames]
+        w, h = ims[0].size
+        cols = min(a.columns, len(ims)); rows = (len(ims) + cols - 1) // cols
+        c = Image.new("RGBA", (w * cols, h * rows), (40, 200, 90, 255))
+        for i, im in enumerate(ims):
+            c.alpha_composite(im, ((i % cols) * w, (i // cols) * h))
+        c.resize((c.width * a.scale, c.height * a.scale), Image.NEAREST).save(a.out)
+        print(a.out)
+
+
+if __name__ == "__main__":
+    main()

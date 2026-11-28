@@ -35,6 +35,11 @@ the only strong colour. In-game text is in Italian.
   grid (`pixelize.py --grid auto`) and its palette `art/palette/player.hex`. The user makes the
   animation frames in Gemini; Claude converts and checks them.
 
+- To make or fix any animation (player, enemies, bosses) use the project skill
+  `sprite-animation` and `tools/animkit.py` (import / inspect / build from a JSON recipe in
+  `art/anims/`). Rules: weapon always in the right hand, arms oppose legs, one leg drives each
+  step, in-betweens with arms leading, no head jumps.
+
 ## Structure (three acts)
 
 1. **Punto Vendita n.999 "Periferia Est"**: Magazzino (tutorial boss Il Carrellista), four

@@ -56,7 +56,7 @@ def tween(ka, kb):
     out = _tween(ka, kb)
     dy = int(round((top(ka) + top(kb)) / 2)) - top(ka)
     fit = waist_row(kb) - waist_row(ka)
-    dy = max(fit - 3, min(fit + 3, dy))  # same placement as runside.tween
+    dy = max(fit - runside.SLACK, min(fit + runside.SLACK, dy))  # same placement as runside.tween
     up = shift_rows(ka, dy)
     r = up[..., :3].astype(int)
     op = up[..., 3] > 0

@@ -36,6 +36,8 @@ chain. Project context lives in `CLAUDE.md` at the repository root; read it befo
   `ai-behavior-trees-utility-ai`; timbracartellino (bonfire) checkpoints and Punti Fedeltà
   drops → `save-systems`; interconnected map with shortcuts → `level-design`; stats, weapons,
   levelling → `rpg`; pixel-art sprites and 3D tile kits → `create-game-assets`.
+- **Animations:** any sprite animation task (new animation, jerky loop, arms or legs out of order,
+  weapon in the wrong hand) → the project skill `sprite-animation` first, then `create-game-assets`.
 - **Visual rule:** pixel-art billboard sprites (4 directions: front, back, side mirrored) on a
   low-res 3D map rendered to a small viewport and upscaled with nearest filtering. Apply it in
   `godot-3d-essentials`, `godot-shaders` and `create-game-assets` work.

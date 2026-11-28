@@ -1,0 +1,69 @@
+---
+name: sprite-animation
+description: >
+  MEGASOUL sprite animation pipeline: write Gemini (Nano Banana) prompts for pose sheets, import
+  the sheets at the seed's pixel size, check them, and build smooth game-ready loops with
+  tools/animkit.py recipes (mirrored legs, swapped arms, prop in the right hand, in-betweens,
+  timing, strips, previews, QA). Use for any new animation of the player, enemies or bosses
+  (walk, run, idle, attack, roll, hit, death) or when an animation looks jerky, the arms do not
+  alternate, the legs move in the wrong order or the weapon jumps hands.
+---
+
+# Sprite animation (MEGASOUL)
+
+Turns Gemini pose sheets into smooth loops. The user generates the images in the Gemini app;
+Claude writes the prompts, converts, checks and builds. Read `art/animazioni.md` for the history
+of what went wrong and why each rule below exists.
+
+## Rules every animation must respect
+
+1. **Quality of the seed**: never downscale; frames stay on the sheet's own pixel grid
+   (`--grid auto`) and on the character's palette (`art/palette/<character>.hex`).
+2. **Prop hand**: the weapon is always in the RIGHT hand, the left hand always empty.
+   Right hand = image left from the front, image right from behind, near hand in side view
+   (facing right).
+3. **Arms oppose legs**: right foot forward = right arm back. Check every key.
+4. **Order of a step**: contact (front foot touches) -> down (weight) -> passing / kick ->
+   flight or up -> contact of the other foot. Each step is driven by ONE leg; if the raised
+   foot changes side in every frame, the sheet is not one step: regroup frames by leg.
+5. **In-betweens: arms lead, legs follow** (in-between = arms of the next key on the legs of the
+   current one). The other way round, the legs look faster than the arms.
+6. **No head jumps**: consecutive frames within 5 px of head height (`inspect` warns).
+7. **Equal frame durations** for loops; cycle 0.84 s for the run, 1.04 s for the walk.
+
+## Workflow
+
+1. **Prompt** (`art/prompts/anim-sheet.txt`): one image = 4 poses of ONE step of ONE leg,
+   16:9, flat magenta. Fill the placeholders; always paste the full prompt with its AVOID
+   (negative) block. Tell the user: new Gemini chat for each sheet, attach the reference at its
+   original scale (never an enlarged crop), download PNG if possible.
+   Gemini limits: at most 4 characters per 16:9 image at the seed's pixel size; it copies an
+   attached image instead of changing it (asking for "the same frames with arms swapped" returns
+   copies), so build the second step yourself instead of asking for it.
+2. **Import**:
+   `python tools/animkit.py import art/raw/<sheet>.jpg --out art/sprites/<char>/frames/src --prefix <anim>-<dir>- --size 96x128`
+   Add `--flip` when the sheet has the weapon in the wrong hand (mirrors the sheet and fixes
+   the frame order). Read the printed report: pixel-size drift, head jumps, raised foot pattern.
+3. **Look** at the frames on green: `python tools/animkit.py sheet <frames...> --out /tmp/x.png`,
+   then open the image. Note which keys lack the weapon, which arm never extends, the step order.
+4. **Recipe** in `art/anims/<anim>_<dir>.json` (copy the closest existing one:
+   `run_right.json` side view, `run_front.json` front, `run_back.json` back with arm swap and
+   regrouped legs). Typical recipe:
+   - keys 1-4 = Gemini's step (reordered if needed);
+   - second step = `mirror_legs` (front/back) or the same leg poses (side), with the upper body
+     of the opposite arm phase (`{"upper": X, "lower": Y}`);
+   - `add_prop` where the weapon is missing (`down` front/back, `fist` side with the fist box);
+   - `swap_arms` when one arm never extends (back view), after `clear`ing the weapon box.
+5. **Build**: `python tools/animkit.py build art/anims/<recipe>.json`. It writes frames, strip
+   (and mirrored strip), preview GIF, the `animations.json` entry and runs the asset QA. Fix
+   every warning (head jumps: raise `waist_slack` up to ~7; leg pattern: regroup keys).
+6. **Check by eye** on green (`sheet`), send the preview GIF to the user, commit.
+
+## Tools
+
+- `tools/animkit.py` — import / inspect / build / sheet (entry point).
+- `tools/pixelize.py` — conversion details (grid, palette, seam split, baseline, alignment).
+- `tools/legmirror.py`, `tools/runside.py`, `tools/runfb.py`, `tools/armswap.py` — library
+  functions animkit uses (compose, strip_hand, swap, add_knife).
+- `tools/walktiming.py` — root motion measured from the planted foot (walk).
+- Prompts: `art/prompts/anim-sheet.txt`, `_style.txt`, `player-turnaround.txt`.
