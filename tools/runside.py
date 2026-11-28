@@ -61,6 +61,36 @@ def shift_rows(a, dy):
     return out
 
 
+def strip_hand(a, cut):
+    """Remove the hand and blade hanging below the waist from a frame used for its legs.
+    Pixels enclosed by trousers on both sides become trousers; anything else that belonged to the
+    hand (including its dark outline and the handle behind the hips) is cleared, and the new edge
+    gets an outline."""
+    from armswap import arm_mask
+    m = arm_mask(a, cut, (0, 0, a.shape[1], a.shape[0]))
+    for _ in range(2):  # take the hand's outline too
+        g = m.copy(); g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        m = g & (a[..., 3] > 0)
+    m[:cut] = False
+    out = a.copy()
+    for y in range(cut, a.shape[0]):
+        xs = np.nonzero(m[y])[0]
+        for x in xs:
+            l = next((i for i in range(x - 1, -1, -1) if not m[y, i]), None)
+            rr = next((i for i in range(x + 1, a.shape[1]) if not m[y, i]), None)
+            if l is not None and rr is not None and a[y, l, 3] and a[y, rr, 3]:
+                out[y, x] = a[y, l] if x - l <= rr - x else a[y, rr]
+            else:
+                out[y, x] = 0
+        row = out[y, :, 3] > 0
+        for x in xs:  # outline the new edge next to a cleared pixel
+            if not row[x]:
+                for nx in (x - 1, x + 1):
+                    if 0 <= nx < a.shape[1] and row[nx] and not m[y, nx]:
+                        out[y, nx] = (11, 13, 18, 255)
+    return out
+
+
 def top(a):
     return int(np.nonzero(a[..., 3].any(1))[0].min())
 
@@ -74,16 +104,16 @@ def tween(upper_src, lower_src):
     up = shift_rows(upper_src, dy)
     wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)
-    out = compose(up, lower_src, wl, full, full)
+    out = compose(up, strip_hand(lower_src, wl), wl, full, full)
     # close the seam at the waist: a gap of up to 4 rows with body above and below is body too
     for x in range(out.shape[1]):
         col = out[:, x, 3] > 0
-        for y in range(wl - 4, wl + 5):
+        for y in range(wl - 8, wl + 9):
             if 0 < y < out.shape[0] - 1 and not col[y]:
-                up = [yy for yy in range(y - 1, max(y - 5, 0), -1) if col[yy]]
-                dn = [yy for yy in range(y + 1, min(y + 5, out.shape[0])) if col[yy]]
+                up = [yy for yy in range(y - 1, max(y - 9, 0), -1) if col[yy]]
+                dn = [yy for yy in range(y + 1, min(y + 9, out.shape[0])) if col[yy]]
                 if up and dn:
-                    out[y, x] = out[up[0], x]
+                    out[y, x] = out[dn[0], x]  # extend the trousers up to meet the shirt
                     col[y] = True
     # dark leftovers of the old hand sticking out beside the hips (not touching skin or blade)
     r = out[..., :3].astype(int)
@@ -101,6 +131,38 @@ def tween(upper_src, lower_src):
             for x in list(range(0, max(lo, 0))) + list(range(hi + 1, out.shape[1])):
                 shirt = r[y, x, 0] > 90 and r[y, x, 1] < 70
                 if out[y, x, 3] and lum[y, x] < 70 and not shirt and not near_b[y, x]:
+                    out[y, x] = 0
+    # behind the hips (left side): nothing dark may stick out past the back of the shirt
+    red = (out[..., 3] > 0) & (r[..., 0] > 90) & (r[..., 1] < 70)
+    backs = [np.nonzero(red[y])[0].min() for y in range(max(wl - 8, 0), wl) if red[y].any()]
+    if backs:
+        back = int(np.median(backs)) - 2
+        for y in range(wl - 4, min(wl + 7, out.shape[0])):
+            for x in range(0, max(back, 0)):
+                if out[y, x, 3] and lum[y, x] < 70 and not near_b[y, x]:
+                    out[y, x] = 0
+    # seam band: the body silhouette must stay inside the envelope of the rows just above and
+    # below it (hands and blade excepted); this removes dark lines sticking out at the waist
+    r = out[..., :3].astype(int)
+    lum = r[..., 0] * .3 + r[..., 1] * .59 + r[..., 2] * .11
+    handish = (out[..., 3] > 0) & ((lum > 90) | ((r[..., 0] - r[..., 2] > 60) & (r[..., 0] > 120)))
+    hg = handish.copy()
+    for _ in range(2):
+        g = hg.copy(); g[1:] |= hg[:-1]; g[:-1] |= hg[1:]; g[:, 1:] |= hg[:, :-1]; g[:, :-1] |= hg[:, 1:]
+        hg = g
+
+    def edges(y):
+        xs = np.nonzero((out[y, :, 3] > 0) & ~hg[y])[0]
+        return (xs.min(), xs.max()) if len(xs) else None
+    ya, yb = max(wl - 10, 0), min(wl + 10, out.shape[0] - 1)
+    ea, eb = edges(ya), edges(yb)
+    if ea and eb:
+        for y in range(ya + 1, yb):
+            f = (y - ya) / (yb - ya)
+            lo = int(round(ea[0] + (eb[0] - ea[0]) * f)) - 2
+            hi = int(round(ea[1] + (eb[1] - ea[1]) * f)) + 2
+            for x in list(range(0, max(lo, 0))) + list(range(hi + 1, out.shape[1])):
+                if out[y, x, 3] and not hg[y, x]:
                     out[y, x] = 0
     from runbuild import clean
     out = clean(out)
