@@ -173,6 +173,7 @@ def snap_palette(rgba: np.ndarray, pal: np.ndarray) -> np.ndarray:
     idx = d.argmin(-1)
     out = rgba.copy()
     out[..., :3] = pal[idx].astype(np.uint8)
+    out[out[..., 3] == 0] = 0  # transparent pixels carry no colour
     return out
 
 
