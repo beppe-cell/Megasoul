@@ -77,3 +77,11 @@ personaggio non cambia faccia. I frame che tremano si ritoccano a mano in un edi
   gambe del 4, frame 6 e 7 = frame 2 e 3 (il braccio passa verticale in entrambe le metà).
 - Le immagini di riferimento devono restare alla scala originale: un riferimento ingrandito fa
   disegnare a Gemini un personaggio più grande.
+
+## Camminata frontale
+
+- Frame 1-4 da Gemini (un solo prompt lungo con prompt negativo, seme allegato alla scala
+  originale, chat nuova). Il frame 2 scende di 7 px: è lo squash, la testa resta della stessa
+  misura.
+- Frame 5-8 con `tools/legmirror.py`: specchia solo pantaloni e scarpe sotto la maglia, attorno
+  al centro della vita. Busto, mani e taglierino restano dove sono.
