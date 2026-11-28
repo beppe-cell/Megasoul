@@ -53,14 +53,38 @@ def mirror_legs(img, pad=2):
     trousers = dark & opaque & ~(near & (lum(rgb) < 30))
     leg = np.zeros((h, w), bool)
     leg[cut:] = trousers[cut:] & in_span[None, :]
+    # rebuild the trouser pixels hidden under the hand/blade before mirroring, otherwise the
+    # hidden patch becomes a hole on the other leg
+    leg0 = leg.copy()
+    legimg = img.copy()
+    legimg[~leg] = 0
+    # the blade may also hide the outer edge of a leg: take the edge from nearby rows
+    lmin = np.full(h, w); rmax = np.full(h, -1)
+    for y in range(cut, h):
+        lx = np.nonzero(leg0[y])[0]
+        if len(lx):
+            lmin[y], rmax[y] = lx.min(), lx.max()
+    for y in range(cut, h):
+        lx = np.nonzero(leg0[y])[0]
+        if len(lx) < 2:
+            continue
+        win = slice(max(cut, y - 4), min(h, y + 5))
+        x0, x1 = int(lmin[win].min()), int(rmax[win].max())
+        for x in range(x0, x1 + 1):
+            if leg[y, x] or not opaque[y, x]:
+                continue
+            nearest = lx[np.argmin(np.abs(lx - x))]
+            edge = x <= lx.min() and x == x0 or x >= lx.max() and x == x1
+            legimg[y, x] = (11, 13, 18, 255) if edge else img[y, nearest]
+            leg[y, x] = True
     out = img.copy()
     out[cut:] = 0
     for y in range(cut, h):
         for x in np.nonzero(leg[y])[0]:
             mx = int(round(2 * xc - x))
             if 0 <= mx < w:
-                out[y, mx] = img[y, x]
-    rest = opaque & ~leg
+                out[y, mx] = legimg[y, x]
+    rest = opaque & ~leg0
     rest[:cut] = False
     out[rest] = img[rest]
     # hand/blade outline pixels left behind where the old leg was become floating specks
