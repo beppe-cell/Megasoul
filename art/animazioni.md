@@ -65,3 +65,15 @@ python tools/pixelize.py art/raw/walk-right-all.png --grid auto --size 64x128 \
 Genera sempre partendo dal seme e dalle chiavi approvate, mai dall'ultimo output: così il
 personaggio non cambia faccia. I frame che tremano si ritoccano a mano in un editor pixel
 (Aseprite o LibreSprite).
+
+## Lezioni dalla camminata a destra
+
+- Gemini disegna al massimo 4 personaggi per immagine alla dimensione dei pixel del seme. Le
+  animazioni da 8 frame si fanno in due immagini da 4.
+- Allegando un'immagine, Gemini tende a ricopiarla. Allegare il seme frontale ha prodotto frame
+  girati verso la camera; chiedere "le braccia opposte" ha restituito copie identiche.
+- Di profilo le due metà del passo differiscono quasi solo per le braccia. La seconda metà si
+  compone con `tools/armswap.py`: frame 5 = busto del 4 + gambe dell'1, frame 8 = busto dell'1 +
+  gambe del 4, frame 6 e 7 = frame 2 e 3 (il braccio passa verticale in entrambe le metà).
+- Le immagini di riferimento devono restare alla scala originale: un riferimento ingrandito fa
+  disegnare a Gemini un personaggio più grande.
