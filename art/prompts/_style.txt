@@ -1,9 +1,16 @@
 MEGASOUL ART DIRECTION (applies to every image):
-Retro pixel art for a dark-fantasy souls-like set inside a run-down Italian hypermarket at night.
-Chunky, clearly visible square pixels on a strict grid, as if drawn at very low resolution and
-scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur, no soft shading.
-Limited palette of about 24 colours: cold dark blue-greys and concrete greys, corporate MEGA red
-(#C8262A), shelf-label yellow (#E8C547), sickly fluorescent greens and blues. Strong dark
-outline (#0B0D12) around characters. Light comes from fluorescent tubes overhead, top-left.
-Mood: tired, eerie, satirical, never cute. Gritty but readable silhouettes.
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
 Never add text, letters, logos, watermarks, UI, frames, captions or signatures.

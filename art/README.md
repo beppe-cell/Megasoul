@@ -4,6 +4,20 @@ Gli sprite e le texture si generano con Gemini (Nano Banana) e poi si rendono ve
 con `tools/pixelize.py`. L'immagine di Gemini è solo una bozza: il file che va nel gioco è
 sempre quello uscito da `pixelize.py`.
 
+## Mood
+
+Cupo, opprimente, frustrante. Il negozio vuole che tu fallisca.
+
+- **Luce:** quasi tutto in ombra; neon deboli e guasti con una dominante verdastra malata.
+- **Spazio:** scaffali che sovrastano e chiudono l'inquadratura, soffitti bassi, corsie che si
+  ripetono senza fine.
+- **Superfici:** sporche, macchiate, consumate; etichette dei prezzi sbiadite.
+- **Colore:** palette scura e desaturata. Il rosso MEGA è l'unico colore forte, usato poco,
+  come un segnale di pericolo.
+- **Figure:** curve, sfinite, occhi vuoti. Nemici e boss incombono sul protagonista e sembrano
+  troppo grandi da battere.
+- **Mai:** niente di carino, accogliente o eroico.
+
 ## Cartelle
 
 - `art/prompts/`: prompt pronti. `_style.txt` è lo stile comune, aggiunto in automatico.

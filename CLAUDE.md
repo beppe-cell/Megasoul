@@ -2,7 +2,9 @@
 
 Souls-like set in **MEGA**, an Italian hypermarket chain. The player is an employee
 (Matricola 0000) at the worst store in the chain and climbs the corporate ladder to kill the
-CEO. Tone: Italian job-insecurity satire told as dark fantasy. In-game text is in Italian.
+CEO. Tone: Italian job-insecurity satire told as dark fantasy. Visual mood: bleak, oppressive,
+frustrating; low-key fluorescent lighting, towering shelves, desaturated palette, MEGA red as
+the only strong colour. In-game text is in Italian.
 
 ## Tech
 

@@ -1,6 +1,6 @@
-SUBJECT: one young supermarket employee standing in a neutral idle pose, facing the viewer.
+SUBJECT: one young supermarket employee standing in a tired, slightly hunched idle pose, facing the viewer.
 Red polo shirt with a yellow stripe across the chest, small white name badge, dark trousers,
-black work shoes, short dark brown hair, tired eyes, a box cutter in the right hand.
+black work shoes, short dark brown hair, dark circles under hollow eyes, a box cutter hanging from the right hand. The uniform is faded and stained.
 VIEW: front view, slight three-quarter top-down angle (camera about 55 degrees above), full body.
 GAME-SCALE READ: must still read at 16x24 pixels: big head, clear red torso, dark legs.
 TECHNICAL OUTPUT: exactly one character, centred, full body with feet visible, on a flat solid
