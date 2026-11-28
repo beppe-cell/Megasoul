@@ -109,3 +109,15 @@ Calcolati da `tools/walktiming.py` sui frame disegnati; risultato in
 La prima versione tremava: Gemini alzava un piede diverso a ogni frame e il taglierino cambiava
 angolo. Il prompt della v2 chiede un solo passo della stessa gamba (l'altra resta piantata) e le
 braccia identiche in tutti i frame; i frame 5-8 vengono da `tools/legmirror.py`.
+
+## Ordine dei frame (correzione)
+
+Ogni passo deve andare: contatto (piede davanti che tocca), giù (peso sulla gamba), sollevamento
+del piede dietro, passaggio, poi contatto dell'altro piede.
+
+- **Spalle:** Gemini aveva messo i frame come sollevamento, giù, passaggio, contatto. Riordinati
+  in contatto sinistro, giù, sollevamento destro, passaggio destro, contatto destro, giù,
+  sollevamento sinistro, passaggio sinistro.
+- **Fronte:** il frame 4 di Gemini era già il contatto dell'altro piede, quindi con lo specchio
+  c'erano due contatti di fila. Ora il ciclo è di 6 frame (3 per passo): contatto, sollevamento,
+  passaggio. Stessa durata del passo (520 ms: 160, 190, 170 ms) e stessa velocità.
