@@ -161,20 +161,29 @@ def op_add_prop(a, hand, style, fist=None):
 F_REF = {}
 
 
-def rotate_part(a, angle, pivot, region=None, k=4):
+def rotate_part(a, angle, pivot, region=None, keep_legs=None, k=4):
     """Rotate the pixels inside `region` [x0, y0, x1, y1] (all if None) by `angle` degrees
     clockwise on screen about `pivot` [x, y]. Done at k x scale with nearest neighbour and brought
-    back with a per-block majority, so the pixels stay on the grid and keep the palette."""
+    back with a per-block majority, so the pixels stay on the grid and keep the palette.
+    `keep_legs` [x0, y0, x1, y1]: trousers, shoes and outline in that box stay where they are
+    (planted legs), so a hanging arm or the hips turn whole instead of being cut by the box.
+    Holes left behind (where the arm covered the leg) are closed from the neighbouring cloth."""
     h, w = a.shape[:2]
-    part = a.copy()
-    rest = a.copy()
+    m = np.ones((h, w), bool) if not region else np.zeros((h, w), bool)
     if region:
         x0, y0, x1, y1 = region
-        m = np.zeros((h, w), bool); m[y0:y1, x0:x1] = True
-        part[~m] = 0
-        rest[m] = 0
-    else:
-        rest[:] = 0
+        m[y0:y1, x0:x1] = True
+    m &= a[..., 3] > 0
+    if keep_legs:
+        r = a[..., :3].astype(int)
+        lum = r[..., 0] * .3 + r[..., 1] * .59 + r[..., 2] * .11
+        legs = (a[..., 3] > 0) & (lum < 60) & (r[..., 2] >= r[..., 0] - 10)
+        box = np.zeros((h, w), bool)
+        x0, y0, x1, y1 = keep_legs
+        box[y0:y1, x0:x1] = True
+        m &= ~(legs & box)
+    part = a.copy(); part[~m] = 0
+    rest = a.copy(); rest[m] = 0
     big = Image.fromarray(part, "RGBA").resize((w * k, h * k), Image.NEAREST)
     big = np.array(big.rotate(-angle, resample=Image.NEAREST, center=(pivot[0] * k + k / 2, pivot[1] * k + k / 2)))
     blocks = big.reshape(h, k, w, k, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, k * k, 4)
@@ -183,6 +192,24 @@ def rotate_part(a, angle, pivot, region=None, k=4):
         px = blocks[y, x][blocks[y, x, :, 3] > 0]
         cols, cnt = np.unique(px.view(np.uint32).ravel(), return_counts=True)
         out[y, x] = np.frombuffer(np.uint32(cols[cnt.argmax()]).tobytes(), np.uint8)
+    if keep_legs:  # close holes inside the body: body within 6 px left, right, above and below
+        for _ in range(6):
+            op = out[..., 3] > 0
+            fill = []
+            for y, x in zip(*np.nonzero(~op)):
+                if 0 < y < h - 1 and 0 < x < w - 1:
+                    L = op[y, max(x - 6, 0):x].any(); R = op[y, x + 1:x + 7].any()
+                    U = op[max(y - 6, 0):y, x].any(); D = op[y + 1:y + 7, x].any()
+                    if L and R and U and D:
+                        fill.append((y, x))
+            if not fill:
+                break
+            for y, x in fill:
+                for dx in (-1, 1, -2, 2, -3, 3):
+                    if 0 <= x + dx < w and op[y, x + dx]:
+                        out[y, x] = out[y, x + dx]; break
+                else:
+                    out[y, x] = out[y - 1, x] if op[y - 1, x] else out[y + 1, x]
     return out
 
 
@@ -235,7 +262,7 @@ def apply_ops(a, ops, hand):
             out[ys, xs] = a[yo, xo]
             a = out
         elif kind == "rotate":  # in-between: turn the pose (or a box of it) about a pivot
-            a = rotate_part(a, o["angle"], o["pivot"], o.get("region"))
+            a = rotate_part(a, o["angle"], o["pivot"], o.get("region"), o.get("keep_legs"))
         elif kind == "remove_badge":  # side views: white name badge on the red shirt -> shirt
             a = remove_badge(a)
         else:

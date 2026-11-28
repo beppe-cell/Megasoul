@@ -265,3 +265,7 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   solo busto e testa di k5 sull'anca, con le mani ferme a terra; t67 e t89 ruotano la parte sopra
   l'anca di k7 e k9 in avanti. Tempi: 70, 60, 60, 60, 140, 900, 180, 200, 300, 160, 240, 200,
   160, 220, 400 ms.
+- Correzione intermedi: un riquadro dritto tagliava anca e braccio (gradino sulla coscia in t45,
+  braccio col taglierino spezzato in t67). Ora `rotate` ha `keep_legs`: in quel riquadro restano
+  fermi solo pantaloni, scarpe e contorno; tutto il resto (busto, anca, braccio intero con mano e
+  taglierino) ruota insieme, e i buchi lasciati sulla gamba si richiudono dalla stoffa vicina.

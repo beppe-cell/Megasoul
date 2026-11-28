@@ -101,5 +101,7 @@ of what went wrong and why each rule below exists.
 - Ops: `{"op": "shift", "dx": .., "dy": ..}` keeps the toes / knees planted between frames;
   `{"op": "remove_badge"}` hides the name badge in side views. End on a pose centred like idle.
 - In-betweens for non-cyclic moves: `{"op": "rotate", "angle": deg_clockwise, "pivot": [x, y],
-  "region": [x0, y0, x1, y1]}` on the next key, turned back toward the previous one about the
+  "region": [x0, y0, x1, y1], "keep_legs": [x0, y0, x1, y1]}` on the next key, turned back toward the previous one about the
   planted point (foot, hip, knee). Keep planted hands/feet out of the region so they stay put.
+  Prefer `keep_legs` (planted trousers/shoes stay, everything else turns whole) to a plain
+  `region` box: a box cuts hips and hanging arms.
