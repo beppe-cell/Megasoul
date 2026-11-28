@@ -101,6 +101,9 @@ def tween(upper_src, lower_src):
     the waist seam absorbs the difference."""
     ta, tb = top(upper_src), top(lower_src)
     dy = int(round((ta + tb) / 2)) - ta
+    # keep the shirt hem within 3 px of the trousers' top so the waist never opens up
+    fit = waist_row(lower_src) - waist_row(upper_src)
+    dy = max(fit - 3, min(fit + 3, dy))
     up = shift_rows(upper_src, dy)
     wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)
@@ -108,12 +111,12 @@ def tween(upper_src, lower_src):
     # close the seam at the waist: a gap of up to 4 rows with body above and below is body too
     for x in range(out.shape[1]):
         col = out[:, x, 3] > 0
-        for y in range(wl - 8, wl + 9):
+        for y in range(wl - 6, wl + 7):
             if 0 < y < out.shape[0] - 1 and not col[y]:
-                up = [yy for yy in range(y - 1, max(y - 9, 0), -1) if col[yy]]
-                dn = [yy for yy in range(y + 1, min(y + 9, out.shape[0])) if col[yy]]
+                up = [yy for yy in range(y - 1, max(y - 7, 0), -1) if col[yy]]
+                dn = [yy for yy in range(y + 1, min(y + 7, out.shape[0])) if col[yy]]
                 if up and dn:
-                    out[y, x] = out[dn[0], x]  # extend the trousers up to meet the shirt
+                    out[y, x] = out[up[0], x]  # extend the shirt down to meet the trousers
                     col[y] = True
     # dark leftovers of the old hand sticking out beside the hips (not touching skin or blade)
     r = out[..., :3].astype(int)
@@ -166,6 +169,16 @@ def tween(upper_src, lower_src):
             for x in list(range(0, max(lo, 0))) + list(range(hi + 1, out.shape[1])):
                 if out[y, x, 3] and not hg[y, x]:
                     out[y, x] = 0
+    # pin-holes: a transparent pixel boxed in by body within 3 px on all four sides
+    for _ in range(2):
+        op = out[..., 3] > 0
+        H2, W2 = op.shape
+        for y in range(3, H2 - 3):
+            for x in range(3, W2 - 3):
+                if not op[y, x] and op[y, x - 3:x].any() and op[y, x + 1:x + 4].any() \
+                        and op[y - 3:y, x].any() and op[y + 1:y + 4, x].any():
+                    xl = x - 1 - int(np.argmax(op[y, x - 3:x][::-1]))
+                    out[y, x] = out[y, xl]
     from runbuild import clean
     out = clean(out)
     return out
@@ -184,7 +197,7 @@ def main():
     for i in range(1, 9):
         nxt = i % 8 + 1
         seq.append(k[i])
-        seq.append(tween(k[i], k[nxt]))
+        seq.append(tween(k[nxt], k[i]))  # arms of the next key, legs of this one: legs follow
     frames = []
     for f in seq:
         if not frames or not np.array_equal(frames[-1], f):

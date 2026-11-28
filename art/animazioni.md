@@ -188,3 +188,7 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   scambiate specchiando quello che sta ai lati del busto (la schiena resta com'è, le macchie non
   si invertono), dopo aver tolto il taglierino dal braccio lungo;
 - un intermedio dopo ogni chiave, testa a metà altezza, mano e taglierino incollati interi.
+- Gambe più veloci delle braccia (segnalato): negli intermedi le gambe cambiavano un frame prima
+  delle braccia. Ora l'intermedio prende le braccia del frame successivo e le gambe del
+  precedente: le braccia guidano, le gambe seguono. Il busto resta entro 3 px dalla vita delle
+  gambe, così la giunzione non si apre.

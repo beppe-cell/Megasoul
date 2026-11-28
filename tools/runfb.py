@@ -55,6 +55,8 @@ def tween(ka, kb):
     whole (the seam work could break the blade into pieces)."""
     out = _tween(ka, kb)
     dy = int(round((top(ka) + top(kb)) / 2)) - top(ka)
+    fit = waist_row(kb) - waist_row(ka)
+    dy = max(fit - 3, min(fit + 3, dy))  # same placement as runside.tween
     up = shift_rows(ka, dy)
     r = up[..., :3].astype(int)
     op = up[..., 3] > 0
@@ -137,7 +139,7 @@ def build(d):
     frames = []
     for i in range(1, 9):
         frames.append(k[i])
-        frames.append(tween(k[i], k[i % 8 + 1]))
+        frames.append(tween(k[i % 8 + 1], k[i]))  # arms lead, legs follow
     return frames
 
 
