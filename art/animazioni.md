@@ -157,3 +157,7 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
 - **Braccia:** fronte e spalle ora alternano le braccia nel secondo passo (frame 5 = busto del 3
   sulle gambe specchiate dell'1, frame 7 = busto dell'1 sulle gambe specchiate del 3).
 - Tutto in `tools/runbuild.py`, che parte dai 4 frame puliti in `frames/src/`.
+- **Spalle, braccia:** Gemini teneva il braccio sinistro sempre piegato. `tools/backarms.py`
+  (chiamato da `runbuild.py`) nei frame pari specchia le braccia attorno al centro della testa:
+  il sinistro si distende e il destro si piega; il taglierino resta nascosto davanti al corpo in
+  quei frame, ricostruisce il bordo della maglia che il braccio copriva e toglie i resti di contorno.

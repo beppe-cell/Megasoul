@@ -84,6 +84,8 @@ def main():
         for i, a in out.items():
             Image.fromarray(clean(np.ascontiguousarray(a)), "RGBA").save(DST.format(d, i))
         print(d, "tops", [top(out[i]) for i in range(1, 9)])
+    import backarms  # back view: swap the arms in even frames so the left arm also extends
+    backarms.main()
 
 
 if __name__ == "__main__":
