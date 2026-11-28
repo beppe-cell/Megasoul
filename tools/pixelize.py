@@ -245,8 +245,15 @@ def run_sprite(args, img, pal):
         if pal is not None:
             small = snap_palette(small, pal)
         canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
-        x = (cw - ow) // 2
+        if args.align == "head":
+            top = small[: max(1, oh // 4), :, 3] > 0  # head = top quarter of the pose
+            hx = np.nonzero(top)[1].mean() if top.any() else ow / 2
+            x = int(round(cw / 2 - hx))
+        else:
+            x = (cw - ow) // 2
         y = ch - oh
+        if x < 0 or x + ow > cw:
+            sys.exit(f"pose {name} does not fit {cw} px wide when aligned on the head: raise --size")
         if ow > cw or oh > ch:
             sys.exit(f"pose {name} is {ow}x{oh}, bigger than the {cw}x{ch} canvas: lower --px or raise --size")
         canvas[y:y + oh, x:x + ow] = small
@@ -301,6 +308,8 @@ def main():
     ap.add_argument("--grid", default="", help="'auto' keeps the image's own drawn pixel grid (no rescale), or a pixel size")
     ap.add_argument("--make-palette", type=int, default=0, help="build an N-colour palette from this image (approved seed)")
     ap.add_argument("--palette-out", default="art/palette/player.hex")
+    ap.add_argument("--align", choices=["head", "bbox"], default="head",
+                    help="horizontal anchor: head keeps the body still across walk frames")
     ap.add_argument("--expect-height", type=int, default=0, help="warn when a pose is not this tall (seed: 115)")
     ap.add_argument("--px", type=float, default=0, help="fixed source px per game px, shared by all strips of a character")
     ap.add_argument("--content-height", type=int, default=0, help="game height in px of the tallest pose")
