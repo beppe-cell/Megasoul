@@ -130,7 +130,21 @@ def tween(upper_src, lower_src):
     wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)
     cut = wl + CUT_BELOW_WAIST
-    out = compose(up, strip_hand(lower_src, cut), cut, full, full)
+    low = strip_hand(lower_src, cut)
+    out = compose(up, low, cut, full, full)
+    if CUT_BELOW_WAIST:
+        # between waist and seam the legs come from the upper frame; add the lower frame's
+        # trousers where they stick out (a thigh reaching forward would be cut at the seam)
+        r = low[..., :3].astype(int)
+        lum = r[..., 0] * .3 + r[..., 1] * .59 + r[..., 2] * .11
+        # forward side only (+x; left runs are flipped after building): behind the hips the
+        # lower frame may still hold the dark handle of its knife
+        xs = np.nonzero(out[wl, :, 3] > 0)[0]
+        front = int(xs.mean()) if len(xs) else 0
+        for y in range(wl + 1, cut):
+            m = (out[y, :, 3] == 0) & (low[y, :, 3] > 0) & (lum[y] < 70)
+            m[:front] = False
+            out[y, m] = low[y, m]
     if CUT_BELOW_WAIST:  # side-view recipes: smooth the back of the hips around the seam
         out = fill_back_dents(out, wl - 4, cut + 8)
     # close the seam at the waist: a gap of up to 4 rows with body above and below is body too

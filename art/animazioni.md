@@ -241,3 +241,6 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   zona dietro i fianchi) mangiavano il sedere. Con `"cut_below_waist": 10` la cucitura sta
   sotto i fianchi, quei tagli sono saltati e `fill_back_dents` riempie le tacche del dorso.
 - Di spalle ci sono solo 4 pose Gemini: resta più grezza; per migliorarla servono più pose.
+- Frame 8 della corsa laterale: la coscia davanti era tagliata al ginocchio, perché tra vita e
+  cucitura le gambe venivano dal frame del busto. Ora `runside.tween` aggiunge in quella fascia
+  i pantaloni del frame delle gambe, solo sul lato davanti (dietro c'è ancora il manico).
