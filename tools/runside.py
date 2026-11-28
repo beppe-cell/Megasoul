@@ -145,7 +145,9 @@ def tween(upper_src, lower_src):
     # below it (hands and blade excepted); this removes dark lines sticking out at the waist
     r = out[..., :3].astype(int)
     lum = r[..., 0] * .3 + r[..., 1] * .59 + r[..., 2] * .11
-    handish = (out[..., 3] > 0) & ((lum > 90) | ((r[..., 0] - r[..., 2] > 60) & (r[..., 0] > 120)))
+    blade_red = (r[..., 0] - r[..., 2] > 40) & (r[..., 0] > 70) & (r[..., 1] < 60)
+    shirt_band = np.zeros(out.shape[:2], bool); shirt_band[: max(wl - 2, 0)] = True
+    handish = (out[..., 3] > 0) & ((lum > 90) | (blade_red & ~shirt_band))
     hg = handish.copy()
     for _ in range(2):
         g = hg.copy(); g[1:] |= hg[:-1]; g[:-1] |= hg[1:]; g[:, 1:] |= hg[:, :-1]; g[:, :-1] |= hg[:, 1:]

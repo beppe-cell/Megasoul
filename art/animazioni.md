@@ -176,3 +176,15 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   l'allineamento in vita la faceva saltare fino a 19 px); i piedi restano dove li ha il frame
   successivo. Altezza della testa nel ciclo: 12, 16, 19, 16, 12, 10, 9, 10 (due volte). Tenuti
   tutti i 16 frame, senza eliminare doppioni, per un loop regolare.
+
+## Corsa di fronte e di spalle, versione 3 (16 frame)
+
+`tools/runfb.py`, stesso metodo del profilo:
+- taglierino sempre nella mano destra (a sinistra nell'immagine di fronte, a destra di spalle),
+  mano sinistra vuota; di spalle ridisegnato dove Gemini l'aveva perso;
+- braccia sempre in opposizione alle gambe: chiave 1 taglierino indietro, 2 passaggio, 3-4
+  taglierino avanti; nel secondo passo (gambe specchiate) 5 avanti, 6 passaggio, 7-8 indietro;
+- di spalle il braccio sinistro di Gemini era sempre piegato: nella chiave 3 le braccia vengono
+  scambiate specchiando quello che sta ai lati del busto (la schiena resta com'è, le macchie non
+  si invertono), dopo aver tolto il taglierino dal braccio lungo;
+- un intermedio dopo ogni chiave, testa a metà altezza, mano e taglierino incollati interi.
