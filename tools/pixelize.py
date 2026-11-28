@@ -11,9 +11,9 @@ Generated "pixel art" is high-res, anti-aliased and has no real alpha. This scri
 Tile mode skips background removal and anchoring and makes a square texture instead.
 
 Examples:
-  python tools/pixelize.py art/raw/player-turnaround.png --size 32x48 \
-      --names front,back,right --out art/sprites/player
-  python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 32x32 \
+  python tools/pixelize.py art/raw/player-turnaround.png --grid auto \
+      --palette art/palette/player.hex --names front,back,right --out art/sprites/player
+  python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 64x64 \
       --out art/textures/floor-corsie.png
 """
 from __future__ import annotations
@@ -69,8 +69,13 @@ def remove_background(img: Image.Image, key: str, tol: int) -> np.ndarray:
     bg = np.all(filled == SENTINEL, axis=-1)
     # Also drop isolated key-coloured pixels left inside (chroma spill), magenta only.
     if key != "auto" or keyc == (255, 0, 255):
-        dist = np.abs(np.array(rgb, dtype=np.int32) - np.array(keyc)).sum(-1)
+        arr = np.array(rgb, dtype=np.int32)
+        dist = np.abs(arr - np.array(keyc)).sum(-1)
         bg |= dist < tol
+        # magenta spill on anti-aliased / JPEG edges: red and blue both well above green
+        if keyc == (255, 0, 255):
+            r, g_, b = arr[..., 0], arr[..., 1], arr[..., 2]
+            bg |= (r - g_ > 60) & (b - g_ > 60) & (np.abs(r - b) < 90)
     rgba[..., 3] = np.where(bg, 0, 255)
     return rgba
 
@@ -102,12 +107,48 @@ def bbox(rgba: np.ndarray) -> tuple[int, int, int, int]:
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
-def mode_downsample(rgba: np.ndarray, out_w: int, out_h: int, alpha_cut: float) -> np.ndarray:
+def detect_grid(rgba: np.ndarray, lo: float = 3.0, hi: float = 40.0) -> tuple[float, float, float]:
+    """Find the drawn pixel size of a generated image and the grid offset on each axis.
+
+    Edges between drawn pixels repeat every `p` source pixels. Score each candidate period by
+    how well edge positions line up (a Fourier coefficient), then keep the largest period whose
+    score is near the best one, so the half-period harmonic is not chosen.
+    """
+    rgb = rgba[..., :3].astype(np.int32)
+    ex = (np.abs(np.diff(rgb, axis=1)).sum(-1) > 60).sum(0).astype(float)
+    ey = (np.abs(np.diff(rgb, axis=0)).sum(-1) > 60).sum(1).astype(float)
+    both = ex.sum() + ey.sum()
+    cands = np.arange(lo, hi, 0.01)
+    scores = []
+    for p in cands:
+        sx = (ex * np.exp(2j * np.pi * (np.arange(len(ex)) + 1) / p)).sum()
+        sy = (ey * np.exp(2j * np.pi * (np.arange(len(ey)) + 1) / p)).sum()
+        scores.append((abs(sx) + abs(sy)) / both)
+    scores = np.array(scores)
+    good = cands[scores >= scores.max() * 0.85]
+    p = float(good.max())
+    def offset(e):
+        s = (e * np.exp(2j * np.pi * (np.arange(len(e)) + 1) / p)).sum()
+        return (-np.angle(s) / (2 * np.pi) * p) % p
+    return p, offset(ex), offset(ey)
+
+
+def grid_edges(length: int, p: float, off: float) -> np.ndarray:
+    edges = np.arange(off - p if off > 0 else off, length + p, p)
+    edges = np.clip(np.round(edges).astype(int), 0, length)
+    return np.unique(edges)
+
+
+def mode_downsample(rgba: np.ndarray, out_w: int, out_h: int, alpha_cut: float,
+                    xs: np.ndarray | None = None, ys: np.ndarray | None = None) -> np.ndarray:
     """Majority colour per output cell; transparent when under alpha_cut coverage."""
     h, w = rgba.shape[:2]
+    if ys is None:
+        ys = np.linspace(0, h, out_h + 1).astype(int)
+    if xs is None:
+        xs = np.linspace(0, w, out_w + 1).astype(int)
+    out_h, out_w = len(ys) - 1, len(xs) - 1
     out = np.zeros((out_h, out_w, 4), dtype=np.uint8)
-    ys = np.linspace(0, h, out_h + 1).astype(int)
-    xs = np.linspace(0, w, out_w + 1).astype(int)
     for j in range(out_h):
         for i in range(out_w):
             cell = rgba[ys[j]:max(ys[j + 1], ys[j] + 1), xs[i]:max(xs[i + 1], xs[i] + 1)]
@@ -135,11 +176,37 @@ def snap_palette(rgba: np.ndarray, pal: np.ndarray) -> np.ndarray:
     return out
 
 
+def build_palette(rgba: np.ndarray, n: int, out: str) -> np.ndarray:
+    """Median-cut palette from the opaque pixels of an approved seed, saved as .hex."""
+    px = rgba[rgba[..., 3] > 0][:, :3]
+    strip = Image.fromarray(px.reshape(1, -1, 3).astype(np.uint8), "RGB")
+    q = strip.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
+    pal = np.array(q.getpalette()[:3 * n], dtype=np.int32).reshape(-1, 3)
+    used = sorted(set(np.array(q).ravel().tolist()))
+    pal = pal[used]
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write("\n".join("%02x%02x%02x" % tuple(c) for c in pal) + "\n")
+    print(f"palette: {len(pal)} colours saved to {out}", file=sys.stderr)
+    return pal
+
+
 def run_sprite(args, img, pal):
     cw, ch = args.size
     rgba = remove_background(img, args.key, args.tol)
     if not (rgba[..., 3] > 0).any():
         sys.exit("nothing left after background removal: check --key/--tol")
+    if args.grid:
+        if args.grid == "auto":
+            p, ox, oy = detect_grid(np.array(img.convert("RGBA")))
+        else:
+            p, ox, oy = float(args.grid), 0.0, 0.0
+        xs = grid_edges(rgba.shape[1], p, ox)
+        ys = grid_edges(rgba.shape[0], p, oy)
+        rgba = mode_downsample(rgba, 0, 0, args.alpha_cut, xs, ys)
+        args.px = 1.0
+        print(f"grid: drawn pixel = {p:.2f} source px, native image {rgba.shape[1]}x{rgba.shape[0]}",
+              file=sys.stderr)
     spans = split_poses(rgba, args.gap) if args.split else [(0, rgba.shape[1])]
     poses = []
     for a, b in spans:
@@ -168,8 +235,12 @@ def run_sprite(args, img, pal):
     for name, pose in zip(names, poses):
         ow = max(1, round(pose.shape[1] / src_per_px))
         oh = max(1, round(pose.shape[0] / src_per_px))
-        small = mode_downsample(pose, ow, oh, args.alpha_cut)
-        small = snap_palette(small, pal)
+        small = pose if args.px == 1.0 else mode_downsample(pose, ow, oh, args.alpha_cut)
+        if args.make_palette:
+            pal = build_palette(small, args.make_palette, args.palette_out)
+            args.make_palette = 0
+        if pal is not None:
+            small = snap_palette(small, pal)
         canvas = np.zeros((ch, cw, 4), dtype=np.uint8)
         x = (cw - ow) // 2
         y = ch - oh
@@ -183,6 +254,9 @@ def run_sprite(args, img, pal):
             mpath = os.path.join(args.out, f"{args.prefix}{args.mirror.split(':')[1]}.png")
             Image.fromarray(canvas[:, ::-1].copy(), "RGBA").save(mpath)
             report.append({"file": mpath, "mirror_of": path})
+        if args.expect_height and abs(oh - args.expect_height) > args.expect_height * 0.04:
+            print(f"warning: pose {name} is {oh} px tall, expected about {args.expect_height}: "
+                  "Gemini drew it at a different pixel size; regenerate or pass --px", file=sys.stderr)
         colours = len({tuple(p) for p in canvas[canvas[..., 3] > 0][:, :3]})
         report.append({"file": path, "content": f"{ow}x{oh}", "canvas": f"{cw}x{ch}",
                        "colours": colours})
@@ -212,8 +286,8 @@ def main():
     ap.add_argument("input")
     ap.add_argument("--out", required=True, help="folder (sprite) or .png path (tile)")
     ap.add_argument("--mode", choices=["sprite", "tile"], default="sprite")
-    ap.add_argument("--size", default="32x48", help="canvas WxH: 32x48 player, 64x80 boss, 32x32 tile")
-    ap.add_argument("--palette", default=DEFAULT_PALETTE)
+    ap.add_argument("--size", default="64x128", help="canvas WxH: 64x128 player (128x128 for wide moves), 64x64 tile")
+    ap.add_argument("--palette", default=DEFAULT_PALETTE, help="hex palette file, or 'none'")
     ap.add_argument("--key", default="#FF00FF", help="background colour, or 'auto' from the border")
     ap.add_argument("--tol", type=int, default=90, help="background colour tolerance")
     ap.add_argument("--no-split", dest="split", action="store_false", help="treat the image as one pose")
@@ -221,6 +295,10 @@ def main():
     ap.add_argument("--names", default="", help="comma list of pose names, left to right")
     ap.add_argument("--prefix", default="", help="filename prefix, e.g. player-walk-")
     ap.add_argument("--mirror", default="right:left", help="'src:dst' pose to mirror, '' to skip")
+    ap.add_argument("--grid", default="", help="'auto' keeps the image's own drawn pixel grid (no rescale), or a pixel size")
+    ap.add_argument("--make-palette", type=int, default=0, help="build an N-colour palette from this image (approved seed)")
+    ap.add_argument("--palette-out", default="art/palette/player.hex")
+    ap.add_argument("--expect-height", type=int, default=0, help="warn when a pose is not this tall (seed: 115)")
     ap.add_argument("--px", type=float, default=0, help="fixed source px per game px, shared by all strips of a character")
     ap.add_argument("--content-height", type=int, default=0, help="game height in px of the tallest pose")
     ap.add_argument("--strip", default="", help="also save all frames left to right in one PNG strip")
@@ -229,7 +307,7 @@ def main():
     ap.add_argument("--preview", type=int, default=0, help="also save an xN nearest preview")
     args = ap.parse_args()
     args.size = tuple(int(v) for v in args.size.lower().split("x"))
-    pal = load_palette(args.palette)
+    pal = None if args.palette == "none" or args.make_palette else load_palette(args.palette)
     img = Image.open(args.input)
     report = run_sprite(args, img, pal) if args.mode == "sprite" else run_tile(args, img, pal)
     if args.preview:

@@ -3,11 +3,18 @@
 Obiettivo: animazioni con tanti frame, fluide ed elastiche. Sono rapide e reattive, con
 anticipazione, squash and stretch, e capelli e stoffa che seguono il corpo con un frame di ritardo.
 
-- **Canvas:** 32×48, personaggio alto 46 px, ancoraggio in basso al centro.
+- **Riferimento:** `art/raw/player-seed.jpg`, lo sprite approvato. Tutti i frame si generano in
+  Gemini partendo da lui, con la stessa qualità e la stessa dimensione dei pixel.
+- **Risoluzione nativa:** quella del seme. Gemini l'ha disegnato con pixel da circa 5,9 px
+  dell'immagine; ridotto alla sua griglia vera il personaggio è 48×115 px. Nessun rimpicciolimento.
+- **Canvas:** 64×128 per idle, camminata e colpito; 128×128 per attacchi, schivata e morte.
+  Ancoraggio in basso al centro.
+- **Palette:** `art/palette/player.hex`, 63 colori estratti dal seme (64 con la trasparenza). Ogni frame viene portato su
+  questi colori, così le animazioni non cambiano tinta tra un frame e l'altro.
 - **Velocità base:** 12 fps. Gli attacchi tengono il frame d'impatto per 2-3 tick.
 - **Direzioni:** fronte, retro, destra. La sinistra è lo specchio della destra.
 - **Nel motore** si aggiungono sopra squash and stretch, bob e flash bianco al colpo (skill
-  `game-feel`). Così anche 6 frame sembrano 12.
+  `game-feel`).
 
 ## Elenco
 
@@ -26,35 +33,35 @@ anticipazione, squash and stretch, e capelli e stoffa che seguono il corpo con u
 
 Totale: circa 190 frame, circa 100 chiamate a Nano Banana contando i rifacimenti.
 
-## Come generarle
+## Come generarle in Gemini
 
-1. **Pose di direzione.** Pixelizza il turnaround e controlla che le tre pose siano alte uguali.
-   Annota la scala stampata (`scale: N source px per game px`).
-2. **Chiavi.** Per ogni animazione e direzione genera le chiavi in una riga (`anim-keys.txt`),
-   allegando il seme e la posa di quella direzione.
-3. **In-between.** Per ogni coppia di chiavi vicine genera i frame intermedi
-   (`anim-inbetween.txt`), allegando le due chiavi.
-4. **Pixelizza con la stessa scala** (`--px`) tutte le strisce dello stesso personaggio,
-   altrimenti il personaggio cambia altezza tra un'animazione e l'altra.
-5. **Monta e controlla.** `--strip` crea la striscia finale da importare nel motore. Guardala
-   in movimento: frame che "saltano" si rigenerano partendo dalle chiavi, non dall'ultimo output.
-
-Nano Banana sbaglia spesso la coerenza tra frame: colori, spessore del contorno, dettagli
-della divisa. Il passaggio sulla palette ne corregge una parte; il resto va ritoccato a mano
-in un editor pixel (Aseprite o LibreSprite) sui frame che tremano.
-
-## Esempio: camminata a destra
+1. **Turnaround.** Allega `art/raw/player-seed.jpg` e usa `art/prompts/player-turnaround.txt`
+   (con lo stile di `_style.txt` in testa). Salva in `art/raw/player-turnaround.png`.
+2. **Chiavi.** Per ogni animazione e direzione: allega il seme e la posa di quella direzione,
+   usa `anim-keys.txt` sostituendo `{ACTION}`, `{DIRECTION}`, `{N}` e `{FRAMES}`.
+3. **In-between.** Per ogni coppia di chiavi vicine: allega le due chiavi, usa
+   `anim-inbetween.txt`.
+4. **Salva** le immagini in `art/raw/` con nomi chiari, per esempio `walk-right-keys.png`,
+   `walk-right-ib12.png`. Se puoi, scarica in PNG: il JPEG aggiunge rumore sui bordi.
+5. **Converti** ogni immagine alla sua griglia nativa, con la palette del seme e il controllo
+   dell'altezza:
 
 ```bash
-python tools/nanobanana.py --prompt-file art/prompts/anim-keys.txt \
-  --ref art/raw/player-seed.jpg --ref art/sprites/player/right@8x.png --aspect 16:9 \
-  --var ACTION=walk --var DIRECTION=right --var N=4 \
-  --var "FRAMES=contact with right foot forward, passing pose, contact with left foot forward, passing pose" \
-  --out art/raw/walk-right-keys.png
-python tools/nanobanana.py --prompt-file art/prompts/anim-inbetween.txt \
-  --ref art/raw/walk-right-k1.png --ref art/raw/walk-right-k2.png --aspect 16:9 \
-  --var ACTION=walk --var DIRECTION=right --var N=1 --out art/raw/walk-right-ib12.png
-python tools/pixelize.py art/raw/walk-right-all.png --size 32x48 --px 14.87 \
-  --names 1,2,3,4,5,6,7,8 --prefix walk-right- --mirror "" \
-  --strip art/sprites/player/walk-right.png --out art/sprites/player/frames
+python tools/pixelize.py art/raw/walk-right-keys.png --grid auto --size 64x128 \
+  --palette art/palette/player.hex --expect-height 115 \
+  --names 1,3,5,7 --prefix walk-right- --mirror "" --out art/sprites/player/frames
 ```
+
+Se compare `warning: pose ... is N px tall, expected about 115`, Gemini ha cambiato la dimensione
+dei pixel in quella generazione: rigenerala, oppure forza la scala con `--px`. Quando tutti gli
+8 frame ci sono, monta la striscia per il motore:
+
+```bash
+python tools/pixelize.py art/raw/walk-right-all.png --grid auto --size 64x128 \
+  --palette art/palette/player.hex --names 1,2,3,4,5,6,7,8 --prefix walk-right- \
+  --mirror "" --strip art/sprites/player/walk-right.png --out art/sprites/player/frames
+```
+
+Genera sempre partendo dal seme e dalle chiavi approvate, mai dall'ultimo output: così il
+personaggio non cambia faccia. I frame che tremano si ritoccano a mano in un editor pixel
+(Aseprite o LibreSprite).

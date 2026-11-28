@@ -1,6 +1,6 @@
 Use the attached images as the exact character reference: the first is the approved character,
 the second is the {DIRECTION} pose. Keep identical identity, proportions, outfit, palette,
-outline thickness and pixel size (character exactly 46 pixels tall on the pixel grid).
+outline thickness and pixel size (same drawn pixel size and same body height as the reference, do not zoom in or out).
 SUBJECT: animation key poses for "{ACTION}", facing {DIRECTION}, {N} frames in one row, left
 to right: {FRAMES}
 ANIMATION STYLE: snappy and elastic, cartoon timing: clear anticipation before every action,

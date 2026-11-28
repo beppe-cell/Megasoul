@@ -1,6 +1,6 @@
 SUBJECT: boss character "{NAME}". {LOOK}
 VIEW: front view, slight top-down angle (camera about 55 degrees above), full body, menacing pose.
-PIXEL GRID: about {HEIGHT} pixels tall on the pixel grid, same pixel size as a 46-pixel-tall player: one strong silhouette idea,
+PIXEL GRID: about {HEIGHT} pixels tall on the pixel grid, same pixel size as a 115-pixel-tall player: one strong silhouette idea,
 two or three focal details, glowing eyes allowed.
 TECHNICAL OUTPUT: exactly one character, centred, whole body visible, flat solid pure magenta
 background (#FF00FF). No floor, no shadow, no scenery, no text.

@@ -1,5 +1,5 @@
 SUBJECT: common enemy "{NAME}". {LOOK}
 VIEW: right side view, slight top-down angle (camera about 55 degrees above), full body.
-PIXEL GRID: about {HEIGHT} pixels tall on the pixel grid, same pixel size as a 46-pixel-tall player.
+PIXEL GRID: about {HEIGHT} pixels tall on the pixel grid, same pixel size as a 115-pixel-tall player.
 TECHNICAL OUTPUT: exactly one figure, centred, flat solid pure magenta background (#FF00FF).
 No floor, no shadow, no scenery, no text.

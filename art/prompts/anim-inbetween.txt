@@ -1,6 +1,6 @@
 The two attached images are consecutive key frames of the same character's "{ACTION}"
 animation, facing {DIRECTION}. Keep identical identity, proportions, outfit, palette, outline
-and pixel size (character exactly 46 pixels tall on the pixel grid).
+and pixel size (same drawn pixel size and same body height as the reference, do not zoom in or out).
 SUBJECT: draw {N} in-between frames that go smoothly from the first key to the second, in one
 row, left to right. Move every body part by small even steps, with slight ease-in and ease-out,
 squash and stretch carried through, hair and cloth trailing one frame behind the body.

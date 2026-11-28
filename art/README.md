@@ -28,13 +28,15 @@ Cupo, opprimente, frustrante. Il negozio vuole che tu fallisca.
 
 ## Flusso per un personaggio
 
-1. **Seme.** Genera il personaggio di fronte: `player-seed.txt`. Rigenera finché non ti piace.
-   Questo diventa il riferimento fisso.
+1. **Seme.** Il protagonista ha già il seme approvato: `art/raw/player-seed.jpg`. La sua palette
+   (`art/palette/player.hex`) e la sua risoluzione valgono per tutti i suoi frame. Per un nuovo
+   personaggio parti da `player-seed.txt` e crea la sua palette con `--make-palette 63`.
 2. **Turnaround.** Genera fronte, retro e lato destro in una riga, allegando il seme:
    `player-turnaround.txt`.
 3. **Animazioni.** Chiavi e in-between, come descritto in `art/animazioni.md`.
-4. **Pixelizza.** `pixelize.py` toglie lo sfondo magenta, separa le pose, le riduce a 32×48,
-   le porta sulla palette e crea il lato sinistro specchiando il destro.
+4. **Pixelizza.** `pixelize.py` toglie lo sfondo magenta, separa le pose,
+   la riduce alla sua griglia di pixel vera senza rimpicciolirla (`--grid auto`), la porta
+   sulla palette del seme e crea il lato sinistro specchiando il destro.
 5. **Controlla** a grandezza reale e nel gioco (vedi "Controlli").
 
 Rigenera sempre partendo dal seme approvato, non dall'ultima immagine: così il personaggio non
@@ -62,13 +64,14 @@ Pixelizzare:
 
 ```bash
 # sprite: una o più pose su sfondo magenta
-python tools/pixelize.py art/raw/player-turnaround.png --size 32x48 --content-height 46 \
-  --names front,back,right --out art/sprites/player --preview 8
-python tools/pixelize.py art/raw/boss-bilancia.png --size 64x80 --no-split \
+python tools/pixelize.py art/raw/player-turnaround.png --grid auto --size 64x128 \
+  --palette art/palette/player.hex --expect-height 115 \
+  --names front,back,right --out art/sprites/player --preview 6
+python tools/pixelize.py art/raw/boss-bilancia.png --grid auto --size 192x192 --no-split \
   --names idle --prefix bilancia- --out art/sprites/bosses
 
 # texture per i blocchi della mappa 3D
-python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 32x32 \
+python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 64x64 \
   --out art/textures/floor-corsie.png
 ```
 
@@ -80,10 +83,10 @@ troppo spessi (alza) o troppo sottili (abbassa).
 
 | Asset | Canvas | Note |
 |---|---|---|
-| Protagonista | 32×48 | alto 46 px; fronte, retro, destra; sinistra = specchio; ~190 frame |
-| Nemici comuni | 48×48 | Svuotato con carrello |
-| Boss | 64×80 o più | Boss enormi (Smistatore, Trenino) diventano modelli 3D low-poly |
-| Texture blocchi | 32×32 per unità | 1 px = 1/32 di unità; protagonista alto 1,5 unità |
+| Protagonista | 64×128 (128×128 per mosse larghe) | risoluzione nativa del seme: 48×115; fronte, retro, destra; sinistra = specchio; ~190 frame |
+| Nemici comuni | 128×128 | stessa dimensione dei pixel del protagonista |
+| Boss | 128×192 e oltre | 1,5-2,5 volte il protagonista; i boss enormi diventano modelli 3D low-poly |
+| Texture blocchi | 64×64 per unità | protagonista alto 1,5 unità, cioè 1 px ≈ 1/77 di unità |
 
 Ancoraggio sempre in basso al centro. Nel motore: filtro nearest, niente mipmap.
 
@@ -101,7 +104,7 @@ Nano Banana non costruisce la mappa 3D giocabile. Serve per tre cose:
 
 ```bash
 python .claude/skills/create-game-assets/scripts/asset_report.py art/sprites/player/*.png \
-  --expect-size 32x48 --require-alpha --max-colors 32 --json
+  --expect-size 64x128 --require-alpha --max-colors 64 --json
 python .claude/skills/create-game-assets/scripts/build_preview_sheet.py art/sprites/player/*.png \
   --out art/preview-player.png --columns 4 --cell-size 192
 ```
