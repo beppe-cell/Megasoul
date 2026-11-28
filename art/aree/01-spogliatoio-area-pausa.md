@@ -24,9 +24,9 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
          0123456789012345
    z 0   ################
      1   #KAAAAA#LL#c...M#
-     2   #......#..#.....#
+     2   #S.....#..#.....#
      3   #.PPPP.d..d..tt.#
-     4   #..S...#..#..tt.D   -> Magazzino
+     4   #......#..#..tt.D   -> Magazzino
      5   #AAAAAA#B.#T...s#
      6   ################
 ```
@@ -35,9 +35,9 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
 |---|---|---|
 | `#` | muro | alto 3 unità, piastrelle in basso e intonaco sopra |
 | `A` | armadietti | blocco 1 × 1 alto 2; due file nello spogliatoio |
-| `K` | armadietto 0000 | aperto, dentro il cartellino del giocatore |
+| `K` | armadietto 0000 | da qui cade fuori il giocatore; poi resta aperto |
 | `P` | panca | blocco basso (0,4), legno scuro |
-| `S` | spawn | il giocatore si sveglia sdraiato sulla panca |
+| `S` | spawn | punto dove il giocatore cade a terra uscendo da K |
 | `d` | porta interna | vano senza porta, stipiti scrostati |
 | `L` | lavandini | due lavandini rotti con specchio annerito |
 | `B` | bacheca | circolari e post-it: i primi messaggi del tutorial |
@@ -50,10 +50,12 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
 
 ## Percorso (circa 2 minuti)
 
-1. **Sveglia (S):** schermata nera, suono del neon. Il giocatore è sdraiato sulla panca, si alza.
-   Comandi: muoversi.
-2. **Armadietto 0000 (K):** l'unico aperto. Dentro c'è il cartellino magnetico. Comandi:
-   interagire. Post-it nell'anta: "Se lo stai leggendo hai ancora il turno."
+1. **Risveglio (K → S):** schermata nera, solo il ronzio del neon e colpi dall'interno di un
+   armadietto. L'anta dello 0000 si spalanca, il giocatore cade fuori di schiena sul linoleum,
+   resta a terra un attimo e si rialza. Il gioco parte da lì. Comandi: muoversi.
+   Nessuno sa da quanto era chiuso dentro: il lucchetto è dalla parte di fuori.
+2. **Cartellino (S):** è caduto a terra con lui. Raccoglierlo insegna a interagire. Post-it
+   nell'anta aperta: "Se lo stai leggendo hai ancora il turno."
 3. **Corridoio (L, B):** gli specchi non riflettono niente. La bacheca spiega schivata e attacco
    con circolari aziendali ("Circolare 12: è vietato fermarsi nei corridoi").
 4. **Area Pausa:** la macchinetta del caffè riempie i caffè (l'Estus). Nell'angolo `c` c'è un
@@ -86,7 +88,8 @@ succede da solo; nell'app Gemini va incollato prima). Salvare in `art/raw/` con 
 ```
 SUBJECT: mood key art of the "staff locker room and break room" area of the MEGA hypermarket.
 A cramped, windowless staff area behind the warehouse. On the left a locker room: two rows of
-tall dented grey steel lockers with small padlocks, one locker hanging open, a long dark wooden
+tall dented grey steel lockers with small padlocks, the corner locker burst open with its door
+hanging off one hinge and its padlock still locked on the outside, a long dark wooden
 bench in the middle, one flickering fluorescent tube. In the middle a narrow service corridor
 with two cracked sinks under blackened mirrors and a cork notice board covered in yellowed blank
 memos and sticky notes. On the right a break room: a humming coffee vending machine that glows
@@ -97,7 +100,8 @@ door with a push bar under a dim pulsing red alarm light: the only strong colour
 Floor of worn brown-beige linoleum tiles; walls of cracked off-white ceramic tiles up to the
 waist, grey-green painted plaster above, water stains, low ceiling with ceiling panels missing.
 VIEW: wide establishing shot from a high three-quarter angle (camera about 55 degrees above),
-like a diorama cut open with no ceiling, with a tiny employee figure lying on the bench for scale.
+like a diorama cut open with no ceiling, with a tiny employee figure lying on the floor in front
+of the open locker for scale.
 PURPOSE: reference only for lighting, colour and set dressing; it is not used in the game.
 No text, no shop signs with letters, no logos.
 ```
@@ -146,7 +150,13 @@ sides. Large pixels: the canvas is exactly {W} pixels wide and {H} pixels tall.
 No background, no text, no letters, no numbers, no logos, no brand names, no labels.
 ```
 
-### 4. Nemico: Collega in Pausa Perpetua
+### 4. Animazione del risveglio (protagonista)
+
+`wake-locker`, verso destra, 128×128 (posa larga): caduta di schiena fuori dall'armadietto,
+impatto, pausa a terra, rialzata in due tempi (gomito, ginocchio), in piedi. Si genera con la skill
+`sprite-animation` come le altre; va aggiunta al piano in `art/animazioni.md`.
+
+### 5. Nemico: Collega in Pausa Perpetua
 
 Va fatto con `art/prompts/enemy.txt` e il flusso della skill `sprite-animation`, dopo il concept.
 
