@@ -23,7 +23,7 @@ MOVEMENT: he was shut inside a tall locker leaning on its door; the door bursts 
 POSES, left to right:
 Frame 1: tumbling forward out of the locker: body leaning forward about 30 degrees, knees buckling, the left foot stepping forward too late to catch him, both arms swinging forward and down, eyes wide, mouth open.
 Frame 2: falling forward in the air, body tilted about 60 degrees, both feet off the ground trailing behind, both arms stretched forward to brace, head lifted.
-Frame 3: impact: lying flat face down on the floor, chest and cheek pressed on the ground, the body slightly squashed, arms bent next to the shoulders, the right fist still gripping the box cutter, legs straight out behind (to the left).
+Frame 3: impact: lying flat face down on the floor, chest and cheek pressed on the ground, arms bent next to the shoulders, the right fist still gripping the box cutter, legs straight out behind (to the left).
 
 COMPOSITION: 3 characters in one row, evenly spaced, wide empty magenta gaps, nothing touching
 or overlapping, nothing cropped. Lying and kneeling frames rest on the same ground line as the
