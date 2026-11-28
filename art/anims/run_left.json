@@ -1,0 +1,103 @@
+{
+  "anim": "run_left",
+  "frame_size": [
+    112,
+    128
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "s1": "art/sprites/player/frames/src/runside-1.png",
+    "s2": "art/sprites/player/frames/src/runside-2.png",
+    "s3": "art/sprites/player/frames/src/runside-3.png",
+    "s4": "art/sprites/player/frames/src/runside-4.png"
+  },
+  "derived": [
+    {
+      "name": "k4",
+      "from": "s4",
+      "ops": []
+    },
+    {
+      "name": "k5",
+      "upper": "s3",
+      "lower": "s1"
+    },
+    {
+      "name": "k7",
+      "upper": "s1",
+      "lower": "s3"
+    },
+    {
+      "name": "k8",
+      "upper": "s1",
+      "lower": "k4"
+    }
+  ],
+  "keys": [
+    "s1",
+    "s2",
+    "s3",
+    "k4",
+    "k5",
+    "s2",
+    "k7",
+    "k8"
+  ],
+  "inbetweens": "arms_lead",
+  "cycle_ms": 840,
+  "root_motion_px": 5.0,
+  "out": {
+    "frames": "art/sprites/player/frames/run-left-{}.png",
+    "strip": "art/sprites/player/run-left.png",
+    "preview": "art/preview-run-left.gif"
+  },
+  "notes": "Left-facing side run: the near hand is the empty left hand. Built from the same Gemini frames as run_right with the box cutter removed from the sources (capsules) and no cutter drawn, then mirrored.",
+  "waist_slack": 7,
+  "remove_prop_from_sources": {
+    "s1": [
+      [
+        25,
+        79,
+        38,
+        89,
+        4
+      ],
+      [
+        17,
+        72,
+        23,
+        76,
+        3,
+        "out"
+      ]
+    ],
+    "s2": [
+      [
+        40,
+        96,
+        50,
+        104,
+        4
+      ]
+    ],
+    "s3": [
+      [
+        58,
+        80,
+        68,
+        71,
+        4,
+        "out"
+      ],
+      [
+        54,
+        84,
+        62,
+        72,
+        3,
+        "out"
+      ]
+    ]
+  },
+  "flip_output": true
+}

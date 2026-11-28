@@ -20,7 +20,8 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from runbuild import clean  # noqa: E402
 
-ANIMS = ["walk", "run", "idle"]
+ANIMS = ["walk", "idle"]  # run_left has its own recipe (art/anims/run_left.json)
+MASKS = {}
 # frames where the handle sits on the belly, merged with the shirt: boxes (x0, y0, x1, y1) in the
 # right-facing frame where every non-skin pixel is handle (checked by eye)
 MANUAL = {("run", 4): [(86, 73, 97, 82)], ("run", 8): [(58, 68, 67, 82)], ("run", 9): [(58, 68, 67, 82)]}
@@ -162,9 +163,14 @@ def remove_prop(a):
     return clean(out, min_size=40)
 
 
-def left_frame(f, boxes=()):
-    """Right-facing frame -> left-facing frame with an empty near hand."""
+def left_frame(f, boxes=(), caps=None):
+    """Right-facing frame -> left-facing frame with an empty near hand. With `caps` (hand-placed
+    capsules from art/anims/propmasks.json) only those are used; otherwise automatic detection."""
     f = f.copy()
+    if caps is not None:
+        from propmask import remove
+        from spriteclean import clean_frame
+        return clean_frame(np.ascontiguousarray(remove(f, caps)[:, ::-1]))
     for (x0, y0, x1, y1) in boxes:
         rr = f[..., :3].astype(int)
         lm = rr[..., 0] * .3 + rr[..., 1] * .59 + rr[..., 2] * .11
@@ -176,6 +182,8 @@ def left_frame(f, boxes=()):
 
 
 def main():
+    global MASKS
+    MASKS = json.load(open("art/anims/propmasks.json", encoding="utf-8"))
     data = json.load(open("art/sprites/player/animations.json", encoding="utf-8"))
     for anim in ANIMS:
         src = Image.open(STRIP.format(anim, "right")).convert("RGBA")
@@ -185,7 +193,8 @@ def main():
         left = Image.new("RGBA", src.size, (0, 0, 0, 0))
         for i in range(n):
             f = np.array(src.crop((i * fw, 0, (i + 1) * fw, fh)))
-            f = left_frame(f, MANUAL.get((anim, i + 1), []))
+            caps = MASKS.get(anim, {}).get(str(i + 1))
+            f = left_frame(f, MANUAL.get((anim, i + 1), []), caps)
             left.paste(Image.fromarray(np.ascontiguousarray(f), "RGBA"), (i * fw, 0))
         left.save(STRIP.format(anim, "left"))
         gif = []

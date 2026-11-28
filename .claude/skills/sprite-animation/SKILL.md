@@ -22,9 +22,13 @@ of what went wrong and why each rule below exists.
 2. **Prop hand**: the weapon is always in the RIGHT hand, the left hand always empty.
    Right hand = image left from the front, image right from behind, near hand in side view
    (facing right). Facing LEFT the near hand is the left one, so it is empty and the weapon is
-   hidden behind the body: left-facing strips are the right-facing ones mirrored with the prop
-   removed (`"mirror": {..., "remove_prop": true}` in the recipe, or `tools/unarm.py` for strips
-   without a recipe). Where the handle touches the shirt, list `manual_boxes` in the recipe.
+   hidden behind the body. Automatic detection is NOT reliable (the cutter shares the shirt's
+   reds). Remove the prop with hand-placed capsules (`tools/propmask.py`): for recipe-built
+   animations put them on the few Gemini SOURCE frames (`remove_prop_from_sources`, skip
+   `add_prop`, `flip_output: true`; see `art/anims/run_left.json`); for strips without a recipe
+   put them per frame in `art/anims/propmasks.json` and run `tools/unarm.py`. Find the cutter
+   on a grid zoom of the right-facing frame; mark capsules that stick out of the body with
+   `"out"`; never let a capsule cover the shirt.
 3. **Arms oppose legs**: right foot forward = right arm back. Check every key.
 4. **Order of a step**: contact (front foot touches) -> down (weight) -> passing / kick ->
    flight or up -> contact of the other foot. Each step is driven by ONE leg; if the raised

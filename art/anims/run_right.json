@@ -62,37 +62,6 @@
     "strip": "art/sprites/player/run-right.png",
     "preview": "art/preview-run-right.gif"
   },
-  "mirror": {
-    "anim": "run_left",
-    "strip": "art/sprites/player/run-left.png",
-    "remove_prop": true,
-    "manual_boxes": {
-      "8": [
-        [
-          58,
-          68,
-          67,
-          82
-        ]
-      ],
-      "9": [
-        [
-          58,
-          68,
-          67,
-          82
-        ]
-      ],
-      "4": [
-        [
-          86,
-          73,
-          97,
-          82
-        ]
-      ]
-    }
-  },
   "notes": "Gemini sheet art/raw/run-right-A.jpg. Side view: legs look the same in both steps, so keys 5-8 reuse the leg poses with the opposite arm phase. Key 4: Gemini dropped the box cutter, redrawn in the fist.",
   "waist_slack": 7
 }

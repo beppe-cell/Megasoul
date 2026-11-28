@@ -42,6 +42,8 @@ Recipe (art/anims/<name>.json)
     "root_motion_px": 5.0,              per frame
     "out": {"frames": "art/.../run-back-{}.png", "strip": "art/.../run-back.png",
             "preview": "art/preview-run-back.gif"},
+    "remove_prop_from_sources": {"s1": [[x0, y0, x1, y1, r], ...]},   capsules (propmask.py)
+    "flip_output": true,                mirror every output frame (left-facing from right sources)
     "mirror": {"anim": "run_left", "strip": "art/.../run-left.png",       optional mirrored copy
                "remove_prop": true,                                   side views: facing left the
                "manual_boxes": {"8": [[x0, y0, x1, y1]]}}             near hand is empty (unarm.py)
@@ -184,6 +186,10 @@ def build(recipe_path):
     runside.SLACK = R.get("waist_slack", 3)
     hand = R.get("prop_hand", "near")
     F = {k: rgba(v) for k, v in R["sources"].items()}
+    if R.get("remove_prop_from_sources"):  # hand-placed capsules (see tools/propmask.py)
+        from propmask import remove as remove_prop_caps
+        for k, caps in R["remove_prop_from_sources"].items():
+            F[k] = remove_prop_caps(F[k], caps)
     for d in R.get("derived", []):
         if "upper" in d:
             F[d["name"]] = compose(F[d["upper"]], F[d["lower"]], hand)
@@ -199,6 +205,8 @@ def build(recipe_path):
             frames.append(compose(keys[(i + 1) % len(keys)], k, hand))  # arms lead, legs follow
     from spriteclean import clean_frame
     frames = [clean_frame(clean(np.ascontiguousarray(f))) for f in frames]
+    if R.get("flip_output"):  # e.g. build the left-facing side view from right-facing sources
+        frames = [np.ascontiguousarray(f[:, ::-1]) for f in frames]
     n = len(frames)
     out = R["out"]
     for f in glob.glob(out["frames"].format("*")):

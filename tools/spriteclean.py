@@ -104,6 +104,25 @@ def clean_frame(a):
                         op[y0:y, x] = True
             else:
                 y += 1
+    # 3c. thin horizontal slits (any width, 1 px tall) and notches: a see-through pixel with body
+    #     right above and below, or with at least 6 of its 8 neighbours opaque, is body
+    for _ in range(4):
+        op = a[..., 3] > 0
+        n8 = np.zeros(op.shape, int)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy or dx:
+                    n8 += np.roll(np.roll(op, dy, 0), dx, 1)
+        ab = np.zeros(op.shape, bool)
+        ab[1:-1] = op[:-2] & op[2:]
+        fill = ~op & (ab | (n8 >= 6))
+        fill[0, :] = fill[-1, :] = False; fill[:, 0] = fill[:, -1] = False
+        if not fill.any():
+            break
+        for y, x in zip(*np.nonzero(fill)):
+            src = (y - 1, x) if op[y - 1, x] else (y + 1, x) if op[y + 1, x] else \
+                (y, x - 1) if op[y, x - 1] else (y, x + 1)
+            a[y, x] = a[src]
     # 4. spurs
     for _ in range(2):
         op = a[..., 3] > 0

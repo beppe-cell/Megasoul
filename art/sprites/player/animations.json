@@ -485,9 +485,8 @@
           0.52
         ]
       },
-      "recipe": "art/anims/run_right.json",
-      "strip": "art/sprites/player/run-left.png",
-      "note": "mirror of the right strip, no box cutter"
+      "recipe": "art/anims/run_left.json",
+      "strip": "art/sprites/player/run-left.png"
     },
     "run_front": {
       "frame_size": [

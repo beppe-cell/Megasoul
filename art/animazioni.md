@@ -214,3 +214,16 @@ scure che sporgono dal contorno e mette il contorno scuro su ogni bordo (i bordi
 montaggi e rimozione del taglierino restavano senza). `animkit build` e `unarm.py` lo applicano
 da soli. In `unarm.py` i pezzi rossi dentro la sagoma del busto sono sempre maglia (prima un
 pezzo di maglia tagliato dal braccio veniva scambiato per il manico).
+
+## Sinistra, versione 2 (senza riconoscimento automatico)
+
+Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di maglia. Ora:
+- corsa verso sinistra = ricetta `art/anims/run_left.json`: stessi frame di Gemini della corsa a
+  destra, taglierino tolto dai 3 frame sorgente con capsule messe a mano, nessun taglierino
+  ridisegnato, tutto specchiato; i 16 frame escono già puliti;
+- camminata e idle verso sinistra = `tools/unarm.py` con le capsule per frame in
+  `art/anims/propmasks.json`;
+- dentro la capsula si toglie il rosso scuro, il nero-marrone del corpo del taglierino e la lama
+  chiara (non la mano); quello che copriva viene ricostruito dalla stoffa vicina, mai dalla pelle;
+  sotto la mano si richiude il pugno con il contorno.
+- `spriteclean.py` chiude anche fessure orizzontali di 1 px e piccole tacche.
