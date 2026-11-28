@@ -94,7 +94,7 @@ Ancoraggio sempre in basso al centro. Nel motore: filtro nearest, niente mipmap.
 
 Nano Banana non costruisce la mappa 3D giocabile. Serve per tre cose:
 
-1. **Texture dei blocchi** (`texture.txt`): pavimenti, facce degli scaffali, muri, banchi frigo.
+1. **Texture dei blocchi** (`texture.txt`; facce degli oggetti con `prop-face.txt`): pavimenti, facce degli scaffali, muri, banchi frigo.
    La mappa resta una griglia di blocchi 3D, come nel prototipo.
 2. **Pianta dall'alto** (`area-layout.txt`): bozza di layout da cui ridisegnare la griglia.
 3. **Concept di atmosfera** (`area-concept.txt`): solo riferimento per luci e colori, non va nel
@@ -117,3 +117,5 @@ grandezza reale.
 Ogni immagine generata ha un `.json` accanto con prompt e modello. Riportali in
 `art/asset-manifest.json` (`source.kind: "ai-generated"`). Su Steam il questionario sui contenuti
 chiede se il gioco contiene contenuti generati con IA: rispondi da qui.
+
+Schede delle zone (pianta, percorso, luci, prompt): `art/aree/`.

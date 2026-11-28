@@ -1,0 +1,7 @@
+SUBJECT: the flat front face of {OBJECT}, used as the texture of one face of a block in a 3D
+grid map. {LOOK}
+VIEW: perfectly flat orthographic, straight on, no perspective, no side faces, no floor, no
+shadow cast outside the object, even lighting from the front.
+TECHNICAL OUTPUT: the object fills the whole canvas edge to edge, its outline touches all four
+sides. Large pixels: the canvas is exactly {W} pixels wide and {H} pixels tall.
+No background, no text, no letters, no numbers, no logos, no brand names, no labels.
