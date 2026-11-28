@@ -91,3 +91,12 @@ of what went wrong and why each rule below exists.
   trimmed; `"waist_slack": 7`.
 - Capsule kinds in `remove_prop_from_sources`: plain (prop colours, refilled from cloth),
   `"out"` (everything but the hand outside the body), `"erase"` (cleared last, after refill).
+
+## One-shot animations (wake-up, death, hit)
+
+- Recipe keys: `"loop": false`, `"durations_ms": [...]` (one per frame) instead of `cycle_ms`.
+- Wide poses (lying, airborne): canvas 192×128, import with `--size 192x128 --align feet`.
+  Check each sheet's drawn pixel size: if a pose comes out shorter than 115 px, import that
+  sheet with `--grid <source px per game px>` (e.g. 5) instead of `auto`.
+- Ops: `{"op": "shift", "dx": .., "dy": ..}` keeps the toes / knees planted between frames;
+  `{"op": "remove_badge"}` hides the name badge in side views. End on a pose centred like idle.

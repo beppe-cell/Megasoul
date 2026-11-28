@@ -247,3 +247,15 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Capsule `"erase"` in `propmask`: svuotano la zona alla fine, dopo il riempimento dalla stoffa
   (che a volte ricostruiva il manico come blocco scuro). Usata in `run_left` sorgente 1, dietro
   il fianco.
+
+## Risveglio (wake_right), una sola volta, nessun loop
+
+- Fogli Gemini `art/raw/wake-right-A/B/C.jpg` (3 + 3 + 4 pose). Il foglio C aveva una linea di
+  terra: tolta in `wake-right-C-noline.png`. Il foglio A è disegnato con pixel più grossi
+  (89 px invece di 115): importato con `--grid 5`, gli altri con `--grid auto`.
+- Ricetta `art/anims/wake_right.json`, canvas 192×128. Op nuove in `animkit`:
+  `shift` (dx, dy) per tenere ferme le punte dei piedi da un frame all'altro (frame 1-8);
+  `remove_badge` per il cartellino bianco sul petto (vietato di lato).
+  La posa finale è centrata come l'idle, così si passa all'idle senza scatti.
+- Tempi frame per frame con `durations_ms` (caduta veloce, 1 s a terra, rialzata lenta):
+  90, 80, 140, 1000, 260, 350, 300, 220, 260, 400.

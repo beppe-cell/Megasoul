@@ -1,0 +1,162 @@
+{
+  "anim": "wake_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "1": "art/sprites/player/frames/src/wake-1.png",
+    "2": "art/sprites/player/frames/src/wake-2.png",
+    "3": "art/sprites/player/frames/src/wake-3.png",
+    "4": "art/sprites/player/frames/src/wake-4.png",
+    "5": "art/sprites/player/frames/src/wake-5.png",
+    "6": "art/sprites/player/frames/src/wake-6.png",
+    "7": "art/sprites/player/frames/src/wake-7.png",
+    "8": "art/sprites/player/frames/src/wake-8.png",
+    "9": "art/sprites/player/frames/src/wake-9.png",
+    "10": "art/sprites/player/frames/src/wake-10.png"
+  },
+  "derived": [
+    {
+      "name": "k1",
+      "from": "1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -7,
+          "dy": 8
+        },
+        {
+          "op": "remove_badge"
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -6,
+          "dy": 8
+        },
+        {
+          "op": "remove_badge"
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 49,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "from": "4",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 20,
+          "dy": 2
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "from": "5",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 9,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k6",
+      "from": "6",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 1,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k7",
+      "from": "7",
+      "ops": [
+        {
+          "op": "remove_badge"
+        }
+      ]
+    },
+    {
+      "name": "k8",
+      "from": "8",
+      "ops": [
+        {
+          "op": "remove_badge"
+        }
+      ]
+    },
+    {
+      "name": "k9",
+      "from": "9",
+      "ops": [
+        {
+          "op": "remove_badge"
+        }
+      ]
+    },
+    {
+      "name": "k10",
+      "from": "10",
+      "ops": [
+        {
+          "op": "remove_badge"
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "k6",
+    "k7",
+    "k8",
+    "k9",
+    "k10"
+  ],
+  "inbetweens": "none",
+  "loop": false,
+  "durations_ms": [
+    90,
+    80,
+    140,
+    1000,
+    260,
+    350,
+    300,
+    220,
+    260,
+    400
+  ],
+  "out": {
+    "frames": "art/sprites/player/frames/wake-right-{}.png",
+    "strip": "art/sprites/player/wake-right.png",
+    "preview": "art/preview-wake-right.gif"
+  },
+  "notes": "One-shot: falls out of locker 0000 and gets up (zone 1 spawn). Sheets art/raw/wake-right-A/B/C (C: ground line removed, -noline.png); A imported at --grid 5 (Gemini drew bigger pixels), B and C at --grid auto. Toes stay put (frames 1-8), final pose centred like idle."
+}

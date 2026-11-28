@@ -161,6 +161,32 @@ def op_add_prop(a, hand, style, fist=None):
 F_REF = {}
 
 
+def remove_badge(a):
+    """Small light blobs (name badge, its clip) sitting inside the red shirt become shirt."""
+    from spriteclean import components, lum as lumf
+    r = a[..., :3].astype(int)
+    op = a[..., 3] > 0
+    shirt = op & (r[..., 0] > 70) & (r[..., 1] < 70) & (r[..., 0] - r[..., 2] > 30)
+    light = op & (lumf(a) > 100) & ~shirt
+    lab, sizes = components(light)
+    out = a.copy()
+    h, w = op.shape
+    for k in range(1, len(sizes)):
+        if sizes[k] > 20:
+            continue
+        m = lab == k
+        g = m.copy(); g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        g2 = g.copy(); g2[1:] |= g[:-1]; g2[:-1] |= g[1:]; g2[:, 1:] |= g[:, :-1]; g2[:, :-1] |= g[:, 1:]
+        ring = g2 & ~m
+        if shirt[ring].mean() < 0.5:
+            continue
+        sy, sx = np.nonzero(ring & shirt)
+        for y, x in zip(*np.nonzero(g & ~shirt)):  # blob and its dark outline
+            kk = np.argmin((sy - y) ** 2 + (sx - x) ** 2)
+            out[y, x] = a[sy[kk], sx[kk]]
+    return out
+
+
 def apply_ops(a, ops, hand):
     for o in ops:
         kind = o["op"]
@@ -175,6 +201,16 @@ def apply_ops(a, ops, hand):
             a = soften_dip(a, F_REF[o["ref"]], o.get("row_offset", 5))
         elif kind == "mirror_legs":
             a = mirror_legs(a)[0]
+        elif kind == "shift":  # move the pose on the canvas (anchor feet/toes between frames)
+            dx, dy = o.get("dx", 0), o.get("dy", 0)
+            out = np.zeros_like(a)
+            h, w = a.shape[:2]
+            ys, xs = slice(max(dy, 0), h + min(dy, 0)), slice(max(dx, 0), w + min(dx, 0))
+            yo, xo = slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0))
+            out[ys, xs] = a[yo, xo]
+            a = out
+        elif kind == "remove_badge":  # side views: white name badge on the red shirt -> shirt
+            a = remove_badge(a)
         else:
             raise SystemExit(f"unknown op {kind}")
     return a
@@ -233,8 +269,8 @@ def build(recipe_path):
         b = Image.new("RGBA", (W, H), (46, 48, 56, 255)); b.alpha_composite(im)
         gif.append(b.convert("RGB").resize((W * 3, H * 3), Image.NEAREST))
     strip.save(out["strip"])
-    dur = [round(R.get("cycle_ms", 840) / n)] * n
-    gif[0].save(out["preview"], save_all=True, append_images=gif[1:], duration=dur[0], loop=0)
+    dur = R.get("durations_ms") or [round(R.get("cycle_ms", 840) / n)] * n  # one-shots: per frame
+    gif[0].save(out["preview"], save_all=True, append_images=gif[1:], duration=dur, loop=0)
     data = json.load(open(ANIM_JSON, encoding="utf-8"))
     entry = {"frame_size": [W, H], "frames": n, "loop": R.get("loop", True), "duration_ms": dur,
              "root_motion_px": [R.get("root_motion_px", 0.0)] * n,
