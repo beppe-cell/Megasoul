@@ -113,7 +113,37 @@ def add_knife(a, d):
     return out
 
 
+def build_back():
+    """Back view. Gemini's keys kick a different foot in every frame (2: left, 3: right, 4: left),
+    so they are regrouped by leg: step A = key 1 (right foot forward), key 2 (left foot kicks up
+    behind), key 4 (flight, left foot still up); step B = the same three with mirrored legs.
+    Arms always oppose the legs: right (knife) arm back when the right foot is forward."""
+    s = {i: load("back", i) for i in range(1, 5)}
+    a = s[3].copy()  # arms only: right arm bent forward, left arm extended (see swap)
+    a[82:94, 64:78] = 0
+    for x in range(64, 78):
+        col = np.nonzero(a[60:82, x, 3])[0]
+        if len(col):
+            a[60 + col.max(), x] = (11, 13, 18, 255)
+    fwd = add_knife(swap(a), "back")          # upper body with the knife arm forward
+    s[2] = add_knife(s[2], "back")
+    m = {i: mirror_legs(s[i])[0] for i in (1, 2, 4)}
+    keys = [s[1],                 # A contact: right foot forward, knife arm back
+            s[2],                 # A: left foot kicks up behind, arms passing
+            tween(fwd, s[4]),     # A flight: knife arm swinging forward
+            tween(fwd, m[1]),     # B contact: left foot forward, knife arm forward
+            m[2],                 # B: right foot kicks up behind, arms passing
+            tween(s[1], m[4])]    # B flight: knife arm swinging back
+    frames = []
+    for i in range(len(keys)):
+        frames.append(keys[i])
+        frames.append(tween(keys[(i + 1) % len(keys)], keys[i]))
+    return frames
+
+
 def build(d):
+    if d == "back":
+        return build_back()
     k = {i: load(d, i) for i in range(1, 5)}
     if d == "back":
         # key 3: take the box cutter off the long right arm first (it hangs at x 63-77, rows

@@ -192,3 +192,7 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   delle braccia. Ora l'intermedio prende le braccia del frame successivo e le gambe del
   precedente: le braccia guidano, le gambe seguono. Il busto resta entro 3 px dalla vita delle
   gambe, così la giunzione non si apre.
+- Spalle, ordine delle gambe: nei 4 frame di Gemini il piede che scalcia all'indietro cambiava a
+  ogni frame (sinistro, destro, sinistro). Ora i frame sono raggruppati per gamba: passo A =
+  chiave 1 (destro avanti), chiave 2 (sinistro scalcia), chiave 4 (volo, sinistro ancora su);
+  passo B = le stesse con le gambe specchiate. Ciclo di 12 frame da 70 ms (0,84 s).
