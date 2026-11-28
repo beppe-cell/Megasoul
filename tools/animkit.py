@@ -197,7 +197,8 @@ def build(recipe_path):
         frames.append(k)
         if R.get("inbetweens", "arms_lead") == "arms_lead":
             frames.append(compose(keys[(i + 1) % len(keys)], k, hand))  # arms lead, legs follow
-    frames = [clean(np.ascontiguousarray(f)) for f in frames]
+    from spriteclean import clean_frame
+    frames = [clean_frame(clean(np.ascontiguousarray(f))) for f in frames]
     n = len(frames)
     out = R["out"]
     for f in glob.glob(out["frames"].format("*")):
@@ -224,7 +225,8 @@ def build(recipe_path):
         if R["mirror"].get("remove_prop"):  # facing left the near hand is the empty left hand
             from unarm import left_frame
             boxes = R["mirror"].get("manual_boxes", {})
-            mf = [left_frame(f, [tuple(b) for b in boxes.get(str(i + 1), [])]) for i, f in enumerate(frames)]
+            mf = [clean_frame(left_frame(f, [tuple(b) for b in boxes.get(str(i + 1), [])]))
+                  for i, f in enumerate(frames)]
         else:
             mf = [f[:, ::-1] for f in frames]
         for i, f in enumerate(mf):

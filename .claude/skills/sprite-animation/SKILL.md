@@ -61,6 +61,10 @@ of what went wrong and why each rule below exists.
    (and mirrored strip), preview GIF, the `animations.json` entry and runs the asset QA. Fix
    every warning (head jumps: raise `waist_slack` up to ~7; leg pattern: regroup keys).
 6. **Check by eye** on green (`sheet`), send the preview GIF to the user, commit.
+   `build` ends with `tools/spriteclean.py` (specks, pin-holes, 1-2 px slits, waist gaps between
+   shirt and trousers, outline spurs, dark contour on every edge). For strips made outside a
+   recipe run `python tools/spriteclean.py` (all strips in animations.json, their frames and
+   previews).
 
 ## Tools
 
@@ -68,5 +72,7 @@ of what went wrong and why each rule below exists.
 - `tools/pixelize.py` — conversion details (grid, palette, seam split, baseline, alignment).
 - `tools/legmirror.py`, `tools/runside.py`, `tools/runfb.py`, `tools/armswap.py` — library
   functions animkit uses (compose, strip_hand, swap, add_knife).
+- `tools/spriteclean.py` — final clean-up pass (also run by `build` and `unarm.py`).
+- `tools/unarm.py` — left-facing side strips: mirror + remove the prop from the near hand.
 - `tools/walktiming.py` — root motion measured from the planted foot (walk).
 - Prompts: `art/prompts/anim-sheet.txt`, `_style.txt`, `player-turnaround.txt`.

@@ -23,7 +23,7 @@ from runbuild import clean  # noqa: E402
 ANIMS = ["walk", "run", "idle"]
 # frames where the handle sits on the belly, merged with the shirt: boxes (x0, y0, x1, y1) in the
 # right-facing frame where every non-skin pixel is handle (checked by eye)
-MANUAL = {("run", 8): [(58, 68, 67, 82)], ("run", 9): [(58, 68, 67, 82)]}
+MANUAL = {("run", 4): [(86, 73, 97, 82)], ("run", 8): [(58, 68, 67, 82)], ("run", 9): [(58, 68, 67, 82)]}
 STRIP = "art/sprites/player/{}-{}.png"
 OUTLINE = np.array((11, 13, 18, 255), np.uint8)
 
@@ -74,8 +74,22 @@ def remove_prop(a):
         if ssz[k] >= 6:
             hands.append((ys.max(), ys.mean(), xs.mean()))
     lab, sizes = components(red)
+    # torso hull: per row, the span of the main shirt region; below its lowest row the last span
+    # continues for 16 rows. Red inside the hull is shirt (pieces cut off by an arm crossing it).
+    main = lab == int(np.argmax(sizes))
+    hull = np.zeros_like(red)
+    rows = np.nonzero(main.any(1))[0]
+    last = None
+    for y in range(rows.min(), min(rows.max() + 17, a.shape[0])):
+        xs = np.nonzero(main[y])[0]
+        if len(xs):
+            last = (xs.min(), xs.max())
+        if last:
+            hull[y, last[0]:last[1] + 1] = True
     knife = np.zeros_like(red)
     for k in range(1, len(sizes)):
+        if ((lab == k) & hull).sum() > 0.6 * sizes[k]:
+            continue
         ys, xs = np.nonzero(lab == k)
         cy, cx = ys.mean(), xs.mean()
         below = (ys > waist + 1).mean() > 0.6
@@ -157,7 +171,8 @@ def left_frame(f, boxes=()):
         skin = (lm > 95) & (rr[..., 0] > rr[..., 2] + 8)
         box = np.zeros(f.shape[:2], bool); box[y0:y1, x0:x1] = True
         f[box & ~skin] = 0
-    return np.ascontiguousarray(remove_prop(f)[:, ::-1])
+    from spriteclean import clean_frame
+    return clean_frame(np.ascontiguousarray(remove_prop(f)[:, ::-1]))
 
 
 def main():

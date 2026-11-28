@@ -205,3 +205,12 @@ specchiate e senza taglierino (`tools/unarm.py`; per la corsa direttamente dalla
 `remove_prop`). Il taglierino viene riconosciuto come i pezzi rossi piccoli vicino alla mano o
 sotto l'orlo della maglia, più la lama chiara sottile e il suo contorno; dove il manico tocca la
 maglia (corsa, frame 8 e 9) un riquadro indicato a mano.
+
+## Pulizia finale
+
+`tools/spriteclean.py` passa su tutte le strisce, i frame e le anteprime: toglie i puntini staccati,
+chiude buchi e fessure di 1-2 px e le aperture in vita tra maglia e pantaloni, toglie le punte
+scure che sporgono dal contorno e mette il contorno scuro su ogni bordo (i bordi tagliati da
+montaggi e rimozione del taglierino restavano senza). `animkit build` e `unarm.py` lo applicano
+da soli. In `unarm.py` i pezzi rossi dentro la sagoma del busto sono sempre maglia (prima un
+pezzo di maglia tagliato dal braccio veniva scambiato per il manico).
