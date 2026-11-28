@@ -1,0 +1,121 @@
+# Animazione del risveglio (wake-locker), vista laterale verso destra
+# Tre fogli, ognuno in una chat Gemini nuova, formato 16:9, con allegato
+# art/raw/idle-right-1-4.jpg alla scala originale. Salvare come art/raw/wake-right-A.jpg, -B, -C.
+
+=== FOGLIO A (3 frame) ===
+TASK: Draw a NEW sprite sheet: 3 frames of the "falling" part of a "fall out of a locker and
+get back up" animation of the character in the attached reference image, seen in STRICT SIDE
+PROFILE facing RIGHT. The 3 frames are in order, each a clearly different pose. Returning the
+reference unchanged, copies of it, or nearly identical frames is a failed result.
+
+REFERENCE (identity, style and scale only): a tired young supermarket employee in pixel art,
+slight top-down angle. Short dark brown hair, pale greyish skin, faded red polo shirt with
+collar, brown stains, dark navy trousers, black shoes. He holds a red box cutter with a silver
+blade in his RIGHT hand (the hand nearest to the viewer) in EVERY frame, even while falling and
+pushing on the floor: he never lets go of it. The left hand is always empty. Use exactly the same
+drawn pixel size, the same body length and the same outline thickness as the reference. Do not
+zoom in or out: a lying body is as long as the standing body is tall.
+
+Nose pointing right, one eye visible, name badge never visible.
+
+MOVEMENT: he was shut inside a tall locker leaning on its door; the door bursts open and he pitches forward out of it, falls face down and hits the floor. He falls FORWARD, toward the right.
+
+POSES, left to right:
+Frame 1: tumbling forward out of the locker: body leaning forward about 30 degrees, knees buckling, the left foot stepping forward too late to catch him, both arms swinging forward and down, eyes wide, mouth open.
+Frame 2: falling forward in the air, body tilted about 60 degrees, both feet off the ground trailing behind, both arms stretched forward to brace, head lifted.
+Frame 3: impact: lying flat face down on the floor, chest and cheek pressed on the ground, the body slightly squashed, arms bent next to the shoulders, the right fist still gripping the box cutter, legs straight out behind (to the left).
+
+COMPOSITION: 3 characters in one row, evenly spaced, wide empty magenta gaps, nothing touching
+or overlapping, nothing cropped. Lying and kneeling frames rest on the same ground line as the
+feet of the standing frames. Flat solid pure magenta background (#FF00FF).
+
+STYLE: retro pixel art, chunky clearly visible square pixels on a strict grid, no
+anti-aliasing, heavy dark outline (#0B0D12), dark desaturated palette, red as the only strong
+colour, bleak, oppressive, exhausted mood. Heavy, clumsy, realistic weight: no acrobatics.
+
+AVOID (negative prompt): copies of the reference; similar frames; the box cutter disappearing or
+changing hand; anything in the left hand; turning toward the viewer; front, back or three-quarter
+views; a visible badge; a different face, hair or outfit; extra arms, legs, hands or props;
+characters of different sizes; zooming in or out; a shorter or squashed lying body; smaller
+pixels or finer detail than the reference; anti-aliasing, gradients, blur; motion lines, speed
+lines, dust, impact stars, sweat; the locker or any furniture; ground, floor, shadow; text,
+numbers, letters, logos, watermarks; any background other than flat magenta.
+
+=== FOGLIO B (3 frame) ===
+TASK: Draw a NEW sprite sheet: 3 frames of the "lying and pushing up" part of a "fall out of a locker and
+get back up" animation of the character in the attached reference image, seen in STRICT SIDE
+PROFILE facing RIGHT. The 3 frames are in order, each a clearly different pose. Returning the
+reference unchanged, copies of it, or nearly identical frames is a failed result.
+
+REFERENCE (identity, style and scale only): a tired young supermarket employee in pixel art,
+slight top-down angle. Short dark brown hair, pale greyish skin, faded red polo shirt with
+collar, brown stains, dark navy trousers, black shoes. He holds a red box cutter with a silver
+blade in his RIGHT hand (the hand nearest to the viewer) in EVERY frame, even while falling and
+pushing on the floor: he never lets go of it. The left hand is always empty. Use exactly the same
+drawn pixel size, the same body length and the same outline thickness as the reference. Do not
+zoom in or out: a lying body is as long as the standing body is tall.
+
+Nose pointing right, one eye visible, name badge never visible.
+
+MOVEMENT: he lies dazed face down, then slowly pushes himself up onto his hands and knees. Heavy, tired, slow.
+
+POSES, left to right:
+Frame 1: lying face down, limp and still, whole body flat on the ground, head at the right end, arms bent at his sides, legs straight out to the left.
+Frame 2: pushing up: both hands on the floor under the shoulders (the right one is a fist around the box cutter), arms half straight, chest lifted off the ground, head hanging down, hips and legs still on the floor.
+Frame 3: on hands and knees: arms straight, knees under the hips, back sagging, head hanging low between the shoulders, catching his breath.
+
+COMPOSITION: 3 characters in one row, evenly spaced, wide empty magenta gaps, nothing touching
+or overlapping, nothing cropped. Lying and kneeling frames rest on the same ground line as the
+feet of the standing frames. Flat solid pure magenta background (#FF00FF).
+
+STYLE: retro pixel art, chunky clearly visible square pixels on a strict grid, no
+anti-aliasing, heavy dark outline (#0B0D12), dark desaturated palette, red as the only strong
+colour, bleak, oppressive, exhausted mood. Heavy, clumsy, realistic weight: no acrobatics.
+
+AVOID (negative prompt): copies of the reference; similar frames; the box cutter disappearing or
+changing hand; anything in the left hand; turning toward the viewer; front, back or three-quarter
+views; a visible badge; a different face, hair or outfit; extra arms, legs, hands or props;
+characters of different sizes; zooming in or out; a shorter or squashed lying body; smaller
+pixels or finer detail than the reference; anti-aliasing, gradients, blur; motion lines, speed
+lines, dust, impact stars, sweat; the locker or any furniture; ground, floor, shadow; text,
+numbers, letters, logos, watermarks; any background other than flat magenta.
+
+=== FOGLIO C (4 frame) ===
+TASK: Draw a NEW sprite sheet: 4 frames of the "getting up" part of a "fall out of a locker and
+get back up" animation of the character in the attached reference image, seen in STRICT SIDE
+PROFILE facing RIGHT. The 4 frames are in order, each a clearly different pose. Returning the
+reference unchanged, copies of it, or nearly identical frames is a failed result.
+
+REFERENCE (identity, style and scale only): a tired young supermarket employee in pixel art,
+slight top-down angle. Short dark brown hair, pale greyish skin, faded red polo shirt with
+collar, brown stains, dark navy trousers, black shoes. He holds a red box cutter with a silver
+blade in his RIGHT hand (the hand nearest to the viewer) in EVERY frame, even while falling and
+pushing on the floor: he never lets go of it. The left hand is always empty. Use exactly the same
+drawn pixel size, the same body length and the same outline thickness as the reference. Do not
+zoom in or out: a lying body is as long as the standing body is tall.
+
+Nose pointing right, one eye visible, name badge never visible.
+
+MOVEMENT: from hands and knees he gets up in two efforts and stands, exhausted. The left hand pushes on the left knee; the right fist with the box cutter never touches the knee.
+
+POSES, left to right:
+Frame 1: kneeling on one knee: the left foot planted forward with the knee up, the right knee on the floor, torso bent forward, the left hand pushing on the left knee, the right arm hanging down with the box cutter.
+Frame 2: pushing up from the knee: both legs half straight in a deep crouch, torso bent far forward, the left hand still pushing on the left knee, head low.
+Frame 3: almost standing: knees slightly bent, back hunched, shoulders dropped, head hanging forward, arms dangling, the box cutter in the right hand.
+Frame 4: standing upright in the tired idle pose of the reference: slight slouch, arms down, box cutter in the right hand pointing down.
+
+COMPOSITION: 4 characters in one row, evenly spaced, wide empty magenta gaps, nothing touching
+or overlapping, nothing cropped. Lying and kneeling frames rest on the same ground line as the
+feet of the standing frames. Flat solid pure magenta background (#FF00FF).
+
+STYLE: retro pixel art, chunky clearly visible square pixels on a strict grid, no
+anti-aliasing, heavy dark outline (#0B0D12), dark desaturated palette, red as the only strong
+colour, bleak, oppressive, exhausted mood. Heavy, clumsy, realistic weight: no acrobatics.
+
+AVOID (negative prompt): copies of the reference; similar frames; the box cutter disappearing or
+changing hand; anything in the left hand; turning toward the viewer; front, back or three-quarter
+views; a visible badge; a different face, hair or outfit; extra arms, legs, hands or props;
+characters of different sizes; zooming in or out; a shorter or squashed lying body; smaller
+pixels or finer detail than the reference; anti-aliasing, gradients, blur; motion lines, speed
+lines, dust, impact stars, sweat; the locker or any furniture; ground, floor, shadow; text,
+numbers, letters, logos, watermarks; any background other than flat magenta.

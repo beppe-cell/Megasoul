@@ -51,7 +51,7 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
 ## Percorso (circa 2 minuti)
 
 1. **Risveglio (K → S):** schermata nera, solo il ronzio del neon e colpi dall'interno di un
-   armadietto. L'anta dello 0000 si spalanca, il giocatore cade fuori di schiena sul linoleum,
+   armadietto. L'anta dello 0000 si spalanca, il giocatore cade fuori in avanti, a faccia in giù sul linoleum,
    resta a terra un attimo e si rialza. Il gioco parte da lì. Comandi: muoversi.
    Nessuno sa da quanto era chiuso dentro: il lucchetto è dalla parte di fuori.
 2. **Cartellino (S):** è caduto a terra con lui. Raccoglierlo insegna a interagire. Post-it
@@ -152,8 +152,9 @@ No background, no text, no letters, no numbers, no logos, no brand names, no lab
 
 ### 4. Animazione del risveglio (protagonista)
 
-`wake-locker`, verso destra, 128×128 (posa larga): caduta di schiena fuori dall'armadietto,
-impatto, pausa a terra, rialzata in due tempi (gomito, ginocchio), in piedi. Si genera con la skill
+`wake-locker`, verso destra, 128×128 (posa larga): caduta in avanti fuori dall'armadietto,
+impatto a faccia in giù, pausa a terra, carponi, in ginocchio, in piedi. Prompt:
+`art/prompts/anim-wake.txt` (3 fogli, 10 pose). Si genera con la skill
 `sprite-animation` come le altre; va aggiunta al piano in `art/animazioni.md`.
 
 ### 5. Nemico: Collega in Pausa Perpetua
