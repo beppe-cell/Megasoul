@@ -211,9 +211,44 @@ def run_sprite(args, img, pal):
         print(f"grid: drawn pixel = {p:.2f} source px, native image {rgba.shape[1]}x{rgba.shape[0]}",
               file=sys.stderr)
     spans = split_poses(rgba, args.gap) if args.split else [(0, rgba.shape[1])]
+    want = len(args.names.split(",")) if args.names else 0
+    seams = {}
+    while args.split and want and len(spans) < want:
+        # poses that touch: cut the widest span along the top-to-bottom path that crosses the
+        # fewest opaque pixels (a seam, allowed to drift one column per row)
+        k = max(range(len(spans)), key=lambda i: spans[i][1] - spans[i][0])
+        a, b = spans[k]
+        cost = (rgba[:, a:b, 3] > 0).astype(float) * 1000
+        lo, hi = (b - a) // 4, 3 * (b - a) // 4
+        cost[:, :lo] += 1e6; cost[:, hi:] += 1e6
+        acc = cost.copy()
+        for y in range(1, acc.shape[0]):
+            prev = acc[y - 1]
+            best = np.minimum(prev, np.minimum(np.r_[np.inf, prev[:-1]], np.r_[prev[1:], np.inf]))
+            acc[y] += best
+        seam = [int(np.argmin(acc[-1]))]
+        for y in range(acc.shape[0] - 1, 0, -1):
+            x = seam[-1]
+            cand = [(acc[y - 1, xx], xx) for xx in (x - 1, x, x + 1) if 0 <= xx < acc.shape[1]]
+            seam.append(min(cand)[1])
+        seam = np.array(seam[::-1]) + a
+        c = int(np.median(seam))
+        seams[(a, c)] = ("left", seam)
+        seams[(c, b)] = ("right", seam)
+        spans[k:k + 1] = [(a, c), (c, b)]
+        print(f"note: split touching poses along a seam near column {c}", file=sys.stderr)
     poses, bottoms = [], []
     for a, b in spans:
-        part = rgba[:, a:b]
+        if (a, b) in seams:
+            side, seam = seams[(a, b)]
+            lo_s, hi_s = int(seam.min()), int(seam.max()) + 1
+            a2, b2 = (a, hi_s) if side == "left" else (lo_s, b)
+            part = rgba[:, a2:b2].copy()
+            cols = np.arange(a2, b2)[None, :]
+            keep = cols < seam[:, None] if side == "left" else cols >= seam[:, None]
+            part[~keep] = 0
+        else:
+            part = rgba[:, a:b]
         x0, y0, x1, y1 = bbox(part)
         poses.append(part[y0:y1, x0:x1])
         bottoms.append(y1)
