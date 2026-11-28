@@ -259,3 +259,9 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   La posa finale è centrata come l'idle, così si passa all'idle senza scatti.
 - Tempi frame per frame con `durations_ms` (caduta veloce, 1 s a terra, rialzata lenta):
   90, 80, 140, 1000, 260, 350, 300, 220, 260, 400.
+- Intermedi (15 frame in tutto): op `rotate` di `animkit` (angolo in gradi in senso orario,
+  perno, riquadro facoltativo). Ruota a 4× con nearest e torna giù a maggioranza: pixel sulla
+  griglia, palette intatta. t12 ruota k1 sul piede dietro; t23 ruota k2 verso terra; t45 ruota
+  solo busto e testa di k5 sull'anca, con le mani ferme a terra; t67 e t89 ruotano la parte sopra
+  l'anca di k7 e k9 in avanti. Tempi: 70, 60, 60, 60, 140, 900, 180, 200, 300, 160, 240, 200,
+  160, 220, 400 ms.

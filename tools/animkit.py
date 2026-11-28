@@ -161,6 +161,31 @@ def op_add_prop(a, hand, style, fist=None):
 F_REF = {}
 
 
+def rotate_part(a, angle, pivot, region=None, k=4):
+    """Rotate the pixels inside `region` [x0, y0, x1, y1] (all if None) by `angle` degrees
+    clockwise on screen about `pivot` [x, y]. Done at k x scale with nearest neighbour and brought
+    back with a per-block majority, so the pixels stay on the grid and keep the palette."""
+    h, w = a.shape[:2]
+    part = a.copy()
+    rest = a.copy()
+    if region:
+        x0, y0, x1, y1 = region
+        m = np.zeros((h, w), bool); m[y0:y1, x0:x1] = True
+        part[~m] = 0
+        rest[m] = 0
+    else:
+        rest[:] = 0
+    big = Image.fromarray(part, "RGBA").resize((w * k, h * k), Image.NEAREST)
+    big = np.array(big.rotate(-angle, resample=Image.NEAREST, center=(pivot[0] * k + k / 2, pivot[1] * k + k / 2)))
+    blocks = big.reshape(h, k, w, k, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, k * k, 4)
+    out = rest.copy()
+    for y, x in zip(*np.nonzero((blocks[..., 3] > 0).sum(2) * 2 >= k * k)):
+        px = blocks[y, x][blocks[y, x, :, 3] > 0]
+        cols, cnt = np.unique(px.view(np.uint32).ravel(), return_counts=True)
+        out[y, x] = np.frombuffer(np.uint32(cols[cnt.argmax()]).tobytes(), np.uint8)
+    return out
+
+
 def remove_badge(a):
     """Small light blobs (name badge, its clip) sitting inside the red shirt become shirt."""
     from spriteclean import components, lum as lumf
@@ -209,6 +234,8 @@ def apply_ops(a, ops, hand):
             yo, xo = slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0))
             out[ys, xs] = a[yo, xo]
             a = out
+        elif kind == "rotate":  # in-between: turn the pose (or a box of it) about a pivot
+            a = rotate_part(a, o["angle"], o["pivot"], o.get("region"))
         elif kind == "remove_badge":  # side views: white name badge on the red shirt -> shirt
             a = remove_badge(a)
         else:

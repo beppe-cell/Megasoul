@@ -100,3 +100,6 @@ of what went wrong and why each rule below exists.
   sheet with `--grid <source px per game px>` (e.g. 5) instead of `auto`.
 - Ops: `{"op": "shift", "dx": .., "dy": ..}` keeps the toes / knees planted between frames;
   `{"op": "remove_badge"}` hides the name badge in side views. End on a pose centred like idle.
+- In-betweens for non-cyclic moves: `{"op": "rotate", "angle": deg_clockwise, "pivot": [x, y],
+  "region": [x0, y0, x1, y1]}` on the next key, turned back toward the previous one about the
+  planted point (foot, hip, knee). Keep planted hands/feet out of the region so they stay put.
