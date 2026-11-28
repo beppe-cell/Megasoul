@@ -103,3 +103,9 @@ Calcolati da `tools/walktiming.py` sui frame disegnati; risultato in
 - Anteprime: `art/preview-walk-{right,front,back}.gif` sul posto, e
   `art/preview-walk-right-floor.gif` che attraversa un pavimento per controllare che il piede
   non scivoli.
+
+## Camminata di spalle, versione 2
+
+La prima versione tremava: Gemini alzava un piede diverso a ogni frame e il taglierino cambiava
+angolo. Il prompt della v2 chiede un solo passo della stessa gamba (l'altra resta piantata) e le
+braccia identiche in tutti i frame; i frame 5-8 vengono da `tools/legmirror.py`.
