@@ -351,6 +351,180 @@
           5.5
         ]
       }
+    },
+    "run_right": {
+      "strip": "art/sprites/player/run-right.png",
+      "frame_size": [
+        96,
+        128
+      ],
+      "frames": 8,
+      "loop": true,
+      "duration_ms": [
+        80,
+        90,
+        80,
+        80,
+        80,
+        90,
+        80,
+        80
+      ],
+      "root_motion_px": [
+        10,
+        12,
+        10,
+        8,
+        10,
+        12,
+        10,
+        8
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.8,
+          0.9,
+          0.8,
+          0.8,
+          0.8,
+          0.9,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    "run_left": {
+      "strip": "art/sprites/player/run-left.png",
+      "frame_size": [
+        96,
+        128
+      ],
+      "frames": 8,
+      "loop": true,
+      "duration_ms": [
+        80,
+        90,
+        80,
+        80,
+        80,
+        90,
+        80,
+        80
+      ],
+      "root_motion_px": [
+        10,
+        12,
+        10,
+        8,
+        10,
+        12,
+        10,
+        8
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.8,
+          0.9,
+          0.8,
+          0.8,
+          0.8,
+          0.9,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    "run_front": {
+      "strip": "art/sprites/player/run-front.png",
+      "frame_size": [
+        96,
+        128
+      ],
+      "frames": 8,
+      "loop": true,
+      "duration_ms": [
+        80,
+        90,
+        80,
+        80,
+        80,
+        90,
+        80,
+        80
+      ],
+      "root_motion_px": [
+        10,
+        12,
+        10,
+        8,
+        10,
+        12,
+        10,
+        8
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.8,
+          0.9,
+          0.8,
+          0.8,
+          0.8,
+          0.9,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    "run_back": {
+      "strip": "art/sprites/player/run-back.png",
+      "frame_size": [
+        96,
+        128
+      ],
+      "frames": 8,
+      "loop": true,
+      "duration_ms": [
+        80,
+        90,
+        80,
+        80,
+        80,
+        90,
+        80,
+        80
+      ],
+      "root_motion_px": [
+        10,
+        12,
+        10,
+        8,
+        10,
+        12,
+        10,
+        8
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.8,
+          0.9,
+          0.8,
+          0.8,
+          0.8,
+          0.9,
+          0.8,
+          0.8
+        ]
+      }
     }
+  },
+  "run": {
+    "step_ms": 330,
+    "cycle_ms": 660,
+    "stride_px": 40,
+    "avg_speed_units_per_s": 1.574
   }
 }

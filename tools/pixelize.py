@@ -211,11 +211,13 @@ def run_sprite(args, img, pal):
         print(f"grid: drawn pixel = {p:.2f} source px, native image {rgba.shape[1]}x{rgba.shape[0]}",
               file=sys.stderr)
     spans = split_poses(rgba, args.gap) if args.split else [(0, rgba.shape[1])]
-    poses = []
+    poses, bottoms = [], []
     for a, b in spans:
         part = rgba[:, a:b]
         x0, y0, x1, y1 = bbox(part)
         poses.append(part[y0:y1, x0:x1])
+        bottoms.append(y1)
+    ground = max(bottoms)
     # one shared scale for every pose: tallest pose fills the canvas height minus margin
     tallest = max(p.shape[0] for p in poses)
     widest = max(p.shape[1] for p in poses)
@@ -256,6 +258,8 @@ def run_sprite(args, img, pal):
         else:
             x = (cw - ow) // 2
         y = ch - oh
+        if args.baseline == "common":  # keep jumps: feet above the shared ground stay above it
+            y -= int(round((ground - bottoms[names.index(name)]) / src_per_px))
         if x < 0 or x + ow > cw:
             sys.exit(f"pose {name} does not fit {cw} px wide when aligned on the head: raise --size")
         if ow > cw or oh > ch:
@@ -314,6 +318,8 @@ def main():
     ap.add_argument("--palette-out", default="art/palette/player.hex")
     ap.add_argument("--align", choices=["head", "feet", "bbox"], default="head",
                     help="horizontal anchor: head for walks, feet for idles (feet must not slide)")
+    ap.add_argument("--baseline", choices=["pose", "common"], default="pose",
+                    help="common keeps each pose's height above the sheet's ground line (runs, jumps)")
     ap.add_argument("--expect-height", type=int, default=0, help="warn when a pose is not this tall (seed: 115)")
     ap.add_argument("--px", type=float, default=0, help="fixed source px per game px, shared by all strips of a character")
     ap.add_argument("--content-height", type=int, default=0, help="game height in px of the tallest pose")

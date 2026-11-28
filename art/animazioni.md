@@ -131,3 +131,17 @@ del piede dietro, passaggio, poi contatto dell'altro piede.
 - Ciclo 1, 2, 3, 2, 1, 4 con durate 400, 300, 500, 300, 350, 550 ms: un respiro lento di 2,4 s,
   il respiro pieno trattenuto e la testa che ciondola tenuta più a lungo. Sinistra = specchio
   della destra.
+
+## Corsa
+
+- Profilo: scelta la prima delle due versioni di Gemini (nella seconda due pose si toccavano e
+  non si separavano). Nel frame 4 il taglierino era sparito: ridisegnato a mano nel pugno. Frame
+  5-8 con `armswap.compose`: 5 = busto del 4 + gambe dell'1, 6 = frame 2, 7 = busto dell'1 +
+  gambe del 3, 8 = busto dell'1 + gambe del 4.
+- Spalle: Gemini aveva messo il taglierino a sinistra. Immagine specchiata prima della
+  conversione (e ordine dei frame invertito di conseguenza).
+- Fronte e spalle: frame 5-8 con `tools/legmirror.py`; un ritocco a mano sul frame 7 frontale.
+- Canvas 96×128 (la corsa è più larga), linea del terreno comune (`pixelize.py --baseline
+  common`) così il frame di volo resta sollevato.
+- Tempi (`tools/runtiming.py`): passo 330 ms (circa 180 passi al minuto, corsa sfinita), frame
+  80, 90, 80, 80 ms; avanzamento 10, 12, 10, 8 px per frame; circa 1,6 unità/s (1,85 m/s).
