@@ -105,6 +105,25 @@ def remove(a, caps):
                 continue
             out[y, x] = out[cands[0][1]]
             body[y, x] = True
+    # the cutter may have covered the back of the hips (nothing drawn under it): where the back
+    # contour (left side in a right-facing frame) is dented compared with the rows around it,
+    # rebuild the body out to the contour of the neighbouring rows
+    o = out[..., 3] > 0
+    rows = [y for y in np.nonzero(region.any(1))[0]]
+    if rows:
+        y0, y1 = max(min(rows) - 4, 0), min(max(rows) + 5, a.shape[0])
+        edge = {y: (np.nonzero(o[y])[0].min() if o[y].any() else None) for y in range(max(y0 - 8, 0), min(y1 + 8, a.shape[0]))}
+        for y in range(y0, y1):
+            if edge.get(y) is None:
+                continue
+            around = [edge[yy] for yy in range(y - 6, y + 7) if yy != y and edge.get(yy) is not None]
+            if len(around) < 4:
+                continue
+            target = int(np.percentile(around, 25))
+            if edge[y] > target + 1:
+                src = out[y, edge[y] + 1] if out[y, edge[y] + 1, 3] else out[y, edge[y]]
+                out[y, target:edge[y]] = src
+                out[y, target] = (11, 13, 18, 255)
     # close the hand where the handle used to come out: dark contour under/next to its skin
     skin_now = (out[..., 3] > 0) & (lum > 95)
     for y, x in zip(*np.nonzero(prop & (out[..., 3] > 0))):

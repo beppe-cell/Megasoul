@@ -1,23 +1,102 @@
 {
   "anim": "run_front",
-  "frame_size": [96, 128],
-  "prop_hand": "image_left",
-  "sources": {"s1": "art/sprites/player/frames/src/run-front-1.png", "s2": "art/sprites/player/frames/src/run-front-2.png",
-              "s3": "art/sprites/player/frames/src/run-front-3.png", "s4": "art/sprites/player/frames/src/run-front-4.png"},
-  "derived": [
-    {"name": "k4", "upper": "s3", "lower": "s4"},
-    {"name": "m1", "from": "s1", "ops": [{"op": "mirror_legs"}]},
-    {"name": "m2", "from": "s2", "ops": [{"op": "mirror_legs"}]},
-    {"name": "m3", "from": "s3", "ops": [{"op": "mirror_legs"}]},
-    {"name": "m4", "from": "k4", "ops": [{"op": "mirror_legs"}]},
-    {"name": "k5", "upper": "s3", "lower": "m1"},
-    {"name": "k7", "upper": "s1", "lower": "m3"},
-    {"name": "k8", "upper": "s1", "lower": "m4"}
+  "frame_size": [
+    96,
+    128
   ],
-  "keys": ["s1", "s2", "s3", "k4", "k5", "m2", "k7", "k8"],
-  "inbetweens": "arms_lead",
+  "prop_hand": "image_left",
+  "sources": {
+    "s1": "art/sprites/player/frames/src/run-front-1.png",
+    "s2": "art/sprites/player/frames/src/run-front-2.png",
+    "s3": "art/sprites/player/frames/src/run-front-3.png",
+    "s4": "art/sprites/player/frames/src/run-front-4.png"
+  },
+  "derived": [
+    {
+      "name": "s2d",
+      "from": "s2",
+      "ops": [
+        {
+          "op": "soften_dip",
+          "ref": "s1",
+          "row_offset": 22
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "upper": "s3",
+      "lower": "s4"
+    },
+    {
+      "name": "m1",
+      "from": "s1",
+      "ops": [
+        {
+          "op": "mirror_legs"
+        }
+      ]
+    },
+    {
+      "name": "m2",
+      "from": "s2d",
+      "ops": [
+        {
+          "op": "mirror_legs"
+        }
+      ]
+    },
+    {
+      "name": "m3",
+      "from": "s3",
+      "ops": [
+        {
+          "op": "mirror_legs"
+        }
+      ]
+    },
+    {
+      "name": "m4",
+      "from": "k4",
+      "ops": [
+        {
+          "op": "mirror_legs"
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "upper": "s3",
+      "lower": "m1"
+    },
+    {
+      "name": "k7",
+      "upper": "s1",
+      "lower": "m3"
+    },
+    {
+      "name": "k8",
+      "upper": "s1",
+      "lower": "m4"
+    }
+  ],
+  "keys": [
+    "s1",
+    "s2d",
+    "s3",
+    "k4",
+    "k5",
+    "m2",
+    "k7",
+    "k8"
+  ],
+  "inbetweens": "none",
   "cycle_ms": 840,
-  "root_motion_px": 5.0,
-  "out": {"frames": "art/sprites/player/frames/run-front-{}.png", "strip": "art/sprites/player/run-front.png", "preview": "art/preview-run-front.gif"},
+  "root_motion_px": 10.0,
+  "out": {
+    "frames": "art/sprites/player/frames/run-front-{}.png",
+    "strip": "art/sprites/player/run-front.png",
+    "preview": "art/preview-run-front.gif"
+  },
   "notes": "Gemini sheet art/raw/run-front-1-4.jpg. Second step = mirrored legs with the opposite arm phase."
 }

@@ -227,3 +227,17 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   chiara (non la mano); quello che copriva viene ricostruito dalla stoffa vicina, mai dalla pelle;
   sotto la mano si richiude il pugno con il contorno.
 - `spriteclean.py` chiude anche fessure orizzontali di 1 px e piccole tacche.
+
+## Corsa, versione 3 (niente scatti, fondo schiena intero)
+
+- Le corse a 16 frame andavano a scatti: gli intermedi cambiavano solo le braccia, le gambe
+  restavano ferme 2 frame e poi saltavano. Ora ogni frame è una posa chiave:
+  laterale e frontale 8 frame × 105 ms, di spalle 6 frame × 140 ms
+  (`"inbetweens": "none"`, `root_motion_px` 10).
+- Frame bassi (down): op `soften_dip` con `ref: s1` ripete una riga delle gambe così la testa
+  scende al massimo 4 px. Laterale: riga 5 px sotto la vita; frontale e di spalle:
+  `"row_offset": 22` (sotto le mani, si allungano gli stinchi e non le cosce).
+- Fondo schiena mancante: i tagli di pulizia in `runside.tween` (inviluppo, residui scuri,
+  zona dietro i fianchi) mangiavano il sedere. Con `"cut_below_waist": 10` la cucitura sta
+  sotto i fianchi, quei tagli sono saltati e `fill_back_dents` riempie le tacche del dorso.
+- Di spalle ci sono solo 4 pose Gemini: resta più grezza; per migliorarla servono più pose.

@@ -19,6 +19,7 @@ DST = "art/sprites/player/frames/run-right-{}.png"
 CYCLE_MS = 840
 STRIDE_PX = 40  # one step, as measured on the drawn feet
 W = 112
+CUT_BELOW_WAIST = 0  # join upper and lower this many px below the waist (10 keeps the hips whole)
 SLACK = 3  # how far (px) the shirt hem may sit from the trousers' top in a composed frame
 
 
@@ -92,6 +93,26 @@ def strip_hand(a, cut):
     return out
 
 
+def fill_back_dents(out, y0, y1):
+    """Side view facing right: the back contour (left side) must not dent in compared with the
+    rows around it (a seam or a removed prop leaves notches at the hips). Fill out to it."""
+    o = out[..., 3] > 0
+    H = out.shape[0]
+    edge = {y: (int(np.nonzero(o[y])[0].min()) if o[y].any() else None) for y in range(max(y0 - 8, 0), min(y1 + 8, H))}
+    for y in range(max(y0, 0), min(y1, H)):
+        if edge.get(y) is None:
+            continue
+        around = [edge[yy] for yy in range(y - 6, y + 7) if yy != y and edge.get(yy) is not None]
+        if len(around) < 4:
+            continue
+        target = max(int(min(around)), edge[y] - 6)  # a step under the shirt: round the seat out
+        if edge[y] > target + 1:
+            inside = out[y, edge[y] + 1] if out[y, edge[y] + 1, 3] else out[y, edge[y]]
+            out[y, target:edge[y]] = inside
+            out[y, target] = (11, 13, 18, 255)
+    return out
+
+
 def top(a):
     return int(np.nonzero(a[..., 3].any(1))[0].min())
 
@@ -108,7 +129,10 @@ def tween(upper_src, lower_src):
     up = shift_rows(upper_src, dy)
     wl = waist_row(upper_src) + dy
     full = (0, 0, W, 128)
-    out = compose(up, strip_hand(lower_src, wl), wl, full, full)
+    cut = wl + CUT_BELOW_WAIST
+    out = compose(up, strip_hand(lower_src, cut), cut, full, full)
+    if CUT_BELOW_WAIST:  # side-view recipes: smooth the back of the hips around the seam
+        out = fill_back_dents(out, wl - 4, cut + 8)
     # close the seam at the waist: a gap of up to 4 rows with body above and below is body too
     for x in range(out.shape[1]):
         col = out[:, x, 3] > 0
@@ -129,7 +153,7 @@ def tween(upper_src, lower_src):
         near_b = g
     ref = [np.nonzero(out[y, :, 3] > 0)[0] for y in range(wl + 8, min(wl + 12, out.shape[0]))]
     ref = [v for v in ref if len(v)]
-    if ref:
+    if ref and not CUT_BELOW_WAIST:  # with the seam below the hips these trims would cut the seat
         lo = min(v.min() for v in ref) - 2; hi = max(v.max() for v in ref) + 2
         for y in range(wl - 3, min(wl + 7, out.shape[0])):
             for x in list(range(0, max(lo, 0))) + list(range(hi + 1, out.shape[1])):
@@ -139,7 +163,7 @@ def tween(upper_src, lower_src):
     # behind the hips (left side): nothing dark may stick out past the back of the shirt
     red = (out[..., 3] > 0) & (r[..., 0] > 90) & (r[..., 1] < 70)
     backs = [np.nonzero(red[y])[0].min() for y in range(max(wl - 8, 0), wl) if red[y].any()]
-    if backs:
+    if backs and not CUT_BELOW_WAIST:
         back = int(np.median(backs)) - 2
         for y in range(wl - 4, min(wl + 7, out.shape[0])):
             for x in range(0, max(back, 0)):
@@ -162,7 +186,8 @@ def tween(upper_src, lower_src):
         return (xs.min(), xs.max()) if len(xs) else None
     ya, yb = max(wl - 10, 0), min(wl + 10, out.shape[0] - 1)
     ea, eb = edges(ya), edges(yb)
-    if ea and eb:
+    # with the seam below the hips the hips come whole from the upper frame: no envelope clip
+    if ea and eb and not CUT_BELOW_WAIST:
         for y in range(ya + 1, yb):
             f = (y - ya) / (yb - ya)
             lo = int(round(ea[0] + (eb[0] - ea[0]) * f)) - 2

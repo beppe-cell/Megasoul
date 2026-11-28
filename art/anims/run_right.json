@@ -13,6 +13,16 @@
   },
   "derived": [
     {
+      "name": "s2d",
+      "from": "s2",
+      "ops": [
+        {
+          "op": "soften_dip",
+          "ref": "s1"
+        }
+      ]
+    },
+    {
       "name": "k4",
       "from": "s4",
       "ops": [
@@ -46,22 +56,23 @@
   ],
   "keys": [
     "s1",
-    "s2",
+    "s2d",
     "s3",
     "k4",
     "k5",
-    "s2",
+    "s2d",
     "k7",
     "k8"
   ],
-  "inbetweens": "arms_lead",
+  "inbetweens": "none",
   "cycle_ms": 840,
-  "root_motion_px": 5.0,
+  "root_motion_px": 10.0,
   "out": {
     "frames": "art/sprites/player/frames/run-right-{}.png",
     "strip": "art/sprites/player/run-right.png",
     "preview": "art/preview-run-right.gif"
   },
   "notes": "Gemini sheet art/raw/run-right-A.jpg. Side view: legs look the same in both steps, so keys 5-8 reuse the leg poses with the opposite arm phase. Key 4: Gemini dropped the box cutter, redrawn in the fist.",
-  "waist_slack": 7
+  "waist_slack": 7,
+  "cut_below_waist": 10
 }

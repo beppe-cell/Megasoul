@@ -80,3 +80,12 @@ of what went wrong and why each rule below exists.
 - `tools/unarm.py` — left-facing side strips: mirror + remove the prop from the near hand.
 - `tools/walktiming.py` — root motion measured from the planted foot (walk).
 - Prompts: `art/prompts/anim-sheet.txt`, `_style.txt`, `player-turnaround.txt`.
+
+## Runs (lesson)
+
+- Use `"inbetweens": "none"` for runs: arms-only in-betweens make the legs hold two frames and
+  then jump. Build every frame as a key (compose `upper`/`lower`, `mirror_legs`) instead.
+- Down frames: `{"op": "soften_dip", "ref": "s1"}` keeps the head drop at most 4 px. Side views
+  stretch a thigh row (default `row_offset` 5); front/back use `"row_offset": 22` (shins).
+- Side composites: `"cut_below_waist": 10` keeps the seam under the hips so the seat is never
+  trimmed; `"waist_slack": 7`.

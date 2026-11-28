@@ -13,6 +13,16 @@
   },
   "derived": [
     {
+      "name": "s2d",
+      "from": "s2",
+      "ops": [
+        {
+          "op": "soften_dip",
+          "ref": "s1"
+        }
+      ]
+    },
+    {
       "name": "k4",
       "from": "s4",
       "ops": []
@@ -35,17 +45,17 @@
   ],
   "keys": [
     "s1",
-    "s2",
+    "s2d",
     "s3",
     "k4",
     "k5",
-    "s2",
+    "s2d",
     "k7",
     "k8"
   ],
-  "inbetweens": "arms_lead",
+  "inbetweens": "none",
   "cycle_ms": 840,
-  "root_motion_px": 5.0,
+  "root_motion_px": 10.0,
   "out": {
     "frames": "art/sprites/player/frames/run-left-{}.png",
     "strip": "art/sprites/player/run-left.png",
@@ -63,11 +73,11 @@
         4
       ],
       [
-        17,
-        72,
-        23,
-        76,
-        3,
+        14,
+        69,
+        25,
+        82,
+        4,
         "out"
       ]
     ],
@@ -99,5 +109,6 @@
       ]
     ]
   },
-  "flip_output": true
+  "flip_output": true,
+  "cut_below_waist": 10
 }

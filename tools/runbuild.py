@@ -27,12 +27,13 @@ def top(a):
     return int(np.nonzero(a[..., 3].any(1))[0].min())
 
 
-def soften_dip(down, ref):
-    """Repeat a thigh row so the down frame is only TARGET_DIP px lower than the contact frame."""
+def soften_dip(down, ref, offset=5):
+    """Repeat one row of the legs (`offset` px below the waist; below the hands for front/back
+    views) so the down frame is only TARGET_DIP px lower than the contact frame."""
     k = top(down) - top(ref) - TARGET_DIP
     if k <= 0:
         return down
-    r = waist_row(down) + 5
+    r = waist_row(down) + offset
     out = np.zeros_like(down)
     out[: r + 1 - k] = down[k: r + 1]
     out[r + 1 - k: r + 1] = down[r]

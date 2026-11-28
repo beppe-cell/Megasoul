@@ -30,11 +30,16 @@ Recipe (art/anims/<name>.json)
                                                          the torso, keep the torso as drawn
           {"op": "add_prop", "style": "down"},           box cutter down out of the right fist
           {"op": "add_prop", "style": "fist", "fist": [x0, y0, x1, y1]},  side view, forward-up
-          {"op": "mirror_legs"}]},                       other leg forward, arms untouched
+          {"op": "mirror_legs"},                         other leg forward, arms untouched
+          {"op": "soften_dip", "ref": "s1",              head drops at most 4 px below ref;
+           "row_offset": 5}]},                           stretched row below the waist (front
+                                                         and back: ~22, under the hands)
       {"name": "k5", "upper": "s3", "lower": "s1"}       upper body of one frame on the legs of
     ],                                                   another (head halfway, waist fitted)
     "keys": ["s1", "s2", "fwd", ...],   key poses in the order of the movement (one cycle)
     "inbetweens": "arms_lead",          or "none"
+    "cut_below_waist": 0,               join composed frames this many px below the waist
+                                        (side view: ~10 keeps the hips and seat whole)
     "waist_slack": 3,                   px the head may follow its own height instead of the
                                         legs' waist in composed frames (more = smoother head,
                                         risk of a gap at the waist)
@@ -153,6 +158,9 @@ def op_add_prop(a, hand, style, fist=None):
     return runfb.add_knife(a, "front" if hand == "image_left" else "back")
 
 
+F_REF = {}
+
+
 def apply_ops(a, ops, hand):
     for o in ops:
         kind = o["op"]
@@ -162,6 +170,9 @@ def apply_ops(a, ops, hand):
             a = runfb.swap(a, **{k: v for k, v in o.items() if k in ("cx", "half", "y0", "y1")})
         elif kind == "add_prop":
             a = op_add_prop(a, hand, o.get("style", "down"), o.get("fist"))
+        elif kind == "soften_dip":  # down frame: lengthen the thighs so the head drops ~4 px only
+            from runbuild import soften_dip
+            a = soften_dip(a, F_REF[o["ref"]], o.get("row_offset", 5))
         elif kind == "mirror_legs":
             a = mirror_legs(a)[0]
         else:
@@ -184,12 +195,14 @@ def build(recipe_path):
     runside.W = W
     runfb.W = W
     runside.SLACK = R.get("waist_slack", 3)
+    runside.CUT_BELOW_WAIST = R.get("cut_below_waist", 0)
     hand = R.get("prop_hand", "near")
     F = {k: rgba(v) for k, v in R["sources"].items()}
     if R.get("remove_prop_from_sources"):  # hand-placed capsules (see tools/propmask.py)
         from propmask import remove as remove_prop_caps
         for k, caps in R["remove_prop_from_sources"].items():
             F[k] = remove_prop_caps(F[k], caps)
+    F_REF.clear(); F_REF.update(F)
     for d in R.get("derived", []):
         if "upper" in d:
             F[d["name"]] = compose(F[d["upper"]], F[d["lower"]], hand)
