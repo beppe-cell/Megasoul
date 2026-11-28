@@ -1,0 +1,5 @@
+SUBJECT: mood key art of the "{AREA}" area of the MEGA hypermarket. {LOOK}
+VIEW: wide establishing shot from a high three-quarter angle (camera about 55 degrees above),
+like a diorama, with a tiny employee figure for scale.
+PURPOSE: reference only for lighting, colour and set dressing; it is not used in the game.
+No text, no shop signs with letters, no logos.

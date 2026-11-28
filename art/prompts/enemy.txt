@@ -1,0 +1,5 @@
+SUBJECT: common enemy "{NAME}". {LOOK}
+VIEW: right side view, slight top-down angle (camera about 55 degrees above), full body.
+GAME-SCALE READ: must read at {SIZE} pixels next to a 16x24 player.
+TECHNICAL OUTPUT: exactly one figure, centred, flat solid pure magenta background (#FF00FF).
+No floor, no shadow, no scenery, no text.

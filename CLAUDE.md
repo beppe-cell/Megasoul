@@ -15,6 +15,17 @@ CEO. Tone: Italian job-insecurity satire told as dark fantasy. In-game text is i
 - Gamedev skills live in `.claude/skills/` (subset of awesome-gamedev-agent-skills, Apache-2.0,
   see `.claude/third_party/`). Start gamedev tasks with the `router` skill.
 
+## Art pipeline (Gemini Nano Banana)
+
+- Sprites, textures and map references are generated with Gemini image models (Nano Banana),
+  then normalized. Read `art/README.md` and the `create-game-assets` skill before art work.
+- `tools/nanobanana.py`: generateContent call, prepends `art/prompts/_style.txt`, writes a
+  `.json` provenance sidecar. Billed per image: ask the user before batches.
+- `tools/pixelize.py`: magenta background removal, pose split, mode-filter downsample, snap to
+  `art/palette/mega32.hex`, bottom-centre anchor. Generated images are drafts; only its output ships.
+- The playable 3D map is built from grid blocks; Nano Banana provides block textures, top-down
+  layout sketches and mood concepts, never the map itself.
+
 ## Structure (three acts)
 
 1. **Punto Vendita n.999 "Periferia Est"**: Magazzino (tutorial boss Il Carrellista), four

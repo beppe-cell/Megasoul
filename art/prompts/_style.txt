@@ -1,0 +1,9 @@
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a run-down Italian hypermarket at night.
+Chunky, clearly visible square pixels on a strict grid, as if drawn at very low resolution and
+scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur, no soft shading.
+Limited palette of about 24 colours: cold dark blue-greys and concrete greys, corporate MEGA red
+(#C8262A), shelf-label yellow (#E8C547), sickly fluorescent greens and blues. Strong dark
+outline (#0B0D12) around characters. Light comes from fluorescent tubes overhead, top-left.
+Mood: tired, eerie, satirical, never cute. Gritty but readable silhouettes.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.

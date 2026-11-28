@@ -1,0 +1,6 @@
+SUBJECT: top-down floor plan of the "{AREA}" area of the MEGA hypermarket, drawn as a clean
+pixel-art map: walls in light grey, shelves and counters as dark blocks, walkable floor coloured
+by department, doors as gaps. {LOOK}
+VIEW: strict top-down orthographic, north at the top, square cells on a visible grid.
+PURPOSE: level-design reference, later rebuilt by hand on the game grid.
+No text labels, no legend, no compass.

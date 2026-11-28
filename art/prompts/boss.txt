@@ -1,0 +1,6 @@
+SUBJECT: boss character "{NAME}". {LOOK}
+VIEW: front view, slight top-down angle (camera about 55 degrees above), full body, menacing pose.
+GAME-SCALE READ: must read at 32x40 pixels next to a 16x24 player: one strong silhouette idea,
+two or three focal details, glowing eyes allowed.
+TECHNICAL OUTPUT: exactly one character, centred, whole body visible, flat solid pure magenta
+background (#FF00FF). No floor, no shadow, no scenery, no text.
