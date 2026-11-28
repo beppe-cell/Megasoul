@@ -121,3 +121,13 @@ del piede dietro, passaggio, poi contatto dell'altro piede.
 - **Fronte:** il frame 4 di Gemini era già il contatto dell'altro piede, quindi con lo specchio
   c'erano due contatti di fila. Ora il ciclo è di 6 frame (3 per passo): contatto, sollevamento,
   passaggio. Stessa durata del passo (520 ms: 160, 190, 170 ms) e stessa velocità.
+
+## Idle
+
+- 4 frame da Gemini per direzione (espira, inspira, respiro pieno, ciondolo della testa),
+  allineati sui piedi (`pixelize.py --align feet`).
+- `tools/idlebuild.py` blocca le gambe: sotto l'orlo della maglia ogni frame prende le gambe del
+  frame 1, mani e taglierino restano quelli del frame. Così i piedi non scivolano.
+- Ciclo 1, 2, 3, 2, 1, 4 con durate 400, 300, 500, 300, 350, 550 ms: un respiro lento di 2,4 s,
+  il respiro pieno trattenuto e la testa che ciondola tenuta più a lungo. Sinistra = specchio
+  della destra.

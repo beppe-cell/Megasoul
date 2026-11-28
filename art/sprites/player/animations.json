@@ -175,6 +175,182 @@
           1.7
         ]
       }
+    },
+    "idle_front": {
+      "strip": "art/sprites/player/idle-front.png",
+      "frame_size": [
+        64,
+        128
+      ],
+      "frames": 6,
+      "loop": true,
+      "duration_ms": [
+        400,
+        300,
+        500,
+        300,
+        350,
+        550
+      ],
+      "root_motion_px": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_frames": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        4
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          4.0,
+          3.0,
+          5.0,
+          3.0,
+          3.5,
+          5.5
+        ]
+      }
+    },
+    "idle_right": {
+      "strip": "art/sprites/player/idle-right.png",
+      "frame_size": [
+        64,
+        128
+      ],
+      "frames": 6,
+      "loop": true,
+      "duration_ms": [
+        400,
+        300,
+        500,
+        300,
+        350,
+        550
+      ],
+      "root_motion_px": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_frames": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        4
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          4.0,
+          3.0,
+          5.0,
+          3.0,
+          3.5,
+          5.5
+        ]
+      }
+    },
+    "idle_left": {
+      "strip": "art/sprites/player/idle-left.png",
+      "frame_size": [
+        64,
+        128
+      ],
+      "frames": 6,
+      "loop": true,
+      "duration_ms": [
+        400,
+        300,
+        500,
+        300,
+        350,
+        550
+      ],
+      "root_motion_px": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_frames": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        4
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          4.0,
+          3.0,
+          5.0,
+          3.0,
+          3.5,
+          5.5
+        ]
+      }
+    },
+    "idle_back": {
+      "strip": "art/sprites/player/idle-back.png",
+      "frame_size": [
+        64,
+        128
+      ],
+      "frames": 6,
+      "loop": true,
+      "duration_ms": [
+        400,
+        300,
+        500,
+        300,
+        350,
+        550
+      ],
+      "root_motion_px": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_frames": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        4
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          4.0,
+          3.0,
+          5.0,
+          3.0,
+          3.5,
+          5.5
+        ]
+      }
     }
   }
 }
