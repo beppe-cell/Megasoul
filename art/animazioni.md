@@ -85,3 +85,21 @@ personaggio non cambia faccia. I frame che tremano si ritoccano a mano in un edi
   misura.
 - Frame 5-8 con `tools/legmirror.py`: specchia solo pantaloni e scarpe sotto la maglia, attorno
   al centro della vita. Busto, mani e taglierino restano dove sono.
+
+## Tempi della camminata
+
+Calcolati da `tools/walktiming.py` sui frame disegnati; risultato in
+`art/sprites/player/animations.json`.
+
+- **Passo:** 520 ms (circa 115 passi al minuto, camminata stanca); ciclo completo 1040 ms.
+- **Durata dei frame:** contatto 152 ms, giù 151, passaggio 130, su 87, poi di nuovo per
+  l'altra gamba. Il frame "giù" resta a lungo: il peso cade sulla gamba.
+- **Root motion:** mentre ogni frame è visibile il personaggio avanza di 12, 8, 8, 4 px
+  (= di quanto arretra il piede a terra nel disegno), quindi il piede non scivola sul pavimento.
+  Falcata 32 px per passo; velocità media 0,8 unità/s (circa 0,95 m/s).
+- **Fronte e spalle** usano gli stessi tempi del profilo, così l'andatura è identica in ogni
+  direzione.
+- **Godot:** `speed_fps` 10 e `frame_duration` per frame (1,52 · 1,51 · 1,30 · 0,87).
+- Anteprime: `art/preview-walk-{right,front,back}.gif` sul posto, e
+  `art/preview-walk-right-floor.gif` che attraversa un pavimento per controllare che il piede
+  non scivoli.
