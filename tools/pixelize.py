@@ -206,6 +206,8 @@ def run_sprite(args, img, pal):
         ys = grid_edges(rgba.shape[0], p, oy)
         rgba = mode_downsample(rgba, 0, 0, args.alpha_cut, xs, ys)
         args.px = 1.0
+        if args.gap == 12:  # default is for source pixels; native grid gaps are much smaller
+            args.gap = 2
         print(f"grid: drawn pixel = {p:.2f} source px, native image {rgba.shape[1]}x{rgba.shape[0]}",
               file=sys.stderr)
     spans = split_poses(rgba, args.gap) if args.split else [(0, rgba.shape[1])]
