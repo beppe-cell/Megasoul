@@ -130,4 +130,8 @@ def remove(a, caps):
         if any(0 <= y + dy < a.shape[0] and 0 <= x + dx < a.shape[1] and skin_now[y + dy, x + dx]
                for dy, dx in ((-1, 0), (0, -1), (0, 1))):
             out[y, x] = (11, 13, 18, 255)
+    # capsules marked "erase": clear what is left in them, last (dark leftovers the refill rebuilt)
+    for c in caps:
+        if len(c) > 5 and c[5] == "erase":
+            out[capsule(a.shape, *c[:5])] = 0
     return out

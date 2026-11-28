@@ -244,3 +244,6 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Frame 8 della corsa laterale: la coscia davanti era tagliata al ginocchio, perché tra vita e
   cucitura le gambe venivano dal frame del busto. Ora `runside.tween` aggiunge in quella fascia
   i pantaloni del frame delle gambe, solo sul lato davanti (dietro c'è ancora il manico).
+- Capsule `"erase"` in `propmask`: svuotano la zona alla fine, dopo il riempimento dalla stoffa
+  (che a volte ricostruiva il manico come blocco scuro). Usata in `run_left` sorgente 1, dietro
+  il fianco.

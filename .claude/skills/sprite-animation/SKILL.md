@@ -89,3 +89,5 @@ of what went wrong and why each rule below exists.
   stretch a thigh row (default `row_offset` 5); front/back use `"row_offset": 22` (shins).
 - Side composites: `"cut_below_waist": 10` keeps the seam under the hips so the seat is never
   trimmed; `"waist_slack": 7`.
+- Capsule kinds in `remove_prop_from_sources`: plain (prop colours, refilled from cloth),
+  `"out"` (everything but the hand outside the body), `"erase"` (cleared last, after refill).
