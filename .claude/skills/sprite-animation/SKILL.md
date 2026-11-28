@@ -21,7 +21,10 @@ of what went wrong and why each rule below exists.
    (`--grid auto`) and on the character's palette (`art/palette/<character>.hex`).
 2. **Prop hand**: the weapon is always in the RIGHT hand, the left hand always empty.
    Right hand = image left from the front, image right from behind, near hand in side view
-   (facing right).
+   (facing right). Facing LEFT the near hand is the left one, so it is empty and the weapon is
+   hidden behind the body: left-facing strips are the right-facing ones mirrored with the prop
+   removed (`"mirror": {..., "remove_prop": true}` in the recipe, or `tools/unarm.py` for strips
+   without a recipe). Where the handle touches the shirt, list `manual_boxes` in the recipe.
 3. **Arms oppose legs**: right foot forward = right arm back. Check every key.
 4. **Order of a step**: contact (front foot touches) -> down (weight) -> passing / kick ->
    flight or up -> contact of the other foot. Each step is driven by ONE leg; if the raised

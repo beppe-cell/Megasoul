@@ -196,3 +196,12 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   ogni frame (sinistro, destro, sinistro). Ora i frame sono raggruppati per gamba: passo A =
   chiave 1 (destro avanti), chiave 2 (sinistro scalcia), chiave 4 (volo, sinistro ancora su);
   passo B = le stesse con le gambe specchiate. Ciclo di 12 frame da 70 ms (0,84 s).
+
+## Animazioni verso sinistra
+
+Rivolto a sinistra, la mano vicina è la sinistra e resta vuota; il taglierino (mano destra) è
+nascosto dal corpo. Le strisce `*-left.png` di camminata, corsa e idle sono quelle verso destra
+specchiate e senza taglierino (`tools/unarm.py`; per la corsa direttamente dalla ricetta con
+`remove_prop`). Il taglierino viene riconosciuto come i pezzi rossi piccoli vicino alla mano o
+sotto l'orlo della maglia, più la lama chiara sottile e il suo contorno; dove il manico tocca la
+maglia (corsa, frame 8 e 9) un riquadro indicato a mano.

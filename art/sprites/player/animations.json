@@ -96,7 +96,8 @@
           1.3,
           0.87
         ]
-      }
+      },
+      "note": "mirror of the right strip, no box cutter"
     },
     "walk_back": {
       "strip": "art/sprites/player/walk-back.png",
@@ -306,7 +307,8 @@
           3.5,
           5.5
         ]
-      }
+      },
+      "note": "mirror of the right strip, no box cutter"
     },
     "idle_back": {
       "strip": "art/sprites/player/idle-back.png",
@@ -484,7 +486,8 @@
         ]
       },
       "recipe": "art/anims/run_right.json",
-      "strip": "art/sprites/player/run-left.png"
+      "strip": "art/sprites/player/run-left.png",
+      "note": "mirror of the right strip, no box cutter"
     },
     "run_front": {
       "frame_size": [

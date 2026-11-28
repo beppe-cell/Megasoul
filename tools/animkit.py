@@ -42,7 +42,9 @@ Recipe (art/anims/<name>.json)
     "root_motion_px": 5.0,              per frame
     "out": {"frames": "art/.../run-back-{}.png", "strip": "art/.../run-back.png",
             "preview": "art/preview-run-back.gif"},
-    "mirror": {"anim": "run_left", "strip": "art/.../run-left.png"}      optional
+    "mirror": {"anim": "run_left", "strip": "art/.../run-left.png",       optional mirrored copy
+               "remove_prop": true,                                   side views: facing left the
+               "manual_boxes": {"8": [[x0, y0, x1, y1]]}}             near hand is empty (unarm.py)
   }
 """
 from __future__ import annotations
@@ -219,8 +221,14 @@ def build(recipe_path):
     data["animations"][R["anim"]] = dict(entry, strip=out["strip"])
     if R.get("mirror"):
         m = Image.new("RGBA", strip.size, (0, 0, 0, 0))
-        for i, f in enumerate(frames):
-            m.paste(Image.fromarray(f, "RGBA").transpose(Image.FLIP_LEFT_RIGHT), (W * i, 0))
+        if R["mirror"].get("remove_prop"):  # facing left the near hand is the empty left hand
+            from unarm import left_frame
+            boxes = R["mirror"].get("manual_boxes", {})
+            mf = [left_frame(f, [tuple(b) for b in boxes.get(str(i + 1), [])]) for i, f in enumerate(frames)]
+        else:
+            mf = [f[:, ::-1] for f in frames]
+        for i, f in enumerate(mf):
+            m.paste(Image.fromarray(np.ascontiguousarray(f), "RGBA"), (W * i, 0))
         m.save(R["mirror"]["strip"])
         data["animations"][R["mirror"]["anim"]] = dict(entry, strip=R["mirror"]["strip"])
     json.dump(data, open(ANIM_JSON, "w", encoding="utf-8"), indent=2)
