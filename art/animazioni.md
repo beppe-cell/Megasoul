@@ -161,3 +161,14 @@ Correzioni dopo la prima prova (andava a scatti, durava poco, le braccia non si 
   (chiamato da `runbuild.py`) nei frame pari specchia le braccia attorno al centro della testa:
   il sinistro si distende e il destro si piega; il taglierino resta nascosto davanti al corpo in
   quei frame, ricostruisce il bordo della maglia che il braccio copriva e toglie i resti di contorno.
+
+## Corsa di profilo, versione 3 (16 frame)
+
+- Base: foglio A di Gemini (contatto, giù, passaggio, volo della gamba vicina).
+- Taglierino sempre nella mano destra (quella vicina, di profilo verso destra): nel frame di volo
+  Gemini l'aveva tolto, ridisegnato nel pugno. Mano sinistra sempre vuota.
+- Frame 5-8: stesse sagome delle gambe, braccia della fase opposta.
+- Intermedi: tra due frame chiave, busto del primo (allineato in vita) sulle gambe del secondo;
+  le braccia seguono le gambe con mezzo frame di ritardo. Frame quasi identici eliminati.
+- 16 frame per ciclo da 52 ms (ciclo 0,84 s), avanzamento costante 5 px per frame.
+- Tutto in `tools/runside.py`.
