@@ -7,7 +7,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (the far arm, behind his body) hangs beside the chair seat; his LEFT hand (near arm) holds the cup resting on his belly.
 POSES, left to right:
 Frame 1: asleep, slumped deep in the chair, chin on his chest, belly up (breathing in), mouth closed.
@@ -24,7 +25,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (the far arm, behind his body) hangs beside the chair seat; his LEFT hand (near arm) holds the cup resting on his belly.
 POSES, left to right:
 Frame 1: waking with a start: still seated, head jerked up, eyes half open, shoulders raised.
@@ -41,7 +43,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the chair is now behind him (RIGHT side of the image, partly hidden by his body), its backrest gripped by his RIGHT hand; the coffee cup stays in his LEFT hand in front of his belly.
 POSES, left to right:
 Frame 1: half standing, deep crouch, knees bent, back round, the chair still upright behind him (RIGHT side of the image, partly hidden by his body).
@@ -58,7 +61,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him (RIGHT side of the image, partly hidden by his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his RIGHT leg (the far leg) steps forward, heel down, the other leg behind; body leaning forward.
@@ -75,7 +79,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him (RIGHT side of the image, partly hidden by his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the LEFT leg (the near leg, nearest to the viewer) swings forward past the planted RIGHT leg (the far leg), body rising.
@@ -92,7 +97,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him (RIGHT side of the image, partly hidden by his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his LEFT leg (the near leg, nearest to the viewer) steps forward, heel down, the RIGHT leg (the far leg) behind; body leaning forward.
@@ -109,7 +115,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him (RIGHT side of the image, partly hidden by his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the RIGHT leg (the far leg) swings forward past the planted LEFT leg (the near leg, nearest to the viewer), body rising.
@@ -126,7 +133,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: wind-up: crouched, the chair swung low and far back behind him (RIGHT side of the image, partly hidden by his body), the cup arm forward for balance, eyes wide open for the first time.
@@ -143,7 +151,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: IMPACT (not a wind-up, not a raised chair): the chair smashed down onto the floor in front of him (LEFT side of the image), upside down, legs splayed up; body folded forward over it, right arm fully extended down, weight on the front leg.
@@ -160,7 +169,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: recoil: struck from the front, head thrown back, eyes squeezed shut, body bent backward, the chair swinging up behind him (RIGHT side of the image, partly hidden by his body).
@@ -177,7 +187,8 @@ attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is now the FAR arm (behind his body); the crushed coffee cup is in his LEFT hand, the NEAR arm, in front of his belly on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: knees giving way, staggering back, the chair sliding under him, eyes rolling up.
@@ -194,7 +205,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (LEFT side of the image) hangs beside the chair seat; his LEFT hand (RIGHT side of the image) holds the cup resting on his belly.
 POSES, left to right:
 Frame 1: asleep, slumped deep in the chair, chin on his chest, belly up (breathing in), mouth closed.
@@ -211,7 +223,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (LEFT side of the image) hangs beside the chair seat; his LEFT hand (RIGHT side of the image) holds the cup resting on his belly.
 POSES, left to right:
 Frame 1: waking with a start: still seated, head jerked up, eyes half open, shoulders raised.
@@ -228,7 +241,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the chair is now behind him, away from the viewer (partly hidden behind his body), its backrest gripped by his RIGHT hand; the coffee cup stays in his LEFT hand in front of his belly.
 POSES, left to right:
 Frame 1: half standing, deep crouch, knees bent, back round, the chair still upright behind him, away from the viewer (partly hidden behind his body).
@@ -245,7 +259,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, away from the viewer (partly hidden behind his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his RIGHT leg (on the LEFT side of the image) steps forward, heel down, the other leg behind; body leaning forward.
@@ -262,7 +277,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, away from the viewer (partly hidden behind his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the LEFT leg (on the RIGHT side of the image) swings forward past the planted RIGHT leg (on the LEFT side of the image), body rising.
@@ -279,7 +295,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, away from the viewer (partly hidden behind his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his LEFT leg (on the RIGHT side of the image) steps forward, heel down, the RIGHT leg (on the LEFT side of the image) behind; body leaning forward.
@@ -296,7 +313,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, away from the viewer (partly hidden behind his body), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the RIGHT leg (on the LEFT side of the image) swings forward past the planted LEFT leg (on the RIGHT side of the image), body rising.
@@ -313,7 +331,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: wind-up: crouched, the chair swung low and far back behind him, away from the viewer (partly hidden behind his body), the cup arm forward for balance, eyes wide open for the first time.
@@ -330,7 +349,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: IMPACT (not a wind-up, not a raised chair): the chair smashed down onto the floor in front of him, toward the viewer (lower in the image, in front of his feet), upside down, legs splayed up; body folded forward over it, right arm fully extended down, weight on the front leg.
@@ -347,7 +367,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: recoil: struck from the front, head thrown back, eyes squeezed shut, body bent backward, the chair swinging up behind him, away from the viewer (partly hidden behind his body).
@@ -364,7 +385,8 @@ attached image, seen from the FRONT, facing the viewer (slight top-down angle). 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: knees giving way, staggering back, the chair sliding under him, eyes rolling up.
@@ -381,7 +403,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (RIGHT side of the image) hangs beside the chair seat; his LEFT hand (LEFT side of the image) holds the cup in his lap, hidden by his body.
 POSES, left to right:
 Frame 1: asleep, slumped deep in the chair, chin on his chest, belly up (breathing in), mouth closed.
@@ -398,7 +421,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: he SITS on the white plastic chair (under him); his RIGHT hand (RIGHT side of the image) hangs beside the chair seat; his LEFT hand (LEFT side of the image) holds the cup in his lap, hidden by his body.
 POSES, left to right:
 Frame 1: waking with a start: still seated, head jerked up, eyes half open, shoulders raised.
@@ -415,7 +439,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the chair is now behind him, toward the viewer (lower in the image), its backrest gripped by his RIGHT hand; the coffee cup stays in his LEFT hand in front of his belly.
 POSES, left to right:
 Frame 1: half standing, deep crouch, knees bent, back round, the chair still upright behind him, toward the viewer (lower in the image).
@@ -432,7 +457,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, toward the viewer (lower in the image), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his RIGHT leg (on the RIGHT side of the image) steps forward, heel down, the other leg behind; body leaning forward.
@@ -449,7 +475,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, toward the viewer (lower in the image), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the LEFT leg (on the LEFT side of the image) swings forward past the planted RIGHT leg (on the RIGHT side of the image), body rising.
@@ -466,7 +493,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, toward the viewer (lower in the image), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: contact: his LEFT leg (on the LEFT side of the image) steps forward, heel down, the RIGHT leg (on the RIGHT side of the image) behind; body leaning forward.
@@ -483,7 +511,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands. The chair is dragged behind him, toward the viewer (lower in the image), tilted on two legs scraping the floor.
 POSES, left to right:
 Frame 1: passing: the RIGHT leg (on the RIGHT side of the image) swings forward past the planted LEFT leg (on the LEFT side of the image), body rising.
@@ -500,7 +529,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: wind-up: crouched, the chair swung low and far back behind him, toward the viewer (lower in the image), the cup arm forward for balance, eyes wide open for the first time.
@@ -517,7 +547,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: IMPACT (not a wind-up, not a raised chair): the chair smashed down onto the floor in front of him, away from the viewer (higher in the image, partly hidden by his body), upside down, legs splayed up; body folded forward over it, right arm fully extended down, weight on the front leg.
@@ -534,7 +565,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: recoil: struck from the front, head thrown back, eyes squeezed shut, body bent backward, the chair swinging up behind him, toward the viewer (lower in the image).
@@ -551,7 +583,8 @@ attached image, seen FROM BEHIND, walking away from the viewer (slight top-down 
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: the white plastic chair is held by his RIGHT hand, which is on the RIGHT side of the image; the crushed coffee cup is in his LEFT hand, on the LEFT side of the image. He never lets go of either and never swaps hands.
 POSES, left to right:
 Frame 1: knees giving way, staggering back, the chair sliding under him, eyes rolling up.

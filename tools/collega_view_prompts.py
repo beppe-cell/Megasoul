@@ -85,7 +85,8 @@ attached image, {view}. The 2 frames are in order and clearly different poses. R
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
-about 120 pixels tall when standing and about 95 pixels when seated. Do not zoom in or out.
+about 120 pixels tall when standing; the head is exactly as big as in the reference in every
+pose, also seated or bent over. Do not zoom in or out.
 PROPS: {props}
 POSES, left to right:
 Frame 1: {f1}
