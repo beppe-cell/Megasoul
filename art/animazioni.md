@@ -290,7 +290,7 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   parte 1 (`--grid 7.5`) e camminata 3 (`--grid 6.37`). Il secondo frame del colpito è uscito
   di fronte: sostituito con la posa in piedi di "si alza". Ricette scritte da
   `tools/collega_recipes.py left` (punta del piede = pixel più a sinistra quando guarda a
-  sinistra). Il quinto foglio della camminata non è usato.
+  sinistra). Il quarto foglio della camminata (più dritto e più scuro) è sostituito dal quinto.
 - Intermedi automatici (`"auto_tweens": true`, `"tween_ms"`): tra due pose in cui la testa salta
   più di 8 px o il busto gira più di 8°, `animkit` aggiunge un frame: parte dalla posa con l'anca
   più alta, gira tutto quello che sta sopra la linea dell'anca a metà strada (max 12°) e lo
@@ -303,3 +303,7 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   schianto resta sulla stessa posa (600 ms) e poi si raddrizza un poco (op `bend`, 900 ms).
   L'attacco verso destra è spostato a sinistra nel canvas (`cx` 104) perché lo schianto in
   avanti non esca dal bordo.
+- Stessa tempistica in tutte le viste: `tools/animtiming.py` controlla che ogni vista di
+  un'animazione abbia lo stesso ciclo. Collega attacco sinistra allineato alla destra (impatto a
+  1240 ms, ripresa da 1840 ms, 2740 ms in tutto). Nel prototipo camminata e corsa usano i tempi
+  di `animations.json`; la corsa è accelerata con un solo fattore (640 ms a ciclo in ogni vista).

@@ -109,3 +109,6 @@ of what went wrong and why each rule below exists.
   One frame is inserted where the head jumps > 8 px or the torso turns > 8 degrees (upper body
   turned and lowered halfway about the hip, legs fixed). Check the result by eye: big pose
   changes (arm swings) still need a Gemini pose.
+- Every view of an animation keeps the same timing: same cycle length and the same beats
+  (contact, impact, recovery) at the same times, even with a different number of frames.
+  Check with `python tools/animtiming.py <animations.json ...>` after building.

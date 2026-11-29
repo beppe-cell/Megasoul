@@ -197,15 +197,19 @@ const ANIM = {
   wake_right: {w: 192, n: 15, ms: [70,60,60,60,140,900,180,200,300,160,240,200,160,220,400], loop: false},
   idle_right: {w: 64, n: 6, ms: [400,300,500,300,350,550]}, idle_left: {w: 64, n: 6, ms: [400,300,500,300,350,550]},
   idle_front: {w: 64, n: 6, ms: [400,300,500,300,350,550]}, idle_back: {w: 64, n: 6, ms: [400,300,500,300,350,550]},
-  walk_right: {w: 64, n: 8, ms: 130}, walk_left: {w: 64, n: 8, ms: 130},
-  walk_front: {w: 64, n: 6, ms: 173}, walk_back: {w: 64, n: 8, ms: 130},
-  run_right: {w: 112, n: 8, ms: 80}, run_left: {w: 112, n: 8, ms: 80},
-  run_front: {w: 96, n: 8, ms: 80}, run_back: {w: 96, n: 6, ms: 105}
+  /* per-frame times from art/sprites/player/animations.json: every view of an animation has the
+     same cycle (walk 1040 ms, run 840 ms); RUN_SPEED plays the runs faster in the prototype */
+  walk_right: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]}, walk_left: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]},
+  walk_front: {w: 64, n: 6, ms: [160,190,170,160,190,170]}, walk_back: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]},
+  run_right: {w: 112, n: 8, ms: 105}, run_left: {w: 112, n: 8, ms: 105},
+  run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140}
 };
+const RUN_SPEED = 80 / 105;   // runs play at 640 ms per cycle in every view
 for (const [k, a] of Object.entries(ANIM)) {
   a.tex = T('art/sprites/player/' + k.replace('_', '-') + '.png');
   a.tex.repeat.set(1 / a.n, 1);
   if (typeof a.ms === 'number') a.ms = Array(a.n).fill(a.ms);
+  if (k.startsWith('run_')) a.ms = a.ms.map(v => v * RUN_SPEED);
 }
 /* upright plane turned to the camera yaw (not a tilted billboard): a billboard leans back toward the
    wall behind the player and gets cut by doors and lockers. Height is stretched by 1/cos(pitch) so it

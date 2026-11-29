@@ -69,8 +69,8 @@
   "durations_ms": [
     320,
     800,
-    110,
-    1500
+    540,
+    900
   ],
   "loop": false,
   "auto_tweens": true,

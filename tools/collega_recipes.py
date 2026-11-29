@@ -78,7 +78,9 @@ if VIEW == "right":
     mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-3"], "heel", 256, [320, 800, 600, 900], False,
        ref="atk-1", extra={3: [{"op": "bend", "angle": -5}]}, cx=104)  # room for the slam ahead
 else:
-    mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-4"], "heel", 256, [320, 800, 110, 1500], False, ref="atk-1")
+    # same beats as the right view: impact at 1240 ms, recovery from 1840 ms, 2740 ms in all
+    # (the auto in-between after the slam takes 60 ms of its 600)
+    mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-4"], "heel", 256, [320, 800, 540, 900], False, ref="atk-1")
 hit = ["hit-1", "hit-2"] if VIEW == "right" else ["hit-1", "up-4"]  # left: Gemini drew the stagger from the front
 mk("collega_hit", hit, "torso", 192, [130, 260], False)
 mk("collega_death", ["die-1", "die-2"], "toe", 192, [320, 2200], False, ref="die-1")
