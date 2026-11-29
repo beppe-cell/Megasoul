@@ -1,0 +1,175 @@
+# Collega in Pausa Perpetua: animazioni, vista laterale verso DESTRA.
+# Ogni foglio: chat Gemini nuova, 16:9, blocco _style.txt prima, allegare art/raw/collega-side.jpg.
+# 2 pose per foglio: con la sedia il nemico e' largo ~125 px e Gemini, a questa scala, ne fa stare
+# al massimo 2 in un 16:9. Salvare come art/raw/collega-anim-<nome>.jpg.
+
+=== 1-sleep -> art/raw/collega-anim-1-sleep.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "sleeping seated" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: he SITS on the white plastic chair (seen from the side, under him); his RIGHT hand (nearest to the viewer) hangs down beside the chair seat; his LEFT hand holds the crushed coffee cup resting on his belly.
+POSES, left to right:
+Frame 1: asleep, slumped deep in the chair, chin on his chest, belly up (breathing in), mouth closed.
+Frame 2: same seat, belly down and shoulders sagging (breathing out), head dropped a little lower, mouth hanging open.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 2-standup-a -> art/raw/collega-anim-2-standup-a.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 1)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: at first he SITS on the white plastic chair; his RIGHT hand (nearest to the viewer) grabs the edge of the chair seat beside his hip; his LEFT hand holds the coffee cup.
+POSES, left to right:
+Frame 1: waking with a start: still seated, head jerked up, eyes half open, shoulders raised.
+Frame 2: leaning far forward to stand: hips lifting off the seat, left forearm with the cup on his left knee, right hand pushing on the chair seat behind him.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 3-standup-b -> art/raw/collega-anim-3-standup-b.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 2)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the chair is now behind him, its backrest gripped by his RIGHT hand (nearest to the viewer); the coffee cup stays in his LEFT hand in front of his belly.
+POSES, left to right:
+Frame 1: half standing, deep crouch, knees bent, back round, the chair still upright behind him.
+Frame 2: standing in the hunched pose of the reference, the chair tilted on two legs behind him.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 4-walk-a -> art/raw/collega-anim-4-walk-a.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 1)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands. The chair is dragged BEHIND him (left side of the image), tilted on two legs scraping the floor.
+POSES, left to right:
+Frame 1: contact: his RIGHT leg steps forward, heel down, left leg behind; body leaning forward.
+Frame 2: down: weight dropped onto the right leg, knees bent, body at its lowest, head sinks.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 5-walk-b -> art/raw/collega-anim-5-walk-b.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 2, same step)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands. The chair is dragged BEHIND him (left side of the image), tilted on two legs scraping the floor.
+POSES, left to right:
+Frame 1: passing: the LEFT foot swings forward past the planted right leg, body rising.
+Frame 2: up: body at its highest on the straight right leg, left foot about to land in front.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 6-attack-a -> art/raw/collega-anim-6-attack-a.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands.
+POSES, left to right:
+Frame 1: wind-up: crouched, the chair swung low and far back behind him (left side of the image), cup arm forward for balance, eyes wide open for the first time.
+Frame 2: raised: the chair lifted high over his head with the right arm, body arched backward, belly forward, mouth open.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 7-attack-b -> art/raw/collega-anim-7-attack-b.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 2)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands.
+POSES, left to right:
+Frame 1: slam: the chair smashed down onto the floor in front of him (right side of the image), body folded forward, right arm fully extended down.
+Frame 2: recovery: bent over, out of breath, still gripping the chair upside down on the floor in front of him, head hanging, open and vulnerable.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 8-hit -> art/raw/collega-anim-8-hit.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting hit" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands.
+POSES, left to right:
+Frame 1: recoil: struck from the front, head thrown back, eyes squeezed shut, body bent backward, chair swinging up behind him.
+Frame 2: stagger: a small step back on the left leg, shoulders hunched, the cup held close to his chest.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 9-death -> art/raw/collega-anim-9-death.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "death: one last break" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands.
+POSES, left to right:
+Frame 1: knees giving way, staggering back, the chair sliding under him, eyes rolling up.
+Frame 2: he collapses SITTING on the plastic chair one last time, slumped, head fallen forward on his chest, arms hanging, the cup tipped over in his hand, lifeless.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
