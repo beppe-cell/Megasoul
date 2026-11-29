@@ -60,8 +60,8 @@ of him; a second chair; a different size; smaller pixels or finer detail than th
 text; floor; shadow.
 
 --- 2c. LATO SINISTRO -> art/raw/collega-left.jpg ---
-# Lo specchio della vista destra sposta la sedia nella mano sinistra (provvisorio:
-# art/sprites/collega/collega-left-mirror.png). Questa vista la tiene nella destra, il braccio lontano.
+# Lo specchio della vista destra sposterebbe la sedia nella mano sinistra:
+# questa vista la tiene nella destra, il braccio lontano (approvata: art/raw/collega-left.jpg).
 # Allegare: art/raw/collega-side.jpg (vista destra approvata).
 Use the attached image as the exact character reference. Keep identical identity, body shape,
 outfit, palette, outline thickness and pixel size. Do not zoom in or out.
