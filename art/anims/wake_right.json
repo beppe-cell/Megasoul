@@ -15,7 +15,8 @@
     "7": "art/sprites/player/frames/src/wake-7.png",
     "8": "art/sprites/player/frames/src/wake-8.png",
     "9": "art/sprites/player/frames/src/wake-9.png",
-    "10": "art/sprites/player/frames/src/wake-10.png"
+    "10": "art/sprites/player/frames/src/wake-10.png",
+    "idle": "art/sprites/player/frames/src/wake-idle.png"
   },
   "derived": [
     {
@@ -224,6 +225,11 @@
           ]
         }
       ]
+    },
+    {
+      "name": "kidle",
+      "from": "idle",
+      "ops": []
     }
   ],
   "keys": [
@@ -241,7 +247,7 @@
     "k8",
     "t89",
     "k9",
-    "k10"
+    "kidle"
   ],
   "inbetweens": "none",
   "loop": false,
@@ -267,5 +273,5 @@
     "strip": "art/sprites/player/wake-right.png",
     "preview": "art/preview-wake-right.gif"
   },
-  "notes": "One-shot: falls out of locker 0000 and gets up (zone 1 spawn). Sheets art/raw/wake-right-A/B/C (C: ground line removed, -noline.png); A imported at --grid 5 (Gemini drew bigger pixels), B and C at --grid auto. Toes stay put (frames 1-8), final pose centred like idle."
+  "notes": "One-shot: falls out of locker 0000 and gets up (zone 1 spawn). Sheets art/raw/wake-right-A/B/C (C: ground line removed, -noline.png); A imported at --grid 5 (Gemini drew bigger pixels), B and C at --grid auto. Toes stay put (frames 1-8), final pose centred like idle. Last key = idle_right frame 1, so the wake hands over to idle at the same size and pose."
 }

@@ -277,7 +277,11 @@ def auto_tweens(frames, durs, tween_ms, loop, min_jump=8, min_angle=8):
             j = 0
         pa, pb = body_pose(f), body_pose(frames[j])
         if abs(pa[2] - pb[2]) > min_jump or abs(pa[0] - pb[0]) > min_angle:
-            out.append(tween_pair(f, frames[j])); d.append(tween_ms)
+            # the in-between takes its time from the key before it: the total stays the sum of the
+            # key durations, so every view keeps the same timing whatever in-betweens it gets
+            t = min(tween_ms, d[-1] // 2)
+            d[-1] -= t
+            out.append(tween_pair(f, frames[j])); d.append(t)
     return out, d
 
 

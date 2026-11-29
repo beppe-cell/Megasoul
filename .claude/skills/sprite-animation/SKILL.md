@@ -112,3 +112,7 @@ of what went wrong and why each rule below exists.
 - Every view of an animation keeps the same timing: same cycle length and the same beats
   (contact, impact, recovery) at the same times, even with a different number of frames.
   Check with `python tools/animtiming.py <animations.json ...>` after building.
+- Same scale in every animation and view: compare head size, not height (`python
+  tools/headsize.py frames...`). Re-import a sheet with `--grid <native px * measured head /
+  target head>` when its head is off by more than ~2 px. One-shots that hand over to a loop end
+  on that loop's first frame.

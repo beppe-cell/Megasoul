@@ -307,3 +307,16 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   un'animazione abbia lo stesso ciclo. Collega attacco sinistra allineato alla destra (impatto a
   1240 ms, ripresa da 1840 ms, 2740 ms in tutto). Nel prototipo camminata e corsa usano i tempi
   di `animations.json`; la corsa è accelerata con un solo fattore (640 ms a ciclo in ogni vista).
+
+## Stessa scala in tutte le animazioni (misura sulla testa)
+
+- L'altezza non serve per confrontare la scala: da seduto Gemini allunga il busto, piegato o
+  curvo l'altezza cambia. Si misura la testa (`tools/headsize.py`: larghezza e altezza della
+  macchia in cima allo sprite, colori dei vestiti esclusi). Collega: testa ~30 px in tutte le
+  pose; reimportati con la `--grid` che la porta a 30: seduto e si alza destra (auto), seduto
+  sinistra 5.8, si alza sinistra 6.5 / 5.85, schianto e ripresa sinistra 5.26, colpito 2 e
+  morte 2 destra 5.16.
+- Protagonista: testa 39-41 px in idle, camminata, corsa e risveglio (stessa scala). Il
+  risveglio ora finisce sul primo frame dell'idle, così il passaggio all'idle è identico.
+- Gli intermedi automatici prendono il tempo dal frame chiave prima di loro: la durata totale è
+  la somma dei frame chiave, uguale in ogni vista.
