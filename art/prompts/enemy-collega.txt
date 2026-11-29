@@ -20,17 +20,41 @@ TECHNICAL OUTPUT: exactly one character, centred, full body with feet and the wh
 on a flat solid pure magenta background (#FF00FF) filling the whole image. No floor, no shadow,
 no scenery, no text, no letters on the badge.
 
-=== 2. TURNAROUND (16:9) -> art/raw/collega-turnaround.jpg ===
-Allegare: art/raw/collega-seed.jpg (+ player-seed.jpg per la scala).
-Use the first attached image as the exact character reference. Keep identical identity,
-proportions, outfit, palette, outline thickness and pixel size. The second image is only a scale
-reference (the player is 115 pixels tall).
-SUBJECT: a turnaround sheet of the same enemy in the same standing pose, three poses in one row,
-left to right: FRONT (facing viewer), BACK (facing away), RIGHT SIDE (facing right). The coffee
-cup stays in his LEFT hand and the plastic chair in his RIGHT hand in every pose.
-VIEW: same slight top-down angle as the reference, all three drawn with exactly the same pixel
-size and the same height as the reference, feet on the same line.
-TECHNICAL OUTPUT: flat solid pure magenta background (#FF00FF), wide empty magenta gaps between
-poses, nothing overlapping, nothing cropped. No labels.
-AVOID: a different face or outfit; the cup or the chair changing hand or disappearing; different
-sizes; zooming in or out; smaller pixels or finer detail than the reference; text; floor; shadow.
+=== 2. VISTE SEPARATE (una immagine per vista, 1:1) ===
+# Il foglio con tre viste unite non funziona: Gemini inverte le mani e sovrappone le sedie.
+# Le mani si descrivono per LATO DELL'IMMAGINE, non per destra/sinistra del personaggio.
+# Allegare: art/raw/collega-seed.jpg (gia' specchiato: sedia a sinistra nell'immagine).
+
+--- 2a. RETRO -> art/raw/collega-back.jpg ---
+Use the attached image as the exact character reference. Keep identical identity, body shape,
+outfit, palette, outline thickness and pixel size. Do not zoom in or out.
+SUBJECT: the same enemy seen FROM BEHIND, walking away from the viewer, same hunched standing
+pose. We see the back of his balding grey head, the back of the brown cardigan, dark trousers,
+slippers. NO face.
+HANDS, described by the side of the IMAGE: the white plastic chair hangs from the hand on the
+RIGHT side of the image, dragged on the floor beside his right leg; the crushed coffee cup is in
+the hand on the LEFT side of the image. (Seen from behind, his right hand is on the right of
+the image.)
+VIEW: from behind, slight top-down angle (camera about 55 degrees above), full body, same
+height on the pixel grid as the reference (about 120 pixels).
+TECHNICAL OUTPUT: exactly one character, centred, the whole chair visible, nothing cropped,
+flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front or side view; the chair on the left side of the image; the cup and the
+chair in the same hand; a second chair; a different size; smaller pixels or finer detail than
+the reference; text; floor; shadow.
+
+--- 2b. LATO DESTRO -> art/raw/collega-side.jpg ---
+Use the attached image as the exact character reference. Keep identical identity, body shape,
+outfit, palette, outline thickness and pixel size. Do not zoom in or out.
+SUBJECT: the same enemy in STRICT SIDE PROFILE facing RIGHT, same hunched standing pose: nose
+pointing right, one eye visible, belly sticking out to the right, round back to the left.
+HANDS: the arm nearest to the viewer hangs down and drags the white plastic chair BEHIND him,
+on the LEFT side of the image, the chair tilted on two legs touching the floor; the far arm is
+bent in front of his belly, on the RIGHT side of the image, holding the crushed coffee cup.
+VIEW: side profile, slight top-down angle (camera about 55 degrees above), full body, same
+height on the pixel grid as the reference (about 120 pixels).
+TECHNICAL OUTPUT: exactly one character, centred, the whole chair visible, nothing cropped,
+flat solid pure magenta background (#FF00FF).
+AVOID: a front, back or three-quarter view; both arms in front of the body; the chair in front
+of him; a second chair; a different size; smaller pixels or finer detail than the reference;
+text; floor; shadow.
