@@ -298,3 +298,8 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   (< 40 px) si buttano. Collega: si alza 4→7 frame, attacco 4→7, colpito e morte 2→3.
   Riconoscere le gambe dal colore spezzava sedia e ombre: per gli intermedi si taglia
   all'altezza dell'anca.
+- Collega, correzioni: si alza più veloce (150/200/170/240 ms + intermedi da 60, circa 0,9 s).
+  Attacco verso destra: l'ultima posa di Gemini aveva la sedia dietro di lui; ora dopo lo
+  schianto resta sulla stessa posa (600 ms) e poi si raddrizza un poco (op `bend`, 900 ms).
+  L'attacco verso destra è spostato a sinistra nel canvas (`cx` 104) perché lo schianto in
+  avanti non esca dal bordo.

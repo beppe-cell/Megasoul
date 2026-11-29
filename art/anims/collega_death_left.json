@@ -45,12 +45,12 @@
     2200
   ],
   "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
   "out": {
     "frames": "art/sprites/collega/frames/death-left-{}.png",
     "strip": "art/sprites/collega/death-left.png",
     "preview": "art/preview-collega-death-left.gif"
   },
-  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe.",
-  "auto_tweens": true,
-  "tween_ms": 90
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe."
 }

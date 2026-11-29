@@ -331,6 +331,9 @@ def apply_ops(a, ops, hand):
             a = out
         elif kind == "rotate":  # in-between: turn the pose (or a box of it) about a pivot
             a = rotate_part(a, o["angle"], o["pivot"], o.get("region"), o.get("keep_legs"))
+        elif kind == "bend":  # turn the upper body about the detected hip (+ = forward when facing right)
+            _, (hx, hy), _ = body_pose(a)
+            a = rotate_part(a, o["angle"], [hx, hy], [0, 0, a.shape[1], hy])
         elif kind == "remove_badge":  # side views: white name badge on the red shirt -> shirt
             a = remove_badge(a)
         else:

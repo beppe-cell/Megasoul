@@ -73,12 +73,12 @@
     1500
   ],
   "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
   "out": {
     "frames": "art/sprites/collega/frames/attack-left-{}.png",
     "strip": "art/sprites/collega/attack-left.png",
     "preview": "art/preview-collega-attack-left.gif"
   },
-  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by heel.",
-  "auto_tweens": true,
-  "tween_ms": 60
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by heel."
 }

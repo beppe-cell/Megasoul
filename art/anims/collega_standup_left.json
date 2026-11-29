@@ -67,18 +67,18 @@
   ],
   "inbetweens": "none",
   "durations_ms": [
-    250,
-    380,
-    320,
-    380
+    150,
+    200,
+    170,
+    240
   ],
   "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
   "out": {
     "frames": "art/sprites/collega/frames/standup-left-{}.png",
     "strip": "art/sprites/collega/standup-left.png",
     "preview": "art/preview-collega-standup-left.gif"
   },
-  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe.",
-  "auto_tweens": true,
-  "tween_ms": 90
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe."
 }
