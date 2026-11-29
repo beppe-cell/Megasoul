@@ -50,5 +50,7 @@
     "strip": "art/sprites/collega/hit-left.png",
     "preview": "art/preview-collega-hit-left.gif"
   },
-  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by torso."
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by torso.",
+  "auto_tweens": true,
+  "tween_ms": 90
 }

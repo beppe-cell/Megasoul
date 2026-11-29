@@ -60,6 +60,7 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None):
          "frame_size": [W, 160], "prop_hand": "near", "max_colors": 66,
          "sources": {f: D + f"{PRE}-{f}.png" for f in frames}, "derived": der,
          "keys": [f"k{i}" for i in range(len(frames))], "inbetweens": "none", "durations_ms": dur, "loop": loop,
+         **({} if loop else {"auto_tweens": True, "tween_ms": 60 if "attack" in name else 90}),
          "out": {"frames": f"art/sprites/collega/frames/{short}-{{}}.png", "strip": f"art/sprites/collega/{short}.png",
                  "preview": f"art/preview-collega-{short}.gif"},
          "notes": f"Collega, {VIEW} view, written by tools/collega_recipes.py. Frames placed by {mode}."}

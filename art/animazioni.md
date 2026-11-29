@@ -291,3 +291,10 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   di fronte: sostituito con la posa in piedi di "si alza". Ricette scritte da
   `tools/collega_recipes.py left` (punta del piede = pixel più a sinistra quando guarda a
   sinistra). Il quinto foglio della camminata non è usato.
+- Intermedi automatici (`"auto_tweens": true`, `"tween_ms"`): tra due pose in cui la testa salta
+  più di 8 px o il busto gira più di 8°, `animkit` aggiunge un frame: parte dalla posa con l'anca
+  più alta, gira tutto quello che sta sopra la linea dell'anca a metà strada (max 12°) e lo
+  abbassa a metà (max 6 px). Le gambe sotto l'anca non si muovono; i pezzetti staccati
+  (< 40 px) si buttano. Collega: si alza 4→7 frame, attacco 4→7, colpito e morte 2→3.
+  Riconoscere le gambe dal colore spezzava sedia e ombre: per gli intermedi si taglia
+  all'altezza dell'anca.

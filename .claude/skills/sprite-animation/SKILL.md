@@ -105,3 +105,7 @@ of what went wrong and why each rule below exists.
   planted point (foot, hip, knee). Keep planted hands/feet out of the region so they stay put.
   Prefer `keep_legs` (planted trousers/shoes stay, everything else turns whole) to a plain
   `region` box: a box cuts hips and hanging arms.
+- Automatic in-betweens for one-shots: recipe keys `"auto_tweens": true, "tween_ms": 60-90`.
+  One frame is inserted where the head jumps > 8 px or the torso turns > 8 degrees (upper body
+  turned and lowered halfway about the hip, legs fixed). Check the result by eye: big pose
+  changes (arm swings) still need a Gemini pose.

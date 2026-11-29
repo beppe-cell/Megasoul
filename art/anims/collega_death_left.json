@@ -50,5 +50,7 @@
     "strip": "art/sprites/collega/death-left.png",
     "preview": "art/preview-collega-death-left.gif"
   },
-  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe."
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe.",
+  "auto_tweens": true,
+  "tween_ms": 90
 }

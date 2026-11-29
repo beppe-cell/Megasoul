@@ -213,6 +213,74 @@ def rotate_part(a, angle, pivot, region=None, keep_legs=None, k=4):
     return out
 
 
+def body_pose(a):
+    """Torso axis (degrees from vertical, + leans right), hip point and head top of a figure.
+    The torso is the largest cloth mass: red shirt or, failing that, the brown cardigan."""
+    op = a[..., 3] > 0
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    m = op & (r > 70) & (r < 140) & (g > 45) & (g < 105) & (b < 80) & (r - b > 25)   # cardigan
+    if m.sum() < 80:
+        m = op & (r > 110) & (g < 80)                                                 # red shirt
+    ys, xs = np.nonzero(m)
+    cy, cx = ys.mean(), xs.mean()
+    cov = np.cov(np.vstack([xs - cx, ys - cy]))
+    w, v = np.linalg.eigh(cov)
+    ax = v[:, np.argmax(w)]
+    if ax[1] > 0:
+        ax = -ax                                   # point up
+    ang = np.degrees(np.arctan2(ax[0], -ax[1]))
+    hy = int(np.percentile(ys, 92))
+    hx = int(xs[ys >= hy - 3].mean())
+    return ang, (hx, hy), int(np.nonzero(op.any(1))[0].min())
+
+
+def tween_pair(a, b, max_turn=12):
+    """In-between of two aligned frames: start from the one with the higher hip, turn everything
+    above the hip line halfway toward the other's torso angle (at most max_turn degrees) about
+    the hip, and lower it halfway toward the other's hip. Below the hip line nothing moves."""
+    pa, pb = body_pose(a), body_pose(b)
+    base, pbase, poth = (a, pa, pb) if pa[1][1] <= pb[1][1] else (b, pb, pa)
+    d_ang = max(-max_turn, min(max_turn, (poth[0] - pbase[0]) / 2))
+    dy = min(6, int(round((poth[1][1] - pbase[1][1]) / 2)))  # more squashes the body
+    hx, hy = pbase[1]
+    h, w = base.shape[:2]
+    out = rotate_part(base, d_ang, [hx, hy], [0, 0, w, hy])
+    if dy > 0:  # lower the upper body; it overlaps the top of the legs, so no gap opens
+        upper = out[:hy].copy()
+        out[:hy] = 0
+        seg = upper[:hy - dy] if hy - dy > 0 else upper[:0]
+        tgt = out[dy:hy]
+        m = seg[..., 3] > 0
+        tgt[m] = seg[m]
+        m2 = upper[hy - dy:hy][..., 3] > 0          # rows pushed below the hip line, over the legs
+        below = out[hy:hy + dy]
+        below[m2[:below.shape[0]]] = upper[hy - dy:hy][:below.shape[0]][m2[:below.shape[0]]]
+    from spriteclean import components  # bits the turn split off (thin chair legs): drop them
+    lab, sizes = components(out[..., 3] > 0)
+    for k in range(1, len(sizes)):
+        if sizes[k] < 40:
+            out[lab == k] = 0
+    return out
+
+
+def auto_tweens(frames, durs, tween_ms, loop, min_jump=8, min_angle=8):
+    """Insert one in-between where the head jumps more than min_jump px or the torso turns more
+    than min_angle degrees between two keys (not across the loop seam of one-shots)."""
+    out, d = [], []
+    n = len(frames)
+    for i, f in enumerate(frames):
+        out.append(f); d.append(durs[i])
+        j = i + 1
+        if j == n:
+            if not loop:
+                break
+            j = 0
+        pa, pb = body_pose(f), body_pose(frames[j])
+        if abs(pa[2] - pb[2]) > min_jump or abs(pa[0] - pb[0]) > min_angle:
+            out.append(tween_pair(f, frames[j])); d.append(tween_ms)
+    return out, d
+
+
 def remove_badge(a):
     """Small light blobs (name badge, its clip) sitting inside the red shirt become shirt."""
     from spriteclean import components, lum as lumf
@@ -306,6 +374,9 @@ def build(recipe_path):
         frames.append(k)
         if R.get("inbetweens", "arms_lead") == "arms_lead":
             frames.append(compose(keys[(i + 1) % len(keys)], k, hand))  # arms lead, legs follow
+    dur_keys = R.get("durations_ms")
+    if R.get("auto_tweens") and dur_keys:
+        frames, R["durations_ms"] = auto_tweens(frames, dur_keys, R.get("tween_ms", 70), R.get("loop", True))
     from spriteclean import clean_frame
     frames = [clean_frame(clean(np.ascontiguousarray(f))) for f in frames]
     if R.get("flip_output"):  # e.g. build the left-facing side view from right-facing sources
