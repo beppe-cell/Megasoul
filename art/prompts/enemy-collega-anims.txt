@@ -98,6 +98,44 @@ disappearing; a second chair; turning toward the viewer; a different size; small
 finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
 shadow; text.
 
+=== 5b-walk-c -> art/raw/collega-anim-5b-walk-c.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 3, second step)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands. The chair is dragged BEHIND him (left side of the image), tilted on two legs scraping the floor.
+POSES, left to right:
+Frame 1: contact: his LEFT leg (the far leg, behind the near one) steps forward, heel down, the RIGHT leg (nearest to the viewer) behind; body leaning forward.
+Frame 2: down: weight dropped onto the LEFT (far) leg, knees bent, body at its lowest, head sinks.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
+=== 5c-walk-d -> art/raw/collega-anim-5c-walk-d.jpg ===
+TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 4, second step)" animation of the enemy in the
+attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
+order and clearly different poses. Returning the reference unchanged or two similar frames is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+PROPS: the white plastic chair is held by his RIGHT hand (the arm nearest to the viewer), the crushed coffee cup by his LEFT hand (the far arm, in front of his belly). He never lets go of either and never swaps hands. The chair is dragged BEHIND him (left side of the image), tilted on two legs scraping the floor.
+POSES, left to right:
+Frame 1: passing: the RIGHT foot (nearest to the viewer) swings forward past the planted LEFT (far) leg, body rising.
+Frame 2: up: body at its highest on the straight LEFT (far) leg, the RIGHT foot about to land in front.
+COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
+cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
+AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
+disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
+shadow; text.
+
 === 6-attack-a -> art/raw/collega-anim-6-attack-a.jpg ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing RIGHT (nose pointing right). The 2 frames are in
