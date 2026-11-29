@@ -24,8 +24,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #msg b{display:block;color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
 #fade{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;transition:opacity 2.4s ease}
 [hidden]{display:none!important}
-#touch{position:fixed;inset:0;z-index:4}
-.tb{position:fixed;z-index:6;width:52px;height:52px;border-radius:50%;background:rgba(20,22,28,.75);
+#touch{position:fixed;inset:0;z-index:4;touch-action:none}
+.tb{position:fixed;touch-action:manipulation;z-index:6;width:52px;height:52px;border-radius:50%;background:rgba(20,22,28,.75);
   border:1px solid #6d5a2e;color:var(--gold);font:600 16px var(--f-ui);display:grid;place-items:center;user-select:none}
 #tf{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #trun{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:11px}
@@ -131,9 +131,8 @@ for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
     const mats = [metal, metal, dark, dark, north ? f : metal, north ? metal : f];
     box(1, 2, .6, mats, x + .5, 1, north ? z + .3 : z + .7);
   } else if (c === 'K') {
-    box(.6, 2, 1, [M({map: tex.open}), metal, dark, dark, metal, metal], x + .3, 1, z + .5);
-    const door = box(.9, 1.9, .05, metal, x + 1.05, .95, z + .08);   // burst open, flat against the next locker
-    door.rotation.y = -.25;
+    box(.45, 2, 1, [M({map: tex.open}), metal, dark, dark, metal, metal], x + .225, 1, z + .5);
+    box(.85, 1.9, .05, metal, x + .9, .95, z + .04);   // door burst open, flat along the locker's north edge
   } else if (c === 'L') {
     box(1, 2, .45, [metal, metal, dark, dark, M({map: tex.sinks}), metal], x + .5, 1, z + .225);
   } else if (c === 'M') {
@@ -196,13 +195,18 @@ for (const [k, a] of Object.entries(ANIM)) {
   a.tex.repeat.set(1 / a.n, 1);
   if (typeof a.ms === 'number') a.ms = Array(a.n).fill(a.ms);
 }
-const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: ANIM.wake_right.tex, alphaTest: .5, fog: true}));
-sprite.center.set(.5, 0); scene.add(sprite);
+/* upright plane turned to the camera yaw (not a tilted billboard): a billboard leans back toward the
+   wall behind the player and gets cut by doors and lockers. Height is stretched by 1/cos(pitch) so it
+   reads at full size from the 55 degree camera. */
+const PITCH = 55 * Math.PI / 180;
+const spriteGeo = new THREE.PlaneGeometry(1, 1); spriteGeo.translate(0, .5, 0);
+const sprite = new THREE.Mesh(spriteGeo, new THREE.MeshBasicMaterial({map: ANIM.wake_right.tex, alphaTest: .5, side: THREE.DoubleSide}));
+scene.add(sprite);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(.32, 16),
   new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .45, depthWrite: false}));
 shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1, .6, 1); scene.add(shadow);
 
-const player = window.player = {x: 2.07, z: 2.5, face: 'right', anim: 'wake_right', f: 0, t: 0, locked: true};
+const player = window.player = {x: 2.5, z: 2.5, face: 'right', anim: 'wake_right', f: 0, t: 0, locked: true};
 function play(name) {
   if (player.anim === name) return;
   player.anim = name; player.f = 0; player.t = 0;
@@ -224,7 +228,7 @@ const SPOTS = [
     state.card = true; card.visible = false;
     say('Cartellino', 'Matricola 0000. Il nome è stato grattato via. Sul retro, a penna: «Se lo stai leggendo hai ancora il turno.»');
   }},
-  {x: 1.9, z: 2.5, r: .8, label: 'Esamina l\'armadietto', act: () =>
+  {x: 1.9, z: 2.5, r: .9, label: 'Esamina l\'armadietto', act: () =>
     say('Armadietto 0000', 'Il lucchetto è chiuso, dalla parte di fuori. Dentro, graffi fino all\'altezza degli occhi.')},
   {x: 13.6, z: 1.6, r: .7, label: 'Leggi la bacheca', act: () =>
     say('Circolare n.12', 'È vietato fermarsi nei corridoi. Chi si ferma viene considerato in pausa. La pausa non è retribuita.')},
@@ -284,7 +288,10 @@ if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
 
 function free(x, z) {
   const r = .22;
-  for (const [dx, dz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (SOLID.has(at(Math.floor(x + dx), Math.floor(z + dz)))) return false;
+  for (const [dx, dz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+    const cx = Math.floor(x + dx), cz = Math.floor(z + dz), c = at(cx, cz);
+    if (c === 'K' ? x + dx < cx + .45 : SOLID.has(c)) return false;   // K: only the locker's 0.45 depth
+  }
   return true;
 }
 
@@ -323,8 +330,9 @@ function frame(now) {
   }
   const cur = ANIM[player.anim];
   cur.tex.offset.set(player.f / cur.n, 0);
-  sprite.scale.set(cur.w * PX, 128 * PX, 1);
+  sprite.scale.set(cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
   sprite.position.set(player.x, 0, player.z);
+  sprite.rotation.y = yaw;
   shadow.position.set(player.x, .012, player.z);
 
   // light on the unlit sprite: ambient plus the nearby lamps
@@ -344,7 +352,7 @@ function frame(now) {
 
   // camera: pitch 55 degrees, yaw in 90 degree steps
   yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
-  const D = 9, PITCH = 55 * Math.PI / 180;
+  const D = 9;
   camera.position.set(player.x + Math.sin(yaw) * D * Math.cos(PITCH), D * Math.sin(PITCH), player.z + Math.cos(yaw) * D * Math.cos(PITCH));
   camera.lookAt(player.x, .7, player.z);
 
