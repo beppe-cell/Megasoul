@@ -211,3 +211,23 @@ AVOID: copies of the reference; two similar frames; the chair or the cup changin
 disappearing; a second chair; turning toward the viewer; a different size; smaller pixels or
 finer detail than the reference; motion lines, dust, impact effects, liquid splashes; floor,
 shadow; text.
+
+=== 7b-slam (rifare: nel foglio 7 Gemini ha ripetuto la carica) -> art/raw/collega-anim-7b-slam.jpg ===
+# Una sola posa, 1:1. Allegare art/raw/collega-side.jpg.
+TASK: Draw ONE NEW pose of the enemy in the attached image, in STRICT SIDE PROFILE facing RIGHT:
+the IMPACT moment of his attack. Returning the reference pose, a wind-up or a raised chair is a
+failed result.
+REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
+brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
+about 120 pixels tall when standing. Do not zoom in or out.
+POSE: he has just SMASHED the white plastic chair down onto the floor IN FRONT of him (right
+side of the image): the chair lies upside down on the floor ahead of his feet, its legs pointing
+up and splayed; his RIGHT arm (nearest to the viewer) is stretched fully down and forward,
+still gripping the chair; his whole upper body is folded forward and down over it, head low,
+mouth open, eyes wide; knees bent, left foot forward, weight thrown onto the front leg. The
+crushed coffee cup stays in his LEFT hand (far arm), pulled in against his chest.
+TECHNICAL OUTPUT: exactly one character, centred, the whole chair visible, nothing cropped,
+flat solid pure magenta background (#FF00FF).
+AVOID: the chair behind him or above his head; standing upright; the cup changing hand; a second
+chair; motion lines, dust, impact stars, cracks in the floor; floor, shadow; text; a different
+size; smaller pixels or finer detail than the reference.
