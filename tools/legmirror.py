@@ -22,6 +22,8 @@ def waist_row(img):
     rgb = img[..., :3].astype(int)
     red = (rgb[..., 0] > 110) & (rgb[..., 1] < 80) & (img[..., 3] > 0)
     rows = np.nonzero(red.sum(1) >= 6)[0]
+    if not len(rows):  # no red shirt (enemies in other clothes): use 60% of the height
+        return int(img.shape[0] * .6)
     return int(rows.max()) + 1
 
 

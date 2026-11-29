@@ -1,0 +1,138 @@
+{
+  "anim": "collega_walk_right",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "w1-a": "art/sprites/collega/frames/src/c-w1-a.png",
+    "w1-b": "art/sprites/collega/frames/src/c-w1-b.png",
+    "w2-a": "art/sprites/collega/frames/src/c-w2-a.png",
+    "w2-b": "art/sprites/collega/frames/src/c-w2-b.png",
+    "w3-a": "art/sprites/collega/frames/src/c-w3-a.png",
+    "w3-b": "art/sprites/collega/frames/src/c-w3-b.png",
+    "w4-a": "art/sprites/collega/frames/src/c-w4-a.png",
+    "w4-b": "art/sprites/collega/frames/src/c-w4-b.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "w1-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -10,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "w1-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -13,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "w2-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -7,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "w2-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "from": "w3-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -13,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "from": "w3-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -6,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k6",
+      "from": "w4-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -14,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k7",
+      "from": "w4-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -9,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "k6",
+    "k7"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+  ],
+  "loop": true,
+  "out": {
+    "frames": "art/sprites/collega/frames/walk-right-{}.png",
+    "strip": "art/sprites/collega/walk-right.png",
+    "preview": "art/preview-collega-walk-right.gif"
+  },
+  "notes": "Collega in Pausa Perpetua, right side view. Frames placed by torso (see the shift ops). Seated poses (sleep, up-1..3) imported at --grid 7.16/6.3 and attack poses at 4.6/4.9: Gemini drew them at another scale.",
+  "max_colors": 66
+}

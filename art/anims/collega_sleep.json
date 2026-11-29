@@ -1,0 +1,54 @@
+{
+  "anim": "collega_sleep",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "sleep-1": "art/sprites/collega/frames/src/c-sleep-1.png",
+    "sleep-2": "art/sprites/collega/frames/src/c-sleep-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "sleep-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "sleep-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -1,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    1100,
+    1300
+  ],
+  "loop": true,
+  "out": {
+    "frames": "art/sprites/collega/frames/sleep-{}.png",
+    "strip": "art/sprites/collega/sleep.png",
+    "preview": "art/preview-collega-sleep.gif"
+  },
+  "notes": "Collega in Pausa Perpetua, right side view. Frames placed by toe (see the shift ops). Seated poses (sleep, up-1..3) imported at --grid 7.16/6.3 and attack poses at 4.6/4.9: Gemini drew them at another scale.",
+  "max_colors": 66
+}

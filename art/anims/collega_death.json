@@ -1,0 +1,54 @@
+{
+  "anim": "collega_death",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "die-1": "art/sprites/collega/frames/src/c-die-1.png",
+    "die-2": "art/sprites/collega/frames/src/c-die-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "die-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -12,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "die-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 1,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    2200
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/collega/frames/death-{}.png",
+    "strip": "art/sprites/collega/death.png",
+    "preview": "art/preview-collega-death.gif"
+  },
+  "notes": "Collega in Pausa Perpetua, right side view. Frames placed by toe (see the shift ops). Seated poses (sleep, up-1..3) imported at --grid 7.16/6.3 and attack poses at 4.6/4.9: Gemini drew them at another scale.",
+  "max_colors": 66
+}

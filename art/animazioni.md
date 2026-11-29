@@ -269,3 +269,19 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   braccio col taglierino spezzato in t67). Ora `rotate` ha `keep_legs`: in quel riquadro restano
   fermi solo pantaloni, scarpe e contorno; tutto il resto (busto, anca, braccio intero con mano e
   taglierino) ruota insieme, e i buchi lasciati sulla gamba si richiudono dalla stoffa vicina.
+
+## Collega in Pausa Perpetua (primo nemico), vista laterale destra
+
+- Fogli Gemini da 2 pose (con la sedia il nemico è largo ~125 px: in un 16:9 ne entrano 2).
+- Gemini cambia scala tra un foglio e l'altro: seduto disegnato alto come in piedi, attacco
+  più piccolo del 20%. Si misura (larghezza della testa, altezza da seduto) e si importa quel
+  foglio con `--grid` diverso: seduto 7.16 (e 6.3 per il mezzo in piedi), attacco 4.6, schianto
+  4.9; camminata, colpito e morte con `--grid auto`.
+- Lo schianto aveva una riga bianca sul bordo destro: tolta in `collega-anim-7b-slam-clean.png`.
+- Ricette `art/anims/collega_*.json` (nuova chiave `anim_json`: le animazioni del nemico vanno in
+  `art/sprites/collega/animations.json`; `max_colors` 66 per palette 64 + contorno).
+  Posizione dei frame: busto fermo per camminata e colpito, punta del piede ferma per dorme /
+  si alza / morte, tallone dietro per l'attacco.
+- Tempi: dorme 1100/1300; si alza 250/380/320/380; cammina 8 × 150; attacco carica 320, sedia
+  alzata 800 (telegrafo), schianto 110, a terra 1500 (finestra per colpirlo); colpito 130/260;
+  morte 320/2200.

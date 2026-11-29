@@ -1,0 +1,82 @@
+{
+  "anim": "collega_standup",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "sources": {
+    "up-1": "art/sprites/collega/frames/src/c-up-1.png",
+    "up-2": "art/sprites/collega/frames/src/c-up-2.png",
+    "up-3": "art/sprites/collega/frames/src/c-up-3.png",
+    "up-4": "art/sprites/collega/frames/src/c-up-4.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "up-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "up-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "up-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -3,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "up-4",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -9,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    250,
+    380,
+    320,
+    380
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/collega/frames/standup-{}.png",
+    "strip": "art/sprites/collega/standup.png",
+    "preview": "art/preview-collega-standup.gif"
+  },
+  "notes": "Collega in Pausa Perpetua, right side view. Frames placed by toe (see the shift ops). Seated poses (sleep, up-1..3) imported at --grid 7.16/6.3 and attack poses at 4.6/4.9: Gemini drew them at another scale.",
+  "max_colors": 66
+}

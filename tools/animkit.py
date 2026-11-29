@@ -74,7 +74,7 @@ import runfb  # noqa: E402
 from legmirror import mirror_legs, waist_row  # noqa: E402
 from runbuild import clean  # noqa: E402
 
-ANIM_JSON = "art/sprites/player/animations.json"
+ANIM_JSON = "art/sprites/player/animations.json"  # a recipe can name another with "anim_json"
 QA = os.path.join(HERE, "..", ".claude", "skills", "create-game-assets", "scripts", "asset_report.py")
 OUTLINE = (11, 13, 18, 255)
 
@@ -325,7 +325,10 @@ def build(recipe_path):
     strip.save(out["strip"])
     dur = R.get("durations_ms") or [round(R.get("cycle_ms", 840) / n)] * n  # one-shots: per frame
     gif[0].save(out["preview"], save_all=True, append_images=gif[1:], duration=dur, loop=0)
-    data = json.load(open(ANIM_JSON, encoding="utf-8"))
+    anim_json = R.get("anim_json", ANIM_JSON)
+    if not os.path.exists(anim_json):
+        json.dump({"animations": {}}, open(anim_json, "w", encoding="utf-8"))
+    data = json.load(open(anim_json, encoding="utf-8"))
     entry = {"frame_size": [W, H], "frames": n, "loop": R.get("loop", True), "duration_ms": dur,
              "root_motion_px": [R.get("root_motion_px", 0.0)] * n,
              "godot": {"speed_fps": 10, "frame_duration": [t / 100 for t in dur]},
@@ -344,10 +347,10 @@ def build(recipe_path):
             m.paste(Image.fromarray(np.ascontiguousarray(f), "RGBA"), (W * i, 0))
         m.save(R["mirror"]["strip"])
         data["animations"][R["mirror"]["anim"]] = dict(entry, strip=R["mirror"]["strip"])
-    json.dump(data, open(ANIM_JSON, "w", encoding="utf-8"), indent=2)
+    json.dump(data, open(anim_json, "w", encoding="utf-8"), indent=2)
     files = [out["frames"].format(i) for i in range(1, n + 1)]
     qa = subprocess.run([sys.executable, QA, *files, "--expect-size", f"{W}x{H}", "--require-alpha",
-                         "--max-colors", "64", "--json"], capture_output=True, text=True)
+                         "--max-colors", str(R.get("max_colors", 64)), "--json"], capture_output=True, text=True)
     ok = '"ok": true' in qa.stdout
     rows, up, problems = inspect(files, hand)
     print(f"{R['anim']}: {n} frames x {dur[0]} ms, QA {'ok' if ok else 'FAILED'}")
