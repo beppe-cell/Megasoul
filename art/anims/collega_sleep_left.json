@@ -1,0 +1,54 @@
+{
+  "anim": "collega_sleep_left",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "sleep-1": "art/sprites/collega/frames/src/cl-sleep-1.png",
+    "sleep-2": "art/sprites/collega/frames/src/cl-sleep-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "sleep-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 1,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "sleep-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 1,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    1100,
+    1300
+  ],
+  "loop": true,
+  "out": {
+    "frames": "art/sprites/collega/frames/sleep-left-{}.png",
+    "strip": "art/sprites/collega/sleep-left.png",
+    "preview": "art/preview-collega-sleep-left.gif"
+  },
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe."
+}

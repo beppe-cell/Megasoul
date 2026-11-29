@@ -285,3 +285,9 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Tempi: dorme 1100/1300; si alza 250/380/320/380; cammina 8 × 150; attacco carica 320, sedia
   alzata 800 (telegrafo), schianto 110, a terra 1500 (finestra per colpirlo); colpito 130/260;
   morte 320/2200.
+- Vista sinistra: fogli `art/raw/collega-left-*` (anche PNG più grandi: `--grid auto` li
+  riporta alla stessa scala; misura con la larghezza della testa, ~25 px). Riscalati: si alza
+  parte 1 (`--grid 7.5`) e camminata 3 (`--grid 6.37`). Il secondo frame del colpito è uscito
+  di fronte: sostituito con la posa in piedi di "si alza". Ricette scritte da
+  `tools/collega_recipes.py left` (punta del piede = pixel più a sinistra quando guarda a
+  sinistra). Il quinto foglio della camminata non è usato.

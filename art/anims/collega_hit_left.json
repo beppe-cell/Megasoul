@@ -1,0 +1,54 @@
+{
+  "anim": "collega_hit_left",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "hit-1": "art/sprites/collega/frames/src/cl-hit-1.png",
+    "up-4": "art/sprites/collega/frames/src/cl-up-4.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "hit-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -6,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "up-4",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    130,
+    260
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/collega/frames/hit-left-{}.png",
+    "strip": "art/sprites/collega/hit-left.png",
+    "preview": "art/preview-collega-hit-left.gif"
+  },
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by torso."
+}

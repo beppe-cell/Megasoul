@@ -1,0 +1,54 @@
+{
+  "anim": "collega_death_left",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "die-1": "art/sprites/collega/frames/src/cl-die-1.png",
+    "die-2": "art/sprites/collega/frames/src/cl-die-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "die-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 12,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "die-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 1,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    2200
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/collega/frames/death-left-{}.png",
+    "strip": "art/sprites/collega/death-left.png",
+    "preview": "art/preview-collega-death-left.gif"
+  },
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by toe."
+}

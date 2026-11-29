@@ -1,0 +1,82 @@
+{
+  "anim": "collega_attack_left",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    256,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "atk-1": "art/sprites/collega/frames/src/cl-atk-1.png",
+    "atk-2": "art/sprites/collega/frames/src/cl-atk-2.png",
+    "atk-3": "art/sprites/collega/frames/src/cl-atk-3.png",
+    "atk-4": "art/sprites/collega/frames/src/cl-atk-4.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 13,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "atk-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 29,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 3,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "atk-4",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 7,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    800,
+    110,
+    1500
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/collega/frames/attack-left-{}.png",
+    "strip": "art/sprites/collega/attack-left.png",
+    "preview": "art/preview-collega-attack-left.gif"
+  },
+  "notes": "Collega, left view, written by tools/collega_recipes.py. Frames placed by heel."
+}

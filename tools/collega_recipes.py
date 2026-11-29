@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Write the animkit recipes of the Collega for one view (frames placed by torso, toe or heel).
+
+  python tools/collega_recipes.py right   # sources art/sprites/collega/frames/src/c-*.png
+  python tools/collega_recipes.py left    # sources .../cl-*.png
+Facing right the toe is the rightmost foot pixel; facing left the leftmost.
+"""
+import json
+import sys
+
+import numpy as np
+from PIL import Image
+
+VIEW = sys.argv[1] if len(sys.argv) > 1 else "right"
+PRE = {"right": "c", "left": "cl"}[VIEW]
+D = "art/sprites/collega/frames/src/"
+SUF = "" if VIEW == "right" else "-left"
+
+
+def load(n):
+    return np.array(Image.open(D + f"{PRE}-{n}.png").convert("RGBA")).astype(int)
+
+
+def torso(a):
+    op = a[..., 3] > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = op & (r > 70) & (r < 140) & (g > 45) & (g < 105) & (b < 80) & (r - b > 25)
+    return np.nonzero(m)[1].mean()
+
+
+def foot(a, side):
+    op = a[..., 3] > 0
+    lum = a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
+    bot = np.nonzero(op.any(1))[0].max()
+    m = op & (lum < 95)
+    m[:bot - 5] = False
+    xs = np.nonzero(m)[1]
+    front = (side == "toe") == (VIEW == "right")
+    return xs.max() if front else xs.min()
+
+
+def bottom(a):
+    return np.nonzero((a[..., 3] > 0).any(1))[0].max()
+
+
+def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None):
+    A = {f: load(f) for f in frames}
+    cx = W // 2
+    if mode == "torso":
+        sh = {f: round(cx - torso(A[f])) for f in frames}
+    else:
+        r = ref or frames[-1]
+        if anchor is None:
+            anchor = foot(A[r], mode) + round(cx - torso(A[r]))
+        sh = {f: int(anchor - foot(A[f], mode)) for f in frames}
+    der = [{"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(sh[f]), "dy": int(159 - bottom(A[f]))}]}
+           for i, f in enumerate(frames)]
+    short = name.replace("collega_", "").replace("_", "-") + SUF
+    R = {"anim": name + ("" if VIEW == "right" else "_left"), "anim_json": "art/sprites/collega/animations.json",
+         "frame_size": [W, 160], "prop_hand": "near", "max_colors": 66,
+         "sources": {f: D + f"{PRE}-{f}.png" for f in frames}, "derived": der,
+         "keys": [f"k{i}" for i in range(len(frames))], "inbetweens": "none", "durations_ms": dur, "loop": loop,
+         "out": {"frames": f"art/sprites/collega/frames/{short}-{{}}.png", "strip": f"art/sprites/collega/{short}.png",
+                 "preview": f"art/preview-collega-{short}.gif"},
+         "notes": f"Collega, {VIEW} view, written by tools/collega_recipes.py. Frames placed by {mode}."}
+    json.dump(R, open(f"art/anims/{name}{'' if VIEW == 'right' else '_left'}.json", "w"), indent=2)
+    return anchor
+
+
+a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [250, 380, 320, 380], False)
+mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
+walk = "collega_walk_right" if VIEW == "right" else "collega_walk"
+mk(walk, [f"w{i}-{s}" for i in range(1, 5) for s in "ab"], "torso", 192, [150] * 8, True)
+mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-4"], "heel", 256, [320, 800, 110, 1500], False, ref="atk-1")
+hit = ["hit-1", "hit-2"] if VIEW == "right" else ["hit-1", "up-4"]  # left: Gemini drew the stagger from the front
+mk("collega_hit", hit, "torso", 192, [130, 260], False)
+mk("collega_death", ["die-1", "die-2"], "toe", 192, [320, 2200], False, ref="die-1")
