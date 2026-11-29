@@ -17,17 +17,19 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
 
 ## Pianta (1 cella = 1 unità; il protagonista è alto 1,5)
 
-16 × 7 celle, nord in alto. Il Magazzino è a est.
+17 × 7 celle, nord in alto. Gli oggetti a parete (T, B) stanno sui muri nord: la camera guarda
+a nord, quindi i muri sud si vedono da dietro e quelli laterali di taglio. L'armadietto 0000 (K)
+è sul muro ovest e si apre verso est, la direzione in cui cade il giocatore. Il Magazzino è a est.
 
 ```
        x 0         1
          0123456789012345
    z 0   ################
-     1   #KAAAAA#LL#c...M#
-     2   #S.....#..#.....#
+     1   #.AAAAA#LL#cTB.M#
+     2   #KS....#..#.....#
      3   #.PPPP.d..d..tt.#
      4   #......#..#..tt.D   -> Magazzino
-     5   #AAAAAA#B.#T...s#
+     5   #AAAAAA#..#....s#
      6   ################
 ```
 
@@ -73,7 +75,7 @@ Il caffè della macchinetta è l'unica cosa calda dell'edificio e ha un colore s
 | Neon a soffitto | spogliatoio, (3, 3) | bianco-verde `#c8d8b0` | sfarfalla, spento 30% del tempo |
 | Neon a soffitto | area pausa, (13, 3) | bianco-verde `#c8d8b0` | metà tubo bruciato, luce debole |
 | Macchinetta | (15, 1) | verde `#7fdc8a` | piccola luce puntiforme, raggio 3 |
-| Timbracartellino | (11, 5) | verde `#5fd38a` | display; rosso se non attivato |
+| Timbracartellino | (12, 1) | verde `#5fd38a` | display; rosso se non attivato |
 | Allarme | sopra D | rosso `#c8262a` | pulsa lento, unica luce rossa |
 
 Corridoio senza luce propria: lo attraversa solo il riflesso delle due stanze.

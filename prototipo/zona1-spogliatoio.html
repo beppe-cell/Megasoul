@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spogliatoio PV 999</title>
+<style>
+/* Zona 1 (spawn): stanza a blocchi con le texture Gemini convertite e le strip del protagonista.
+   Va servita via http dalla radice del repo (python3 -m http.server), non aperta come file. */
+:root{--bg:#0b0d12;--fg:#e9e4d6;--dim:#8d93a1;--gold:#d9b45a;--red:#e2312d;
+  --f-ui:ui-monospace,"Courier New",monospace;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px}
+#view{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+.hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 1px 0 #000}
+#zone{top:12px;left:16px;font-size:18px;letter-spacing:.08em}
+#zone small{display:block;font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+#help{left:16px;bottom:12px;font-size:12px;color:var(--dim);line-height:1.6}
+#help b{color:var(--fg)}
+#prompt{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:72px;background:rgba(14,16,22,.92);
+  border:1px solid #6d5a2e;padding:6px 12px;font-size:13px;white-space:nowrap}
+#prompt kbd{font-family:inherit;color:var(--gold);margin-right:6px}
+#msg{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100vw - 32px));
+  box-sizing:border-box;background:rgba(14,16,22,.94);border:1px solid #6d5a2e;padding:12px 14px;line-height:1.5}
+#msg b{display:block;color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+#fade{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;transition:opacity 2.4s ease}
+[hidden]{display:none!important}
+@media (max-width:600px){#help{display:none}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div class="hud" id="zone"><small>Punto Vendita n.999 · Periferia Est</small><span id="zname">Spogliatoio</span></div>
+<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci</div>
+<div id="prompt" hidden></div>
+<div id="msg" hidden></div>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const BASE = window.MEGA_BASE ?? '../';
+const PX = 1 / 77;                     // world units per sprite pixel (player 115 px = 1.5 units)
+const $ = id => document.getElementById(id);
+
+/* ---------- map: 1 cell = 1 unit; see art/aree/01-spogliatoio-area-pausa.md ---------- */
+const MAP = [
+ '#################',
+ '#.AAAAA#LL#cTB.M#',
+ '#KS....#..#.....#',
+ '#.PPPP.d..d..tt.#',
+ '#......#..#..tt.D',
+ '#AAAAAA#..#....s#',
+ '#################'];
+const H = MAP.length, W = MAP[0].length;
+const at = (x, z) => (z < 0 || z >= H || x < 0 || x >= W) ? '#' : MAP[z][x];
+const SOLID = new Set(['#', 'A', 'K', 'L', 'M', 'c', 'P', 't', 's', 'D']);
+
+/* ---------- renderer: low-res, nearest upscale ---------- */
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: false});
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x050608);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x050608, 0.03);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
+function resize() {
+  const w = innerWidth, h = innerHeight, sc = Math.max(2, Math.round(h / 290));
+  renderer.setSize(Math.ceil(w / sc), Math.ceil(h / sc), false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const loader = new THREE.TextureLoader();
+function T(path, rep) {
+  const t = loader.load(BASE + path);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const P = 'art/textures/pausa/';
+const tex = {
+  floor: T(P + 'floor.png', true), wall: T(P + 'wall.png', true), wood: T(P + 'wood.png', true),
+  formica: T(P + 'formica.png', true), lockers: T(P + 'lockers.png'), open: T(P + 'locker-open.png'),
+  coffee: T(P + 'coffee.png'), clock: T(P + 'timeclock.png'), board: T(P + 'board.png'),
+  door: T(P + 'firedoor.png'), sinks: T(P + 'sinks.png')
+};
+const M = (o) => new THREE.MeshPhongMaterial(Object.assign({shininess: 4, specular: 0x111111}, o));
+const dark = M({color: 0x24262d}), metal = M({color: 0x5a5662}), wallTop = M({color: 0x0d0f13});
+
+/* floor: one textured plane, 1 texture per unit */
+tex.floor.repeat.set(W, H);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H, W * 2, H * 2), M({map: tex.floor}));
+floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); scene.add(floor);
+
+/* walls: 2 units tall; the 128 px wall texture spans 2 x 2 units, so odd cells use its right half */
+const wallMat = [0, 0.5].map(off => {   // own texture per variant: a clone made before loading stays black
+  const t = T(P + 'wall.png', true); t.repeat.set(0.5, 1); t.offset.set(off, 0);
+  return M({map: t});
+});
+const walls = [];
+const WALL_H = 2;
+function box(w, h, d, mats, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+  m.position.set(x, y, z); scene.add(m); return m;
+}
+for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+  const c = at(x, z);
+  if (c !== '#' && c !== 'D') continue;
+  const side = wallMat[(x + z) & 1];
+  const mats = [side, side, wallTop, wallTop, side, side];
+  if (c === 'D') mats[1] = M({map: tex.door});                  // face toward -x (into the break room)
+  const m = box(1, WALL_H, 1, mats, x + .5, WALL_H / 2, z + .5);
+  m.geometry.translate(0, WALL_H / 2, 0); m.position.y = 0;    // scale from the floor when cut away
+  walls.push(m);
+}
+
+/* lockers: north row faces +z, south row faces -z, locker 0000 (K) faces +x and is burst open */
+for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+  const c = at(x, z);
+  if (c === 'A') {
+    const north = z < 3, f = M({map: tex.lockers});
+    const mats = [metal, metal, dark, dark, north ? f : metal, north ? metal : f];
+    box(1, 2, .6, mats, x + .5, 1, north ? z + .3 : z + .7);
+  } else if (c === 'K') {
+    box(.6, 2, 1, [M({map: tex.open}), metal, dark, dark, metal, metal], x + .3, 1, z + .5);
+    const door = box(.9, 1.9, .05, metal, x + 1.05, .95, z + .08);   // burst open, flat against the next locker
+    door.rotation.y = -.25;
+  } else if (c === 'L') {
+    box(1, 2, .45, [metal, metal, dark, dark, M({map: tex.sinks}), metal], x + .5, 1, z + .225);
+  } else if (c === 'M') {
+    box(.9, 2, .7, [metal, metal, dark, dark, M({map: tex.coffee, emissive: 0x0b1a0d}), metal], x + .5, 1, z + .35);
+  } else if (c === 'c' || c === 's') {                  // plastic chairs (a stack, or the Collega's)
+    const n = c === 'c' ? 5 : 1, mat = M({color: 0x4a3c2c});
+    for (let i = 0; i < n; i++) box(.5, .06, .5, mat, x + .5, .45 + i * .12, z + .5);
+    box(.5, .5, .06, mat, x + .5, .7 + (n - 1) * .12, z + (c === 's' ? .78 : .22));
+  }
+}
+/* bench (P, 4 cells) and table (t, 2 x 2) */
+function slab(x0, z0, x1, z1, y, path, legH) {
+  const t = T(path, true); t.repeat.set(x1 - x0, z1 - z0);
+  box(x1 - x0, .08, z1 - z0, [dark, dark, M({map: t}), dark, dark, dark], (x0 + x1) / 2, y, (z0 + z1) / 2);
+  for (const [lx, lz] of [[x0 + .1, z0 + .1], [x1 - .1, z0 + .1], [x0 + .1, z1 - .1], [x1 - .1, z1 - .1]])
+    box(.06, legH, .06, metal, lx, legH / 2, lz);
+}
+slab(2, 3.2, 6, 3.8, .42, P + 'wood.png', .4);
+slab(13.05, 3.05, 14.95, 4.95, .74, P + 'formica.png', .72);
+/* wall decals on the break room's north wall (T, B): the camera faces north, so south walls
+   are seen from behind and side walls edge-on */
+function decal(map, w, h, x, y, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M({map, transparent: true, alphaTest: .5}));
+  m.position.set(x, y, z); scene.add(m); return m;
+}
+decal(tex.clock, .5, .5, 12.5, 1.3, 1.01);
+decal(tex.board, 1.1, .55, 13.6, 1.4, 1.01);
+/* neon tubes: emissive bars on the ceiling line of the north walls */
+for (const [x, on] of [[3.5, 1], [13.5, .6]]) {
+  const tube = box(1.4, .07, .12, new THREE.MeshBasicMaterial({color: new THREE.Color(0xc8d8b0).multiplyScalar(on)}), x, 1.95, 1.1);
+  tube.userData.flicker = x < 7;
+  if (x < 7) window.tubeA = tube;
+}
+
+/* ---------- lights ---------- */
+scene.add(new THREE.AmbientLight(0x3a4050, .8));
+function lamp(color, inten, dist, x, y, z) {
+  const l = new THREE.PointLight(color, inten, dist, 1.6); l.position.set(x, y, z); scene.add(l);
+  l.base = inten; return l;
+}
+const neonA = lamp(0xc8d8b0, 1.5, 7, 3.5, 2.2, 3);        // locker room, flickers
+const neonB = lamp(0xc8d8b0, .8, 6, 13.5, 2.2, 3);        // break room, half the tube burnt out
+const coffeeL = lamp(0x7fdc8a, 1.1, 3.5, 15.5, 1.3, 2.1);
+const clockL = lamp(0xc8262a, .7, 2.2, 12.5, 1.4, 1.5);   // red until the card is stamped
+const alarm = lamp(0xc8262a, 1, 3.5, 15.4, 2.0, 4.5);
+const LIGHTS = [neonA, neonB, coffeeL, clockL, alarm];
+
+/* ---------- player sprite (strips from art/sprites/player, see animations.json) ---------- */
+const ANIM = {
+  wake_right: {w: 192, n: 15, ms: [70,60,60,60,140,900,180,200,300,160,240,200,160,220,400], loop: false},
+  idle_right: {w: 64, n: 6, ms: [400,300,500,300,350,550]}, idle_left: {w: 64, n: 6, ms: [400,300,500,300,350,550]},
+  idle_front: {w: 64, n: 6, ms: [400,300,500,300,350,550]}, idle_back: {w: 64, n: 6, ms: [400,300,500,300,350,550]},
+  walk_right: {w: 64, n: 8, ms: 130}, walk_left: {w: 64, n: 8, ms: 130},
+  walk_front: {w: 64, n: 6, ms: 173}, walk_back: {w: 64, n: 8, ms: 130},
+  run_right: {w: 112, n: 8, ms: 105}, run_left: {w: 112, n: 8, ms: 105},
+  run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140}
+};
+for (const [k, a] of Object.entries(ANIM)) {
+  a.tex = T('art/sprites/player/' + k.replace('_', '-') + '.png');
+  a.tex.repeat.set(1 / a.n, 1);
+  if (typeof a.ms === 'number') a.ms = Array(a.n).fill(a.ms);
+}
+const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: ANIM.wake_right.tex, alphaTest: .5, fog: true}));
+sprite.center.set(.5, 0); scene.add(sprite);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(.32, 16),
+  new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .45, depthWrite: false}));
+shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1, .6, 1); scene.add(shadow);
+
+const player = window.player = {x: 2.07, z: 2.5, face: 'right', anim: 'wake_right', f: 0, t: 0, locked: true};
+function play(name) {
+  if (player.anim === name) return;
+  player.anim = name; player.f = 0; player.t = 0;
+  const a = ANIM[name]; sprite.material.map = a.tex; sprite.material.needsUpdate = true;
+}
+
+/* card on the floor next to the locker */
+const cardC = document.createElement('canvas'); cardC.width = 8; cardC.height = 5;
+{ const g = cardC.getContext('2d'); g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 8, 5);
+  g.fillStyle = '#d8d2c0'; g.fillRect(1, 1, 6, 3); g.fillStyle = '#c8262a'; g.fillRect(1, 1, 6, 1); }
+const cardT = new THREE.CanvasTexture(cardC); cardT.magFilter = cardT.minFilter = THREE.NearestFilter;
+const card = new THREE.Mesh(new THREE.PlaneGeometry(.22, .14), new THREE.MeshBasicMaterial({map: cardT}));
+card.rotation.x = -Math.PI / 2; card.rotation.z = .4; card.position.set(3.4, .01, 2.75); scene.add(card);
+
+/* ---------- interactions ---------- */
+const state = {card: false, stamped: false, coffee: 3};
+const SPOTS = [
+  {x: 3.4, z: 2.75, r: .7, label: 'Raccogli', when: () => !state.card, act: () => {
+    state.card = true; card.visible = false;
+    say('Cartellino', 'Matricola 0000. Il nome è stato grattato via. Sul retro, a penna: «Se lo stai leggendo hai ancora il turno.»');
+  }},
+  {x: 1.9, z: 2.5, r: .8, label: 'Esamina l\'armadietto', act: () =>
+    say('Armadietto 0000', 'Il lucchetto è chiuso, dalla parte di fuori. Dentro, graffi fino all\'altezza degli occhi.')},
+  {x: 13.6, z: 1.6, r: .7, label: 'Leggi la bacheca', act: () =>
+    say('Circolare n.12', 'È vietato fermarsi nei corridoi. Chi si ferma viene considerato in pausa. La pausa non è retribuita.')},
+  {x: 8.5, z: 1.8, r: .9, label: 'Guardati allo specchio', act: () =>
+    say('Specchio', 'Il vetro è nero. Non riflette niente, neanche la luce del neon.')},
+  {x: 15.5, z: 2.1, r: .9, label: 'Macchinetta del caffè', act: () => {
+    if (!state.stamped) say('Macchinetta', 'Il display dice: TIMBRARE PRIMA DI CONSUMARE.');
+    else say('Macchinetta', 'Caffè della macchinetta riempiti: ' + state.coffee + '/3. Ha un colore sbagliato. È caldo.');
+  }},
+  {x: 12.5, z: 1.6, r: .6, label: 'Timbra il cartellino', act: () => {
+    if (!state.card) return say('Timbracartellino', 'La fessura aspetta un cartellino. Il display segna 23:59 del 27/11/1999.');
+    state.stamped = true; clockL.color.set(0x5fd38a);
+    say('Turno ripreso', 'Timbracartellino attivato. Da qui riprendi il turno ogni volta che cadi.');
+  }},
+  {x: 15.6, z: 5.3, r: .8, label: 'Esamina la sedia', act: () =>
+    say('Sedia di plastica', 'Ancora calda. Chi c\'era seduto è in pausa da qualche parte qui intorno.')},
+  {x: 15.5, z: 4.5, r: .8, label: 'Porta tagliafuoco', act: () =>
+    say('Porta tagliafuoco', 'Oltre il maniglione antipanico: il buio del Magazzino e, lontano, il clacson di un muletto. (Prossima zona)')}
+];
+let msgTimer = 0;
+function say(title, text) {
+  const m = $('msg'); m.innerHTML = ''; const b = document.createElement('b'); b.textContent = title;
+  m.append(b, document.createTextNode(text)); m.hidden = false; msgTimer = 6;
+}
+
+/* ---------- input ---------- */
+const keys = {};
+let yaw = 0, targetYaw = 0, nearest = null;
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
+  if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
+  if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
+  keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+function free(x, z) {
+  const r = .22;
+  for (const [dx, dz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (SOLID.has(at(Math.floor(x + dx), Math.floor(z + dz)))) return false;
+  return true;
+}
+
+/* ---------- loop ---------- */
+let last = performance.now(), clock = 0;
+setTimeout(() => { $('fade').style.opacity = 0; }, 300);
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+
+  // movement, relative to the camera; the sprite view follows the screen direction
+  let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
+  const run = keys.shift;
+  if (player.locked) ix = iy = 0;
+  if (ix || iy) {
+    const l = Math.hypot(ix, iy); ix /= l; iy /= l;
+    const sp = run ? 3.1 : 1.35;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    const vx = (rx * ix + fx * iy) * sp * dt, vz = (rz * ix + fz * iy) * sp * dt;
+    if (free(player.x + vx, player.z)) player.x += vx;
+    if (free(player.x, player.z + vz)) player.z += vz;
+    player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
+    play((run ? 'run_' : 'walk_') + player.face);
+  } else if (!player.locked) play('idle_' + player.face);
+
+  // animation frames
+  const a = ANIM[player.anim];
+  player.t += dt * 1000;
+  while (player.t >= a.ms[player.f]) {
+    player.t -= a.ms[player.f];
+    if (player.f + 1 >= a.n) {
+      if (a.loop === false) { player.locked = false; play('idle_right'); break; }
+      player.f = 0;
+    } else player.f++;
+  }
+  const cur = ANIM[player.anim];
+  cur.tex.offset.set(player.f / cur.n, 0);
+  sprite.scale.set(cur.w * PX, 128 * PX, 1);
+  sprite.position.set(player.x, 0, player.z);
+  shadow.position.set(player.x, .012, player.z);
+
+  // light on the unlit sprite: ambient plus the nearby lamps
+  const c = new THREE.Color(0x3a3f4a);
+  for (const l of LIGHTS) {
+    const d = Math.hypot(l.position.x - player.x, l.position.z - player.z);
+    const k = Math.max(0, 1 - d / l.distance) * l.intensity * .9;
+    c.r += l.color.r * k; c.g += l.color.g * k; c.b += l.color.b * k;
+  }
+  sprite.material.color.setRGB(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b));
+
+  // flicker, alarm pulse
+  neonA.intensity = Math.random() < (Math.sin(clock * 1.7) > .55 ? .35 : .02) ? .15 : neonA.base;
+  window.tubeA.material.color.setRGB(.78, .85, .69).multiplyScalar(neonA.intensity / neonA.base);
+  neonB.intensity = neonB.base * (.85 + .15 * Math.sin(clock * 31));
+  alarm.intensity = .35 + .65 * (.5 + .5 * Math.sin(clock * 2.2));
+
+  // camera: pitch 55 degrees, yaw in 90 degree steps
+  yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
+  const D = 9, PITCH = 55 * Math.PI / 180;
+  camera.position.set(player.x + Math.sin(yaw) * D * Math.cos(PITCH), D * Math.sin(PITCH), player.z + Math.cos(yaw) * D * Math.cos(PITCH));
+  camera.lookAt(player.x, .7, player.z);
+
+  // walls between the camera and the player drop to a stub
+  const cx = Math.sin(yaw), cz = Math.cos(yaw);
+  for (const w of walls) {
+    const ahead = (w.position.x - player.x) * cx + (w.position.z - player.z) * cz;
+    const target = ahead > .6 ? .08 : 1;
+    w.scale.y += (target - w.scale.y) * Math.min(1, dt * 10);
+  }
+
+  // zone name, nearest interaction
+  $('zname').textContent = player.x < 7 ? 'Spogliatoio' : player.x < 10 ? 'Corridoio di servizio' : 'Area Pausa';
+  nearest = null; let best = 9;
+  for (const s of SPOTS) {
+    if (s.when && !s.when()) continue;
+    const d = Math.hypot(s.x - player.x, s.z - player.z);
+    if (d < s.r && d < best) { best = d; nearest = s; }
+  }
+  const p = $('prompt');
+  if (nearest && !player.locked) { p.hidden = false; p.innerHTML = '<kbd>F</kbd>' + nearest.label; } else p.hidden = true;
+  if (msgTimer > 0 && (msgTimer -= dt) <= 0) $('msg').hidden = true;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

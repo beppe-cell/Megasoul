@@ -119,3 +119,7 @@ Ogni immagine generata ha un `.json` accanto con prompt e modello. Riportali in
 chiede se il gioco contiene contenuti generati con IA: rispondi da qui.
 
 Schede delle zone (pianta, percorso, luci, prompt): `art/aree/`.
+
+Prototipo della zona 1 con le texture vere: `prototipo/zona1-spogliatoio.html`. Va servito dalla
+radice del repo (`python3 -m http.server`, poi `/prototipo/zona1-spogliatoio.html`): aperto come
+file il browser blocca le texture. Palette delle texture della zona: `art/palette/pausa.hex`.
