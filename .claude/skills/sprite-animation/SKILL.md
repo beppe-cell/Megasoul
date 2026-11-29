@@ -116,3 +116,6 @@ of what went wrong and why each rule below exists.
   tools/headsize.py frames...`). Re-import a sheet with `--grid <native px * measured head /
   target head>` when its head is off by more than ~2 px. One-shots that hand over to a loop end
   on that loop's first frame.
+- Walk prompts name every limb in every frame (standing leg, swinging leg, each arm, head
+  height): contact, down, passing, up, then the same with the other leg. Gemini repeats poses
+  or swaps the legs when the frames only name the phase.
