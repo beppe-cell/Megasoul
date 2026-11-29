@@ -161,7 +161,16 @@ impatto a faccia in giù, pausa a terra, carponi, in ginocchio, in piedi. Prompt
 
 ### 5. Nemico: Collega in Pausa Perpetua
 
-Va fatto con `art/prompts/enemy.txt` e il flusso della skill `sprite-animation`, dopo il concept.
+Dipendente di mezza età che si è seduto per la pausa anni fa e non si è più alzato. Polo MEGA
+sbiadita e cardigan marrone, ciabatte, bicchierino del caffè schiacciato nella mano sinistra
+(non lo lascia mai), trascina con la destra una sedia di plastica: è la sua arma.
+
+- Comportamento: seduto e addormentato sulla sedia `s`; si sveglia se lo colpisci o se gli passi
+  a meno di 2 celle. Lento, telegrafa tutto: alza la sedia sopra la testa (0,8 s), la sbatte a
+  terra davanti a sé. Punto debole: dopo lo schianto resta piegato 1,5 s.
+- Sprite: circa 125 px, stessa dimensione dei pixel del protagonista.
+- Prompt: `art/prompts/enemy-collega.txt` (seme, turnaround; animazioni dopo il seme approvato:
+  seduto che dorme, si alza, cammina trascinando la sedia, attacco con la sedia, colpito, morte).
 
 ## Conversione
 

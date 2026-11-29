@@ -1,0 +1,36 @@
+# Collega in Pausa Perpetua (zona 1, primo nemico). Prompt da incollare dopo _style.txt.
+# Allegare sempre art/raw/player-seed.jpg (scala e stile); dal foglio 2 in poi anche il seme del nemico.
+
+=== 1. SEME (1:1) -> art/raw/collega-seed.jpg ===
+The attached image is the player character of the same game: use it ONLY as the reference for
+art style, pixel size, outline thickness and palette. Do NOT copy his face, hair or pose.
+SUBJECT: common enemy "Collega in Pausa Perpetua": a middle-aged supermarket employee who sat
+down for his break years ago and never got up. Heavy, soft, slumped body, round shoulders, belly
+pushing the shirt out; grey-green sallow skin, thinning greasy grey hair combed over, heavy
+eyelids almost closed, dark bags, mouth hanging half open. Same faded red MEGA polo shirt with the
+yellow chest stripe as the player, but older, pink-grey from washing, coffee stains down the
+front; a shapeless brown cardigan over it with stretched pockets; dark trousers shiny at the
+knees, worn slippers instead of work shoes. In his LEFT hand a crushed plastic vending-machine
+coffee cup that he never lets go; his RIGHT hand drags a white plastic stacking chair by its
+backrest (the chair is his weapon). He stands hunched, knees slightly bent, as if just woken.
+VIEW: front view, slight three-quarter top-down angle (camera about 55 degrees above), full body.
+PIXEL GRID: about 125 pixels tall on the pixel grid, exactly the same pixel size as the 115-pixel
+player in the attached image (one visible pixel = one block); a bit taller and much wider than him.
+TECHNICAL OUTPUT: exactly one character, centred, full body with feet and the whole chair visible,
+on a flat solid pure magenta background (#FF00FF) filling the whole image. No floor, no shadow,
+no scenery, no text, no letters on the badge.
+
+=== 2. TURNAROUND (16:9) -> art/raw/collega-turnaround.jpg ===
+Allegare: art/raw/collega-seed.jpg (+ player-seed.jpg per la scala).
+Use the first attached image as the exact character reference. Keep identical identity,
+proportions, outfit, palette, outline thickness and pixel size. The second image is only a scale
+reference (the player is 115 pixels tall).
+SUBJECT: a turnaround sheet of the same enemy in the same standing pose, three poses in one row,
+left to right: FRONT (facing viewer), BACK (facing away), RIGHT SIDE (facing right). The coffee
+cup stays in his LEFT hand and the plastic chair in his RIGHT hand in every pose.
+VIEW: same slight top-down angle as the reference, all three drawn with exactly the same pixel
+size and the same height as the reference, feet on the same line.
+TECHNICAL OUTPUT: flat solid pure magenta background (#FF00FF), wide empty magenta gaps between
+poses, nothing overlapping, nothing cropped. No labels.
+AVOID: a different face or outfit; the cup or the chair changing hand or disappearing; different
+sizes; zooming in or out; smaller pixels or finer detail than the reference; text; floor; shadow.
