@@ -12,7 +12,7 @@ the only strong colour. In-game text is in Italian.
 - `prototipo/`: single-file three.js r128 web prototypes (CDN, no build). Not the real game.
 - Visual style: pixel-art billboard sprites at the native resolution of the approved Gemini seed
   (player 48×115 px in a 64×128 canvas, 1 px ≈ 1/77 world unit, player 1.5 units tall; bosses at
-  the same pixel size; the prototype still uses the old 16×24) on a low-res 3D map (~290 px tall render, nearest upscale). Fixed camera pitch ~55°,
+  the same pixel size; the prototype still uses the old 16×24) on a low-res 3D map (render height = sprite pixels in view, 77 per unit, so 1 sprite px >= 1 render px; nearest upscale). Fixed camera pitch ~55°,
   rotation only in 90° steps, so sprites need 4 directions (front, back, side mirrored).
   Blob shadows and ground telegraphs keep hit depth readable.
 - Gamedev skills live in `.claude/skills/` (subset of awesome-gamedev-agent-skills, Apache-2.0,

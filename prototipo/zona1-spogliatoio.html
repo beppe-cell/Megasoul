@@ -75,10 +75,16 @@ renderer.setClearColor(0x050608);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x050608, 0.03);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
+/* render resolution follows the sprite's own pixels: the view spans 2*D*tan(fov/2) units, i.e.
+   77 sprite px per unit, and the canvas is drawn at that many rows (or an integer multiple that
+   still fits the screen) so no sprite pixel is dropped or smeared; then nearest upscale */
+const camDist = () => 9 / Math.min(1, camera.aspect);   // portrait phones: pull back to see the room
 function resize() {
-  const w = innerWidth, h = innerHeight, sc = Math.max(2, Math.round(h / 290));
-  renderer.setSize(Math.ceil(w / sc), Math.ceil(h / sc), false);
+  const w = innerWidth, h = innerHeight, dpr = window.devicePixelRatio || 1;
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  const rows = 77 * 2 * camDist() * Math.tan(camera.fov * Math.PI / 360);
+  const sc = Math.max(1, Math.floor(h * dpr / rows));
+  renderer.setSize(Math.ceil(w * dpr / sc), Math.ceil(h * dpr / sc), false);
 }
 addEventListener('resize', resize); resize();
 
@@ -375,7 +381,7 @@ function frame(now) {
 
   // camera: pitch 55 degrees, yaw in 90 degree steps
   yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
-  const D = 9 / Math.min(1, camera.aspect);   // portrait phones: pull back to see the room
+  const D = camDist();
   scene.fog.density = .03 * 9 / D;                 // same haze at any distance
   camera.position.set(player.x + Math.sin(yaw) * D * Math.cos(PITCH), D * Math.sin(PITCH), player.z + Math.cos(yaw) * D * Math.cos(PITCH));
   camera.lookAt(player.x, .7, player.z);
