@@ -28,10 +28,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .tb{position:fixed;touch-action:manipulation;z-index:6;width:52px;height:52px;border-radius:50%;background:rgba(20,22,28,.75);
   border:1px solid #6d5a2e;color:var(--gold);font:600 16px var(--f-ui);display:grid;place-items:center;user-select:none}
 #tf{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-#trun{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:11px}
 #tq{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #te{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
-#trun.on{background:#2a2112}
+#jbase,#jknob{position:fixed;z-index:5;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#jbase{width:120px;height:120px;border:1px solid rgba(217,180,90,.45);background:rgba(20,22,28,.35)}
+#jbase::after{content:"";position:absolute;inset:25%;border-radius:50%;border:1px dashed rgba(217,180,90,.3)}
+#jknob{width:44px;height:44px;background:rgba(217,180,90,.35);border:1px solid rgba(217,180,90,.7)}
+#jknob.run{background:rgba(226,49,45,.45);border-color:rgba(226,49,45,.9)}
 @media (max-width:600px){#help{display:none}}
 </style>
 </head>
@@ -43,7 +46,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="msg" hidden></div>
 <div id="fade"></div>
 <div id="touch" hidden></div>
-<div class="tb" id="tf" hidden>F</div><div class="tb" id="trun" hidden>CORRI</div>
+<div class="tb" id="tf" hidden>F</div><div id="jbase" hidden></div><div id="jknob" hidden></div>
 <div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -131,8 +134,11 @@ for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
     const mats = [metal, metal, dark, dark, north ? f : metal, north ? metal : f];
     box(1, 2, .6, mats, x + .5, 1, north ? z + .3 : z + .7);
   } else if (c === 'K') {
-    box(.45, 2, 1, [M({map: tex.open}), metal, dark, dark, metal, metal], x + .225, 1, z + .5);
-    box(.85, 1.9, .05, metal, x + .9, .95, z + .04);   // door burst open, flat along the locker's north edge
+    // closed at start; the intro bursts it open (see frame(): intro)
+    window.kLocker = box(.45, 2, 1, [M({map: tex.lockers}), metal, dark, dark, metal, metal], x + .225, 1, z + .5);
+    window.kOpen = M({map: tex.open});
+    window.kDoor = box(.85, 1.9, .05, metal, x + .9, .95, z + .04);   // flat along the locker's north edge
+    window.kDoor.visible = false;
   } else if (c === 'L') {
     box(1, 2, .45, [metal, metal, dark, dark, M({map: tex.sinks}), metal], x + .5, 1, z + .225);
   } else if (c === 'M') {
@@ -187,8 +193,8 @@ const ANIM = {
   idle_front: {w: 64, n: 6, ms: [400,300,500,300,350,550]}, idle_back: {w: 64, n: 6, ms: [400,300,500,300,350,550]},
   walk_right: {w: 64, n: 8, ms: 130}, walk_left: {w: 64, n: 8, ms: 130},
   walk_front: {w: 64, n: 6, ms: 173}, walk_back: {w: 64, n: 8, ms: 130},
-  run_right: {w: 112, n: 8, ms: 105}, run_left: {w: 112, n: 8, ms: 105},
-  run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140}
+  run_right: {w: 112, n: 8, ms: 80}, run_left: {w: 112, n: 8, ms: 80},
+  run_front: {w: 96, n: 8, ms: 80}, run_back: {w: 96, n: 6, ms: 105}
 };
 for (const [k, a] of Object.entries(ANIM)) {
   a.tex = T('art/sprites/player/' + k.replace('_', '-') + '.png');
@@ -270,19 +276,27 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'trun', 'tq', 'te']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'tq', 'te']) $(id).hidden = false;
+  // floating stick: appears where the thumb lands; inner ring = walk, out toward the edge = run
   let pid = null, ox = 0, oy = 0;
-  $('touch').addEventListener('pointerdown', e => { pid = e.pointerId; ox = e.clientX; oy = e.clientY; });
+  const base = $('jbase'), knob = $('jknob'), m = 60;
+  const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+  $('touch').addEventListener('pointerdown', e => {
+    pid = e.pointerId; ox = e.clientX; oy = e.clientY;
+    place(base, ox, oy); place(knob, ox, oy); base.hidden = knob.hidden = false;
+  });
   $('touch').addEventListener('pointermove', e => {
     if (e.pointerId !== pid) return;
-    let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), m = 50;
+    let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy);
     if (d > m) { dx *= m / d; dy *= m / d; }
-    joy.x = Math.abs(dx) > 8 ? dx / m : 0; joy.y = Math.abs(dy) > 8 ? -dy / m : 0;
+    const k = Math.hypot(dx, dy) / m;
+    joy.x = k > .1 ? dx / m : 0; joy.y = k > .1 ? -dy / m : 0;
+    joy.run = k > .7;
+    place(knob, ox + dx, oy + dy); knob.classList.toggle('run', joy.run);
   });
-  const up = e => { if (e.pointerId === pid) { pid = null; joy.x = joy.y = 0; } };
+  const up = e => { if (e.pointerId === pid) { pid = null; joy.x = joy.y = 0; joy.run = false; base.hidden = knob.hidden = true; } };
   $('touch').addEventListener('pointerup', up); $('touch').addEventListener('pointercancel', up);
   $('tf').onclick = () => { if (nearest && !player.locked) nearest.act(); };
-  $('trun').onclick = () => { joy.run = !joy.run; $('trun').classList.toggle('on', joy.run); };
   $('tq').onclick = () => targetYaw += Math.PI / 2; $('te').onclick = () => targetYaw -= Math.PI / 2;
 }
 
@@ -298,8 +312,16 @@ function free(x, z) {
 /* ---------- loop ---------- */
 let last = performance.now(), clock = 0;
 setTimeout(() => { $('fade').style.opacity = 0; }, 300);
+/* intro: black, fade in on the closed locker under the flickering neon, then the door bursts */
+const INTRO = 3.6;
+let intro = INTRO;
+sprite.visible = false; shadow.visible = false;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+  if (intro > 0 && (intro -= dt) <= 0) {           // the locker bursts open, the fall starts
+    window.kLocker.material[0] = window.kOpen; window.kDoor.visible = true; sprite.visible = shadow.visible = true;
+    player.f = 0; player.t = 0;
+  }
 
   // movement, relative to the camera; the sprite view follows the screen direction
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
@@ -309,7 +331,7 @@ function frame(now) {
   if (player.locked) ix = iy = 0;
   if (ix || iy) {
     const l = Math.hypot(ix, iy); ix /= l; iy /= l;
-    const sp = run ? 3.1 : 1.35;
+    const sp = run ? 4.6 : 1.35;
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const vx = (rx * ix + fx * iy) * sp * dt, vz = (rz * ix + fz * iy) * sp * dt;
     if (free(player.x + vx, player.z)) player.x += vx;
@@ -320,7 +342,7 @@ function frame(now) {
 
   // animation frames
   const a = ANIM[player.anim];
-  player.t += dt * 1000;
+  player.t += intro > 0 ? 0 : dt * 1000;
   while (player.t >= a.ms[player.f]) {
     player.t -= a.ms[player.f];
     if (player.f + 1 >= a.n) {
@@ -345,14 +367,16 @@ function frame(now) {
   sprite.material.color.setRGB(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b));
 
   // flicker, alarm pulse
-  neonA.intensity = Math.random() < (Math.sin(clock * 1.7) > .55 ? .35 : .02) ? .15 : neonA.base;
+  const flick = intro > 0 ? .5 : Math.sin(clock * 1.7) > .55 ? .35 : .02;   // heavy flicker in the intro
+  neonA.intensity = Math.random() < flick ? .15 : neonA.base;
   window.tubeA.material.color.setRGB(.78, .85, .69).multiplyScalar(neonA.intensity / neonA.base);
   neonB.intensity = neonB.base * (.85 + .15 * Math.sin(clock * 31));
   alarm.intensity = .35 + .65 * (.5 + .5 * Math.sin(clock * 2.2));
 
   // camera: pitch 55 degrees, yaw in 90 degree steps
   yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
-  const D = 9;
+  const D = 9 / Math.min(1, camera.aspect);   // portrait phones: pull back to see the room
+  scene.fog.density = .03 * 9 / D;                 // same haze at any distance
   camera.position.set(player.x + Math.sin(yaw) * D * Math.cos(PITCH), D * Math.sin(PITCH), player.z + Math.cos(yaw) * D * Math.cos(PITCH));
   camera.lookAt(player.x, .7, player.z);
 
