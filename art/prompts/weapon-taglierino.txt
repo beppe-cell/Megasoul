@@ -1,0 +1,84 @@
+# Taglierino separato, per metterlo in mano (tools/weaponrig.py). Allegare art/raw/player-seed.jpg.
+# Salvare: art/raw/weapons/taglierino-side.jpg e art/raw/weapons/taglierino-views.jpg
+
+=== taglierino-side -> art/raw/weapons/taglierino-side.jpg  (allega art/raw/player-seed.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: a sprite sheet of the SAME box cutter seen FLAT FROM THE SIDE, rotated in 8 directions in
+steps of 45 degrees. In every cell the cutter is identical, only turned:
+1. blade pointing RIGHT (horizontal, slider button on top)
+2. blade pointing DOWN-RIGHT (45 degrees)
+3. blade pointing straight DOWN
+4. blade pointing DOWN-LEFT
+5. blade pointing LEFT (horizontal, slider button on top, the same knife flipped)
+6. blade pointing UP-LEFT
+7. blade pointing straight UP
+8. blade pointing UP-RIGHT
+SUBJECT: ONLY the box cutter that the character in the attached image holds in his hand: a cheap
+retractable utility knife with a long chunky MEGA red (#C8262A) plastic handle, a grey metal slider
+button on the top edge, ridges on the grip, and a short pale grey segmented snap-off blade sticking
+out of the front end, its tip cut at an angle. Same colours, same chunky pixel size and same
+heavy dark outline as the attached character. NO hand, NO character, nothing else.
+SIZE: every knife is the same size: about 24 pixels long (handle 16, blade 8) and 5 pixels thick,
+pixels as big as the character's pixels in the reference. Do not draw it bigger or more detailed.
+COMPOSITION: the knives in one row (or a 4 x 2 grid), each one alone in its own cell, wide empty
+magenta gaps, nothing touching or cropped, flat solid pure magenta background (#FF00FF).
+AVOID: a hand or fingers; a person; a different knife in any cell; the blade retracted; any other
+object; shadows; reflections or shine gradients; smaller pixels or finer detail than the reference;
+motion lines; text, letters, numbers, logos; floor.
+
+=== taglierino-views -> art/raw/weapons/taglierino-views.jpg  (allega art/raw/player-seed.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: a sprite sheet of the SAME box cutter seen from 6 other angles (for a character seen from
+the front or from behind):
+1. blade pointing TOWARD THE VIEWER and a little down: short, foreshortened, we see the blade tip
+   first and the red handle behind it, about 12 pixels long
+2. blade pointing AWAY from the viewer and a little down: foreshortened, we see the end of the red
+   handle first and the blade going away behind it, about 12 pixels long
+3. seen from the TOP EDGE, blade pointing RIGHT: very thin (3 pixels), slider button in the middle
+4. seen from the TOP EDGE, blade pointing DOWN: very thin (3 pixels)
+5. three-quarter view, blade pointing UP and toward the viewer, held up for a stab
+6. three-quarter view, blade pointing DOWN and away from the viewer, held low
+SUBJECT: ONLY the box cutter that the character in the attached image holds in his hand: a cheap
+retractable utility knife with a long chunky MEGA red (#C8262A) plastic handle, a grey metal slider
+button on the top edge, ridges on the grip, and a short pale grey segmented snap-off blade sticking
+out of the front end, its tip cut at an angle. Same colours, same chunky pixel size and same
+heavy dark outline as the attached character. NO hand, NO character, nothing else.
+SIZE: every knife is the same size: about 24 pixels long (handle 16, blade 8) and 5 pixels thick,
+pixels as big as the character's pixels in the reference. Do not draw it bigger or more detailed.
+COMPOSITION: the knives in one row (or a 4 x 2 grid), each one alone in its own cell, wide empty
+magenta gaps, nothing touching or cropped, flat solid pure magenta background (#FF00FF).
+AVOID: a hand or fingers; a person; a different knife in any cell; the blade retracted; any other
+object; shadows; reflections or shine gradients; smaller pixels or finer detail than the reference;
+motion lines; text, letters, numbers, logos; floor.
