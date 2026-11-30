@@ -425,3 +425,5 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   diverse per foglio (atk1 5.76, off 4.97, heavy 4.83, hit 5.1, death 4.35) per avere la stessa
   scala; atk1 specchiato (Gemini aveva colpito col braccio a destra dell'immagine); scritte del
   foglio della morte tagliate. Frame sui piedi (x=96). atk2 senza foglio: riusa le pose di atk1.
+- Fronte: tutti i colpi della combo vanno dallo STESSO lato dell'immagine (sinistra, lato del
+  braccio destro): anche il foglio off è specchiato. Anteprime colpito e morte separate.

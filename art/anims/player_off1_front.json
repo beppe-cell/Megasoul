@@ -7,39 +7,39 @@
   "prop_hand": "image_left",
   "max_colors": 66,
   "sources": {
-    "off-0": "art/sprites/player/frames/src/bare/cbf-off-0.png",
-    "off-1": "art/sprites/player/frames/src/bare/cbf-off-1.png"
+    "off-0m": "art/sprites/player/frames/src/bare/cbf-off-0m.png",
+    "off-1m": "art/sprites/player/frames/src/bare/cbf-off-1m.png"
   },
   "derived": [
     {
       "name": "k0",
-      "from": "off-0",
+      "from": "off-0m",
       "ops": [
         {
           "op": "shift",
-          "dx": 0,
+          "dx": 2,
           "dy": 0
         }
       ]
     },
     {
       "name": "k1",
-      "from": "off-1",
+      "from": "off-1m",
       "ops": [
         {
           "op": "shift",
-          "dx": -1,
+          "dx": 2,
           "dy": 0
         }
       ]
     },
     {
       "name": "k2",
-      "from": "off-0",
+      "from": "off-0m",
       "ops": [
         {
           "op": "shift",
-          "dx": 0,
+          "dx": 2,
           "dy": 0
         }
       ]

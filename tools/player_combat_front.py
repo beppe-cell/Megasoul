@@ -4,7 +4,9 @@
 Same moves and the same timings as the right view (tools/player_combat_recipes.py). Frames are
 placed on the centre of the feet at x=96, ground on row 127. The atk1 sheet was mirrored on import
 (Gemini punched with the image-right arm; the weapon arm is the image-LEFT one from the front).
-atk2 has no sheet yet: it reuses the atk1 poses.
+The off sheet is mirrored too (off-*m): every strike goes to the SAME side of the image (image
+left, the side of his right arm), so the combo never flips sides. atk2 has no sheet yet: it
+reuses the atk1 poses.
   python tools/player_combat_front.py && for r in art/anims/player_*_front.json; do
       python tools/animkit.py build $r; done
 """
@@ -16,9 +18,9 @@ from PIL import Image
 D = "art/sprites/player/frames/src/bare/cbf-"
 ANIMS = {
     "atk1": (["off-0m", "atk1-0", "atk1-1"], [200, 170, 150]),
-    "off1": (["off-0", "off-1", "off-0"], [170, 150, 100]),
+    "off1": (["off-0m", "off-1m", "off-0m"], [170, 150, 100]),
     "atk2": (["atk1-1", "atk1-0", "atk1-1"], [150, 160, 150]),   # placeholder until its sheet
-    "off2": (["off-0", "off-2", "off-0"], [160, 160, 120]),
+    "off2": (["off-0m", "off-2m", "off-0m"], [160, 160, 120]),
     "heavy": (["heavy-0", "heavy-1"], [600, 400]),
     "hit": (["hit-0", "hit-1"], [130, 260]),
     "death": (["death-0", "death-1", "death-2", "death-3"], [300, 500, 250, 2000]),
@@ -33,8 +35,9 @@ def feet(a):
     return (xs.min() + xs.max()) / 2, bot
 
 
-# guard mirrored, used as the wind-up of the weapon arm
-Image.open(D + "off-0.png").transpose(Image.FLIP_LEFT_RIGHT).save(D + "off-0m.png")
+# off sheet mirrored: strikes on the same side as atk1
+for f in ("off-0", "off-1", "off-2"):
+    Image.open(D + f + ".png").transpose(Image.FLIP_LEFT_RIGHT).save(D + f + "m.png")
 for name, (frames, dur) in ANIMS.items():
     A = {f: np.array(Image.open(D + f + ".png").convert("RGBA")) for f in frames}
     der = []
