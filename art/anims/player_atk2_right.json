@@ -7,20 +7,21 @@
   "prop_hand": "near",
   "max_colors": 66,
   "sources": {
-    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png",
-    "atk2-a": "art/sprites/player/frames/src/bare/cb-atk2-a.png"
+    "off-cross-a": "art/sprites/player/frames/src/bare/cb-off-cross-a.png",
+    "atk2-a": "art/sprites/player/frames/src/bare/cb-atk2-a.png",
+    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png"
   },
   "derived": [
     {
       "name": "k0",
-      "from": "atk1-b-b",
+      "from": "off-cross-a",
       "ops": [
         {
           "op": "remove_badge"
         },
         {
           "op": "shift",
-          "dx": -6,
+          "dx": -7,
           "dy": 0
         }
       ]

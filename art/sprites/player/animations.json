@@ -735,16 +735,14 @@
         192,
         128
       ],
-      "frames": 4,
+      "frames": 3,
       "loop": false,
       "duration_ms": [
-        70,
-        100,
+        170,
         150,
         100
       ],
       "root_motion_px": [
-        0.0,
         0.0,
         0.0,
         0.0
@@ -752,8 +750,7 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.7,
-          1.0,
+          1.7,
           1.5,
           1.0
         ]
@@ -766,16 +763,14 @@
         192,
         128
       ],
-      "frames": 4,
+      "frames": 3,
       "loop": false,
       "duration_ms": [
-        70,
-        90,
+        160,
         160,
         120
       ],
       "root_motion_px": [
-        0.0,
         0.0,
         0.0,
         0.0
@@ -783,8 +778,7 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.7,
-          0.9,
+          1.6,
           1.6,
           1.2
         ]

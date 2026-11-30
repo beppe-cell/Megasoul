@@ -399,3 +399,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   + prompt "ridisegna pulito, il braccio che colpisce è il lontano, busto girato un po' verso chi
   guarda". Gemini rispetta la guida: off-cross e off-hook ok (grid auto 5.28, testa 39).
   Allineamento sul busto: solo le righe della pancia (la manica del pugno spostava la media).
+- Combo: ogni mossa FINISCE sulla guardia comune ma NON ci comincia (la mossa prima finisce già
+  lì): una guardia in testa ripeteva il frame precedente, fermo, poi scatto. atk2 parte dalla
+  guardia a pugni alti (off-cross-a).

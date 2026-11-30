@@ -7,27 +7,13 @@
   "prop_hand": "near",
   "max_colors": 66,
   "sources": {
-    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png",
     "off-cross-a": "art/sprites/player/frames/src/bare/cb-off-cross-a.png",
-    "off-cross-b": "art/sprites/player/frames/src/bare/cb-off-cross-b.png"
+    "off-cross-b": "art/sprites/player/frames/src/bare/cb-off-cross-b.png",
+    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png"
   },
   "derived": [
     {
       "name": "k0",
-      "from": "atk1-b-b",
-      "ops": [
-        {
-          "op": "remove_badge"
-        },
-        {
-          "op": "shift",
-          "dx": -6,
-          "dy": 0
-        }
-      ]
-    },
-    {
-      "name": "k1",
       "from": "off-cross-a",
       "ops": [
         {
@@ -41,7 +27,7 @@
       ]
     },
     {
-      "name": "k2",
+      "name": "k1",
       "from": "off-cross-b",
       "ops": [
         {
@@ -55,7 +41,7 @@
       ]
     },
     {
-      "name": "k3",
+      "name": "k2",
       "from": "atk1-b-b",
       "ops": [
         {
@@ -72,13 +58,11 @@
   "keys": [
     "k0",
     "k1",
-    "k2",
-    "k3"
+    "k2"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    70,
-    100,
+    170,
     150,
     100
   ],

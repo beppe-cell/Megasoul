@@ -14,11 +14,12 @@ from PIL import Image
 
 D = "art/sprites/player/frames/src/bare/cb-"
 ANIMS = {
-    # every combo move starts and ends on the same guard (atk1-b-b): chained moves do not jump
+    # every combo move ENDS on the shared guard (atk1-b-b) and starts on its own first pose: a
+    # leading guard would repeat the previous move's last frame (a visible hold, then a jump)
     "atk1": (["atk1-a-a", "atk1-b-a", "atk1-b-b"], [200, 170, 150]),          # reach at 200 ms
-    "off1": (["atk1-b-b", "off-cross-a", "off-cross-b", "atk1-b-b"], [70, 100, 150, 100]),  # far-arm cross at 170
-    "atk2": (["atk1-b-b", "atk2-a", "atk1-b-b"], [150, 160, 150]),            # thrust at 150 ms
-    "off2": (["atk1-b-b", "off-hook-a", "off-hook-b", "atk1-b-b"], [70, 90, 160, 120]),  # far-arm hook at 160
+    "off1": (["off-cross-a", "off-cross-b", "atk1-b-b"], [170, 150, 100]),     # far-arm cross at 170
+    "atk2": (["off-cross-a", "atk2-a", "atk1-b-b"], [150, 160, 150]),         # thrust at 150 ms
+    "off2": (["off-hook-a", "off-hook-b", "atk1-b-b"], [160, 160, 120]),      # far-arm punch at 160
     "heavy": (["heavy-a", "heavy-b"], [600, 400]),                            # strike at 600 ms
     "hit": (["hit-a", "hit-b"], [130, 260]),
     "death": (["death-a-a", "death-a-b", "death-b-a", "death-b-b"], [300, 500, 250, 2000]),
