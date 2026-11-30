@@ -152,3 +152,4 @@ character's left/right only; send an animation without running sheetcheck.
 - Timing the user approved is fixed: when a tool change (e.g. in-betweens borrowing time) alters
   durations, restore the approved total in every view and re-run `tools/animtiming.py` on all
   animations, not only the one being edited. Approved totals: art/animazioni.md.
+- Give the user the prompts directly in the chat, one code block per sheet (not only a file).
