@@ -99,8 +99,9 @@ WALK = ([f"w{i}-{s}" for i in range(1, 5) for s in "ab"] if VIEW != "front" else
         # (feet together), right-of-image leg passes and lifts: 7 Gemini poses, 1200 ms
         # fw-s1-b dropped: it has the right-of-image foot forward where the left one must land.
         # Missing: left-of-image contact and down (prompt in enemy-collega-front-walk-left-leg.txt, W7)
-        ["fw-s1-a", "fw-s2-a", "fw-L1-a", "fw-L1-b", "fw-L3-a", "fw-L3-b", "fw-R1-a", "fw-R1-b"])
-mk(walk, WALK, "torso", 192, [150] * 8, True)
+        # fw-s2-a dropped: it has the LEFT-of-image foot forward right after the right one landed
+        ["fw-s1-a", "fw-L1-a", "fw-L1-b", "fw-L3-a", "fw-L3-b", "fw-R1-a", "fw-R1-b"])
+mk(walk, WALK, "torso", 192, [150] * 8 if VIEW != "front" else [200, 170, 170, 170, 170, 150, 170], True)
 if VIEW in ("right", "front"):
     # the recovery pose Gemini drew has the chair behind him; use the slam pose instead, held,
     # then the same pose straightened a little (catching his breath over the chair)
