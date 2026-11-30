@@ -334,3 +334,90 @@ ground line, flat solid pure magenta background (#FF00FF).
 AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
 cup on the right side of the image; the two frames alike; a different size; smaller pixels or
 finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 8c-attack-lift -> art/raw/collega-back-8c-attack-lift.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide. Same identity, pixel size and size as the reference (shoulders about
+64 pixels wide, about 120 pixels tall standing). These are IN-BETWEEN frames of his attack:
+each must sit exactly halfway between the poses described, not copy them.
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image.
+ACTION: LIFTING the chair, between the crouched wind-up (chair hanging low beside his right
+leg) and the raised pose (chair held straight up above his head).
+Frame 1 (LIFT 1/2):
+- arm on the RIGHT side of the image swinging up and out to the RIGHT, elbow bent, the hand at
+  hip height 15 pixels to the right of his body; the chair upside down, its seat at hip height;
+- knees still bent, head 4 pixels lower than standing;
+- cup arm on the LEFT side of the image forward for balance.
+Frame 2 (LIFT 2/2):
+- arm on the RIGHT side of the image raised to SHOULDER height, stretched out to the RIGHT; the
+  chair beside his head, tilted 45 degrees, its legs pointing up and out;
+- legs straightening, head at normal height;
+- cup arm on the LEFT side of the image pulled in toward the chest.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped (the whole
+chair inside the image), same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair in the other hand; the chair
+overhead (unless stated); the two frames alike; a different size; smaller pixels or finer
+detail than the reference; motion lines; text; floor; shadow.
+
+=== 9b-attack-down -> art/raw/collega-back-9b-attack-down.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide. Same identity, pixel size and size as the reference (shoulders about
+64 pixels wide, about 120 pixels tall standing). These are IN-BETWEEN frames of his attack:
+each must sit exactly halfway between the poses described, not copy them.
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image.
+ACTION: the chair coming DOWN after the thrust: between the thrust (chair pushed forward at
+chest height, away from the viewer) and the slam (chair upside down on the floor beside his right
+foot).
+Frame 1 (DOWN 1/2):
+- arm on the RIGHT side of the image stretched forward and down, the hand at waist height; the
+  chair upside down at knee height in front of his right leg, partly hidden by his body;
+- upper body bent forward, head 6 pixels lower than standing;
+- cup arm on the LEFT side of the image swung back beside the hip.
+Frame 2 (DOWN 2/2):
+- the chair legs touching the floor beside his right foot, upside down, the hand still gripping
+  it at knee height;
+- upper body bent further forward, head 9 pixels lower than standing; knees bent;
+- cup arm on the LEFT side of the image hanging.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped (the whole
+chair inside the image), same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair in the other hand; the chair
+overhead (unless stated); the two frames alike; a different size; smaller pixels or finer
+detail than the reference; motion lines; text; floor; shadow.

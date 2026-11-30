@@ -359,3 +359,7 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   reimportati a --grid nativo*larghezza/64 (4.4-5.7); camminata 3.04 (era più grande). Carica
   specchiata (Gemini aveva invertito le mani). Attacco: carica, sedia alzata, discesa, spinta in
   avanti (impatto 1120 ms), schianto tenuto come ripresa. Frame messi sul centro dei piedi.
+- Tentativo di intermedi automatici "prop" (sedia spostata e ruotata a metà strada tra due pose):
+  scartato, il riconoscimento dei pixel chiari prende anche la testa calva e spezza la sedia.
+  Per gli archi del braccio servono pose Gemini intermedie (prompt 8c e 9b in
+  collega-back-anims.txt).
