@@ -1,6 +1,7 @@
-# Combo con il braccio LONTANO (sinistro). Vista DESTRA. Allegare art/raw/bare/idle-right.jpg.
+# Pugni col braccio LONTANO (sinistro), vista DESTRA, da zero.
+# Allegare SOLO la guida indicata (un solo allegato). Salvare il risultato col nome indicato.
 
-=== off-a -> art/raw/bare/player-off-a.jpg ===
+=== off-cross -> art/raw/bare/player-off-cross.jpg  (allega art/raw/bare/guide-off-cross.png; 16:9) ===
 MEGASOUL ART DIRECTION (applies to every image):
 Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
 never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
@@ -18,39 +19,35 @@ FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes;
 bosses loom over the player and feel too big to beat.
 Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
 
-TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
-STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
-visible, name badge not visible). Same identity, pixel size and size as the reference (about
-115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+TASK: The attached image is a rough POSE GUIDE made by cutting and pasting: 2 poses of the
+character, STRICT SIDE PROFILE facing RIGHT. Redraw it as a NEW, clean, finished sprite sheet with
+exactly the same 2 poses, the same character, the same pixel size and the same size (about 115
+pixels tall; the head exactly as big as in the guide). Do not zoom in or out. Keep the legs, the
+feet, the head and the NEAR arm (the one drawn over the shirt, fist in front of the belly) exactly
+as in the guide in both poses.
+WHAT TO FIX (this is the point of the image): the punching arm is the FAR arm (the character's
+LEFT arm, on the far side of the body). In the guide it looks pasted on. Draw it properly:
+- the punch turns the torso: the chest turns a little TOWARD THE VIEWER, so we see a bit more of
+  the front of the shirt; the NEAR shoulder goes back 2 pixels; the FAR shoulder comes forward and
+  shows as a small red sleeve at the FRONT edge of the chest, just under the chin;
+- the far arm comes out from that shoulder, IN FRONT of the chest, and is slightly darker (in
+  shadow) than the near arm;
+- the NEAR arm does NOT punch: it stays bent, fist in front of the belly, in both poses.
 HANDS: no weapon, no object; both hands are closed fists.
-THE TWO ARMS (read carefully, this is the point of the image):
-- the NEAR arm is drawn ON TOP of the shirt (its sleeve covers the side of the torso). In BOTH
-  frames the NEAR arm stays BACK: elbow bent behind the body, its fist BEHIND the hip, at the
-  LEFT edge of the body. It never reaches forward.
-- the FAR arm is the other one: its shoulder is hidden BEHIND the torso. It is the arm that
-  punches. When it punches, its forearm and fist come out from behind the chest and stick out
-  to the RIGHT of the body, in front of the face line.
-So in frame 2 the only arm in front of the body (to the RIGHT) is the FAR arm, and the near arm
-is clearly back at the LEFT, behind the hip.
-ACTION: a hook punch with the FAR arm at an opponent standing to his RIGHT.
-Frame 1 (CHAMBER):
-- FAR arm: hidden behind the torso, only its fist visible just in front of the chest, at chest
-  height, 4 pixels in front of the shirt;
-- NEAR arm: back, fist behind the hip at the LEFT edge of the body;
-- legs: front foot forward, knees bent; shoulders turned back; head 3 pixels lower than standing.
-Frame 2 (HOOK):
-- FAR arm: forearm and fist out in front of the body at head height, the fist 24 pixels to the
-  RIGHT of the chest, elbow bent at a right angle, the upper arm still hidden behind the chest;
-- NEAR arm: still back, fist behind the hip at the LEFT;
-- weight on the front foot, back heel up 4 pixels; head 2 pixels lower than standing.
-COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ACTION: a straight punch (cross) with the FAR arm at an opponent to his RIGHT.
+Pose 1 (CHAMBER, left figure): far arm bent, its fist 14 pixels in front of the chest at chin
+height, elbow down; torso turned only a little.
+Pose 2 (CROSS, right figure): far arm fully straight at shoulder height, fist 30 pixels to the
+RIGHT of the chest; torso turned the most toward the viewer, leaning 2 pixels forward; back heel up
+3 pixels.
+COMPOSITION: the 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
 ground line, flat solid pure magenta background (#FF00FF).
-AVOID: the arm drawn over the shirt (near arm) reaching forward; both arms forward; any weapon or
-object; turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
-different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
-blood, sparks; text; floor; shadow.
+AVOID: the near arm (drawn over the shirt) reaching forward; both arms forward; any weapon or
+object; a front, back or full three-quarter view; changing the legs or the head; the two poses
+alike; a different size; smaller pixels or finer detail than the guide; motion lines, speed lines;
+text; floor; shadow.
 
-=== off-b -> art/raw/bare/player-off-b.jpg ===
+=== off-hook -> art/raw/bare/player-off-hook.jpg  (allega art/raw/bare/guide-off-hook.png; 16:9) ===
 MEGASOUL ART DIRECTION (applies to every image):
 Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
 never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
@@ -68,35 +65,30 @@ FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes;
 bosses loom over the player and feel too big to beat.
 Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
 
-TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
-STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
-visible, name badge not visible). Same identity, pixel size and size as the reference (about
-115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+TASK: The attached image is a rough POSE GUIDE made by cutting and pasting: 2 poses of the
+character, STRICT SIDE PROFILE facing RIGHT. Redraw it as a NEW, clean, finished sprite sheet with
+exactly the same 2 poses, the same character, the same pixel size and the same size (about 115
+pixels tall; the head exactly as big as in the guide). Do not zoom in or out. Keep the legs, the
+feet, the head and the NEAR arm (the one drawn over the shirt, fist in front of the belly) exactly
+as in the guide in both poses.
+WHAT TO FIX (this is the point of the image): the punching arm is the FAR arm (the character's
+LEFT arm, on the far side of the body). In the guide it looks pasted on. Draw it properly:
+- the punch turns the torso: the chest turns a little TOWARD THE VIEWER, so we see a bit more of
+  the front of the shirt; the NEAR shoulder goes back 2 pixels; the FAR shoulder comes forward and
+  shows as a small red sleeve at the FRONT edge of the chest, just under the chin;
+- the far arm comes out from that shoulder, IN FRONT of the chest, and is slightly darker (in
+  shadow) than the near arm;
+- the NEAR arm does NOT punch: it stays bent, fist in front of the belly, in both poses.
 HANDS: no weapon, no object; both hands are closed fists.
-THE TWO ARMS (read carefully, this is the point of the image):
-- the NEAR arm is drawn ON TOP of the shirt (its sleeve covers the side of the torso). In BOTH
-  frames the NEAR arm stays BACK: elbow bent behind the body, its fist BEHIND the hip, at the
-  LEFT edge of the body. It never reaches forward.
-- the FAR arm is the other one: its shoulder is hidden BEHIND the torso. It is the arm that
-  punches. When it punches, its forearm and fist come out from behind the chest and stick out
-  to the RIGHT of the body, in front of the face line.
-So in frame 2 the only arm in front of the body (to the RIGHT) is the FAR arm, and the near arm
-is clearly back at the LEFT, behind the hip.
-ACTION: a straight shove with the FAR arm at an opponent standing to his RIGHT, then back to guard.
-Frame 1 (SHOVE):
-- FAR arm: fully straight, reaching out to the RIGHT at chest height from behind the chest, the
-  fist 32 pixels to the RIGHT of the chest;
-- NEAR arm: back, elbow behind the body, fist behind the hip at the LEFT;
-- legs: long step, front foot 12 pixels further right than the back foot, front knee bent; torso
-  leaning forward, head 4 pixels lower than standing.
-Frame 2 (GUARD):
-- FAR arm: pulled back, fist just in front of the chest, upper arm hidden behind the torso;
-- NEAR arm: fist in front of the belly, drawn over the shirt;
-- legs: back foot brought forward under the hips, knees slightly bent; head 1 pixel lower than
-  standing.
-COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ACTION: a hook punch with the FAR arm at an opponent to his RIGHT.
+Pose 1 (WIND, left figure): far arm bent at a right angle, fist at the height of the mouth, 10
+pixels in front of the chest, elbow out to the side and up.
+Pose 2 (HOOK, right figure): far arm bent at a right angle, elbow at shoulder height, forearm
+across the front at face height, fist 22 pixels to the RIGHT of the chest; torso turned the most
+toward the viewer; back heel up 3 pixels.
+COMPOSITION: the 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
 ground line, flat solid pure magenta background (#FF00FF).
-AVOID: the arm drawn over the shirt (near arm) reaching forward; both arms forward; any weapon or
-object; turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
-different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
-blood, sparks; text; floor; shadow.
+AVOID: the near arm (drawn over the shirt) reaching forward; both arms forward; any weapon or
+object; a front, back or full three-quarter view; changing the legs or the head; the two poses
+alike; a different size; smaller pixels or finer detail than the guide; motion lines, speed lines;
+text; floor; shadow.
