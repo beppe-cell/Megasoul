@@ -410,3 +410,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   destro (manico al centro del pugno, dita ridisegnate sopra) dai punti in
   art/anims/weapon_anchors.json [x, y, dir]. Con l'arma attacca solo la mano armata
   (atk1, atk2, heavy); off1/off2 solo a mani nude.
+- Impugnatura: presa a martello. La lama esce dal lato del pollice a 45-90 gradi dall'avambraccio
+  (mai lungo l'avambraccio: il manico finirebbe dentro il braccio), il fondo del manico esce dal
+  lato del mignolo. Il pugno (fine del braccio nella direzione dell'avambraccio) e l'avambraccio
+  dietro il pugno si ridisegnano SOPRA il taglierino, col loro contorno: il manico passa dentro
+  la mano. Ancore: [x, y, direzione lama, direzione avambraccio].

@@ -182,3 +182,11 @@ character's left/right only; send an animation without running sheetcheck.
   re-import with a scaled --grid instead of resizing.
 - All combo moves start and end on one shared guard frame; no auto in-betweens on combo moves;
   never two nearly identical poses in a row (reads as vibration). Align on the torso.
+
+## Weapons in the hand (tools/holdweapon.py)
+- Weapons are separate Gemini sprites, one per direction (art/weapons/<id>/<dir>.png), scaled to
+  the player's pixel size; never rotate pixel art in code.
+- Anchors [x, y, blade dir, forearm dir] in art/anims/weapon_anchors.json. Hammer grip: blade
+  out of the thumb side at 45-90 degrees from the forearm, butt out of the little-finger side;
+  the fist and the forearm are redrawn over the weapon (handle through the hand).
+- Armed: only the weapon hand attacks (class moveset); off-hand moves are bare-hands only.
