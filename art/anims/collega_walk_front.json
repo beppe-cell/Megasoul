@@ -12,7 +12,6 @@
     "fw-s2-a": "art/sprites/collega/frames/src/cf-fw-s2-a.png",
     "fw-L1-a": "art/sprites/collega/frames/src/cf-fw-L1-a.png",
     "fw-L1-b": "art/sprites/collega/frames/src/cf-fw-L1-b.png",
-    "fw-s1-b": "art/sprites/collega/frames/src/cf-fw-s1-b.png",
     "fw-R1-a": "art/sprites/collega/frames/src/cf-fw-R1-a.png",
     "fw-R1-b": "art/sprites/collega/frames/src/cf-fw-R1-b.png"
   },
@@ -63,17 +62,6 @@
     },
     {
       "name": "k4",
-      "from": "fw-s1-b",
-      "ops": [
-        {
-          "op": "shift",
-          "dx": -16,
-          "dy": 0
-        }
-      ]
-    },
-    {
-      "name": "k5",
       "from": "fw-R1-a",
       "ops": [
         {
@@ -84,7 +72,7 @@
       ]
     },
     {
-      "name": "k6",
+      "name": "k5",
       "from": "fw-R1-b",
       "ops": [
         {
@@ -101,18 +89,16 @@
     "k2",
     "k3",
     "k4",
-    "k5",
-    "k6"
+    "k5"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    175,
-    170,
-    170,
-    170,
-    175,
-    170,
-    170
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
   ],
   "loop": true,
   "out": {

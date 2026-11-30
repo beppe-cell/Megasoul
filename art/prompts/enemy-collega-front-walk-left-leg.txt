@@ -49,3 +49,27 @@ magenta background (#FF00FF).
 AVOID: the two frames looking alike; the leg on the LEFT side of the image lifted in frame 1;
 both feet flat in frame 2; a three-quarter or side view; walking sideways; the chair on the
 right side of the image; a different size; text; floor; shadow.
+
+=== W7 -> art/raw/collega-front-walk-L3.jpg  (atterraggio della gamba a SINISTRA nell'immagine) ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image walking
+STRAIGHT TOWARD THE VIEWER, seen exactly from the front like the reference (same frontal,
+symmetrical angle, same size, same pixel size). The leg on the LEFT SIDE OF THE IMAGE lands in
+front; the leg on the RIGHT SIDE OF THE IMAGE stays behind.
+PROPS: the white plastic chair hangs from the hand on the LEFT side of the image, dragged on the
+floor; the coffee cup is in the hand on the RIGHT side of the image. Never swapped.
+Frame 1 (CONTACT):
+- leg on the LEFT side of the image: in FRONT, its foot clearly LOWER in the image than the other
+  and drawn bigger, heel touching the floor, toes up, knee straight;
+- leg on the RIGHT side of the image: BEHIND, its foot HIGHER in the image and smaller, heel
+  lifted, only the toes on the floor;
+- head at normal height.
+Frame 2 (DOWN):
+- leg on the LEFT side of the image: still in front and LOWER in the image, foot now flat, knee
+  bent, carrying all the weight;
+- leg on the RIGHT side of the image: still behind and HIGHER in the image, heel up, toes down;
+- body at its lowest, head 3 pixels lower than in frame 1.
+COMPOSITION: 2 figures in one row, wide magenta gap, nothing cropped, same ground line, flat pure
+magenta background (#FF00FF).
+AVOID: the foot on the RIGHT side of the image in front or lower; both feet side by side at the
+same height; any foot lifted off the floor; a three-quarter or side view; the chair on the right
+side of the image; a different size; text; floor; shadow.
