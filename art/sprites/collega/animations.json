@@ -578,6 +578,46 @@
       },
       "recipe": "art/anims/collega_walk_front.json",
       "strip": "art/sprites/collega/walk-front.png"
+    },
+    "collega_walk_back": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 7,
+      "loop": true,
+      "duration_ms": [
+        180,
+        170,
+        170,
+        170,
+        180,
+        165,
+        165
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.8,
+          1.7,
+          1.7,
+          1.7,
+          1.8,
+          1.65,
+          1.65
+        ]
+      },
+      "recipe": "art/anims/collega_walk_back.json",
+      "strip": "art/sprites/collega/walk-back.png"
     }
   }
 }

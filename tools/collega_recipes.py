@@ -12,9 +12,9 @@ import numpy as np
 from PIL import Image
 
 VIEW = sys.argv[1] if len(sys.argv) > 1 else "right"
-PRE = {"right": "c", "left": "cl", "front": "cf"}[VIEW]
+PRE = {"right": "c", "left": "cl", "front": "cf", "back": "cb"}[VIEW]
 D = "art/sprites/collega/frames/src/"
-SUF = {"right": "", "left": "-left", "front": "-front"}[VIEW]
+SUF = {"right": "", "left": "-left", "front": "-front", "back": "-back"}[VIEW]
 
 
 def load(n):
@@ -61,7 +61,7 @@ def bottom(a):
 def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=None):
     A = {f: load(f) for f in frames}
     cx = W // 2 if cx is None else cx
-    if VIEW == "front" and name == "collega_walk":  # walking toward the camera: the head stays centred
+    if VIEW in ("front", "back") and name == "collega_walk":  # walking toward the camera: the head stays centred
         sh = {f: round(cx - head_mid(A[f])) for f in frames}
     elif VIEW == "front":  # from the front: the centre of the feet stays put (chair and body do not slide)
         sh = {f: round(cx - feet_mid(A[f])) for f in frames}
@@ -75,7 +75,7 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
     der = [{"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(sh[f]), "dy": int(159 - bottom(A[f]))}]
             + (extra or {}).get(i, [])} for i, f in enumerate(frames)]
     short = name.replace("collega_", "").replace("_", "-") + SUF
-    R = {"anim": name + {"right": "", "left": "_left", "front": "_front"}[VIEW], "anim_json": "art/sprites/collega/animations.json",
+    R = {"anim": name + {"right": "", "left": "_left", "front": "_front", "back": "_back"}[VIEW], "anim_json": "art/sprites/collega/animations.json",
          "frame_size": [W, 160], "prop_hand": "near", "max_colors": 66,
          "sources": {f: D + f"{PRE}-{f}.png" for f in frames}, "derived": der,
          "keys": [f"k{i}" for i in range(len(frames))], "inbetweens": "none", "durations_ms": dur, "loop": loop,
@@ -83,10 +83,16 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
          "out": {"frames": f"art/sprites/collega/frames/{short}-{{}}.png", "strip": f"art/sprites/collega/{short}.png",
                  "preview": f"art/preview-collega-{short}.gif"},
          "notes": f"Collega, {VIEW} view, written by tools/collega_recipes.py. Frames placed by {mode}."}
-    json.dump(R, open(f"art/anims/{name}{ {'right': '', 'left': '_left', 'front': '_front'}[VIEW] }.json", "w"), indent=2)
+    json.dump(R, open(f"art/anims/{name}{ {'right': '', 'left': '_left', 'front': '_front', 'back': '_back'}[VIEW] }.json", "w"), indent=2)
     return anchor
 
 
+if VIEW == "back":
+    # walk only so far: Gemini's 8-pose sheet (collega-back-walk-g4), duplicate r2-b dropped:
+    # both feet down, right-of-image foot lifts (3), both down, left-of-image foot lifts (2)
+    mk("collega_walk", ["bw-r1-a", "bw-r1-b", "bw-r1-c", "bw-r1-d", "bw-r2-a", "bw-r2-c", "bw-r2-d"], "torso", 192,
+       [180, 170, 170, 170, 180, 165, 165], True)
+    raise SystemExit
 a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [150, 200, 170, 240], False)
 mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
 walk = "collega_walk_right" if VIEW == "right" else "collega_walk"

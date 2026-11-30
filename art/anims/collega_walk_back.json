@@ -1,0 +1,124 @@
+{
+  "anim": "collega_walk_back",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "bw-r1-a": "art/sprites/collega/frames/src/cb-bw-r1-a.png",
+    "bw-r1-b": "art/sprites/collega/frames/src/cb-bw-r1-b.png",
+    "bw-r1-c": "art/sprites/collega/frames/src/cb-bw-r1-c.png",
+    "bw-r1-d": "art/sprites/collega/frames/src/cb-bw-r1-d.png",
+    "bw-r2-a": "art/sprites/collega/frames/src/cb-bw-r2-a.png",
+    "bw-r2-c": "art/sprites/collega/frames/src/cb-bw-r2-c.png",
+    "bw-r2-d": "art/sprites/collega/frames/src/cb-bw-r2-d.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "bw-r1-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 13,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "bw-r1-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 14,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "bw-r1-c",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 16,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "bw-r1-d",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 12,
+          "dy": 2
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "from": "bw-r2-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 13,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "from": "bw-r2-c",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 17,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k6",
+      "from": "bw-r2-d",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 18,
+          "dy": 2
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "k6"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    180,
+    170,
+    170,
+    170,
+    180,
+    165,
+    165
+  ],
+  "loop": true,
+  "out": {
+    "frames": "art/sprites/collega/frames/walk-back-{}.png",
+    "strip": "art/sprites/collega/walk-back.png",
+    "preview": "art/preview-collega-walk-back.gif"
+  },
+  "notes": "Collega, back view, written by tools/collega_recipes.py. Frames placed by torso."
+}

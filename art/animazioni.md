@@ -346,3 +346,8 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   gamba sinistra, come L3-b): tolto, contatto destro tenuto 300 ms.
 - Regole: riferimento già nella vista giusta; un foglio = mezzo passo di una gamba; si rigenera
   solo ciò che manca.
+- Collega di spalle, camminata (test del nuovo flusso): dei 4 fogli, 1 e 3 erano di tre quarti e
+  2 aveva la mano del caffè vuota; il foglio da 8 pose (g4) era coerente. Disegnato più piccolo:
+  `--grid 2.7` per portare la testa a 29 px come il riferimento. Tolto il doppione r2-b: 7 pose,
+  1200 ms, testa centrata. Limite di sheetcheck: di spalle il piede sollevato mostra la suola
+  sopra l'altro piede e non viene letto come sollevato (fasi da controllare a occhio).
