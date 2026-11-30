@@ -156,3 +156,14 @@ character's left/right only; send an animation without running sheetcheck.
 - Attack prompts for every view always include the THRUST pose (the weapon pushed out toward the
   opponent: toward the camera from the front, up the screen from behind, ahead in side views)
   and the SWING in-between before it, not only wind-up, raised, slam and recovery.
+
+## Weapons (the box cutter is only the starting weapon)
+
+- art/weapons.json: weapon CLASSES (short, long, heavy), each with its own moveset and timing,
+  drawn once with the class's reference weapon; weapons of the same class reuse it.
+- Player attack prompts say "the weapon" shape of the class's reference weapon; keep the weapon
+  in the RIGHT hand and the fist clearly drawn so a different weapon can replace it.
+- For each attack frame record the hand anchor (grip pixel + blade angle) in
+  art/anims/weapon_anchors.json (`tools/weaponrig.py guess` gives a first guess; check it), and
+  build a "-bare" strip without the weapon (propmask capsules). `weaponrig.py compose` then draws
+  any weapon of that class. In the game (Godot) the weapon is a child sprite on the hand anchor.

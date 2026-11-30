@@ -368,3 +368,10 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   ingrandiva i fogli. Misurata sulla testa (larghezza 8-16 px sotto la cima, 28-30 px) i fogli
   di spalle sono già giusti a `--grid auto`: tutti reimportati così (solo la camminata resta a
   3.04). Attacco di spalle: piedi fermi entro 2 px, testa costante.
+
+## Armi
+
+Il taglierino è l'arma iniziale. `art/weapons.json`: classi (corta, lunga, pesante) con moveset
+e tempi propri; ogni classe si anima una volta con la sua arma di riferimento, le altre armi
+della stessa classe riusano le animazioni: corpo senza arma ("-bare") + sprite dell'arma sul
+punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponrig.py`).
