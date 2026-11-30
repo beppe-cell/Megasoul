@@ -42,7 +42,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><small>Punto Vendita n.999 · Periferia Est</small><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/<b>Spazio</b>/clic attacca (premi di nuovo per la combo)</div>
+<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/<b>Spazio</b>/clic attacca (premi di nuovo per la combo) · <b>X</b> taglierino / mani nude</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
 <div id="fade"></div>
@@ -209,11 +209,18 @@ const ANIM = {
   off1_right: {w: 192, n: 3, ms: [170, 150, 100], loop: false, src: 'bare/off1-right'},
   atk2_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'bare/atk2-right'},
   off2_right: {w: 192, n: 3, ms: [160, 160, 120], loop: false, src: 'bare/off2-right'},
-  heavy_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'bare/heavy-right'}
+  heavy_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'bare/heavy-right'},
+  /* the same moves with the box cutter in the right hand (tools/holdweapon.py) */
+  atk1t_right: {w: 192, n: 3, ms: [200, 170, 150], loop: false, src: 'armed/taglierino/atk1-right'},
+  atk2t_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'armed/taglierino/atk2-right'},
+  heavyt_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'armed/taglierino/heavy-right'}
 };
 /* combo: ONE move per press of the attack button. A press during a move (or up to COMBO_GRACE ms
    after it ends) queues the next move of the chain; no press = the combo ends and restarts at atk1. */
-const COMBO = ['atk1', 'off1', 'atk2', 'off2', 'heavy'];
+/* armed: only the weapon hand attacks (atk1, atk2, heavy); bare: both fists (off1, off2 between) */
+const COMBOS = {bare: ['atk1', 'off1', 'atk2', 'off2', 'heavy'], taglierino: ['atk1t', 'atk2t', 'heavyt']};
+let weapon = 'taglierino';
+const chain = () => COMBOS[weapon];
 const COMBO_GRACE = 250;
 const combo = {i: -1, queued: false, grace: 0};
 const RUN_SPEED = 80 / 105;   // runs play at 640 ms per cycle in every view
@@ -291,6 +298,11 @@ addEventListener('keydown', e => {
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
   if ((k === 'j' || k === ' ') && !e.repeat) { attack(); e.preventDefault(); return; }
+  if (k === 'x' && !e.repeat && !player.attacking) {
+    weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
+    say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', weapon === 'bare' ? 'Combo a due mani: destro, sinistro, destro, sinistro, colpo pesante.' : 'Attacchi solo con la mano che impugna il taglierino.');
+    return;
+  }
   keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -298,17 +310,17 @@ addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view
 function attack() {
   if (player.locked && !player.attacking) return;          // wake-up, messages: no attack
   if (player.attacking) { combo.queued = true; return; }   // buffered: next move when this one ends
-  startMove(combo.grace > 0 ? (combo.i + 1) % COMBO.length : 0);
+  startMove(combo.grace > 0 ? (combo.i + 1) % chain().length : 0);
 }
 function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
   player.attacking = true; player.locked = true;
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
-  play(COMBO[i] + '_right'); player.f = 0; player.t = 0;
+  play(chain()[i] + '_right'); player.f = 0; player.t = 0;
 }
 function endMove() {
   player.attacking = false; player.locked = false;
-  if (combo.queued) return startMove((combo.i + 1) % COMBO.length);
+  if (combo.queued) return startMove((combo.i + 1) % chain().length);
   combo.grace = COMBO_GRACE; play('idle_' + player.face);
 }
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });

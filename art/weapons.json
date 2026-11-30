@@ -139,6 +139,7 @@
     160
    ]
   },
-  "input": "one move per press of the attack button; a press during a move, or up to 250 ms after it ends, chains the next move; no press = the combo ends and restarts at atk1"
+  "input": "one move per press of the attack button; a press during a move, or up to 250 ms after it ends, chains the next move; no press = the combo ends and restarts at atk1",
+  "armed": "with a weapon only the weapon (right) hand attacks: the class moveset (short: atk1, atk2, heavy); off1/off2 belong to the bare-hands chain only"
  }
 }

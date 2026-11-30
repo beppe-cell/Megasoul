@@ -405,3 +405,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Recupero: il pugno col braccio dietro torna indietro con la SUA posa di carica (off-cross-a /
   off-hook-a), non con la guardia del braccio davanti. atk2 parte dalla carica del braccio
   davanti (atk1-a-a).
+- Armi: taglierino disegnato a parte da Gemini (8 rotazioni laterali + 6 viste fronte/retro),
+  scalato a ~22 px, in art/weapons/taglierino/<dir>.png. tools/holdweapon.py lo mette nel pugno
+  destro (manico al centro del pugno, dita ridisegnate sopra) dai punti in
+  art/anims/weapon_anchors.json [x, y, dir]. Con l'arma attacca solo la mano armata
+  (atk1, atk2, heavy); off1/off2 solo a mani nude.
