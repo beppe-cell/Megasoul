@@ -375,3 +375,7 @@ Il taglierino è l'arma iniziale. `art/weapons.json`: classi (corta, lunga, pesa
 e tempi propri; ogni classe si anima una volta con la sua arma di riferimento, le altre armi
 della stessa classe riusano le animazioni: corpo senza arma ("-bare") + sprite dell'arma sul
 punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponrig.py`).
+- Protagonista senza arma (`art/sprites/player/bare/`): viste laterali fatte (specchio delle
+  sinistre). Fronte, spalle e risveglio: la rimozione automatica toglie anche la maglia (stesso
+  rosso del taglierino), quindi si rigenerano i fogli sorgente senza taglierino con Gemini
+  (`art/raw/bare/<foglio>`) e si ricostruiscono con le stesse ricette.
