@@ -430,3 +430,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Combattimento RETRO (senza arma): 6 fogli; off con carica e gancio sul braccio sinistro
   dell'immagine -> quei frame specchiati (tutti i colpi col braccio a destra). Scala: auto, tranne
   hit (5.6). Tolto il pugno laterale (atk2-0): atk2 usa il pugno in avanti di atk1. Morte senza tween automatici (facevano salire e scendere la posa in ginocchio).
+- Taglierino in tutte le viste: attacchi (atk1, atk2, heavy) fronte/retro e colpito/morte in
+  tutte e 4 le viste (art/sprites/player/armed/taglierino/). Mano: destra = braccio vicino
+  (destra), braccio a sinistra dell'immagine (fronte), a destra dell'immagine (retro). Mani
+  nascoste dal corpo o personaggio a terra: ancora null (niente arma). Lama verso chi guarda
+  ("toward"/"away") sparisce dietro il pugno: meglio una diagonale (dl/dr).

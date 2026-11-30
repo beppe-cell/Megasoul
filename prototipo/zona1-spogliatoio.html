@@ -215,10 +215,13 @@ const ANIM = {
   atk2t_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'armed/taglierino/atk2-right'},
   heavyt_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'armed/taglierino/heavy-right'}
 };
-/* front and back views (weapon-free sheets; the box cutter is not composited there yet) */
+/* front and back views: weapon-free sheets, and the same with the box cutter (tools/holdweapon.py) */
 for (const [m, ms] of [['atk1', [200, 170, 150]], ['off1', [170, 150, 100]], ['atk2', [150, 160, 150]],
                        ['off2', [160, 160, 120]], ['heavy', [550, 50, 400]]])
-  for (const v of ['front', 'back']) ANIM[m + '_' + v] = {w: 192, n: 3, ms, loop: false, src: 'bare/' + m + '-' + v};
+  for (const v of ['front', 'back']) {
+    ANIM[m + '_' + v] = {w: 192, n: 3, ms, loop: false, src: 'bare/' + m + '-' + v};
+    if (!m.startsWith('off')) ANIM[m + 't_' + v] = {w: 192, n: 3, ms, loop: false, src: 'armed/taglierino/' + m + '-' + v};
+  }
 /* left view = right view mirrored (tools/mirroranims.py); the weapon is redrawn in the same hand */
 for (const k of Object.keys(ANIM)) if (ANIM[k].src && k.endsWith('_right'))
   ANIM[k.replace('_right', '_left')] = {...ANIM[k], src: ANIM[k].src.replace('-right', '-left')};
