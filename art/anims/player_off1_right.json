@@ -8,8 +8,7 @@
   "max_colors": 66,
   "sources": {
     "off-cross-a": "art/sprites/player/frames/src/bare/cb-off-cross-a.png",
-    "off-cross-b": "art/sprites/player/frames/src/bare/cb-off-cross-b.png",
-    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png"
+    "off-cross-b": "art/sprites/player/frames/src/bare/cb-off-cross-b.png"
   },
   "derived": [
     {
@@ -42,14 +41,14 @@
     },
     {
       "name": "k2",
-      "from": "atk1-b-b",
+      "from": "off-cross-a",
       "ops": [
         {
           "op": "remove_badge"
         },
         {
           "op": "shift",
-          "dx": -6,
+          "dx": -7,
           "dy": 0
         }
       ]

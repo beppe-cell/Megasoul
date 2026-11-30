@@ -402,3 +402,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Combo: ogni mossa FINISCE sulla guardia comune ma NON ci comincia (la mossa prima finisce già
   lì): una guardia in testa ripeteva il frame precedente, fermo, poi scatto. atk2 parte dalla
   guardia a pugni alti (off-cross-a).
+- Recupero: il pugno col braccio dietro torna indietro con la SUA posa di carica (off-cross-a /
+  off-hook-a), non con la guardia del braccio davanti. atk2 parte dalla carica del braccio
+  davanti (atk1-a-a).
