@@ -147,3 +147,5 @@ of what went wrong and why each rule below exists.
 Do not: specchiare le gambe in vista frontale (frontlegs.py rompe le gambe: draft only); use a
 three-quarter seed for the front; let Gemini decide which leg moves; describe legs as the
 character's left/right only; send an animation without running sheetcheck.
+- Every prompt given to the user starts with the full text of `art/prompts/_style.txt`
+  (animprompt.py and collega_view_prompts.py embed it): the user pastes one block per chat.

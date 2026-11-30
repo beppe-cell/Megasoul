@@ -2,6 +2,23 @@
 # Ogni foglio: chat Gemini nuova, 16:9, blocco _style.txt prima, allegare la vista indicata.
 
 === left 1-sleep -> art/raw/collega-left-1-sleep.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "sleeping seated" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -20,6 +37,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 2-standup-a -> art/raw/collega-left-2-standup-a.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 1)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -38,6 +72,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 3-standup-b -> art/raw/collega-left-3-standup-b.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 2)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -56,6 +107,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 4-walk-a -> art/raw/collega-left-4-walk-a.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 1 of 4: the RIGHT leg (the far leg) steps)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -75,6 +143,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === left 5-walk-b -> art/raw/collega-left-5-walk-b.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 2 of 4: the LEFT leg (the near leg, nearest to the viewer) swings through)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -94,6 +179,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === left 6-walk-c -> art/raw/collega-left-6-walk-c.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 3 of 4: the LEFT leg (the near leg, nearest to the viewer) steps)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -113,6 +215,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === left 7-walk-d -> art/raw/collega-left-7-walk-d.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 4 of 4: the RIGHT leg (the far leg) swings through)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -132,6 +251,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === left 8-attack-a -> art/raw/collega-left-8-attack-a.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -150,6 +286,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 9-attack-b -> art/raw/collega-left-9-attack-b.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 2)" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -168,6 +321,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 10-hit -> art/raw/collega-left-10-hit.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting hit" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -186,6 +356,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === left 11-death -> art/raw/collega-left-11-death.jpg  (allegare art/raw/collega-left.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "death: one last break" animation of the enemy in the
 attached image, in STRICT SIDE PROFILE facing LEFT (nose pointing left, one eye visible). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -204,6 +391,23 @@ disappearing; a second chair; turning toward the viewer; a front, back or three-
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 1-sleep -> art/raw/collega-front-1-sleep.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "sleeping seated" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -222,6 +426,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 2-standup-a -> art/raw/collega-front-2-standup-a.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 1)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -240,6 +461,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 3-standup-b -> art/raw/collega-front-3-standup-b.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 2)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -258,6 +496,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 4-walk-a -> art/raw/collega-front-4-walk-a.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 1 of 4: the RIGHT leg (on the LEFT side of the image) steps)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -277,6 +532,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 5-walk-b -> art/raw/collega-front-5-walk-b.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 2 of 4: the LEFT leg (on the RIGHT side of the image) swings through)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -296,6 +568,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 6-walk-c -> art/raw/collega-front-6-walk-c.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 3 of 4: the LEFT leg (on the RIGHT side of the image) steps)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -315,6 +604,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 7-walk-d -> art/raw/collega-front-7-walk-d.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 4 of 4: the RIGHT leg (on the LEFT side of the image) swings through)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -334,6 +640,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 8-attack-a -> art/raw/collega-front-8-attack-a.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -352,6 +675,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 9-attack-b -> art/raw/collega-front-9-attack-b.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 2)" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -370,6 +710,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 10-hit -> art/raw/collega-front-10-hit.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting hit" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -388,6 +745,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 11-death -> art/raw/collega-front-11-death.jpg  (allegare art/raw/collega-front-seed.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "death: one last break" animation of the enemy in the
 attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -406,6 +780,23 @@ disappearing; a second chair; a side, back or three-quarter view; walking to the
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 1-sleep -> art/raw/collega-back-1-sleep.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "sleeping seated" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -424,6 +815,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 2-standup-a -> art/raw/collega-back-2-standup-a.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 1)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -442,6 +850,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 3-standup-b -> art/raw/collega-back-3-standup-b.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 2)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -460,6 +885,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 4-walk-a -> art/raw/collega-back-4-walk-a.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 1 of 4: the RIGHT leg (on the RIGHT side of the image) steps)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -479,6 +921,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === back 5-walk-b -> art/raw/collega-back-5-walk-b.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 2 of 4: the LEFT leg (on the LEFT side of the image) swings through)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -498,6 +957,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === back 6-walk-c -> art/raw/collega-back-6-walk-c.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 3 of 4: the LEFT leg (on the LEFT side of the image) steps)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -517,6 +993,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === back 7-walk-d -> art/raw/collega-back-7-walk-d.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 4 of 4: the RIGHT leg (on the RIGHT side of the image) swings through)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -536,6 +1029,23 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === back 8-attack-a -> art/raw/collega-back-8-attack-a.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -554,6 +1064,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 9-attack-b -> art/raw/collega-back-9-attack-b.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 2)" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -572,6 +1099,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 10-hit -> art/raw/collega-back-10-hit.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting hit" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
@@ -590,6 +1134,23 @@ disappearing; a second chair; a face; a front or side view; the chair on the lef
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 11-death -> art/raw/collega-back-11-death.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "death: one last break" animation of the enemy in the
 attached image, seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head. The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.

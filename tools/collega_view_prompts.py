@@ -132,7 +132,7 @@ def build():
             fname = f"art/raw/collega-{key}-{name}.jpg"
             items.append(dict(view=key, label=v["label"], sheet=name, action=action, ref=v["ref"],
                               save=fname, prompt=STYLE + "\n\n" + text))
-            out += [f"=== {key} {name} -> {fname}  (allegare {v['ref']}, 16:9) ===", text, ""]
+            out += [f"=== {key} {name} -> {fname}  (allegare {v['ref']}, 16:9) ===", STYLE, "", text, ""]
     head = ("# Collega: animazioni nelle viste sinistra, fronte, spalle. Generato da tools/collega_view_prompts.py.\n"
             "# Ogni foglio: chat Gemini nuova, 16:9, blocco _style.txt prima, allegare la vista indicata.\n\n")
     open("art/prompts/enemy-collega-views.txt", "w", encoding="utf-8").write(head + "\n".join(out))

@@ -1,4 +1,21 @@
-=== walk-r1 -> art/raw/collega-back-walk-r1.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+=== walk-r1 -> art/raw/collega-back-walk-r1.jpg  (attach art/raw/collega-back.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the RIGHT SIDE OF THE IMAGE steps forward. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
 REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
 PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
@@ -15,7 +32,24 @@ Frame 2 (DOWN):
 COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
 AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
 
-=== walk-r2 -> art/raw/collega-back-walk-r2.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+=== walk-r2 -> art/raw/collega-back-walk-r2.jpg  (attach art/raw/collega-back.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the LEFT SIDE OF THE IMAGE swings through. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
 REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
 PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
@@ -32,7 +66,24 @@ Frame 2 (UP):
 COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
 AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
 
-=== walk-l1 -> art/raw/collega-back-walk-l1.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+=== walk-l1 -> art/raw/collega-back-walk-l1.jpg  (attach art/raw/collega-back.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the LEFT SIDE OF THE IMAGE steps forward. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
 REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
 PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
@@ -49,7 +100,24 @@ Frame 2 (DOWN):
 COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
 AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
 
-=== walk-l2 -> art/raw/collega-back-walk-l2.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+=== walk-l2 -> art/raw/collega-back-walk-l2.jpg  (attach art/raw/collega-back.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
 TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the RIGHT SIDE OF THE IMAGE swings through. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
 REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
 PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.

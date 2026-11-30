@@ -103,7 +103,9 @@ def render(c, view, v, name, what, frames, ref):
         props.append(f"{c['prop_right']} is in {hand(v, 'R')}")
     if c.get("prop_left"):
         props.append(f"{c['prop_left']} is in {hand(v, 'L')}")
-    lines = [f"=== {name} -> art/raw/{c['key']}-{view}-{name}.jpg  (attach {ref}; 16:9; _style.txt first) ===",
+    style = open("art/prompts/_style.txt", encoding="utf-8").read().strip()
+    lines = [f"=== {name} -> art/raw/{c['key']}-{view}-{name}.jpg  (attach {ref}; 16:9) ===",
+             style, "",
              f"TASK: Draw a NEW sprite sheet with exactly {len(frames)} frames of the character in the attached "
              f"image WALKING, {v['view']}. In this sheet: {what}. Each frame states BOTH legs; follow them "
              f"exactly. Returning the reference unchanged or similar frames is a failed result.",
