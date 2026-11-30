@@ -164,6 +164,54 @@ AVOID: a face; a front, side or three-quarter view; the chair on the left side o
 cup on the right side of the image; the two frames alike; a different size; smaller pixels or
 finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
 
+=== 8b-attack-thrust -> art/raw/collega-back-8b-attack-thrust.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: the middle of his attack: the chair comes down from above his head and he THRUSTS it
+forward at the opponent standing IN FRONT of him (away from the viewer, up the screen).
+Frame 1 (SWING):
+- arm on the RIGHT side of the image coming down from above the head, now level with his
+  shoulder and stretched out to the RIGHT side of the image, the chair upside down at shoulder
+  height, 20 pixels to the right of his shoulder;
+- arm on the LEFT side of the image bent, cup pulled in against his body;
+- legs: feet 10 pixels apart, knees slightly bent; head at normal height.
+Frame 2 (THRUST toward the opponent):
+- BOTH the chair and the arm on the RIGHT side of the image pushed straight FORWARD, away from
+  the viewer: the arm reaches past his head, the chair held out in front of him at chest height,
+  drawn HIGHER in the image than his shoulders and a little SMALLER, its seat facing away from
+  us, partly hidden behind his head and shoulders;
+- upper body leaning forward away from us, head 4 pixels lower than in frame 1;
+- the leg on the RIGHT side of the image a step forward (its foot 6 pixels HIGHER in the image),
+  the leg on the LEFT side of the image behind, heel lifted;
+- cup arm on the LEFT side of the image swung back beside his hip.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped (the whole
+chair inside the image), same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair thrust toward the viewer; the chair
+on the left side of the image; the cup on the right side of the image; the two frames alike; a
+different size; smaller pixels or finer detail than the reference; motion lines, dust, impact
+effects; text; floor; shadow.
+
 === 9-attack-b -> art/raw/collega-back-9-attack-b.jpg ===
 MEGASOUL ART DIRECTION (applies to every image):
 Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that

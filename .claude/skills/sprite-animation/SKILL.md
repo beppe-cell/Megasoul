@@ -153,3 +153,6 @@ character's left/right only; send an animation without running sheetcheck.
   durations, restore the approved total in every view and re-run `tools/animtiming.py` on all
   animations, not only the one being edited. Approved totals: art/animazioni.md.
 - Give the user the prompts directly in the chat, one code block per sheet (not only a file).
+- Attack prompts for every view always include the THRUST pose (the weapon pushed out toward the
+  opponent: toward the camera from the front, up the screen from behind, ahead in side views)
+  and the SWING in-between before it, not only wind-up, raised, slam and recovery.
