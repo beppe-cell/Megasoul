@@ -364,3 +364,7 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   Per gli archi del braccio servono pose Gemini intermedie (prompt 8c e 9b in
   collega-back-anims.txt).
 - Spalle, attacco a 9 pose Gemini: carica, solleva 1/2 e 2/2 (8c), alzata, discesa di lato, spinta (impatto 1120), sedia giù (9b), schianto, riposo accanto alla sedia dritta (da 1720). Fogli doppi ignorati; 8b già usato. Niente intermedi automatici.
+- CORREZIONE: la scala misurata sulle spalle era sbagliata (il braccio alzato le allarga) e
+  ingrandiva i fogli. Misurata sulla testa (larghezza 8-16 px sotto la cima, 28-30 px) i fogli
+  di spalle sono già giusti a `--grid auto`: tutti reimportati così (solo la camminata resta a
+  3.04). Attacco di spalle: piedi fermi entro 2 px, testa costante.

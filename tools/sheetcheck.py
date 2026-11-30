@@ -4,8 +4,9 @@
   python tools/sheetcheck.py collega front frames/src/cf-fw-*.png
   python tools/sheetcheck.py player right frames/src/runside-*.png
 
-Back view: the head is not measurable (grey hair); compare the cardigan's widest row instead
-(64 px for the Collega) and re-import with --grid native*width/64.
+Back view: measure the head as the widest non-prop row 8-16 px below the top of the body
+(Collega 28-30 px); never the shoulders: a raised arm inflates them. Gemini sheets drawn with
+the reference attached are usually already at scale: import with --grid auto first.
 Per frame it reports:
 - head size vs art/chars/<char>.json head_px (scale: re-import with --grid if off > 2 px);
 - prop side: the light prop (chair) must be on the side of the character's right hand in the
