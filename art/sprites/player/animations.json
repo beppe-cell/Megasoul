@@ -1195,6 +1195,205 @@
       },
       "recipe": "art/anims/player_off2_front.json",
       "strip": "art/sprites/player/bare/off2-front.png"
+    },
+    "atk1_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        200,
+        170,
+        150
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          2.0,
+          1.7,
+          1.5
+        ]
+      },
+      "recipe": "art/anims/player_atk1_back.json",
+      "strip": "art/sprites/player/bare/atk1-back.png"
+    },
+    "off1_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        170,
+        150,
+        100
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.7,
+          1.5,
+          1.0
+        ]
+      },
+      "recipe": "art/anims/player_off1_back.json",
+      "strip": "art/sprites/player/bare/off1-back.png"
+    },
+    "atk2_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        150,
+        160,
+        150
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.5,
+          1.6,
+          1.5
+        ]
+      },
+      "recipe": "art/anims/player_atk2_back.json",
+      "strip": "art/sprites/player/bare/atk2-back.png"
+    },
+    "off2_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        160,
+        160,
+        120
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.6,
+          1.6,
+          1.2
+        ]
+      },
+      "recipe": "art/anims/player_off2_back.json",
+      "strip": "art/sprites/player/bare/off2-back.png"
+    },
+    "heavy_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        550,
+        50,
+        400
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          5.5,
+          0.5,
+          4.0
+        ]
+      },
+      "recipe": "art/anims/player_heavy_back.json",
+      "strip": "art/sprites/player/bare/heavy-back.png"
+    },
+    "hit_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        130,
+        100,
+        160
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.3,
+          1.0,
+          1.6
+        ]
+      },
+      "recipe": "art/anims/player_hit_back.json",
+      "strip": "art/sprites/player/bare/hit-back.png"
+    },
+    "death_back": {
+      "frame_size": [
+        192,
+        128
+      ],
+      "frames": 4,
+      "loop": false,
+      "duration_ms": [
+        300,
+        500,
+        250,
+        2000
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          3.0,
+          5.0,
+          2.5,
+          20.0
+        ]
+      },
+      "recipe": "art/anims/player_death_back.json",
+      "strip": "art/sprites/player/bare/death-back.png"
     }
   },
   "run": {

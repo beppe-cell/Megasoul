@@ -1,0 +1,73 @@
+{
+  "anim": "hit_back",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "image_right",
+  "max_colors": 66,
+  "sources": {
+    "hit-0": "art/sprites/player/frames/src/bare/cbb-hit-0.png",
+    "hit-1": "art/sprites/player/frames/src/bare/cbb-hit-1.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "hit-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "hit-1",
+      "ops": [
+        {
+          "op": "bend",
+          "angle": -14
+        },
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "hit-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    130,
+    100,
+    160
+  ],
+  "loop": false,
+  "auto_tweens": false,
+  "tween_ms": 50,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-hit-back-{}.png",
+    "strip": "art/sprites/player/bare/hit-back.png",
+    "preview": "art/preview-player-hit-back.gif"
+  },
+  "notes": "Weapon-free combat, back view. Feet centre at x=96."
+}

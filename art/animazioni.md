@@ -427,3 +427,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   foglio della morte tagliate. Frame sui piedi (x=96). atk2 senza foglio: riusa le pose di atk1.
 - Fronte: tutti i colpi della combo vanno dallo STESSO lato dell'immagine (sinistra, lato del
   braccio destro): anche il foglio off è specchiato. Anteprime colpito e morte separate.
+- Combattimento RETRO (senza arma): 6 fogli; off con carica e gancio sul braccio sinistro
+  dell'immagine -> quei frame specchiati (tutti i colpi col braccio a destra). Scala: auto, tranne
+  hit (5.6). Morte senza tween automatici (facevano salire e scendere la posa in ginocchio).

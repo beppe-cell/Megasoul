@@ -1,0 +1,70 @@
+{
+  "anim": "atk1_back",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "image_right",
+  "max_colors": 66,
+  "sources": {
+    "atk1-0": "art/sprites/player/frames/src/bare/cbb-atk1-0.png",
+    "atk1-1": "art/sprites/player/frames/src/bare/cbb-atk1-1.png",
+    "atk1-2": "art/sprites/player/frames/src/bare/cbb-atk1-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk1-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -1,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "atk1-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk1-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    200,
+    170,
+    150
+  ],
+  "loop": false,
+  "auto_tweens": false,
+  "tween_ms": 50,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-atk1-back-{}.png",
+    "strip": "art/sprites/player/bare/atk1-back.png",
+    "preview": "art/preview-player-atk1-back.gif"
+  },
+  "notes": "Weapon-free combat, back view. Feet centre at x=96."
+}
