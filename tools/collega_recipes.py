@@ -87,8 +87,10 @@ if VIEW == "front":
     # Gemini drew only the left leg stepping (image right); the right leg's step is the same poses
     # with the legs mirrored (tools/frontlegs.py)
 WALK = ([f"w{i}-{s}" for i in range(1, 5) for s in "ab"] if VIEW != "front" else
-        ["fw-s1-a", "fw-s2-a", "fw-s3-b-m", "fw-s1-b-m", "fw-s1-a-m", "fw-s2-a-m", "fw-s3-b", "fw-s1-b"])
-mk(walk, WALK, "torso", 192, [150] * 8, True)
+        # right-of-image leg steps (contact, down), left-of-image leg passes and lifts, lands
+        # (feet together), right-of-image leg passes and lifts: 7 Gemini poses, 1200 ms
+        ["fw-s1-a", "fw-s2-a", "fw-L1-a", "fw-L1-b", "fw-s1-b", "fw-R1-a", "fw-R1-b"])
+mk(walk, WALK, "torso", 192, [150] * 8 if VIEW != "front" else [175, 170, 170, 170, 175, 170, 170], True)
 if VIEW in ("right", "front"):
     # the recovery pose Gemini drew has the chair behind him; use the slam pose instead, held,
     # then the same pose straightened a little (catching his breath over the chair)
