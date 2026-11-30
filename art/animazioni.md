@@ -336,3 +336,13 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Fronte, camminata completa: 8 pose (R contatto, R giù, L su, L in alto, L contatto, L giù, R su, R in alto), 150 ms, testa centrata. L3 = atterraggio della gamba a sinistra nell'immagine.
 - Fronte, camminata: tolto fw-s2-a (piede a sinistra nell'immagine avanti subito dopo il contatto del destro). 7 pose, contatto destro tenuto 200 ms.
 - Fronte, camminata: tutte e 8 le pose dallo stesso gruppo di fogli del seme frontale (R3 = contatto e discesa della gamba a destra nell'immagine, da walk-L3-alt).
+
+## Flusso ottimizzato (dopo la camminata frontale del Collega)
+
+- `tools/animprompt.py <char> walk <view>`: prompt con ogni arto per lato dell'immagine, quanto si
+  muove in pixel e rispetto a cosa; riferimento della vista giusta da `art/chars/<char>.json`.
+- `tools/sheetcheck.py <char> <view> frames...`: scala (testa), mano del prop, doppioni, fase di
+  ogni frame dai piedi, ordine del ciclo e pose mancanti. Ha trovato fw-R3-b (era la discesa della
+  gamba sinistra, come L3-b): tolto, contatto destro tenuto 300 ms.
+- Regole: riferimento già nella vista giusta; un foglio = mezzo passo di una gamba; si rigenera
+  solo ciò che manca.

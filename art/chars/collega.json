@@ -1,0 +1,21 @@
+{
+  "name": "Collega in Pausa Perpetua",
+  "identity": "same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers",
+  "height_px": 120,
+  "head_px": {
+    "right": 30,
+    "left": 30,
+    "front": 33,
+    "back": 31
+  },
+  "palette": "art/palette/collega.hex",
+  "prop_right": "the white plastic chair",
+  "prop_left": "the crushed coffee cup",
+  "prop_light": true,
+  "refs": {
+    "right": "art/raw/collega-side.jpg",
+    "left": "art/raw/collega-left.jpg",
+    "front": "art/raw/collega-front-seed.jpg",
+    "back": "art/raw/collega-back.jpg"
+  }
+}

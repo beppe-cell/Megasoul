@@ -101,8 +101,9 @@ WALK = ([f"w{i}-{s}" for i in range(1, 5) for s in "ab"] if VIEW != "front" else
         # Missing: left-of-image contact and down (prompt in enemy-collega-front-walk-left-leg.txt, W7)
         # all from the frontal seed's batch: right-of-image contact and down (walk-L3-alt), left leg
         # lifts (L1), left contact and down (L3), right leg lifts (R1)
-        ["fw-R3-a", "fw-R3-b", "fw-L1-a", "fw-L1-b", "fw-L3-a", "fw-L3-b", "fw-R1-a", "fw-R1-b"])
-mk(walk, WALK, "torso", 192, [150] * 8, True)
+        # fw-R3-b dropped: sheetcheck reads it as the LEFT leg's down pose (same as fw-L3-b)
+        ["fw-R3-a", "fw-L1-a", "fw-L1-b", "fw-L3-a", "fw-L3-b", "fw-R1-a", "fw-R1-b"])
+mk(walk, WALK, "torso", 192, [150] * 8 if VIEW != "front" else [300, 150, 150, 150, 150, 150, 150], True)
 if VIEW in ("right", "front"):
     # the recovery pose Gemini drew has the chair behind him; use the slam pose instead, held,
     # then the same pose straightened a little (catching his breath over the chair)

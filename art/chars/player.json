@@ -1,0 +1,20 @@
+{
+  "name": "Matricola 0000",
+  "identity": "same face, short dark brown hair, pale greyish skin, faded red polo shirt with collar, dark navy trousers, black shoes",
+  "height_px": 115,
+  "head_px": {
+    "right": 40,
+    "left": 40,
+    "front": 40,
+    "back": 40
+  },
+  "palette": "art/palette/player.hex",
+  "prop_right": "the red box cutter with a silver blade",
+  "prop_left": null,
+  "prop_light": false,
+  "refs": {
+    "right": "art/raw/idle-right-1-4.jpg",
+    "front": "art/raw/player-seed.jpg",
+    "back": "art/raw/walk-back-1-4-v2.jpg"
+  }
+}

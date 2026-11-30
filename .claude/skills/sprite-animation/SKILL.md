@@ -123,3 +123,27 @@ of what went wrong and why each rule below exists.
   the IMAGE in the task line ("the moving leg is the leg on the LEFT side of the image; the other
   stays planted"), then give every frame BOTH legs by image side (foot lower/higher in the image,
   on the floor or lifted). One sheet per leg; ask for the other leg in separate sheets.
+
+## Fast path (use this; every step exists because a mistake cost hours before)
+
+1. **Reference in the target view first.** Gemini copies the pose and ANGLE of the attached
+   image. Before any front/back animation make a frontal/back seed (pose from the player's seed,
+   identity from the character: `art/prompts/enemy-collega-front-seed.txt`). Record it in
+   `art/chars/<char>.json` under `refs.<view>`, with `head_px.<view>`.
+2. **Prompts from the tool, not by hand:** `python tools/animprompt.py <char> walk <view>`.
+   Each sheet = one leg's half step (2 frames). Every frame names BOTH legs and both hands by the
+   SIDE OF THE IMAGE (or near/far in side views), says how far each moves in pixels and relative
+   to which limb or the reference head height. 4 sheets = full walk.
+3. **Import** each sheet with `pixelize.py --grid auto` (192x160 or 256x160 for props).
+4. **Check before building:** `python tools/sheetcheck.py <char> <view> frames...`.
+   It flags: scale off (re-import with `--grid native*factor`), prop in the wrong hand (mirror
+   the sheet: front/back characters are near-symmetric), duplicates, and reads each frame's phase
+   (CONTACT/DOWN/PASSING/UP + leg) from the feet, then prints the cycle order and what is MISSING.
+   Generate only the missing poses (one small sheet), never the whole set again.
+5. **Build** with a recipe: frames placed by head (front/back walk), torso (side walk, hit) or
+   toe/heel (seated, attack); same total time as the other views (`tools/animtiming.py`).
+6. Look at the strip once, zoomed on the legs, frame by frame, before sending it.
+
+Do not: specchiare le gambe in vista frontale (frontlegs.py rompe le gambe: draft only); use a
+three-quarter seed for the front; let Gemini decide which leg moves; describe legs as the
+character's left/right only; send an animation without running sheetcheck.
