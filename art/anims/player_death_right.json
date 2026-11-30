@@ -19,7 +19,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 5,
+          "dx": -14,
           "dy": 0
         }
       ]
@@ -30,7 +30,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 12,
+          "dx": -14,
           "dy": 0
         }
       ]
@@ -41,7 +41,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 2,
+          "dx": -29,
           "dy": 0
         }
       ]
@@ -52,7 +52,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 53,
+          "dx": -2,
           "dy": 0
         }
       ]
@@ -79,5 +79,5 @@
     "strip": "art/sprites/player/bare/death-right.png",
     "preview": "art/preview-player-death-right.gif"
   },
-  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Torso fixed at x=100."
 }

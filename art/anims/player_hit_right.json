@@ -17,7 +17,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -1,
+          "dx": 4,
           "dy": 0
         }
       ]
@@ -28,7 +28,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -3,
+          "dx": -2,
           "dy": 0
         }
       ]
@@ -51,5 +51,5 @@
     "strip": "art/sprites/player/bare/hit-right.png",
     "preview": "art/preview-player-hit-right.gif"
   },
-  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Torso fixed at x=100."
 }

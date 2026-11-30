@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Recipes for the player's combat animations (weapon-free 'bare' frames, right view).
 
-Frames are placed on the back foot (leftmost foot pixel when facing right): lunges and steps move
-forward from where he stands. Timings: art/weapons.json (combo) and hit 390 / death 3050 ms.
+Frames are placed on the torso (mean x of the red shirt) at x=100, so the body does not shake
+between frames or between chained attacks; only the heavy strike lunges forward (LUNGE px).
+Ground: the lowest pixel on row 127. Timings: art/weapons.json (combo) and hit 390 / death 3050 ms.
   python tools/player_combat_recipes.py && for r in art/anims/player_*_right.json; do
       python tools/animkit.py build $r; done
 """
@@ -23,6 +24,15 @@ ANIMS = {
 }
 
 
+LUNGE = {"heavy": {1: 10}}
+
+
+def torso_x(a):
+    op = a[..., 3] > 0
+    r, g = a[..., 0].astype(int), a[..., 1].astype(int)
+    return int(round(np.nonzero(op & (r > 90) & (r - g > 50))[1].mean()))
+
+
 def back_foot(a):
     op = a[..., 3] > 0
     bot = np.nonzero(op.any(1))[0].max()
@@ -32,17 +42,17 @@ def back_foot(a):
 
 for name, (frames, dur) in ANIMS.items():
     A = {f: np.array(Image.open(D + f + ".png").convert("RGBA")) for f in frames}
-    x0 = back_foot(A[frames[0]])[0]
     der = []
     for i, f in enumerate(frames):
-        bx, bot = back_foot(A[f])
-        der.append({"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(70 - bx), "dy": int(127 - bot)}]})
+        bot = back_foot(A[f])[1]
+        dx = 100 + LUNGE.get(name, {}).get(i, 0) - torso_x(A[f])
+        der.append({"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(dx), "dy": int(127 - bot)}]})
     R = {"anim": f"{name}_right", "frame_size": [192, 128], "prop_hand": "near", "max_colors": 66,
          "sources": {f: D + f + ".png" for f in frames}, "derived": der, "keys": [d["name"] for d in der],
          "inbetweens": "none", "durations_ms": dur, "loop": False, "auto_tweens": True, "tween_ms": 50,
          "out": {"frames": f"art/sprites/player/frames/bare-{name}-right-{{}}.png",
                  "strip": f"art/sprites/player/bare/{name}-right.png",
                  "preview": f"art/preview-player-{name}-right.gif"},
-         "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."}
+         "notes": "Weapon-free combat animation (fist ready for any weapon). Torso fixed at x=100."}
     json.dump(R, open(f"art/anims/player_{name}_right.json", "w"), indent=2)
     print(name, sum(dur), "ms")

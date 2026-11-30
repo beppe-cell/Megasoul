@@ -18,7 +18,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 2,
+          "dx": 1,
           "dy": 0
         }
       ]
@@ -29,7 +29,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -6,
+          "dx": 2,
           "dy": 0
         }
       ]
@@ -40,7 +40,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -5,
+          "dx": 4,
           "dy": 0
         }
       ]
@@ -65,5 +65,5 @@
     "strip": "art/sprites/player/bare/off2-right.png",
     "preview": "art/preview-player-off2-right.gif"
   },
-  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Torso fixed at x=100."
 }

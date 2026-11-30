@@ -30,7 +30,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 2,
+          "dx": -7,
           "dy": 0
         }
       ]
@@ -41,7 +41,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 4,
+          "dx": -8,
           "dy": 0
         }
       ]
@@ -52,7 +52,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 2,
+          "dx": -2,
           "dy": 0
         }
       ]
@@ -79,5 +79,5 @@
     "strip": "art/sprites/player/bare/atk1-right.png",
     "preview": "art/preview-player-atk1-right.gif"
   },
-  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Torso fixed at x=100."
 }

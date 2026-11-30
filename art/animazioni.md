@@ -382,3 +382,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Fogli Gemini del protagonista senza taglierino ricevuti (`art/raw/bare/`, importati in
   `frames/src/bare/`, scala uguale agli originali: testa 33-36 px). Da ricostruire fronte/spalle.
   Prompt attacchi, colpito e morte SENZA arma: `art/prompts/player-combat-bare-right.txt`.
+
+- Combattimento protagonista (destra): fotogrammi allineati sul torso (media x della maglia rossa
+  a x=100), non sul piede dietro: col piede il corpo tremava di 10-15 px tra pose e tra attacchi
+  concatenati. Solo l'heavy avanza (affondo +10 px). Anteprima combo = atk1 off1 atk2 off2 heavy;
+  colpito e morte hanno anteprime a parte.
