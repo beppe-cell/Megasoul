@@ -8,100 +8,100 @@
   "prop_hand": "near",
   "max_colors": 66,
   "sources": {
-    "w1-a": "art/sprites/collega/frames/src/cf-w1-a.png",
-    "w1-b": "art/sprites/collega/frames/src/cf-w1-b.png",
-    "w2-a": "art/sprites/collega/frames/src/cf-w2-a.png",
-    "w2-b": "art/sprites/collega/frames/src/cf-w2-b.png",
-    "w3-a": "art/sprites/collega/frames/src/cf-w3-a.png",
-    "w3-b": "art/sprites/collega/frames/src/cf-w3-b.png",
-    "w4-a": "art/sprites/collega/frames/src/cf-w4-a.png",
-    "w4-b": "art/sprites/collega/frames/src/cf-w4-b.png"
+    "fw-s1-a": "art/sprites/collega/frames/src/cf-fw-s1-a.png",
+    "fw-s2-a": "art/sprites/collega/frames/src/cf-fw-s2-a.png",
+    "fw-s3-b-m": "art/sprites/collega/frames/src/cf-fw-s3-b-m.png",
+    "fw-s1-b-m": "art/sprites/collega/frames/src/cf-fw-s1-b-m.png",
+    "fw-s1-a-m": "art/sprites/collega/frames/src/cf-fw-s1-a-m.png",
+    "fw-s2-a-m": "art/sprites/collega/frames/src/cf-fw-s2-a-m.png",
+    "fw-s3-b": "art/sprites/collega/frames/src/cf-fw-s3-b.png",
+    "fw-s1-b": "art/sprites/collega/frames/src/cf-fw-s1-b.png"
   },
   "derived": [
     {
       "name": "k0",
-      "from": "w1-a",
+      "from": "fw-s1-a",
       "ops": [
         {
           "op": "shift",
-          "dx": -14,
-          "dy": 2
+          "dx": -11,
+          "dy": 0
         }
       ]
     },
     {
       "name": "k1",
-      "from": "w1-b",
+      "from": "fw-s2-a",
       "ops": [
         {
           "op": "shift",
-          "dx": -9,
+          "dx": -1,
           "dy": 0
         }
       ]
     },
     {
       "name": "k2",
-      "from": "w2-a",
+      "from": "fw-s3-b-m",
       "ops": [
         {
           "op": "shift",
-          "dx": -12,
-          "dy": 2
+          "dx": 19,
+          "dy": 0
         }
       ]
     },
     {
       "name": "k3",
-      "from": "w2-b",
+      "from": "fw-s1-b-m",
       "ops": [
         {
           "op": "shift",
-          "dx": 3,
+          "dx": 19,
           "dy": 0
         }
       ]
     },
     {
       "name": "k4",
-      "from": "w3-a",
+      "from": "fw-s1-a-m",
       "ops": [
         {
           "op": "shift",
-          "dx": -15,
+          "dx": 21,
           "dy": 0
         }
       ]
     },
     {
       "name": "k5",
-      "from": "w3-b",
+      "from": "fw-s2-a-m",
       "ops": [
         {
           "op": "shift",
-          "dx": -10,
+          "dx": 14,
           "dy": 0
         }
       ]
     },
     {
       "name": "k6",
-      "from": "w4-a",
+      "from": "fw-s3-b",
       "ops": [
         {
           "op": "shift",
-          "dx": -13,
+          "dx": -3,
           "dy": 0
         }
       ]
     },
     {
       "name": "k7",
-      "from": "w4-b",
+      "from": "fw-s1-b",
       "ops": [
         {
           "op": "shift",
-          "dx": -10,
+          "dx": -5,
           "dy": 0
         }
       ]

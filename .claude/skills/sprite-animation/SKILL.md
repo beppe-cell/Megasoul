@@ -119,3 +119,7 @@ of what went wrong and why each rule below exists.
 - Walk prompts name every limb in every frame (standing leg, swinging leg, each arm, head
   height): contact, down, passing, up, then the same with the other leg. Gemini repeats poses
   or swaps the legs when the frames only name the phase.
+- Gemini moves only one leg per sheet unless told otherwise: name the moving leg by the side of
+  the IMAGE in the task line ("the moving leg is the leg on the LEFT side of the image; the other
+  stays planted"), then give every frame BOTH legs by image side (foot lower/higher in the image,
+  on the floor or lifted). One sheet per leg; ask for the other leg in separate sheets.

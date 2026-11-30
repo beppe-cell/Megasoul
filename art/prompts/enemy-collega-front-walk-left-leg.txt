@@ -1,0 +1,51 @@
+# Collega di fronte, camminata: passo della gamba a SINISTRA nell'immagine (la sua destra).
+# I fogli avuti muovono solo la gamba a destra nell'immagine: questi due muovono l'altra.
+# Gambe descritte SOLO per lato dell'immagine, una per una, in ogni frame.
+# Allegare art/raw/collega-front-seed.jpg. 16:9. Blocco stile prima.
+
+=== W5 -> art/raw/collega-front-walk-L1.jpg ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image walking
+STRAIGHT TOWARD THE VIEWER, seen exactly from the front like the reference (same frontal,
+symmetrical angle, same size, same pixel size). In BOTH frames the moving leg is the leg on the
+LEFT SIDE OF THE IMAGE. The leg on the RIGHT SIDE OF THE IMAGE stays planted and does not step.
+PROPS: the white plastic chair hangs from the hand on the LEFT side of the image, dragged on the
+floor; the coffee cup is in the hand on the RIGHT side of the image. Never swapped.
+Frame 1 (CONTACT):
+- leg on the LEFT side of the image: stepping toward the viewer, its foot LOWER in the image than
+  the other foot and drawn a little bigger, heel down, toes up, knee straight;
+- leg on the RIGHT side of the image: behind, its foot HIGHER in the image, heel lifted, only the
+  toes touching the floor, knee slightly bent;
+- arms: the cup arm (RIGHT side of the image) swung slightly forward, the chair arm hanging back.
+Frame 2 (PASSING):
+- leg on the RIGHT side of the image: now straight, foot flat on the floor, carrying all the weight;
+- leg on the LEFT side of the image: knee bent and lifted, its foot OFF the floor, raised beside
+  the other ankle;
+- body 2 pixels higher than in frame 1, arms hanging close to the body.
+COMPOSITION: 2 figures in one row, wide magenta gap, nothing cropped, same ground line, flat pure
+magenta background (#FF00FF).
+AVOID: the leg on the RIGHT side of the image moving or lifted; both feet at the same height in
+frame 1; both feet on the floor in frame 2; a three-quarter or side view; walking sideways; the
+chair on the right side of the image; a different size; text; floor; shadow.
+
+=== W6 -> art/raw/collega-front-walk-L2.jpg ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image walking
+STRAIGHT TOWARD THE VIEWER, seen exactly from the front like the reference (same frontal,
+symmetrical angle, same size, same pixel size). The moving leg is the leg on the LEFT SIDE OF
+THE IMAGE; it finishes its step.
+PROPS: the white plastic chair hangs from the hand on the LEFT side of the image, dragged on the
+floor; the coffee cup is in the hand on the RIGHT side of the image. Never swapped.
+Frame 1 (DOWN):
+- leg on the LEFT side of the image: in front, foot LOWER in the image, now flat on the floor,
+  knee bent, carrying all the weight;
+- leg on the RIGHT side of the image: behind, foot HIGHER in the image, heel up, toes on the floor;
+- body at its lowest, 3 pixels lower than standing, shoulders sagging.
+Frame 2 (UP):
+- leg on the LEFT side of the image: straight under the body, foot flat, heel starting to lift;
+- leg on the RIGHT side of the image: knee bent, foot OFF the floor swinging forward, about to
+  step toward the viewer;
+- body at its highest.
+COMPOSITION: 2 figures in one row, wide magenta gap, nothing cropped, same ground line, flat pure
+magenta background (#FF00FF).
+AVOID: the two frames looking alike; the leg on the LEFT side of the image lifted in frame 1;
+both feet flat in frame 2; a three-quarter or side view; walking sideways; the chair on the
+right side of the image; a different size; text; floor; shadow.
