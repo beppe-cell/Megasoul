@@ -415,3 +415,5 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   lato del mignolo. Il pugno (fine del braccio nella direzione dell'avambraccio) e l'avambraccio
   dietro il pugno si ridisegnano SOPRA il taglierino, col loro contorno: il manico passa dentro
   la mano. Ancore: [x, y, direzione lama, direzione avambraccio].
+- Vista sinistra degli attacchi: la destra specchiata (tools/mirroranims.py: strip, voce in
+  animations.json, ancore dell'arma specchiate), poi tools/holdweapon.py rimette l'arma.

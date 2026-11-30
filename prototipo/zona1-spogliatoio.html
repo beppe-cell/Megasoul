@@ -204,7 +204,7 @@ const ANIM = {
   walk_front: {w: 64, n: 6, ms: [160,190,170,160,190,170]}, walk_back: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]},
   run_right: {w: 112, n: 8, ms: 105}, run_left: {w: 112, n: 8, ms: 105},
   run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140},
-  /* weapon-free combo (art/sprites/player/bare, right view; mirrored for left) */
+  /* weapon-free combo (art/sprites/player/bare) */
   atk1_right: {w: 192, n: 3, ms: [200, 170, 150], loop: false, src: 'bare/atk1-right'},
   off1_right: {w: 192, n: 3, ms: [170, 150, 100], loop: false, src: 'bare/off1-right'},
   atk2_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'bare/atk2-right'},
@@ -215,6 +215,9 @@ const ANIM = {
   atk2t_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'armed/taglierino/atk2-right'},
   heavyt_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'armed/taglierino/heavy-right'}
 };
+/* left view = right view mirrored (tools/mirroranims.py); the weapon is redrawn in the same hand */
+for (const k of Object.keys(ANIM)) if (ANIM[k].src && k.endsWith('_right'))
+  ANIM[k.replace('_right', '_left')] = {...ANIM[k], src: ANIM[k].src.replace('-right', '-left')};
 /* combo: ONE move per press of the attack button. A press during a move (or up to COMBO_GRACE ms
    after it ends) queues the next move of the chain; no press = the combo ends and restarts at atk1. */
 /* armed: only the weapon hand attacks (atk1, atk2, heavy); bare: both fists (off1, off2 between) */
@@ -316,7 +319,7 @@ function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
   player.attacking = true; player.locked = true;
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
-  play(chain()[i] + '_right'); player.f = 0; player.t = 0;
+  play(chain()[i] + '_' + player.side); player.f = 0; player.t = 0;
 }
 function endMove() {
   player.attacking = false; player.locked = false;
@@ -409,8 +412,7 @@ function frame(now) {
   }
   const cur = ANIM[player.anim];
   cur.tex.offset.set(player.f / cur.n, 0);
-  const flip = player.attacking && player.side === 'left' ? -1 : 1;   // combo strips: right view, mirrored
-  sprite.scale.set(flip * cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
+  sprite.scale.set(cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
   sprite.position.set(player.x, 0, player.z);
   sprite.rotation.y = yaw;
   shadow.position.set(player.x, .012, player.z);
