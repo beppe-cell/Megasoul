@@ -1,0 +1,57 @@
+# Seme frontale del Collega. Il seme a 3/4 come riferimento fa copiare l'angolo: qui la POSA viene
+# dal seme del protagonista (frontale), l'IDENTITA' dal Collega. Due allegati, in quest'ordine:
+#   1. art/raw/player-seed.jpg   (posa e angolo)
+#   2. art/raw/collega-seed.jpg  (solo faccia, vestiti, colori)
+# Versione B (se copia ancora il 3/4): nessun allegato, solo testo.
+
+=== A (2 allegati, 1:1) -> art/raw/collega-front-seed.jpg ===
+Two attached images. IMAGE 1 (the young employee) gives ONLY the camera angle and the body
+orientation: copy exactly how IMAGE 1 faces the viewer, perfectly frontal and symmetrical.
+IMAGE 2 (the old man with the chair) gives ONLY the identity: face, balding grey hair, body
+shape, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers, chair, cup,
+colours, pixel size. IMAGE 2 is drawn at a three-quarter angle: IGNORE its angle and its pose.
+SUBJECT: the old man of IMAGE 2, standing in the exact frontal orientation of IMAGE 1.
+SYMMETRY CHECKLIST (all must be true):
+- an imaginary vertical line down the middle of the figure passes through the middle of the
+  forehead, the tip of the nose, the middle of the mouth, the middle of the belly and the gap
+  between the two feet;
+- both eyes are the same size and equally far from the nose; both ears show, same size;
+- both shoulders are at the same height and stick out equally on each side;
+- the two front edges of the open cardigan hang straight down, one on each side of the belly,
+  equally far from the middle; the yellow chest stripe is a straight horizontal band;
+- both legs are straight down, side by side, the same width; both slippers point DOWN the
+  image toward the viewer, toes visible, side by side.
+PROPS by the side of the IMAGE: his right arm hangs straight down on the LEFT side of the image,
+the hand holding the top of the white plastic chair's backrest; the chair stands upright on
+the floor beside his right foot, seen from the front like he is. His left arm is bent on the
+RIGHT side of the image, holding the crushed coffee cup in front of his belly.
+SIZE: same pixel size as both images; about 120 pixels tall; the head exactly as big as the
+old man's head in IMAGE 2.
+TECHNICAL OUTPUT: exactly one character, centred, flat solid pure magenta background (#FF00FF),
+nothing cropped.
+AVOID: a three-quarter view; the head, chest, hips or feet turned to either side; one shoulder
+or one ear hidden; the cardigan edges both on one side; feet pointing left or right; the young
+employee's face, hair or clothes; the chair on the right side of the image; the cup on the left
+side of the image; walking; text; floor; shadow.
+
+=== B (nessun allegato, 1:1) -> art/raw/collega-front-seed.jpg ===
+SUBJECT: one pixel-art enemy for a dark souls-like set in a supermarket, standing PERFECTLY
+FRONTAL and SYMMETRICAL, facing the viewer like a passport photo: a fat, exhausted old
+supermarket employee about 60 years old. Bald on top with greasy grey hair on the sides,
+grey-green sallow skin, heavy half-closed eyelids, dark bags, mouth hanging open. Faded
+pink-grey polo shirt with a yellow horizontal stripe across the chest and a small white badge,
+coffee stains, belly pushing out; open shapeless brown cardigan with pockets, its two front
+edges hanging straight down on each side of the belly; dark navy trousers shiny at the knees;
+worn brown slippers.
+POSE: standing, slightly hunched, knees a little bent. His right arm (LEFT side of the image)
+hangs straight down holding the top of the backrest of a dirty white plastic stacking chair
+that stands upright on the floor beside his right foot. His left arm (RIGHT side of the image)
+is bent, holding a crushed plastic coffee cup in front of his belly.
+SYMMETRY: the vertical centre line passes through nose, mouth, belly and the gap between the
+feet; both eyes, both ears and both shoulders the same; both slippers point toward the viewer.
+VIEW: straight front view, slight top-down angle (camera about 55 degrees above), full body.
+PIXEL GRID: about 120 pixels tall on the pixel grid, chunky square pixels, heavy dark outline
+(#0B0D12), no anti-aliasing.
+TECHNICAL OUTPUT: exactly one character, centred, flat solid pure magenta background (#FF00FF).
+AVOID: three-quarter or side view; head or body turned; one shoulder hidden; chair on the right
+side of the image; cup on the left side; text; floor; shadow.
