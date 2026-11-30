@@ -395,3 +395,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   idle-right; atk a --grid 6.10, heavy/hit/death a 5.24). Ogni mossa della combo parte e finisce
   sulla stessa guardia; niente tween automatici sulle mosse della combo (aggiungevano tremolio);
   niente pose quasi uguali in fila (due frame di allungo leggermente diversi = vibrazione).
+- Braccio dietro, soluzione buona: il montaggio di fararm.py come GUIDA DI POSA (unico allegato)
+  + prompt "ridisegna pulito, il braccio che colpisce è il lontano, busto girato un po' verso chi
+  guarda". Gemini rispetta la guida: off-cross e off-hook ok (grid auto 5.28, testa 39).
+  Allineamento sul busto: solo le righe della pancia (la manica del pugno spostava la media).

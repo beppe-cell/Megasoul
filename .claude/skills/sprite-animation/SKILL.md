@@ -173,9 +173,11 @@ character's left/right only; send an animation without running sheetcheck.
   in front of the chest", and put "the arm drawn over the shirt reaching forward" in AVOID.
 
 ## Combat (side views): uniformity and the back arm
-- Gemini draws every side-view action with the NEAR arm. For back-arm (off-hand) punches do not
-  re-prompt: run `tools/fararm.py BASE ARM_SRC OUT` (arm cut from a near-arm punch, shaded, pasted
-  behind the guard's torso).
+- Gemini draws every side-view action with the NEAR arm. For back-arm (off-hand) punches: build a
+  rough pose with `tools/fararm.py BASE ARM_SRC OUT` (near-arm punch shaded, pasted behind the
+  guard's torso), upscale it on magenta, and attach it ALONE as a pose guide with a "redraw clean,
+  the punching arm is the FAR arm, torso turns a little toward the viewer" prompt
+  (art/prompts/player-combo-offhand-right.txt). The raw composite is not shippable.
 - Import every combat sheet at the same head scale as idle (head row 39-40 px for the player);
   re-import with a scaled --grid instead of resizing.
 - All combo moves start and end on one shared guard frame; no auto in-betweens on combo moves;

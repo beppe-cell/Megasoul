@@ -8,8 +8,8 @@
   "max_colors": 66,
   "sources": {
     "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png",
-    "fa-hookhalf": "art/sprites/player/frames/src/bare/cb-fa-hookhalf.png",
-    "fa-hook": "art/sprites/player/frames/src/bare/cb-fa-hook.png"
+    "off-hook-a": "art/sprites/player/frames/src/bare/cb-off-hook-a.png",
+    "off-hook-b": "art/sprites/player/frames/src/bare/cb-off-hook-b.png"
   },
   "derived": [
     {
@@ -21,35 +21,35 @@
         },
         {
           "op": "shift",
-          "dx": -2,
+          "dx": -6,
           "dy": 0
         }
       ]
     },
     {
       "name": "k1",
-      "from": "fa-hookhalf",
+      "from": "off-hook-a",
       "ops": [
         {
           "op": "remove_badge"
         },
         {
           "op": "shift",
-          "dx": -2,
+          "dx": -5,
           "dy": 0
         }
       ]
     },
     {
       "name": "k2",
-      "from": "fa-hook",
+      "from": "off-hook-b",
       "ops": [
         {
           "op": "remove_badge"
         },
         {
           "op": "shift",
-          "dx": -2,
+          "dx": -8,
           "dy": 0
         }
       ]
@@ -63,7 +63,7 @@
         },
         {
           "op": "shift",
-          "dx": -2,
+          "dx": -6,
           "dy": 0
         }
       ]
