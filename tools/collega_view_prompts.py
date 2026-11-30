@@ -23,7 +23,9 @@ VIEWS = {
         avoid="turning toward the viewer; a front, back or three-quarter view; the chair in the near hand; a mirror copy of a right-facing pose"),
     "front": dict(
         label="Fronte", ref="art/raw/collega-seed.jpg",
-        view="seen from the FRONT, facing the viewer (slight top-down angle)",
+        view=("seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally "
+              "wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he "
+              "walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle)"),
         hold="the white plastic chair is held by his RIGHT hand, which is on the LEFT side of the image; "
              "the crushed coffee cup is in his LEFT hand, on the RIGHT side of the image. "
              "He never lets go of either and never swaps hands.",
@@ -33,7 +35,7 @@ VIEWS = {
         R="RIGHT leg (on the LEFT side of the image)", L="LEFT leg (on the RIGHT side of the image)",
         ahead="ahead of his body, toward the viewer (lower in the image, the foot drawn a little bigger)",
         back="behind his body, away from the viewer (higher in the image, partly hidden by the other leg)",
-        avoid="a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image"),
+        avoid="a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image"),
     "back": dict(
         label="Spalle", ref="art/raw/collega-back.jpg",
         view="seen FROM BEHIND, walking away from the viewer (slight top-down angle); NO face, we see the back of his head",

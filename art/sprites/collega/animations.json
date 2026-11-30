@@ -407,19 +407,15 @@
         256,
         160
       ],
-      "frames": 6,
+      "frames": 4,
       "loop": false,
       "duration_ms": [
-        260,
-        60,
-        740,
-        60,
+        320,
+        800,
         600,
         900
       ],
       "root_motion_px": [
-        0.0,
-        0.0,
         0.0,
         0.0,
         0.0,
@@ -428,10 +424,8 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          2.6,
-          0.6,
-          7.4,
-          0.6,
+          3.2,
+          8.0,
           6.0,
           9.0
         ]
@@ -444,23 +438,20 @@
         192,
         160
       ],
-      "frames": 3,
+      "frames": 2,
       "loop": false,
       "duration_ms": [
-        260,
-        60,
+        320,
         2200
       ],
       "root_motion_px": [
-        0.0,
         0.0,
         0.0
       ],
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          2.6,
-          0.6,
+          3.2,
           22.0
         ]
       },
@@ -472,23 +463,20 @@
         192,
         160
       ],
-      "frames": 3,
+      "frames": 2,
       "loop": false,
       "duration_ms": [
-        70,
-        60,
+        130,
         260
       ],
       "root_motion_px": [
-        0.0,
         0.0,
         0.0
       ],
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.7,
-          0.6,
+          1.3,
           2.6
         ]
       },
@@ -525,19 +513,15 @@
         192,
         160
       ],
-      "frames": 6,
+      "frames": 4,
       "loop": false,
       "duration_ms": [
-        90,
-        60,
+        150,
         200,
-        110,
-        60,
+        170,
         240
       ],
       "root_motion_px": [
-        0.0,
-        0.0,
         0.0,
         0.0,
         0.0,
@@ -546,11 +530,9 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.9,
-          0.6,
+          1.5,
           2.0,
-          1.1,
-          0.6,
+          1.7,
           2.4
         ]
       },

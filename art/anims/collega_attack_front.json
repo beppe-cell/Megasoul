@@ -19,7 +19,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -11,
+          "dx": -14,
           "dy": 0
         }
       ]
@@ -30,7 +30,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 3,
+          "dx": -1,
           "dy": 0
         }
       ]
@@ -41,7 +41,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -19,
+          "dx": -22,
           "dy": 0
         }
       ]
@@ -52,7 +52,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -19,
+          "dx": -22,
           "dy": 0
         },
         {
@@ -76,8 +76,6 @@
     900
   ],
   "loop": false,
-  "auto_tweens": true,
-  "tween_ms": 60,
   "out": {
     "frames": "art/sprites/collega/frames/attack-front-{}.png",
     "strip": "art/sprites/collega/attack-front.png",

@@ -205,7 +205,7 @@ the reference; motion lines, dust, impact effects, liquid splashes; floor, shado
 
 === front 1-sleep -> art/raw/collega-front-1-sleep.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "sleeping seated" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -218,12 +218,12 @@ Frame 2: same seat, belly down and shoulders sagging (breathing out), head dropp
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 2-standup-a -> art/raw/collega-front-2-standup-a.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 1)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -236,12 +236,12 @@ Frame 2: leaning far forward to stand: hips lifting off the seat, the cup forear
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 3-standup-b -> art/raw/collega-front-3-standup-b.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting up from the chair (part 2)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -254,12 +254,12 @@ Frame 2: standing in the hunched pose of the reference, the chair tilted on two 
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 4-walk-a -> art/raw/collega-front-4-walk-a.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 1 of 4: the RIGHT leg (on the LEFT side of the image) steps)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -272,13 +272,13 @@ Frame 2: DOWN. RIGHT leg (on the LEFT side of the image): foot now flat on the f
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 5-walk-b -> art/raw/collega-front-5-walk-b.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 2 of 4: the LEFT leg (on the RIGHT side of the image) swings through)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -291,13 +291,13 @@ Frame 2: UP. RIGHT leg (on the LEFT side of the image): straight, the heel lifti
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 6-walk-c -> art/raw/collega-front-6-walk-c.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 3 of 4: the LEFT leg (on the RIGHT side of the image) steps)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -310,13 +310,13 @@ Frame 2: DOWN. LEFT leg (on the RIGHT side of the image): foot now flat on the f
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 7-walk-d -> art/raw/collega-front-7-walk-d.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "shuffling walk, dragging the chair (part 4 of 4: the RIGHT leg (on the LEFT side of the image) swings through)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -329,13 +329,13 @@ Frame 2: UP. LEFT leg (on the RIGHT side of the image): straight, the heel lifti
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 WALK RULES: the arms always swing opposite to the legs; one leg moves at a time while the other carries the weight; the chair never lifts off the floor. AVOID in this sheet: both feet in the same position; both legs bent the same way; the swinging leg drawn as the standing one; a frame identical to the other frame or to the reference.
 
 === front 8-attack-a -> art/raw/collega-front-8-attack-a.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 1)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -348,12 +348,12 @@ Frame 2: raised: the chair lifted high over his head with the right arm, body ar
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 9-attack-b -> art/raw/collega-front-9-attack-b.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "attack with the chair (part 2)" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -366,12 +366,12 @@ Frame 2: recovery: bent over, out of breath, still gripping the chair upside dow
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 10-hit -> art/raw/collega-front-10-hit.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "getting hit" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -384,12 +384,12 @@ Frame 2: stagger: a small step back, shoulders hunched, the cup held close to hi
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === front 11-death -> art/raw/collega-front-11-death.jpg  (allegare art/raw/collega-seed.jpg, 16:9) ===
 TASK: Draw a NEW sprite sheet: exactly 2 frames of the "death: one last break" animation of the enemy in the
-attached image, seen from the FRONT, facing the viewer (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
+attached image, seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle). The 2 frames are in order and clearly different poses. Returning the
 reference unchanged or two similar frames is a failed result.
 REFERENCE (identity, style and scale only): the attached enemy: same face, balding grey hair,
 brown cardigan, pink-grey shirt, dark trousers, slippers; same pixel size and outline thickness,
@@ -402,7 +402,7 @@ Frame 2: he collapses SITTING on the plastic chair one last time, slumped, head 
 COMPOSITION: 2 characters in one row, a wide empty magenta gap between them, nothing touching or
 cropped, both on the same ground line. Flat solid pure magenta background (#FF00FF).
 AVOID: copies of the reference; two similar frames; the chair or the cup changing hand or
-disappearing; a second chair; a side, back or three-quarter view; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
+disappearing; a second chair; a side, back or three-quarter view; walking to the left or to the right; the body turned so one shoulder is hidden; the chair on the right side of the image; the cup on the left side of the image; a different size; smaller pixels or finer detail than
 the reference; motion lines, dust, impact effects, liquid splashes; floor, shadow; text.
 
 === back 1-sleep -> art/raw/collega-back-1-sleep.jpg  (allegare art/raw/collega-back.jpg, 16:9) ===

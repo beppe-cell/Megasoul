@@ -18,7 +18,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": 4,
+          "dx": -5,
           "dy": 0
         }
       ]
@@ -29,7 +29,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -5,
+          "dx": 2,
           "dy": 0
         }
       ]
@@ -45,8 +45,6 @@
     260
   ],
   "loop": false,
-  "auto_tweens": true,
-  "tween_ms": 60,
   "out": {
     "frames": "art/sprites/collega/frames/hit-front-{}.png",
     "strip": "art/sprites/collega/hit-front.png",

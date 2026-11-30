@@ -326,3 +326,8 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   ritocchi. Ricette con `tools/collega_recipes.py front` (frame messi per busto; dopo lo schianto
   la stessa posa tenuta e raddrizzata, come a destra). Il quinto foglio della camminata è di
   scorta. `rotate` ora richiude la fessura che la rotazione apre sulla linea del taglio.
+- Fronte, revisione: i fogli di camminata, attacco, colpito e morte che Gemini ha fatto sono di
+  tre quarti (cammina di lato), non di fronte: non vanno, si rifanno con il prompt rinforzato
+  ("chest and face point at the viewer ... comes straight DOWN the screen"). Si alza di fronte:
+  ora i frame sono messi sul centro dei piedi (la sedia non scivola) e senza intermedi
+  automatici (la rotazione sull'anca di fronte inclina il corpo di lato).

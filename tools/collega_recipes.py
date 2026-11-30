@@ -39,6 +39,15 @@ def foot(a, side):
     return xs.max() if front else xs.min()
 
 
+def feet_mid(a):
+    op = a[..., 3] > 0
+    lum = a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
+    bot = np.nonzero(op.any(1))[0].max()
+    m = op & (lum < 95)
+    m[:bot - 5] = False
+    return np.nonzero(m)[1].mean()
+
+
 def bottom(a):
     return np.nonzero((a[..., 3] > 0).any(1))[0].max()
 
@@ -46,7 +55,9 @@ def bottom(a):
 def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=None):
     A = {f: load(f) for f in frames}
     cx = W // 2 if cx is None else cx
-    if mode == "torso" or VIEW == "front":  # seen from the front, feet do not slide sideways
+    if VIEW == "front":  # from the front: the centre of the feet stays put (chair and body do not slide)
+        sh = {f: round(cx - feet_mid(A[f])) for f in frames}
+    elif mode == "torso":
         sh = {f: round(cx - torso(A[f])) for f in frames}
     else:
         r = ref or frames[-1]
@@ -60,7 +71,7 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
          "frame_size": [W, 160], "prop_hand": "near", "max_colors": 66,
          "sources": {f: D + f"{PRE}-{f}.png" for f in frames}, "derived": der,
          "keys": [f"k{i}" for i in range(len(frames))], "inbetweens": "none", "durations_ms": dur, "loop": loop,
-         **({} if loop else {"auto_tweens": True, "tween_ms": 60}),
+         **({} if loop or VIEW == "front" else {"auto_tweens": True, "tween_ms": 60}),
          "out": {"frames": f"art/sprites/collega/frames/{short}-{{}}.png", "strip": f"art/sprites/collega/{short}.png",
                  "preview": f"art/preview-collega-{short}.gif"},
          "notes": f"Collega, {VIEW} view, written by tools/collega_recipes.py. Frames placed by {mode}."}
