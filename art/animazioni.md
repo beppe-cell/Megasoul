@@ -421,3 +421,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   vicino), anche se anatomicamente è la sinistra. L'opzione "far" di holdweapon resta per casi
   futuri. Heavy destra:
   arma nel braccio vicino anche nel primo frame (braccio teso avanti), non in quello alzato.
+- Combattimento FRONTE (senza arma): 5 fogli Gemini (atk1, off, heavy, hit, death), griglie
+  diverse per foglio (atk1 5.76, off 4.97, heavy 4.83, hit 5.1, death 4.35) per avere la stessa
+  scala; atk1 specchiato (Gemini aveva colpito col braccio a destra dell'immagine); scritte del
+  foglio della morte tagliate. Frame sui piedi (x=96). atk2 senza foglio: riusa le pose di atk1.

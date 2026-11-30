@@ -1,0 +1,69 @@
+{
+  "anim": "off1_front",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "image_left",
+  "max_colors": 66,
+  "sources": {
+    "off-0": "art/sprites/player/frames/src/bare/cbf-off-0.png",
+    "off-1": "art/sprites/player/frames/src/bare/cbf-off-1.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "off-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "off-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -1,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "off-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    170,
+    150,
+    100
+  ],
+  "loop": false,
+  "auto_tweens": false,
+  "tween_ms": 50,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-off1-front-{}.png",
+    "strip": "art/sprites/player/bare/off1-front.png",
+    "preview": "art/preview-player-off1-front.gif"
+  },
+  "notes": "Weapon-free combat, front view. Feet centre at x=96."
+}

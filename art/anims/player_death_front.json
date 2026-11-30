@@ -1,0 +1,84 @@
+{
+  "anim": "death_front",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "image_left",
+  "max_colors": 66,
+  "sources": {
+    "death-0": "art/sprites/player/frames/src/bare/cbf-death-0.png",
+    "death-1": "art/sprites/player/frames/src/bare/cbf-death-1.png",
+    "death-2": "art/sprites/player/frames/src/bare/cbf-death-2.png",
+    "death-3": "art/sprites/player/frames/src/bare/cbf-death-3.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "death-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 4
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "death-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 4
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "death-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -4,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "death-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    300,
+    500,
+    250,
+    2000
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-death-front-{}.png",
+    "strip": "art/sprites/player/bare/death-front.png",
+    "preview": "art/preview-player-death-front.gif"
+  },
+  "notes": "Weapon-free combat, front view. Feet centre at x=96."
+}

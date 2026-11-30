@@ -1,0 +1,56 @@
+{
+  "anim": "heavy_front",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "image_left",
+  "max_colors": 66,
+  "sources": {
+    "heavy-0": "art/sprites/player/frames/src/bare/cbf-heavy-0.png",
+    "heavy-1": "art/sprites/player/frames/src/bare/cbf-heavy-1.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "heavy-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -2,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "heavy-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    600,
+    400
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-heavy-front-{}.png",
+    "strip": "art/sprites/player/bare/heavy-front.png",
+    "preview": "art/preview-player-heavy-front.gif"
+  },
+  "notes": "Weapon-free combat, front view. Feet centre at x=96."
+}

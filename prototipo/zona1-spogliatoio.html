@@ -215,6 +215,10 @@ const ANIM = {
   atk2t_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'armed/taglierino/atk2-right'},
   heavyt_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'armed/taglierino/heavy-right'}
 };
+/* front view (weapon-free sheets; the box cutter is not composited from the front yet) */
+for (const [m, ms] of [['atk1', [200, 170, 150]], ['off1', [170, 150, 100]], ['atk2', [150, 160, 150]],
+                       ['off2', [160, 160, 120]], ['heavy', [550, 50, 400]]])
+  ANIM[m + '_front'] = {w: 192, n: 3, ms, loop: false, src: 'bare/' + m + '-front'};
 /* left view = right view mirrored (tools/mirroranims.py); the weapon is redrawn in the same hand */
 for (const k of Object.keys(ANIM)) if (ANIM[k].src && k.endsWith('_right'))
   ANIM[k.replace('_right', '_left')] = {...ANIM[k], src: ANIM[k].src.replace('-right', '-left')};
@@ -319,7 +323,10 @@ function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
   player.attacking = true; player.locked = true;
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
-  play(chain()[i] + '_' + player.side); player.f = 0; player.t = 0;
+  const view = player.face === 'front' ? 'front' : player.side;      // back view: no sheets yet
+  let nm = chain()[i] + '_' + view;
+  if (!ANIM[nm]) nm = nm.replace('t_', '_');                          // armed strip missing: bare
+  play(nm); player.f = 0; player.t = 0;
 }
 function endMove() {
   player.attacking = false; player.locked = false;
