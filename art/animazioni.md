@@ -354,3 +354,8 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Fronte, attacco rifatto: carica, sedia alzata, sedia che scende di lato (60 ms), sedia spinta verso la camera (impatto a 1120 ms), ripresa = posa della carica. Fogli importati a --grid 5.4 / 5.7 (testa 32-34 px). sheetcheck sbaglia la testa quando il braccio alzato la tocca: guardare il frame.
 - Fronte, attacco: aggiunte le pose lift (sedia dritta sopra la testa) e rest (accovacciato con la sedia dritta accanto, ripresa). Intermedi automatici anche di fronte/spalle con `tween_turn: 0`: solo salita/discesa del corpo (max 10 px), niente rotazione laterale. Non creano movimento del braccio: per quello servono pose Gemini.
 - Tempi approvati Collega: si alza 940 ms (era sceso a 760 quando gli intermedi hanno iniziato a prendere tempo dai frame chiave: ripristinato in tutte le viste), cammina 1200, attacco 2620 (impatto 1120), colpito 390, morte 2520, dorme 2400.
+- Collega di spalle, tutte le animazioni. Scala misurata sulla LARGHEZZA DELLE SPALLE (cardigan,
+  64 px come il riferimento): di spalle la testa misurata non è affidabile (capelli grigi). Fogli
+  reimportati a --grid nativo*larghezza/64 (4.4-5.7); camminata 3.04 (era più grande). Carica
+  specchiata (Gemini aveva invertito le mani). Attacco: carica, sedia alzata, discesa, spinta in
+  avanti (impatto 1120 ms), schianto tenuto come ripresa. Frame messi sul centro dei piedi.

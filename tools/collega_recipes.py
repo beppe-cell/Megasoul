@@ -63,7 +63,7 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
     cx = W // 2 if cx is None else cx
     if VIEW in ("front", "back") and name == "collega_walk":  # walking toward the camera: the head stays centred
         sh = {f: round(cx - head_mid(A[f])) for f in frames}
-    elif VIEW == "front":  # from the front: the centre of the feet stays put (chair and body do not slide)
+    elif VIEW in ("front", "back"):  # front/back: the centre of the feet stays put (chair and body do not slide)
         sh = {f: round(cx - feet_mid(A[f])) for f in frames}
     elif mode == "torso":
         sh = {f: round(cx - torso(A[f])) for f in frames}
@@ -92,6 +92,14 @@ if VIEW == "back":
     # both feet down, right-of-image foot lifts (3), both down, left-of-image foot lifts (2)
     mk("collega_walk", ["bw-r1-a", "bw-r1-b", "bw-r1-c", "bw-r1-d", "bw-r2-a", "bw-r2-c", "bw-r2-d"], "torso", 192,
        [180, 170, 170, 170, 180, 165, 165], True)
+    a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [190, 250, 210, 290], False)
+    mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
+    # wind-up (mirrored: Gemini swapped the hands), raised, swing, thrust away from the camera
+    # (impact 1120 ms), slam held as recovery
+    mk("collega_attack", ["atk-1", "atk-2", "atk-swing", "atk-3", "atk-slam"], "heel", 256, [380, 680, 60, 600, 900],
+       False, ref="atk-1")
+    mk("collega_hit", ["hit-1", "hit-2"], "torso", 192, [130, 260], False)
+    mk("collega_death", ["die-1", "die-2"], "toe", 192, [320, 2200], False, ref="die-1")
     raise SystemExit
 a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [190, 250, 210, 290], False)  # 940 ms, approved
 mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)

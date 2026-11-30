@@ -1,0 +1,57 @@
+{
+  "anim": "collega_hit_back",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "hit-1": "art/sprites/collega/frames/src/cb-hit-1.png",
+    "hit-2": "art/sprites/collega/frames/src/cb-hit-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "hit-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 4,
+          "dy": 2
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "hit-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 9,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    130,
+    260
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/collega/frames/hit-back-{}.png",
+    "strip": "art/sprites/collega/hit-back.png",
+    "preview": "art/preview-collega-hit-back.gif"
+  },
+  "notes": "Collega, back view, written by tools/collega_recipes.py. Frames placed by torso."
+}

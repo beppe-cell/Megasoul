@@ -1,0 +1,99 @@
+{
+  "anim": "collega_attack_back",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    256,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "atk-1": "art/sprites/collega/frames/src/cb-atk-1.png",
+    "atk-2": "art/sprites/collega/frames/src/cb-atk-2.png",
+    "atk-swing": "art/sprites/collega/frames/src/cb-atk-swing.png",
+    "atk-3": "art/sprites/collega/frames/src/cb-atk-3.png",
+    "atk-slam": "art/sprites/collega/frames/src/cb-atk-slam.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 3,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "atk-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 4,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk-swing",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 2
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "atk-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 18,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "from": "atk-slam",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 11,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3",
+    "k4"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    380,
+    680,
+    60,
+    600,
+    900
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/collega/frames/attack-back-{}.png",
+    "strip": "art/sprites/collega/attack-back.png",
+    "preview": "art/preview-collega-attack-back.gif"
+  },
+  "notes": "Collega, back view, written by tools/collega_recipes.py. Frames placed by heel."
+}

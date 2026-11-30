@@ -1,0 +1,57 @@
+{
+  "anim": "collega_death_back",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "die-1": "art/sprites/collega/frames/src/cb-die-1.png",
+    "die-2": "art/sprites/collega/frames/src/cb-die-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "die-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 10,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "die-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 5,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    2200
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "tween_turn": 0,
+  "out": {
+    "frames": "art/sprites/collega/frames/death-back-{}.png",
+    "strip": "art/sprites/collega/death-back.png",
+    "preview": "art/preview-collega-death-back.gif"
+  },
+  "notes": "Collega, back view, written by tools/collega_recipes.py. Frames placed by toe."
+}

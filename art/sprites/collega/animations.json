@@ -648,6 +648,170 @@
       },
       "recipe": "art/anims/collega_walk_back.json",
       "strip": "art/sprites/collega/walk-back.png"
+    },
+    "collega_attack_back": {
+      "frame_size": [
+        256,
+        160
+      ],
+      "frames": 9,
+      "loop": false,
+      "duration_ms": [
+        320,
+        60,
+        620,
+        60,
+        30,
+        30,
+        540,
+        60,
+        900
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          3.2,
+          0.6,
+          6.2,
+          0.6,
+          0.3,
+          0.3,
+          5.4,
+          0.6,
+          9.0
+        ]
+      },
+      "recipe": "art/anims/collega_attack_back.json",
+      "strip": "art/sprites/collega/attack-back.png"
+    },
+    "collega_death_back": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        260,
+        60,
+        2200
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          2.6,
+          0.6,
+          22.0
+        ]
+      },
+      "recipe": "art/anims/collega_death_back.json",
+      "strip": "art/sprites/collega/death-back.png"
+    },
+    "collega_hit_back": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 2,
+      "loop": false,
+      "duration_ms": [
+        130,
+        260
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.3,
+          2.6
+        ]
+      },
+      "recipe": "art/anims/collega_hit_back.json",
+      "strip": "art/sprites/collega/hit-back.png"
+    },
+    "collega_sleep_back": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 2,
+      "loop": true,
+      "duration_ms": [
+        1100,
+        1300
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          11.0,
+          13.0
+        ]
+      },
+      "recipe": "art/anims/collega_sleep_back.json",
+      "strip": "art/sprites/collega/sleep-back.png"
+    },
+    "collega_standup_back": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 7,
+      "loop": false,
+      "duration_ms": [
+        130,
+        60,
+        190,
+        60,
+        150,
+        60,
+        290
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.3,
+          0.6,
+          1.9,
+          0.6,
+          1.5,
+          0.6,
+          2.9
+        ]
+      },
+      "recipe": "art/anims/collega_standup_back.json",
+      "strip": "art/sprites/collega/standup-back.png"
     }
   }
 }
