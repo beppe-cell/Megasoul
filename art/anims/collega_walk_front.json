@@ -12,6 +12,8 @@
     "fw-s2-a": "art/sprites/collega/frames/src/cf-fw-s2-a.png",
     "fw-L1-a": "art/sprites/collega/frames/src/cf-fw-L1-a.png",
     "fw-L1-b": "art/sprites/collega/frames/src/cf-fw-L1-b.png",
+    "fw-L3-a": "art/sprites/collega/frames/src/cf-fw-L3-a.png",
+    "fw-L3-b": "art/sprites/collega/frames/src/cf-fw-L3-b.png",
     "fw-R1-a": "art/sprites/collega/frames/src/cf-fw-R1-a.png",
     "fw-R1-b": "art/sprites/collega/frames/src/cf-fw-R1-b.png"
   },
@@ -62,6 +64,28 @@
     },
     {
       "name": "k4",
+      "from": "fw-L3-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -15,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k5",
+      "from": "fw-L3-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -17,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k6",
       "from": "fw-R1-a",
       "ops": [
         {
@@ -72,7 +96,7 @@
       ]
     },
     {
-      "name": "k5",
+      "name": "k7",
       "from": "fw-R1-b",
       "ops": [
         {
@@ -89,16 +113,20 @@
     "k2",
     "k3",
     "k4",
-    "k5"
+    "k5",
+    "k6",
+    "k7"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    200,
-    200,
-    200,
-    200,
-    200,
-    200
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
   ],
   "loop": true,
   "out": {

@@ -333,3 +333,4 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   automatici (la rotazione sull'anca di fronte inclina il corpo di lato).
 - Seme frontale: `art/raw/collega-front-seed.jpg` (versione A del prompt, specchiato per la mano della sedia; testa 33 px, alto 121). Riferimento per tutti i fogli di fronte.
 - Fronte, camminata: 7 pose Gemini (fogli walk2-1/2 per il passo della gamba a destra nell'immagine, walk-L1 e walk-R1 per le gambe sollevate); niente gambe specchiate (tools/frontlegs.py resta come bozza, rompe le gambe). 175/170 ms, 1200 ms come le altre viste.
+- Fronte, camminata completa: 8 pose (R contatto, R giù, L su, L in alto, L contatto, L giù, R su, R in alto), 150 ms, testa centrata. L3 = atterraggio della gamba a sinistra nell'immagine.
