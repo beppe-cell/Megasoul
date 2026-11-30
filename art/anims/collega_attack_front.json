@@ -10,6 +10,7 @@
   "sources": {
     "atk-1": "art/sprites/collega/frames/src/cf-atk-1.png",
     "atk-2": "art/sprites/collega/frames/src/cf-atk-2.png",
+    "atk-swing": "art/sprites/collega/frames/src/cf-atk-swing.png",
     "atk-3": "art/sprites/collega/frames/src/cf-atk-3.png"
   },
   "derived": [
@@ -19,7 +20,7 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -14,
+          "dx": -9,
           "dy": 0
         }
       ]
@@ -37,11 +38,11 @@
     },
     {
       "name": "k2",
-      "from": "atk-3",
+      "from": "atk-swing",
       "ops": [
         {
           "op": "shift",
-          "dx": -22,
+          "dx": -7,
           "dy": 0
         }
       ]
@@ -52,12 +53,19 @@
       "ops": [
         {
           "op": "shift",
-          "dx": -22,
+          "dx": -1,
           "dy": 0
-        },
+        }
+      ]
+    },
+    {
+      "name": "k4",
+      "from": "atk-1",
+      "ops": [
         {
-          "op": "bend",
-          "angle": -5
+          "op": "shift",
+          "dx": -9,
+          "dy": 0
         }
       ]
     }
@@ -66,12 +74,14 @@
     "k0",
     "k1",
     "k2",
-    "k3"
+    "k3",
+    "k4"
   ],
   "inbetweens": "none",
   "durations_ms": [
     320,
-    800,
+    740,
+    60,
     600,
     900
   ],

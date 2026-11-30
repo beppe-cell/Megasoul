@@ -351,3 +351,4 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   `--grid 2.7` per portare la testa a 29 px come il riferimento. Tolto il doppione r2-b: 7 pose,
   1200 ms, testa centrata. Limite di sheetcheck: di spalle il piede sollevato mostra la suola
   sopra l'altro piede e non viene letto come sollevato (fasi da controllare a occhio).
+- Fronte, attacco rifatto: carica, sedia alzata, sedia che scende di lato (60 ms), sedia spinta verso la camera (impatto a 1120 ms), ripresa = posa della carica. Fogli importati a --grid 5.4 / 5.7 (testa 32-34 px). sheetcheck sbaglia la testa quando il braccio alzato la tocca: guardare il frame.

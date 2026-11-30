@@ -110,7 +110,12 @@ WALK = ([f"w{i}-{s}" for i in range(1, 5) for s in "ab"] if VIEW != "front" else
         # fw-R3-b dropped: sheetcheck reads it as the LEFT leg's down pose (same as fw-L3-b)
         ["fw-R3-a", "fw-L1-a", "fw-L1-b", "fw-L3-a", "fw-L3-b", "fw-R1-a", "fw-R1-b"])
 mk(walk, WALK, "torso", 192, [150] * 8 if VIEW != "front" else [300, 150, 150, 150, 150, 150, 150], True)
-if VIEW in ("right", "front"):
+if VIEW == "front":
+    # Gemini front sheets: wind-up, raised, swing, chair thrust toward the viewer; recovery =
+    # the crouched wind-up pose. Impact at 1120 ms and 2620 ms in all, like the side views.
+    mk("collega_attack", ["atk-1", "atk-2", "atk-swing", "atk-3", "atk-1"], "heel", 256, [320, 740, 60, 600, 900], False,
+       ref="atk-1")
+elif VIEW == "right":
     # the recovery pose Gemini drew has the chair behind him; use the slam pose instead, held,
     # then the same pose straightened a little (catching his breath over the chair)
     mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-3"], "heel", 256, [320, 800, 600, 900], False,
