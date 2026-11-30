@@ -93,7 +93,7 @@ if VIEW == "back":
     mk("collega_walk", ["bw-r1-a", "bw-r1-b", "bw-r1-c", "bw-r1-d", "bw-r2-a", "bw-r2-c", "bw-r2-d"], "torso", 192,
        [180, 170, 170, 170, 180, 165, 165], True)
     raise SystemExit
-a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [150, 200, 170, 240], False)
+a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [190, 250, 210, 290], False)  # 940 ms, approved
 mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
 walk = "collega_walk_right" if VIEW == "right" else "collega_walk"
 if VIEW == "front":

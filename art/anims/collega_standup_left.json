@@ -67,10 +67,10 @@
   ],
   "inbetweens": "none",
   "durations_ms": [
-    150,
-    200,
-    170,
-    240
+    190,
+    250,
+    210,
+    290
   ],
   "loop": false,
   "auto_tweens": true,

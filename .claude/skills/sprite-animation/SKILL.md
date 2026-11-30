@@ -149,3 +149,6 @@ three-quarter seed for the front; let Gemini decide which leg moves; describe le
 character's left/right only; send an animation without running sheetcheck.
 - Every prompt given to the user starts with the full text of `art/prompts/_style.txt`
   (animprompt.py and collega_view_prompts.py embed it): the user pastes one block per chat.
+- Timing the user approved is fixed: when a tool change (e.g. in-betweens borrowing time) alters
+  durations, restore the approved total in every view and re-run `tools/animtiming.py` on all
+  animations, not only the one being edited. Approved totals: art/animazioni.md.

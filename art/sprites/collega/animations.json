@@ -33,12 +33,12 @@
       "frames": 6,
       "loop": false,
       "duration_ms": [
-        90,
+        130,
         60,
-        200,
-        110,
+        250,
+        150,
         60,
-        240
+        290
       ],
       "root_motion_px": [
         0.0,
@@ -51,12 +51,12 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.9,
+          1.3,
           0.6,
-          2.0,
-          1.1,
+          2.5,
+          1.5,
           0.6,
-          2.4
+          2.9
         ]
       },
       "recipe": "art/anims/collega_standup.json",
@@ -327,13 +327,13 @@
       "frames": 7,
       "loop": false,
       "duration_ms": [
-        90,
+        130,
         60,
-        140,
+        190,
         60,
-        110,
+        150,
         60,
-        240
+        290
       ],
       "root_motion_px": [
         0.0,
@@ -347,13 +347,13 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.9,
+          1.3,
           0.6,
-          1.4,
+          1.9,
           0.6,
-          1.1,
+          1.5,
           0.6,
-          2.4
+          2.9
         ]
       },
       "recipe": "art/anims/collega_standup_left.json",
@@ -540,12 +540,12 @@
       "frames": 6,
       "loop": false,
       "duration_ms": [
-        90,
+        130,
         60,
-        200,
-        110,
+        250,
+        150,
         60,
-        240
+        290
       ],
       "root_motion_px": [
         0.0,
@@ -558,12 +558,12 @@
       "godot": {
         "speed_fps": 10,
         "frame_duration": [
-          0.9,
+          1.3,
           0.6,
-          2.0,
-          1.1,
+          2.5,
+          1.5,
           0.6,
-          2.4
+          2.9
         ]
       },
       "recipe": "art/anims/collega_standup_front.json",
