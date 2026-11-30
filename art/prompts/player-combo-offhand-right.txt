@@ -1,0 +1,93 @@
+# Combo con la mano sinistra (braccio lontano). Vista DESTRA. Allegare art/raw/bare/idle-right.jpg.
+# Catena: atk1-a, atk1-b (destra) -> off-a (sinistra) -> atk2 (destra) -> off-b (sinistra) -> heavy.
+
+=== off-a -> art/raw/bare/player-off-a.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. BOTH hands are CLOSED FISTS. In these frames the
+attacking hand is his LEFT hand, the FAR arm (the arm farther from the viewer, partly behind his
+body when it is back). His RIGHT hand, the NEAR arm (nearest to the viewer), is a closed fist
+held back at his side as if gripping a handle (a weapon will be added later in that fist).
+ACTION: combo link 1: after a swing with the right hand, he follows with a hook punch of the LEFT (far) fist at the opponent to his RIGHT.
+Frame 1 (CHAMBER):
+- far arm (LEFT fist): elbow bent, fist pulled back beside his chest, partly hidden behind the
+  body, shoulder turned back;
+- near arm (RIGHT fist): low in front of the belly where the previous swing ended;
+- legs: front (far) foot forward, knees bent, weight on the back leg; head 3 pixels lower than
+  standing.
+Frame 2 (HOOK):
+- far arm swinging round in front of the body at head height, the LEFT fist 26 pixels in front
+  of the chest, elbow bent at a right angle, the arm now in FRONT of the body and visible;
+- near arm pulled back beside the hip;
+- torso turned toward the right, weight on the front (far) leg, back heel up 4 pixels; head 2
+  pixels lower than standing.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; the NEAR arm doing the attack;
+turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
+different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
+blood, sparks; text; floor; shadow.
+
+=== off-b -> art/raw/bare/player-off-b.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. BOTH hands are CLOSED FISTS. In these frames the
+attacking hand is his LEFT hand, the FAR arm (the arm farther from the viewer, partly behind his
+body when it is back). His RIGHT hand, the NEAR arm (nearest to the viewer), is a closed fist
+held back at his side as if gripping a handle (a weapon will be added later in that fist).
+ACTION: combo link 2: after a thrust with the right hand, a straight shove with the LEFT (far) palm-fist at the opponent to his RIGHT, then back to guard.
+Frame 1 (SHOVE):
+- far arm (LEFT fist) pushed STRAIGHT forward at chest height, fully extended, 32 pixels in front
+  of the chest, in front of the near arm;
+- near arm (RIGHT fist) pulled back beside the hip, elbow behind the body;
+- legs: long step, front foot 12 pixels further right than the back foot, front knee bent;
+  torso leaning forward, head 4 pixels lower than standing.
+Frame 2 (GUARD):
+- both fists back in front of the chest, the far fist slightly higher, the near fist at belly
+  height;
+- legs: back foot brought forward under the hips, knees slightly bent; head 1 pixel lower than
+  standing.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; the NEAR arm doing the attack;
+turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
+different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
+blood, sparks; text; floor; shadow.
