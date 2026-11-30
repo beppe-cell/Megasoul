@@ -417,7 +417,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   la mano. Ancore: [x, y, direzione lama, direzione avambraccio].
 - Vista sinistra degli attacchi: la destra specchiata (tools/mirroranims.py: strip, voce in
   animations.json, ancore dell'arma specchiate), poi tools/holdweapon.py rimette l'arma.
-- Vista sinistra specchiata: il braccio vicino diventa il SINISTRO del personaggio, quindi
-  l'arma va nel braccio LONTANO (la mano destra), disegnata dietro il busto ("far" nelle ancore);
-  quando la mano lontana è nascosta dal corpo l'arma non si vede (ancora null). Heavy destra:
+- Vista sinistra: DECISO di tenerla specchiata con l'arma nella mano che colpisce (braccio
+  vicino), anche se anatomicamente è la sinistra. L'opzione "far" di holdweapon resta per casi
+  futuri. Heavy destra:
   arma nel braccio vicino anche nel primo frame (braccio teso avanti), non in quello alzato.

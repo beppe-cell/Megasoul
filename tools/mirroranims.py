@@ -5,9 +5,8 @@
 For each <anim>_right in art/sprites/player/animations.json: writes the mirrored strip next to it
 (<name>-left.png), adds <anim>_left to animations.json, and mirrors its weapon anchors
 (x -> width-1-x, directions r<->l, ur<->ul, dr<->dl) only when the left anchors do not exist yet.
-NOTE: mirrored, the near (weapon) arm becomes the character's LEFT arm; the weapon belongs in the
-RIGHT hand = the FAR arm of the mirrored frames: set the left anchors by hand on the far arm,
-with "far" (tools/holdweapon.py draws it behind the torso).
+Decision: the left view stays a plain mirror, weapon in the attacking (near) hand, even though
+anatomically that is the left hand.
 """
 import json
 import sys
