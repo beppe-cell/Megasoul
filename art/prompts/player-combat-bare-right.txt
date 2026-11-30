@@ -1,0 +1,305 @@
+# Protagonista SENZA ARMA (pugno destro chiuso): attacchi, colpito, morte. Vista DESTRA.
+# Chat nuova, 16:9, solo allegato art/raw/bare/idle-right.jpg. Salvare art/raw/bare/player-<nome>.jpg.
+
+=== atk1-a -> art/raw/bare/player-atk1-a.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: light attack, part 1: he swings his right fist (where the weapon will be) in a fast horizontal arc at an opponent standing to his RIGHT.
+Frame 1 (WIND-UP):
+- near arm: elbow bent, fist pulled back beside his left shoulder (behind the body, to the LEFT
+  in the image), the fist's grip pointing up and back;
+- far arm: forward, open hand at chest height, 8 pixels in front of the chest;
+- legs: the far leg a step forward (to the RIGHT), knees bent, weight on the back (near) leg;
+  head 3 pixels lower than standing; torso twisted back.
+Frame 2 (SWING):
+- near arm swinging forward at shoulder height, the fist in front of the chest, grip pointing
+  RIGHT;
+- far arm pulled back beside the hip;
+- legs: weight moving onto the front (far) leg, back heel lifted 3 pixels; head at normal height.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== atk1-b -> art/raw/bare/player-atk1-b.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: light attack, part 2: the arm reaches the opponent to his RIGHT, then follows through.
+Frame 1 (REACH):
+- near arm FULLY STRETCHED forward to the RIGHT at shoulder height, the fist 30 pixels in front of
+  the chest, the furthest point of the attack;
+- far arm swung back behind the hip;
+- legs: lunging, front (far) knee bent over the toes, back (near) leg straight, heel up 4 pixels;
+- torso leaning forward 15 degrees, head 4 pixels lower than standing.
+Frame 2 (FOLLOW-THROUGH):
+- near arm continued past the target, the fist low in front of the belly, grip pointing down-right;
+- far arm hanging;
+- legs: back foot sliding forward, both knees bent; head 2 pixels lower than standing.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== atk2 -> art/raw/bare/player-atk2.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: second hit of the combo: a straight thrust of the fist forward at the opponent to his RIGHT, then back to guard.
+Frame 1 (THRUST):
+- near arm pushed STRAIGHT forward to the RIGHT at chest height, fully extended, the fist 34
+  pixels in front of the chest, grip pointing right in line with the arm;
+- far arm pulled back, elbow bent behind the body;
+- legs: long step, front (far) foot 14 pixels further right than the back foot, front knee bent,
+  back leg straight; torso leaning forward, head 5 pixels lower than standing.
+Frame 2 (RECOVER):
+- near arm pulled back in, fist at belly height in front of the body;
+- far arm relaxed at the side;
+- legs: back foot brought under the hips, knees slightly bent; head 1 pixel lower than standing.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== heavy -> art/raw/bare/player-heavy.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: heavy attack: a slow overhead blow down at the opponent to his RIGHT.
+Frame 1 (RAISE):
+- near arm raised HIGH above the head, elbow bent, fist above and behind the head, grip pointing
+  back; far arm stretched forward for balance;
+- legs planted wide, knees bent; torso arched back, head 2 pixels lower than standing.
+Frame 2 (STRIKE):
+- near arm brought DOWN in front of him, the fist at knee height 20 pixels in front of the front
+  foot, grip pointing down at the floor;
+- far arm swung back;
+- legs: deep lunge, front knee bent, torso bent forward, head 12 pixels lower than standing.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== hit -> art/raw/bare/player-hit.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: getting hit from the RIGHT (from the front) and staggering back.
+Frame 1 (RECOIL):
+- head and shoulders thrown BACK to the LEFT, torso bent backward 15 degrees, head 2 pixels lower
+  than standing, eyes shut, mouth open;
+- near arm swinging out behind him to the LEFT, fist still closed; far arm up in front of the
+  chest;
+- legs: the near (back) foot stepping 8 pixels to the LEFT, front knee bent.
+Frame 2 (STAGGER):
+- torso hunched forward again, head 4 pixels lower than standing, looking down;
+- near arm hanging, fist closed beside the thigh; far hand on his belly;
+- legs: feet 10 pixels apart, both knees bent, weight on the back foot.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== death-a -> art/raw/bare/player-death-a.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: death, part 1: he collapses.
+Frame 1 (KNEES GIVE):
+- knees buckling, body sinking 14 pixels, back bent, head dropping forward;
+- both arms hanging limp, the near fist opening;
+- the near knee 6 pixels from the floor.
+Frame 2 (ON KNEES):
+- kneeling on both knees, sitting back on his heels, body upright but slumped, head hanging
+  forward, the top of the head 50 pixels lower than standing;
+- both arms hanging straight down beside the body, hands open on the floor.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.
+
+=== death-b -> art/raw/bare/player-death-b.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image, in
+STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
+visible, name badge not visible). Same identity, pixel size and size as the reference (about
+115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
+HANDS: NO weapon and NO object anywhere. His RIGHT hand (the NEAR hand, nearest to the viewer)
+is a CLOSED FIST with the fingers curled as if gripping a handle, the hole of the grip pointing
+along the forearm, knuckles and dark outline complete (a weapon will be added later in that
+fist). His LEFT hand (far arm) is open and empty.
+ACTION: death, part 2: he falls forward onto the floor.
+Frame 1 (FALLING):
+- falling forward to the RIGHT from his knees, body tilted 50 degrees, arms limp hanging toward
+  the floor, head about to touch the floor;
+Frame 2 (LYING):
+- lying face down, flat on the floor, head on the RIGHT, legs straight out to the LEFT, arms
+  beside the body, hands open; the whole body as long as he is tall when standing (about 115
+  pixels), not shorter.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: any weapon, knife, box cutter or object in either hand; an open near hand; turning toward
+the viewer; a front, back or three-quarter view; the two frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks;
+text; floor; shadow.

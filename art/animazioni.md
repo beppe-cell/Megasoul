@@ -379,3 +379,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   sinistre). Fronte, spalle e risveglio: la rimozione automatica toglie anche la maglia (stesso
   rosso del taglierino), quindi si rigenerano i fogli sorgente senza taglierino con Gemini
   (`art/raw/bare/<foglio>`) e si ricostruiscono con le stesse ricette.
+- Fogli Gemini del protagonista senza taglierino ricevuti (`art/raw/bare/`, importati in
+  `frames/src/bare/`, scala uguale agli originali: testa 33-36 px). Da ricostruire fronte/spalle.
+  Prompt attacchi, colpito e morte SENZA arma: `art/prompts/player-combat-bare-right.txt`.
