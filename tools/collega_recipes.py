@@ -39,6 +39,12 @@ def foot(a, side):
     return xs.max() if front else xs.min()
 
 
+def head_mid(a):
+    op = a[..., 3] > 0
+    top = np.nonzero(op.any(1))[0].min()
+    return np.nonzero(op[top:top + 22])[1].mean()
+
+
 def feet_mid(a):
     op = a[..., 3] > 0
     lum = a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
@@ -55,7 +61,9 @@ def bottom(a):
 def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=None):
     A = {f: load(f) for f in frames}
     cx = W // 2 if cx is None else cx
-    if VIEW == "front":  # from the front: the centre of the feet stays put (chair and body do not slide)
+    if VIEW == "front" and name == "collega_walk":  # walking toward the camera: the head stays centred
+        sh = {f: round(cx - head_mid(A[f])) for f in frames}
+    elif VIEW == "front":  # from the front: the centre of the feet stays put (chair and body do not slide)
         sh = {f: round(cx - feet_mid(A[f])) for f in frames}
     elif mode == "torso":
         sh = {f: round(cx - torso(A[f])) for f in frames}
