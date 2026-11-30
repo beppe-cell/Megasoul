@@ -96,8 +96,13 @@ if VIEW == "back":
     mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
     # wind-up (mirrored: Gemini swapped the hands), raised, swing, thrust away from the camera
     # (impact 1120 ms), slam held as recovery
-    mk("collega_attack", ["atk-1", "atk-2", "atk-swing", "atk-3", "atk-slam"], "heel", 256, [380, 680, 60, 600, 900],
-       False, ref="atk-1")
+    # 9 Gemini poses: wind-up, lift 1/2, lift 2/2, raised, swing, thrust (impact 1120 ms), chair
+    # down, slam, crouched rest beside the upright chair (from 1720 ms); no auto in-betweens
+    mk("collega_attack", ["atk-1", "atk-lift1", "atk-lift2", "atk-2", "atk-swing", "atk-3", "atk-down", "atk-slam",
+                          "atk-rest"], "heel", 256, [260, 60, 60, 680, 60, 400, 60, 140, 900], False, ref="atk-1")
+    import json as _j
+    _p = "art/anims/collega_attack_back.json"; _R = _j.load(open(_p)); _R.pop("auto_tweens", None)
+    _j.dump(_R, open(_p, "w"), indent=2)
     mk("collega_hit", ["hit-1", "hit-2"], "torso", 192, [130, 260], False)
     mk("collega_death", ["die-1", "die-2"], "toe", 192, [320, 2200], False, ref="die-1")
     raise SystemExit

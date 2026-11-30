@@ -363,3 +363,4 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   scartato, il riconoscimento dei pixel chiari prende anche la testa calva e spezza la sedia.
   Per gli archi del braccio servono pose Gemini intermedie (prompt 8c e 9b in
   collega-back-anims.txt).
+- Spalle, attacco a 9 pose Gemini: carica, solleva 1/2 e 2/2 (8c), alzata, discesa di lato, spinta (impatto 1120), sedia giù (9b), schianto, riposo accanto alla sedia dritta (da 1720). Fogli doppi ignorati; 8b già usato. Niente intermedi automatici.

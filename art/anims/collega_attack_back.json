@@ -9,10 +9,14 @@
   "max_colors": 66,
   "sources": {
     "atk-1": "art/sprites/collega/frames/src/cb-atk-1.png",
+    "atk-lift1": "art/sprites/collega/frames/src/cb-atk-lift1.png",
+    "atk-lift2": "art/sprites/collega/frames/src/cb-atk-lift2.png",
     "atk-2": "art/sprites/collega/frames/src/cb-atk-2.png",
     "atk-swing": "art/sprites/collega/frames/src/cb-atk-swing.png",
     "atk-3": "art/sprites/collega/frames/src/cb-atk-3.png",
-    "atk-slam": "art/sprites/collega/frames/src/cb-atk-slam.png"
+    "atk-down": "art/sprites/collega/frames/src/cb-atk-down.png",
+    "atk-slam": "art/sprites/collega/frames/src/cb-atk-slam.png",
+    "atk-rest": "art/sprites/collega/frames/src/cb-atk-rest.png"
   },
   "derived": [
     {
@@ -28,6 +32,28 @@
     },
     {
       "name": "k1",
+      "from": "atk-lift1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 1
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk-lift2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
       "from": "atk-2",
       "ops": [
         {
@@ -38,7 +64,7 @@
       ]
     },
     {
-      "name": "k2",
+      "name": "k4",
       "from": "atk-swing",
       "ops": [
         {
@@ -49,7 +75,7 @@
       ]
     },
     {
-      "name": "k3",
+      "name": "k5",
       "from": "atk-3",
       "ops": [
         {
@@ -60,12 +86,34 @@
       ]
     },
     {
-      "name": "k4",
+      "name": "k6",
+      "from": "atk-down",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -5,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k7",
       "from": "atk-slam",
       "ops": [
         {
           "op": "shift",
           "dx": 11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k8",
+      "from": "atk-rest",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 8,
           "dy": 0
         }
       ]
@@ -76,18 +124,25 @@
     "k1",
     "k2",
     "k3",
-    "k4"
+    "k4",
+    "k5",
+    "k6",
+    "k7",
+    "k8"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    380,
+    260,
+    60,
+    60,
     680,
     60,
-    600,
+    400,
+    60,
+    140,
     900
   ],
   "loop": false,
-  "auto_tweens": true,
   "tween_ms": 60,
   "tween_turn": 0,
   "out": {
