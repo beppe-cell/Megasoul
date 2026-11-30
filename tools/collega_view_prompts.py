@@ -22,7 +22,7 @@ VIEWS = {
         ahead="ahead of his body (to the LEFT in the image)", back="behind his body (to the RIGHT in the image)",
         avoid="turning toward the viewer; a front, back or three-quarter view; the chair in the near hand; a mirror copy of a right-facing pose"),
     "front": dict(
-        label="Fronte", ref="art/raw/collega-seed.jpg",
+        label="Fronte", ref="art/raw/collega-front-seed.jpg",
         view=("seen STRAIGHT from the FRONT: his chest and face point at the viewer, both shoulders equally "
               "wide, nose in the middle of the face, belly centred, both feet pointing toward the viewer; when he "
               "walks he comes straight DOWN the screen toward the camera, never sideways (slight top-down angle)"),

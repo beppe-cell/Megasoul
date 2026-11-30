@@ -331,3 +331,4 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   ("chest and face point at the viewer ... comes straight DOWN the screen"). Si alza di fronte:
   ora i frame sono messi sul centro dei piedi (la sedia non scivola) e senza intermedi
   automatici (la rotazione sull'anca di fronte inclina il corpo di lato).
+- Seme frontale: `art/raw/collega-front-seed.jpg` (versione A del prompt, specchiato per la mano della sedia; testa 33 px, alto 121). Riferimento per tutti i fogli di fronte.
