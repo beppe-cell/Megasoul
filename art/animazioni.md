@@ -335,3 +335,4 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
 - Fronte, camminata: 7 pose Gemini (fogli walk2-1/2 per il passo della gamba a destra nell'immagine, walk-L1 e walk-R1 per le gambe sollevate); niente gambe specchiate (tools/frontlegs.py resta come bozza, rompe le gambe). 175/170 ms, 1200 ms come le altre viste.
 - Fronte, camminata completa: 8 pose (R contatto, R giù, L su, L in alto, L contatto, L giù, R su, R in alto), 150 ms, testa centrata. L3 = atterraggio della gamba a sinistra nell'immagine.
 - Fronte, camminata: tolto fw-s2-a (piede a sinistra nell'immagine avanti subito dopo il contatto del destro). 7 pose, contatto destro tenuto 200 ms.
+- Fronte, camminata: tutte e 8 le pose dallo stesso gruppo di fogli del seme frontale (R3 = contatto e discesa della gamba a destra nell'immagine, da walk-L3-alt).

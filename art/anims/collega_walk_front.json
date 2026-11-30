@@ -8,7 +8,8 @@
   "prop_hand": "near",
   "max_colors": 66,
   "sources": {
-    "fw-s1-a": "art/sprites/collega/frames/src/cf-fw-s1-a.png",
+    "fw-R3-a": "art/sprites/collega/frames/src/cf-fw-R3-a.png",
+    "fw-R3-b": "art/sprites/collega/frames/src/cf-fw-R3-b.png",
     "fw-L1-a": "art/sprites/collega/frames/src/cf-fw-L1-a.png",
     "fw-L1-b": "art/sprites/collega/frames/src/cf-fw-L1-b.png",
     "fw-L3-a": "art/sprites/collega/frames/src/cf-fw-L3-a.png",
@@ -19,17 +20,28 @@
   "derived": [
     {
       "name": "k0",
-      "from": "fw-s1-a",
+      "from": "fw-R3-a",
       "ops": [
         {
           "op": "shift",
-          "dx": -8,
+          "dx": -16,
           "dy": 0
         }
       ]
     },
     {
       "name": "k1",
+      "from": "fw-R3-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -18,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
       "from": "fw-L1-a",
       "ops": [
         {
@@ -40,7 +52,7 @@
       ]
     },
     {
-      "name": "k2",
+      "name": "k3",
       "from": "fw-L1-b",
       "ops": [
         {
@@ -51,7 +63,7 @@
       ]
     },
     {
-      "name": "k3",
+      "name": "k4",
       "from": "fw-L3-a",
       "ops": [
         {
@@ -62,7 +74,7 @@
       ]
     },
     {
-      "name": "k4",
+      "name": "k5",
       "from": "fw-L3-b",
       "ops": [
         {
@@ -73,7 +85,7 @@
       ]
     },
     {
-      "name": "k5",
+      "name": "k6",
       "from": "fw-R1-a",
       "ops": [
         {
@@ -84,7 +96,7 @@
       ]
     },
     {
-      "name": "k6",
+      "name": "k7",
       "from": "fw-R1-b",
       "ops": [
         {
@@ -102,17 +114,19 @@
     "k3",
     "k4",
     "k5",
-    "k6"
+    "k6",
+    "k7"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    200,
-    170,
-    170,
-    170,
-    170,
     150,
-    170
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
   ],
   "loop": true,
   "out": {
