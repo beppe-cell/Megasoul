@@ -401,6 +401,204 @@
       },
       "recipe": "art/anims/collega_walk_left.json",
       "strip": "art/sprites/collega/walk-left.png"
+    },
+    "collega_attack_front": {
+      "frame_size": [
+        256,
+        160
+      ],
+      "frames": 6,
+      "loop": false,
+      "duration_ms": [
+        260,
+        60,
+        740,
+        60,
+        600,
+        900
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          2.6,
+          0.6,
+          7.4,
+          0.6,
+          6.0,
+          9.0
+        ]
+      },
+      "recipe": "art/anims/collega_attack_front.json",
+      "strip": "art/sprites/collega/attack-front.png"
+    },
+    "collega_death_front": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        260,
+        60,
+        2200
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          2.6,
+          0.6,
+          22.0
+        ]
+      },
+      "recipe": "art/anims/collega_death_front.json",
+      "strip": "art/sprites/collega/death-front.png"
+    },
+    "collega_hit_front": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 3,
+      "loop": false,
+      "duration_ms": [
+        70,
+        60,
+        260
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.7,
+          0.6,
+          2.6
+        ]
+      },
+      "recipe": "art/anims/collega_hit_front.json",
+      "strip": "art/sprites/collega/hit-front.png"
+    },
+    "collega_sleep_front": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 2,
+      "loop": true,
+      "duration_ms": [
+        1100,
+        1300
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          11.0,
+          13.0
+        ]
+      },
+      "recipe": "art/anims/collega_sleep_front.json",
+      "strip": "art/sprites/collega/sleep-front.png"
+    },
+    "collega_standup_front": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 6,
+      "loop": false,
+      "duration_ms": [
+        90,
+        60,
+        200,
+        110,
+        60,
+        240
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          0.9,
+          0.6,
+          2.0,
+          1.1,
+          0.6,
+          2.4
+        ]
+      },
+      "recipe": "art/anims/collega_standup_front.json",
+      "strip": "art/sprites/collega/standup-front.png"
+    },
+    "collega_walk_front": {
+      "frame_size": [
+        192,
+        160
+      ],
+      "frames": 8,
+      "loop": true,
+      "duration_ms": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "root_motion_px": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "godot": {
+        "speed_fps": 10,
+        "frame_duration": [
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ]
+      },
+      "recipe": "art/anims/collega_walk_front.json",
+      "strip": "art/sprites/collega/walk-front.png"
     }
   }
 }

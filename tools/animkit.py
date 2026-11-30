@@ -210,6 +210,16 @@ def rotate_part(a, angle, pivot, region=None, keep_legs=None, k=4):
                         out[y, x] = out[y, x + dx]; break
                 else:
                     out[y, x] = out[y - 1, x] if op[y - 1, x] else out[y + 1, x]
+    if region and not keep_legs:  # close the seam the turn opened along the bottom of the region
+        y1 = region[3]
+        op = out[..., 3] > 0
+        for y in range(max(y1 - 4, 1), min(y1 + 4, h - 1)):
+            for x in np.nonzero(~op[y])[0]:
+                up = [yy for yy in range(y - 1, max(y - 5, -1), -1) if op[yy, x]]
+                dn = [yy for yy in range(y + 1, min(y + 5, h)) if op[yy, x]]
+                if up and dn:
+                    out[y, x] = out[up[0], x]
+                    op[y, x] = True
     return out
 
 

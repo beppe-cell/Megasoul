@@ -1,0 +1,84 @@
+{
+  "anim": "collega_standup_front",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "up-1": "art/sprites/collega/frames/src/cf-up-1.png",
+    "up-2": "art/sprites/collega/frames/src/cf-up-2.png",
+    "up-3": "art/sprites/collega/frames/src/cf-up-3.png",
+    "up-4": "art/sprites/collega/frames/src/cf-up-4.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "up-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 21,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "up-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "up-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "up-4",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -3,
+          "dy": 1
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    150,
+    200,
+    170,
+    240
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "out": {
+    "frames": "art/sprites/collega/frames/standup-front-{}.png",
+    "strip": "art/sprites/collega/standup-front.png",
+    "preview": "art/preview-collega-standup-front.gif"
+  },
+  "notes": "Collega, front view, written by tools/collega_recipes.py. Frames placed by toe."
+}

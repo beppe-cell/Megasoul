@@ -320,3 +320,9 @@ Il riconoscimento automatico del taglierino lasciava sagome e toglieva pezzi di 
   risveglio ora finisce sul primo frame dell'idle, così il passaggio all'idle è identico.
 - Gli intermedi automatici prendono il tempo dal frame chiave prima di loro: la durata totale è
   la somma dei frame chiave, uguale in ogni vista.
+- Collega di fronte: Gemini ha messo la sedia a destra nell'immagine (mano sinistra) in tutti i
+  fogli da camminata in poi: specchiati (`collega-front-*-m.png`, bordi chiari ripuliti). Uno
+  specchio inverte l'ordine delle pose del foglio: "-m-b" è la prima posa. Testa ~30 px senza
+  ritocchi. Ricette con `tools/collega_recipes.py front` (frame messi per busto; dopo lo schianto
+  la stessa posa tenuta e raddrizzata, come a destra). Il quinto foglio della camminata è di
+  scorta. `rotate` ora richiude la fessura che la rotazione apre sulla linea del taglio.

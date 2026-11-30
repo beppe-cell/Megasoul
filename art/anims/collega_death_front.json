@@ -1,0 +1,56 @@
+{
+  "anim": "collega_death_front",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "die-1": "art/sprites/collega/frames/src/cf-die-1.png",
+    "die-2": "art/sprites/collega/frames/src/cf-die-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "die-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -9,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "die-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 10,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    2200
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "out": {
+    "frames": "art/sprites/collega/frames/death-front-{}.png",
+    "strip": "art/sprites/collega/death-front.png",
+    "preview": "art/preview-collega-death-front.gif"
+  },
+  "notes": "Collega, front view, written by tools/collega_recipes.py. Frames placed by toe."
+}

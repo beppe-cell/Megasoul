@@ -1,0 +1,87 @@
+{
+  "anim": "collega_attack_front",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    256,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "atk-1": "art/sprites/collega/frames/src/cf-atk-1.png",
+    "atk-2": "art/sprites/collega/frames/src/cf-atk-2.png",
+    "atk-3": "art/sprites/collega/frames/src/cf-atk-3.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "atk-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 3,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -19,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "atk-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -19,
+          "dy": 0
+        },
+        {
+          "op": "bend",
+          "angle": -5
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    320,
+    800,
+    600,
+    900
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "out": {
+    "frames": "art/sprites/collega/frames/attack-front-{}.png",
+    "strip": "art/sprites/collega/attack-front.png",
+    "preview": "art/preview-collega-attack-front.gif"
+  },
+  "notes": "Collega, front view, written by tools/collega_recipes.py. Frames placed by heel."
+}

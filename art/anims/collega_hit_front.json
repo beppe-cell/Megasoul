@@ -1,0 +1,56 @@
+{
+  "anim": "collega_hit_front",
+  "anim_json": "art/sprites/collega/animations.json",
+  "frame_size": [
+    192,
+    160
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "hit-1": "art/sprites/collega/frames/src/cf-hit-1.png",
+    "hit-2": "art/sprites/collega/frames/src/cf-hit-2.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "hit-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 4,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "hit-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -5,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    130,
+    260
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "out": {
+    "frames": "art/sprites/collega/frames/hit-front-{}.png",
+    "strip": "art/sprites/collega/hit-front.png",
+    "preview": "art/preview-collega-hit-front.gif"
+  },
+  "notes": "Collega, front view, written by tools/collega_recipes.py. Frames placed by torso."
+}

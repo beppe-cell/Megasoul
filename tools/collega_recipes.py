@@ -12,9 +12,9 @@ import numpy as np
 from PIL import Image
 
 VIEW = sys.argv[1] if len(sys.argv) > 1 else "right"
-PRE = {"right": "c", "left": "cl"}[VIEW]
+PRE = {"right": "c", "left": "cl", "front": "cf"}[VIEW]
 D = "art/sprites/collega/frames/src/"
-SUF = "" if VIEW == "right" else "-left"
+SUF = {"right": "", "left": "-left", "front": "-front"}[VIEW]
 
 
 def load(n):
@@ -46,7 +46,7 @@ def bottom(a):
 def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=None):
     A = {f: load(f) for f in frames}
     cx = W // 2 if cx is None else cx
-    if mode == "torso":
+    if mode == "torso" or VIEW == "front":  # seen from the front, feet do not slide sideways
         sh = {f: round(cx - torso(A[f])) for f in frames}
     else:
         r = ref or frames[-1]
@@ -56,7 +56,7 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
     der = [{"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(sh[f]), "dy": int(159 - bottom(A[f]))}]
             + (extra or {}).get(i, [])} for i, f in enumerate(frames)]
     short = name.replace("collega_", "").replace("_", "-") + SUF
-    R = {"anim": name + ("" if VIEW == "right" else "_left"), "anim_json": "art/sprites/collega/animations.json",
+    R = {"anim": name + {"right": "", "left": "_left", "front": "_front"}[VIEW], "anim_json": "art/sprites/collega/animations.json",
          "frame_size": [W, 160], "prop_hand": "near", "max_colors": 66,
          "sources": {f: D + f"{PRE}-{f}.png" for f in frames}, "derived": der,
          "keys": [f"k{i}" for i in range(len(frames))], "inbetweens": "none", "durations_ms": dur, "loop": loop,
@@ -64,23 +64,25 @@ def mk(name, frames, mode, W, dur, loop, anchor=None, ref=None, extra=None, cx=N
          "out": {"frames": f"art/sprites/collega/frames/{short}-{{}}.png", "strip": f"art/sprites/collega/{short}.png",
                  "preview": f"art/preview-collega-{short}.gif"},
          "notes": f"Collega, {VIEW} view, written by tools/collega_recipes.py. Frames placed by {mode}."}
-    json.dump(R, open(f"art/anims/{name}{'' if VIEW == 'right' else '_left'}.json", "w"), indent=2)
+    json.dump(R, open(f"art/anims/{name}{ {'right': '', 'left': '_left', 'front': '_front'}[VIEW] }.json", "w"), indent=2)
     return anchor
 
 
 a = mk("collega_standup", ["up-1", "up-2", "up-3", "up-4"], "toe", 192, [150, 200, 170, 240], False)
 mk("collega_sleep", ["sleep-1", "sleep-2"], "toe", 192, [1100, 1300], True, anchor=a)
 walk = "collega_walk_right" if VIEW == "right" else "collega_walk"
+if VIEW == "front":
+    walk = "collega_walk"
 mk(walk, [f"w{i}-{s}" for i in range(1, 5) for s in "ab"], "torso", 192, [150] * 8, True)
-if VIEW == "right":
+if VIEW in ("right", "front"):
     # the recovery pose Gemini drew has the chair behind him; use the slam pose instead, held,
     # then the same pose straightened a little (catching his breath over the chair)
     mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-3"], "heel", 256, [320, 800, 600, 900], False,
-       ref="atk-1", extra={3: [{"op": "bend", "angle": -5}]}, cx=104)  # room for the slam ahead
+       ref="atk-1", extra={3: [{"op": "bend", "angle": -5}]}, cx=104 if VIEW == "right" else None)
 else:
     # same beats as the right view: impact at 1120 ms (in-betweens borrow time from the key
     # before them), recovery from 1720 ms, 2620 ms in all
     mk("collega_attack", ["atk-1", "atk-2", "atk-3", "atk-4"], "heel", 256, [320, 800, 600, 900], False, ref="atk-1")
-hit = ["hit-1", "hit-2"] if VIEW == "right" else ["hit-1", "up-4"]  # left: Gemini drew the stagger from the front
+hit = ["hit-1", "up-4"] if VIEW == "left" else ["hit-1", "hit-2"]  # left: Gemini drew the stagger from the front
 mk("collega_hit", hit, "torso", 192, [130, 260], False)
 mk("collega_death", ["die-1", "die-2"], "toe", 192, [320, 2200], False, ref="die-1")
