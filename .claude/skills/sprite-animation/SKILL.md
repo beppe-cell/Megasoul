@@ -190,3 +190,6 @@ character's left/right only; send an animation without running sheetcheck.
   out of the thumb side at 45-90 degrees from the forearm, butt out of the little-finger side;
   the fist and the forearm are redrawn over the weapon (handle through the hand).
 - Armed: only the weapon hand attacks (class moveset); off-hand moves are bare-hands only.
+
+## Prompts in chat
+- Give EVERY sheet as a FULL prompt in its own code block (style block + whole task), never "same as sheet 1, replace X": the user copies each one as is.
