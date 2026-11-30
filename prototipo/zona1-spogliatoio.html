@@ -19,6 +19,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #prompt{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:72px;background:rgba(14,16,22,.92);
   border:1px solid #6d5a2e;padding:6px 12px;font-size:13px;white-space:nowrap}
 #prompt kbd{font-family:inherit;color:var(--gold);margin-right:6px}
+#bars{position:fixed;z-index:5;top:44px;left:16px;pointer-events:none}
+.bar{width:180px;height:7px;background:#1a1c22;border:1px solid #3a3f4a;margin-bottom:4px}
+.bar i{display:block;height:100%;background:#c8262a;transition:width .15s}
+#boss{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;width:min(420px,80vw);
+  pointer-events:none;text-align:center;font-size:12px;letter-spacing:.1em;text-shadow:0 1px 0 #000}
+#boss .bar{width:100%}
+#hurt{position:fixed;inset:0;z-index:4;pointer-events:none;background:#c8262a;opacity:0;transition:opacity .3s}
 #msg{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100vw - 32px));
   box-sizing:border-box;background:rgba(14,16,22,.94);border:1px solid #6d5a2e;padding:12px 14px;line-height:1.5}
 #msg b{display:block;color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
@@ -45,6 +52,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/<b>Spazio</b>/clic attacca (premi di nuovo per la combo) · <b>X</b> taglierino / mani nude</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
+<div id="bars"><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
+<div id="boss" hidden><span>COLLEGA IN PAUSA PERPETUA</span><div class="bar"><i id="cbar" style="width:100%"></i></div></div>
+<div id="hurt"></div>
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>F</div><div id="jbase" hidden></div><div id="jknob" hidden></div>
@@ -66,7 +76,7 @@ const MAP = [
  '#################'];
 const H = MAP.length, W = MAP[0].length;
 const at = (x, z) => (z < 0 || z >= H || x < 0 || x >= W) ? '#' : MAP[z][x];
-const SOLID = new Set(['#', 'A', 'K', 'L', 'M', 'c', 'P', 't', 's', 'D']);
+const SOLID = new Set(['#', 'A', 'K', 'L', 'M', 'c', 'P', 't', 'D']);   // s: the Collega (a sprite)
 
 /* ---------- renderer: low-res, nearest upscale ---------- */
 const canvas = $('view');
@@ -150,10 +160,10 @@ for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
     box(1, 2, .45, [metal, metal, dark, dark, M({map: tex.sinks}), metal], x + .5, 1, z + .225);
   } else if (c === 'M') {
     box(.9, 2, .7, [metal, metal, dark, dark, M({map: tex.coffee, emissive: 0x0b1a0d}), metal], x + .5, 1, z + .35);
-  } else if (c === 'c' || c === 's') {                  // plastic chairs (a stack, or the Collega's)
-    const n = c === 'c' ? 5 : 1, mat = M({color: 0x4a3c2c});
+  } else if (c === 'c') {                               // a stack of plastic chairs (the Collega's chair is in his sprite)
+    const n = 5, mat = M({color: 0x4a3c2c});
     for (let i = 0; i < n; i++) box(.5, .06, .5, mat, x + .5, .45 + i * .12, z + .5);
-    box(.5, .5, .06, mat, x + .5, .7 + (n - 1) * .12, z + (c === 's' ? .78 : .22));
+    box(.5, .5, .06, mat, x + .5, .7 + (n - 1) * .12, z + .22);
   }
 }
 /* bench (P, 4 cells) and table (t, 2 x 2) */
@@ -258,6 +268,143 @@ function play(name) {
   const a = ANIM[name]; sprite.material.map = a.tex; sprite.material.needsUpdate = true;
 }
 
+/* player hit and death (weapon-free 'bare' and with the box cutter 't') */
+const HD = {"hit_right": [130, 260], "hit_left": [130, 260], "hit_front": [130, 100, 160], "hit_back": [130, 100, 160], "death_right": [250, 50, 500, 200, 50, 2000], "death_left": [250, 50, 500, 200, 50, 2000], "death_front": [250, 50, 450, 50, 200, 50, 2000], "death_back": [300, 500, 250, 2000]};
+for (const [k, ms] of Object.entries(HD)) {
+  const [an, v] = k.split('_');
+  for (const [suf, dir] of [['', 'bare/'], ['t', 'armed/taglierino/']]) {
+    const a = ANIM[an + suf + '_' + v] = {w: 192, n: ms.length, ms, loop: false, src: dir + an + '-' + v};
+    a.tex = T('art/sprites/player/' + a.src + '.png'); a.tex.repeat.set(1 / a.n, 1);
+  }
+}
+const viewNow = () => player.face === 'front' || player.face === 'back' ? player.face : player.side;
+const armed = () => weapon === 'bare' ? '' : 't';
+
+/* ---------- combat numbers (prototype) ---------- */
+const IMPACT = {atk1: 200, off1: 170, atk2: 150, off2: 160, heavy: 600};          // ms, art/weapons.json
+const DAMAGE = {bare: {atk1: 6, off1: 6, atk2: 7, off2: 7, heavy: 15}, taglierino: {atk1: 11, atk2: 12, heavy: 26}};
+player.hp = 100; player.maxHp = 100;
+function faceVec(face) {               // the screen direction the sprite faces, as a world vector
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  return {back: [fx, fz], front: [-fx, -fz], right: [rx, rz], left: [-rx, -rz]}[face];
+}
+function viewOf(dx, dz) {              // world direction -> sprite view for the current camera yaw
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const sx = dx * rx + dz * rz, sy = dx * fx + dz * fz;
+  return Math.abs(sx) >= Math.abs(sy) ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'back' : 'front');
+}
+function hurtPlayer(dmg) {
+  if (player.dead || player.hurtT > 0) return;
+  player.hp = Math.max(0, player.hp - dmg); player.hurtT = .5;
+  $('hurt').style.opacity = .35; setTimeout(() => { $('hurt').style.opacity = 0; }, 120);
+  player.attacking = false; combo.queued = false; combo.grace = 0; player.locked = true;
+  const v = viewNow();
+  if (player.hp <= 0) {
+    player.dead = true;
+    play('death' + armed() + '_' + v);
+    player.onEnd = () => { player.hold = true; setTimeout(respawn, 900); $('fade').style.opacity = 1; };
+  } else {
+    play('hit' + armed() + '_' + v);
+    player.onEnd = () => { player.locked = false; play('idle_' + player.face); };
+  }
+}
+function respawn() {
+  const at = state.stamped ? [12.5, 2.3] : [2.5, 2.5];
+  Object.assign(player, {x: at[0], z: at[1], hp: player.maxHp, dead: false, hold: false, locked: false, hurtT: 0});
+  player.anim = ''; play('idle_right'); player.face = 'right';
+  resetCollega();
+  setTimeout(() => { $('fade').style.opacity = 0; }, 400);
+  say(state.stamped ? 'Turno ripreso' : 'Sei ancora qui', state.stamped ? 'Il Timbracartellino ti ha rimesso in servizio.' : 'Nessuno ha notato la tua assenza. Il turno continua.');
+}
+
+/* ---------- the Collega in Pausa Perpetua (art/sprites/collega, see animations.json) ---------- */
+const CA = {"sleep": [192, [1100, 1300], "sleep"], "standup": [192, [130, 60, 250, 150, 60, 290], "standup"], "walk_right": [192, [150, 150, 150, 150, 150, 150, 150, 150], "walk-right"], "attack": [256, [260, 60, 740, 60, 600, 900], "attack"], "hit": [192, [70, 60, 260], "hit"], "death": [192, [260, 60, 2200], "death"], "attack_left": [256, [260, 60, 740, 60, 540, 60, 900], "attack-left"], "death_left": [192, [260, 60, 2200], "death-left"], "hit_left": [192, [70, 60, 260], "hit-left"], "sleep_left": [192, [1100, 1300], "sleep-left"], "standup_left": [192, [130, 60, 190, 60, 150, 60, 290], "standup-left"], "walk_left": [192, [150, 150, 150, 150, 150, 150, 150, 150], "walk-left"], "attack_front": [256, [200, 60, 120, 620, 60, 30, 30, 540, 60, 900], "attack-front"], "death_front": [192, [260, 60, 2200], "death-front"], "hit_front": [192, [70, 60, 260], "hit-front"], "sleep_front": [192, [1100, 1300], "sleep-front"], "standup_front": [192, [130, 60, 250, 150, 60, 290], "standup-front"], "walk_front": [192, [300, 150, 150, 150, 150, 150, 150], "walk-front"], "walk_back": [192, [180, 170, 170, 170, 180, 165, 165], "walk-back"], "attack_back": [256, [260, 60, 60, 680, 60, 400, 60, 140, 900], "attack-back"], "death_back": [192, [260, 60, 2200], "death-back"], "hit_back": [192, [130, 260], "hit-back"], "sleep_back": [192, [1100, 1300], "sleep-back"], "standup_back": [192, [130, 60, 190, 60, 150, 60, 290], "standup-back"]};
+for (const a of Object.values(CA)) { a.tex = null; a.n = a[1].length; }
+const cKey = (anim, v) => CA[anim + '_' + v] ? anim + '_' + v : anim;   // right view has no suffix
+const csprite = new THREE.Mesh(spriteGeo, new THREE.MeshBasicMaterial({alphaTest: .5, side: THREE.DoubleSide}));
+const cshadow = shadow.clone(); scene.add(csprite, cshadow);
+const col = window.collega = {};
+function resetCollega() {
+  Object.assign(col, {x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
+                      atkT: 0, hitDone: false, dir: [-1, 0], dead: false});
+  cPlay('sleep'); $('boss').hidden = true;
+}
+function cPlay(anim) {
+  const k = cKey(anim, col.view);
+  if (col.key === k) return;
+  const a = CA[k];
+  if (!a.tex) { a.tex = T('art/sprites/collega/' + a[2] + '.png'); a.tex.repeat.set(1 / a.n, 1); }
+  col.key = k; col.anim = anim; col.f = 0; col.t = 0;
+  csprite.material.map = a.tex; csprite.material.needsUpdate = true;
+}
+function hurtCollega(dmg) {
+  if (col.dead) return;
+  col.hp -= dmg; $('boss').hidden = false; $('cbar').style.width = Math.max(0, col.hp / col.maxHp * 100) + '%';
+  csprite.material.color.setRGB(1, .5, .5); col.flash = .12;
+  if (col.st === 'sleep') { col.st = 'standup'; cPlay('standup'); return; }
+  if (col.hp <= 0) {
+    col.dead = true; col.st = 'dead'; cPlay('death');
+    say('Collega in Pausa Perpetua', 'La sua pausa è finita. +120 Punti Fedeltà.');
+    setTimeout(() => { $('boss').hidden = true; }, 1500);
+  } else if (col.st === 'chase') { col.st = 'hit'; cPlay('hit'); }   // no flinch while he swings or stands up
+}
+function updateCollega(dt) {
+  const dx = player.x - col.x, dz = player.z - col.z, dist = Math.hypot(dx, dz);
+  if (col.st === 'sleep' && dist < 2 && !player.dead) { col.st = 'standup'; col.view = viewOf(dx, dz); cPlay('standup'); $('boss').hidden = false; }
+  else if (col.st === 'chase') {
+    col.view = viewOf(dx, dz);
+    if (player.dead) cPlay('walk');
+    else if (dist > 1.1) {
+      const sp = .7 * dt, nx = col.x + dx / dist * sp, nz = col.z + dz / dist * sp;
+      if (free(nx, col.z)) col.x = nx;
+      if (free(col.x, nz)) col.z = nz;
+      cPlay('walk');
+    } else {
+      col.st = 'attack'; col.atkT = 0; col.hitDone = false; col.dir = [dx / dist, dz / dist]; cPlay('attack');
+    }
+  } else if (col.st === 'attack') {
+    col.atkT += dt;
+    if (!col.hitDone && col.atkT >= 1.12) {          // the chair hits the floor in front of him
+      col.hitDone = true;
+      const hx = player.x - col.x, hz = player.z - col.z, hd = Math.hypot(hx, hz) || 1;
+      if (hd < 1.5 && (hx * col.dir[0] + hz * col.dir[1]) / hd > .3) hurtPlayer(34);
+    }
+  }
+  // frames
+  const a = CA[col.key];
+  col.t += dt * 1000;
+  while (col.t >= a[1][col.f]) {
+    col.t -= a[1][col.f];
+    if (col.f + 1 >= a.n) {
+      if (col.anim === 'sleep' || col.anim === 'walk') col.f = 0;
+      else if (col.anim === 'death') { col.t = 0; break; }
+      else { col.st = 'chase'; cPlay('walk'); break; }
+    } else col.f++;
+  }
+  const cur = CA[col.key];
+  cur.tex.offset.set(col.f / cur.n, 0);
+  csprite.scale.set(cur[0] * PX, 160 * PX / Math.cos(PITCH), 1);
+  csprite.position.set(col.x, 0, col.z); csprite.rotation.y = yaw;
+  cshadow.position.set(col.x, .011, col.z);
+  if (col.flash > 0 && (col.flash -= dt) <= 0) col.flash = 0;
+  if (!col.flash) csprite.material.color.copy(lightAt(col.x, col.z));
+  // he is solid: push the player out of his body
+  if (!col.dead) {
+    const px = player.x - col.x, pz = player.z - col.z, pd = Math.hypot(px, pz);
+    if (pd < .55 && pd > 0) { const k = .55 / pd; if (free(col.x + px * k, col.z + pz * k)) { player.x = col.x + px * k; player.z = col.z + pz * k; } }
+  }
+}
+function lightAt(x, z) {
+  const c = new THREE.Color(0x3a3f4a);
+  for (const l of LIGHTS) {
+    const d = Math.hypot(l.position.x - x, l.position.z - z);
+    const k = Math.max(0, 1 - d / l.distance) * l.intensity * .9;
+    c.r += l.color.r * k; c.g += l.color.g * k; c.b += l.color.b * k;
+  }
+  return c.setRGB(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b));
+}
+resetCollega();
+
 /* card on the floor next to the locker */
 const cardC = document.createElement('canvas'); cardC.width = 8; cardC.height = 5;
 { const g = cardC.getContext('2d'); g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 8, 5);
@@ -288,8 +435,6 @@ const SPOTS = [
     state.stamped = true; clockL.color.set(0x5fd38a);
     say('Turno ripreso', 'Timbracartellino attivato. Da qui riprendi il turno ogni volta che cadi.');
   }},
-  {x: 15.6, z: 5.3, r: .8, label: 'Esamina la sedia', act: () =>
-    say('Sedia di plastica', 'Ancora calda. Chi c\'era seduto è in pausa da qualche parte qui intorno.')},
   {x: 15.5, z: 4.5, r: .8, label: 'Porta tagliafuoco', act: () =>
     say('Porta tagliafuoco', 'Oltre il maniglione antipanico: il buio del Magazzino e, lontano, il clacson di un muletto. (Prossima zona)')}
 ];
@@ -318,13 +463,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') attack(); });
 function attack() {
+  if (player.dead || player.hurtT > 0) return;
   if (player.locked && !player.attacking) return;          // wake-up, messages: no attack
   if (player.attacking) { combo.queued = true; return; }   // buffered: next move when this one ends
   startMove(combo.grace > 0 ? (combo.i + 1) % chain().length : 0);
 }
 function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
-  player.attacking = true; player.locked = true;
+  player.attacking = true; player.locked = true; player.atkT = 0; player.hitDone = false;
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
   const view = player.face === 'front' || player.face === 'back' ? player.face : player.side;
   let nm = chain()[i] + '_' + view;
@@ -407,13 +553,26 @@ function frame(now) {
   } else if (!player.locked) play('idle_' + player.face);
 
   if (combo.grace > 0) combo.grace -= dt * 1000;
+  if (player.hurtT > 0) player.hurtT -= dt;
+  if (player.attacking && !player.hitDone) {            // the strike lands at the move's impact time
+    player.atkT += dt * 1000;
+    const move = chain()[combo.i].replace(/t$/, '');
+    if (player.atkT >= IMPACT[move]) {
+      player.hitDone = true;
+      const [vx, vz] = faceVec(player.face === 'front' || player.face === 'back' ? player.face : player.side);
+      const hx = col.x - player.x, hz = col.z - player.z, hd = Math.hypot(hx, hz) || 1;
+      if (!col.dead && hd < 1.35 && (hx * vx + hz * vz) / hd > .2) hurtCollega(DAMAGE[weapon][move]);
+    }
+  }
+  if (intro <= 0) updateCollega(dt);
   // animation frames
   const a = ANIM[player.anim];
   player.t += intro > 0 ? 0 : dt * 1000;
-  while (player.t >= a.ms[player.f]) {
+  while (!player.hold && player.t >= a.ms[player.f]) {
     player.t -= a.ms[player.f];
     if (player.f + 1 >= a.n) {
       if (a.loop === false) {
+        if (player.onEnd) { const f = player.onEnd; player.onEnd = null; f(); break; }
         if (player.attacking) { endMove(); break; }
         player.locked = false; play('idle_right'); break;
       }
@@ -428,13 +587,7 @@ function frame(now) {
   shadow.position.set(player.x, .012, player.z);
 
   // light on the unlit sprite: ambient plus the nearby lamps
-  const c = new THREE.Color(0x3a3f4a);
-  for (const l of LIGHTS) {
-    const d = Math.hypot(l.position.x - player.x, l.position.z - player.z);
-    const k = Math.max(0, 1 - d / l.distance) * l.intensity * .9;
-    c.r += l.color.r * k; c.g += l.color.g * k; c.b += l.color.b * k;
-  }
-  sprite.material.color.setRGB(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b));
+  sprite.material.color.copy(lightAt(player.x, player.z));
 
   // flicker, alarm pulse
   const flick = intro > 0 ? .5 : Math.sin(clock * 1.7) > .55 ? .35 : .02;   // heavy flicker in the intro
@@ -469,6 +622,7 @@ function frame(now) {
   const p = $('prompt');
   if (nearest && !player.locked) { p.hidden = false; p.innerHTML = '<kbd>F</kbd>' + nearest.label; } else p.hidden = true;
   if (msgTimer > 0 && (msgTimer -= dt) <= 0) $('msg').hidden = true;
+  $('hpbar').style.width = player.hp / player.maxHp * 100 + '%';
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);

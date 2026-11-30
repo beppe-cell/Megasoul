@@ -50,6 +50,13 @@ a nord, quindi i muri sud si vedono da dietro e quelli laterali di taglio. L'arm
 | `s` | sedia del Collega | il nemico seduto che si alza |
 | `D` | porta tagliafuoco | rossa, maniglione antipanico, luce rossa sopra |
 
+## Prototipo
+
+Il Collega è nel prototipo: dorme sulla sedia `s`, si sveglia entro 2 celle o se colpito,
+insegue a 0,7 unità/s, schianta la sedia a 1120 ms (34 danni, raggio 1,5 davanti a sé), 70 PV;
+non barcolla mentre attacca o si alza. Il giocatore ha 100 PV; morto, riparte dallo spawn o dal
+Timbracartellino timbrato e il Collega torna a dormire.
+
 ## Percorso (circa 2 minuti)
 
 1. **Risveglio (K → S):** schermata nera, solo il ronzio del neon e colpi dall'interno di un
