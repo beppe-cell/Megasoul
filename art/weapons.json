@@ -1,143 +1,144 @@
 {
-  "_doc": "Weapons of the player. A weapon belongs to a CLASS; each class has its own moveset (animations drawn once, with the class's reference weapon in the right hand). Other weapons of the same class reuse those animations: the reference weapon is removed from the frames and the new weapon sprite is drawn at the per-frame hand anchor (tools/weaponrig.py). Sprites: art/weapons/<id>.png, drawn pointing RIGHT, grip pixel given in 'grip'.",
-  "classes": {
-    "short": {
-      "desc": "one-handed short blade or tool: fast light combo (slash, stab), overhead heavy",
-      "reference_weapon": "taglierino",
-      "moveset": [
-        "atk1",
-        "atk2",
-        "heavy"
-      ],
-      "timing_ms": {
-        "atk1": [
-          520,
-          200
-        ],
-        "atk2": [
-          460,
-          150
-        ],
-        "heavy": [
-          1000,
-          600
-        ]
-      }
-    },
-    "long": {
-      "desc": "one-handed long pole: wide sweeps, longer reach, slower",
-      "reference_weapon": "manico_scopa",
-      "moveset": [
-        "atk1",
-        "atk2",
-        "heavy"
-      ],
-      "timing_ms": {
-        "atk1": [
-          640,
-          260
-        ],
-        "atk2": [
-          600,
-          230
-        ],
-        "heavy": [
-          1200,
-          700
-        ]
-      }
-    },
-    "heavy": {
-      "desc": "two-handed heavy object: slow, staggers enemies",
-      "reference_weapon": "transpallet_leva",
-      "moveset": [
-        "atk1",
-        "heavy"
-      ],
-      "timing_ms": {
-        "atk1": [
-          900,
-          420
-        ],
-        "heavy": [
-          1500,
-          900
-        ]
-      }
-    }
-  },
-  "weapons": {
-    "taglierino": {
-      "name": "Taglierino",
-      "class": "short",
-      "where": "inizio (armadietto 0000)",
-      "sprite": "art/weapons/taglierino.png",
-      "grip": [
-        2,
-        3
-      ],
-      "damage": 10
-    },
-    "forbici_etichette": {
-      "name": "Forbici da etichette",
-      "class": "short",
-      "where": "Ortofrutta",
-      "sprite": null,
-      "grip": null,
-      "damage": 13
-    },
-    "coltello_banco": {
-      "name": "Coltello del banco",
-      "class": "short",
-      "where": "Macelleria (dopo Il Macellaio)",
-      "sprite": null,
-      "grip": null,
-      "damage": 18
-    },
-    "manico_scopa": {
-      "name": "Manico di scopa",
-      "class": "long",
-      "where": "Magazzino",
-      "sprite": null,
-      "grip": null,
-      "damage": 14
-    },
-    "asta_prezzi": {
-      "name": "Asta prezzatrice",
-      "class": "long",
-      "where": "Corsie Centrali",
-      "sprite": null,
-      "grip": null,
-      "damage": 16
-    },
-    "transpallet_leva": {
-      "name": "Leva del transpallet",
-      "class": "heavy",
-      "where": "Magazzino (dopo Il Carrellista)",
-      "sprite": null,
-      "grip": null,
-      "damage": 28
-    }
-  },
-  "combo": {
-    "_doc": "light attack button repeated: each step can be chained while the previous one is in its last third",
-    "chain": [
-      "atk1",
-      "off1",
-      "atk2",
-      "off2"
+ "_doc": "Weapons of the player. A weapon belongs to a CLASS; each class has its own moveset (animations drawn once, with the class's reference weapon in the right hand). Other weapons of the same class reuse those animations: the reference weapon is removed from the frames and the new weapon sprite is drawn at the per-frame hand anchor (tools/weaponrig.py). Sprites: art/weapons/<id>.png, drawn pointing RIGHT, grip pixel given in 'grip'.",
+ "classes": {
+  "short": {
+   "desc": "one-handed short blade or tool: fast light combo (slash, stab), overhead heavy",
+   "reference_weapon": "taglierino",
+   "moveset": [
+    "atk1",
+    "atk2",
+    "heavy"
+   ],
+   "timing_ms": {
+    "atk1": [
+     520,
+     200
     ],
-    "finisher": "heavy",
-    "off_hand": "left fist, empty (no weapon, unaffected by the weapon class)",
-    "timing_ms": {
-      "off1": [
-        420,
-        170
-      ],
-      "off2": [
-        440,
-        160
-      ]
-    }
+    "atk2": [
+     460,
+     150
+    ],
+    "heavy": [
+     1000,
+     600
+    ]
+   }
+  },
+  "long": {
+   "desc": "one-handed long pole: wide sweeps, longer reach, slower",
+   "reference_weapon": "manico_scopa",
+   "moveset": [
+    "atk1",
+    "atk2",
+    "heavy"
+   ],
+   "timing_ms": {
+    "atk1": [
+     640,
+     260
+    ],
+    "atk2": [
+     600,
+     230
+    ],
+    "heavy": [
+     1200,
+     700
+    ]
+   }
+  },
+  "heavy": {
+   "desc": "two-handed heavy object: slow, staggers enemies",
+   "reference_weapon": "transpallet_leva",
+   "moveset": [
+    "atk1",
+    "heavy"
+   ],
+   "timing_ms": {
+    "atk1": [
+     900,
+     420
+    ],
+    "heavy": [
+     1500,
+     900
+    ]
+   }
   }
+ },
+ "weapons": {
+  "taglierino": {
+   "name": "Taglierino",
+   "class": "short",
+   "where": "inizio (armadietto 0000)",
+   "sprite": "art/weapons/taglierino.png",
+   "grip": [
+    2,
+    3
+   ],
+   "damage": 10
+  },
+  "forbici_etichette": {
+   "name": "Forbici da etichette",
+   "class": "short",
+   "where": "Ortofrutta",
+   "sprite": null,
+   "grip": null,
+   "damage": 13
+  },
+  "coltello_banco": {
+   "name": "Coltello del banco",
+   "class": "short",
+   "where": "Macelleria (dopo Il Macellaio)",
+   "sprite": null,
+   "grip": null,
+   "damage": 18
+  },
+  "manico_scopa": {
+   "name": "Manico di scopa",
+   "class": "long",
+   "where": "Magazzino",
+   "sprite": null,
+   "grip": null,
+   "damage": 14
+  },
+  "asta_prezzi": {
+   "name": "Asta prezzatrice",
+   "class": "long",
+   "where": "Corsie Centrali",
+   "sprite": null,
+   "grip": null,
+   "damage": 16
+  },
+  "transpallet_leva": {
+   "name": "Leva del transpallet",
+   "class": "heavy",
+   "where": "Magazzino (dopo Il Carrellista)",
+   "sprite": null,
+   "grip": null,
+   "damage": 28
+  }
+ },
+ "combo": {
+  "_doc": "light attack button repeated: each step can be chained while the previous one is in its last third",
+  "chain": [
+   "atk1",
+   "off1",
+   "atk2",
+   "off2"
+  ],
+  "finisher": "heavy",
+  "off_hand": "left fist, empty (no weapon, unaffected by the weapon class)",
+  "timing_ms": {
+   "off1": [
+    420,
+    170
+   ],
+   "off2": [
+    440,
+    160
+   ]
+  },
+  "input": "one move per press of the attack button; a press during a move, or up to 250 ms after it ends, chains the next move; no press = the combo ends and restarts at atk1"
+ }
 }

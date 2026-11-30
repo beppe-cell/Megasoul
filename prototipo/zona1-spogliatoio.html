@@ -29,6 +29,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
   border:1px solid #6d5a2e;color:var(--gold);font:600 16px var(--f-ui);display:grid;place-items:center;user-select:none}
 #tf{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #tq{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#ta{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:64px;height:64px;color:#e2312d;border-color:#c8262a}
 #te{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #jbase,#jknob{position:fixed;z-index:5;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #jbase{width:120px;height:120px;border:1px solid rgba(217,180,90,.45);background:rgba(20,22,28,.35)}
@@ -41,13 +42,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><small>Punto Vendita n.999 · Periferia Est</small><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci</div>
+<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/<b>Spazio</b>/clic attacca (premi di nuovo per la combo)</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>F</div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div>
+<div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div><div class="tb" id="ta" hidden>✊</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -202,11 +203,22 @@ const ANIM = {
   walk_right: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]}, walk_left: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]},
   walk_front: {w: 64, n: 6, ms: [160,190,170,160,190,170]}, walk_back: {w: 64, n: 8, ms: [152,151,130,87,152,151,130,87]},
   run_right: {w: 112, n: 8, ms: 105}, run_left: {w: 112, n: 8, ms: 105},
-  run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140}
+  run_front: {w: 96, n: 8, ms: 105}, run_back: {w: 96, n: 6, ms: 140},
+  /* weapon-free combo (art/sprites/player/bare, right view; mirrored for left) */
+  atk1_right: {w: 192, n: 3, ms: [200, 170, 150], loop: false, src: 'bare/atk1-right'},
+  off1_right: {w: 192, n: 3, ms: [170, 150, 100], loop: false, src: 'bare/off1-right'},
+  atk2_right: {w: 192, n: 3, ms: [150, 160, 150], loop: false, src: 'bare/atk2-right'},
+  off2_right: {w: 192, n: 3, ms: [160, 160, 120], loop: false, src: 'bare/off2-right'},
+  heavy_right: {w: 192, n: 3, ms: [550, 50, 400], loop: false, src: 'bare/heavy-right'}
 };
+/* combo: ONE move per press of the attack button. A press during a move (or up to COMBO_GRACE ms
+   after it ends) queues the next move of the chain; no press = the combo ends and restarts at atk1. */
+const COMBO = ['atk1', 'off1', 'atk2', 'off2', 'heavy'];
+const COMBO_GRACE = 250;
+const combo = {i: -1, queued: false, grace: 0};
 const RUN_SPEED = 80 / 105;   // runs play at 640 ms per cycle in every view
 for (const [k, a] of Object.entries(ANIM)) {
-  a.tex = T('art/sprites/player/' + k.replace('_', '-') + '.png');
+  a.tex = T('art/sprites/player/' + (a.src || k.replace('_', '-')) + '.png');
   a.tex.repeat.set(1 / a.n, 1);
   if (typeof a.ms === 'number') a.ms = Array(a.n).fill(a.ms);
   if (k.startsWith('run_')) a.ms = a.ms.map(v => v * RUN_SPEED);
@@ -222,7 +234,7 @@ const shadow = new THREE.Mesh(new THREE.CircleGeometry(.32, 16),
   new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .45, depthWrite: false}));
 shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1, .6, 1); scene.add(shadow);
 
-const player = window.player = {x: 2.5, z: 2.5, face: 'right', anim: 'wake_right', f: 0, t: 0, locked: true};
+const player = window.player = {x: 2.5, z: 2.5, face: 'right', side: 'right', anim: 'wake_right', f: 0, t: 0, locked: true};
 function play(name) {
   if (player.anim === name) return;
   player.anim = name; player.f = 0; player.t = 0;
@@ -278,15 +290,34 @@ addEventListener('keydown', e => {
   if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
+  if ((k === 'j' || k === ' ') && !e.repeat) { attack(); e.preventDefault(); return; }
   keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') attack(); });
+function attack() {
+  if (player.locked && !player.attacking) return;          // wake-up, messages: no attack
+  if (player.attacking) { combo.queued = true; return; }   // buffered: next move when this one ends
+  startMove(combo.grace > 0 ? (combo.i + 1) % COMBO.length : 0);
+}
+function startMove(i) {
+  combo.i = i; combo.queued = false; combo.grace = 0;
+  player.attacking = true; player.locked = true;
+  if (player.face === 'left' || player.face === 'right') player.side = player.face;
+  play(COMBO[i] + '_right'); player.f = 0; player.t = 0;
+}
+function endMove() {
+  player.attacking = false; player.locked = false;
+  if (combo.queued) return startMove((combo.i + 1) % COMBO.length);
+  combo.grace = COMBO_GRACE; play('idle_' + player.face);
+}
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'tq', 'te']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'tq', 'te', 'ta']) $(id).hidden = false;
+  $('ta').addEventListener('pointerdown', e => { e.preventDefault(); attack(); });
   // floating stick: appears where the thumb lands; inner ring = walk, out toward the edge = run
   let pid = null, ox = 0, oy = 0;
   const base = $('jbase'), knob = $('jknob'), m = 60;
@@ -350,19 +381,24 @@ function frame(now) {
     play((run ? 'run_' : 'walk_') + player.face);
   } else if (!player.locked) play('idle_' + player.face);
 
+  if (combo.grace > 0) combo.grace -= dt * 1000;
   // animation frames
   const a = ANIM[player.anim];
   player.t += intro > 0 ? 0 : dt * 1000;
   while (player.t >= a.ms[player.f]) {
     player.t -= a.ms[player.f];
     if (player.f + 1 >= a.n) {
-      if (a.loop === false) { player.locked = false; play('idle_right'); break; }
+      if (a.loop === false) {
+        if (player.attacking) { endMove(); break; }
+        player.locked = false; play('idle_right'); break;
+      }
       player.f = 0;
     } else player.f++;
   }
   const cur = ANIM[player.anim];
   cur.tex.offset.set(player.f / cur.n, 0);
-  sprite.scale.set(cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
+  const flip = player.attacking && player.side === 'left' ? -1 : 1;   // combo strips: right view, mirrored
+  sprite.scale.set(flip * cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
   sprite.position.set(player.x, 0, player.z);
   sprite.rotation.y = yaw;
   shadow.position.set(player.x, .012, player.z);
