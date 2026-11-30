@@ -4,8 +4,10 @@
   python tools/mirroranims.py atk1 off1 atk2 off2 heavy hit death
 For each <anim>_right in art/sprites/player/animations.json: writes the mirrored strip next to it
 (<name>-left.png), adds <anim>_left to animations.json, and mirrors its weapon anchors
-(x -> width-1-x, directions r<->l, ur<->ul, dr<->dl), so tools/holdweapon.py puts the weapon in
-the same hand that holds it in the right view.
+(x -> width-1-x, directions r<->l, ur<->ul, dr<->dl) only when the left anchors do not exist yet.
+NOTE: mirrored, the near (weapon) arm becomes the character's LEFT arm; the weapon belongs in the
+RIGHT hand = the FAR arm of the mirrored frames: set the left anchors by hand on the far arm,
+with "far" (tools/holdweapon.py draws it behind the torso).
 """
 import json
 import sys
@@ -30,7 +32,7 @@ for name in sys.argv[1:]:
     e.pop("recipe", None)
     Image.fromarray(out, "RGBA").save(e["strip"])
     D["animations"][f"{name}_left"] = e
-    if f"{name}_right" in A:
+    if f"{name}_right" in A and f"{name}_left" not in A:   # hand-set left anchors are kept
         A[f"{name}_left"] = {k: (None if v is None else [fw - 1 - v[0], v[1]] + [FLIP[d] for d in v[2:]])
                              for k, v in A[f"{name}_right"].items()}
     print(name, "->", e["strip"])
