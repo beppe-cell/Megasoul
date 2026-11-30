@@ -8,7 +8,7 @@
   "max_colors": 66,
   "sources": {
     "atk2-1": "art/sprites/player/frames/src/bare/cbb-atk2-1.png",
-    "atk2-0": "art/sprites/player/frames/src/bare/cbb-atk2-0.png",
+    "atk1-1": "art/sprites/player/frames/src/bare/cbb-atk1-1.png",
     "atk1-2": "art/sprites/player/frames/src/bare/cbb-atk1-2.png"
   },
   "derived": [
@@ -25,7 +25,7 @@
     },
     {
       "name": "k1",
-      "from": "atk2-0",
+      "from": "atk1-1",
       "ops": [
         {
           "op": "shift",

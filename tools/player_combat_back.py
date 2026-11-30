@@ -16,7 +16,7 @@ D = "art/sprites/player/frames/src/bare/cbb-"
 ANIMS = {
     "atk1": (["atk1-0", "atk1-1", "atk1-2"], [200, 170, 150]),
     "off1": (["off-0m", "off-1", "off-0m"], [170, 150, 100]),
-    "atk2": (["atk2-1", "atk2-0", "atk1-2"], [150, 160, 150]),
+    "atk2": (["atk2-1", "atk1-1", "atk1-2"], [150, 160, 150]),
     "off2": (["off-0m", "off-2m", "off-0m"], [160, 160, 120]),
     "heavy": (["heavy-0", "heavy-1"], [600, 400]),
     "hit": (["hit-0", "hit-1", "hit-1"], [130, 100, 160]),

@@ -429,4 +429,4 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   braccio destro): anche il foglio off è specchiato. Anteprime colpito e morte separate.
 - Combattimento RETRO (senza arma): 6 fogli; off con carica e gancio sul braccio sinistro
   dell'immagine -> quei frame specchiati (tutti i colpi col braccio a destra). Scala: auto, tranne
-  hit (5.6). Morte senza tween automatici (facevano salire e scendere la posa in ginocchio).
+  hit (5.6). Tolto il pugno laterale (atk2-0): atk2 usa il pugno in avanti di atk1. Morte senza tween automatici (facevano salire e scendere la posa in ginocchio).
