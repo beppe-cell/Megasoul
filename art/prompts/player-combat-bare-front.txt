@@ -1,0 +1,251 @@
+# Attacchi, colpito e morte, vista FRONTE, senza arma. Allegare a ogni foglio SOLO art/raw/bare/idle-front.jpg.
+
+=== front-atk1 -> art/raw/bare/player-front-atk1.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 3 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+THE ARMS: in this sheet ONLY the ARM ON THE IMAGE LEFT strikes. The ARM ON THE IMAGE RIGHT stays
+in guard: bent, its fist in front of the image-right side of the chin, it never reaches out.
+Frame 1 (WIND-UP): image-left fist pulled back beside the image-left ear, elbow out to the image
+left at shoulder height; feet apart, the image-left foot 4 pixels lower (forward); head 2 pixels
+lower than standing.
+Frame 2 (PUNCH): image-left arm straight toward the viewer: the fist drawn BIG in the middle of the
+chest, just under the chin, the forearm short (foreshortened); the image-left shoulder 3 pixels
+lower and forward; torso leaning 2 pixels toward the viewer; image-right fist still at the chin.
+Frame 3 (GUARD): both fists in front of the chin, elbows down along the ribs, knees slightly bent;
+head 1 pixel lower than standing.
+COMPOSITION: the 3 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
+
+=== front-atk2 -> art/raw/bare/player-front-atk2.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+THE ARMS: in this sheet ONLY the ARM ON THE IMAGE LEFT strikes. The ARM ON THE IMAGE RIGHT stays
+in guard: bent, its fist in front of the image-right side of the chin, it never reaches out.
+Frame 1 (THRUST): a low driving punch: image-left fist toward the viewer at belly height, drawn big
+in front of the belt, the image-left shoulder dropped 4 pixels; knees bent, body 4 pixels lower than
+standing, the image-left foot a long step forward (6 pixels lower in the image).
+Frame 2 (PULL BACK): image-left fist halfway back, beside the image-left side of the ribs; feet as in
+frame 1; head 2 pixels lower than standing.
+COMPOSITION: the 2 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
+
+=== front-off -> art/raw/bare/player-front-off.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 3 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+THE ARMS: in this sheet ONLY the ARM ON THE IMAGE RIGHT strikes. The ARM ON THE IMAGE LEFT stays
+in guard: bent, its fist in front of the image-left side of the chin, it never reaches out.
+Frame 1 (CHAMBER): image-right fist pulled back beside the image-right ear, elbow out to the image
+right; shoulders turned so the image-right shoulder is 2 pixels higher; image-left fist at the chin.
+Frame 2 (CROSS): image-right arm straight toward the viewer: the fist drawn BIG in the middle of the
+chest under the chin, forearm foreshortened; the image-right shoulder forward and 3 pixels lower;
+the image-right foot 4 pixels lower (forward).
+Frame 3 (HOOK): image-right arm bent at a right angle, swinging across at face height: the fist in
+front of the image-left cheek, the elbow out to the image right at shoulder height; torso twisted,
+head 2 pixels lower than standing.
+COMPOSITION: the 3 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
+
+=== front-heavy -> art/raw/bare/player-front-heavy.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+THE ARMS: in this sheet ONLY the ARM ON THE IMAGE LEFT strikes. The ARM ON THE IMAGE RIGHT stays
+in guard: bent, its fist in front of the image-right side of the chin, it never reaches out.
+Frame 1 (RAISE): image-left fist lifted high above the head, elbow bent, the fist 8 pixels above the
+top of the hair and a little to the image left; image-right fist at the chin; standing tall on both
+feet, heels 2 pixels up.
+Frame 2 (SLAM): body crouched, 14 pixels lower than standing, knees wide; the image-left fist driven
+DOWN and toward the viewer, drawn big in front of the knees; the head bent down so the top of the
+hair shows; image-right fist at the chin.
+COMPOSITION: the 2 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
+
+=== front-hit -> art/raw/bare/player-front-hit.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+
+THE ARMS: neither arm strikes in this sheet.
+Frame 1 (HIT): struck from the front: head snapped back (chin up, the face shorter, seen from below),
+torso leaning AWAY from the viewer (drawn 3 pixels higher and narrower), both arms flung out to the
+sides, open hands, the image-left foot lifted 3 pixels.
+Frame 2 (STAGGER): bent forward, hunched, head down, the image-left hand on the belly, the image-right
+arm hanging; knees bent, body 5 pixels lower than standing.
+COMPOSITION: the 2 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
+
+=== front-death -> art/raw/bare/player-front-death.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 4 frames of the character in the attached image,
+seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both
+shoulders equally wide, nose in the middle. The opponent stands IN FRONT of him, toward the viewer:
+every attack goes TOWARD THE VIEWER (a fist coming at the camera is drawn LOWER, BIGGER and covering
+the chest). Same identity, pixel size and size as the reference (about 115 pixels tall standing;
+the head stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; closed fists. Limbs are named by the SIDE OF THE IMAGE:
+the ARM ON THE IMAGE LEFT is his right arm, the ARM ON THE IMAGE RIGHT is his left arm.
+
+THE ARMS: neither arm strikes in this sheet.
+Frame 1 (BUCKLE): knees giving way, body 10 pixels lower than standing, arms hanging limp, head
+dropping forward.
+Frame 2 (KNEEL): kneeling on both knees, torso upright but slumped, arms hanging, head down.
+Frame 3 (FALL): falling forward TOWARD THE VIEWER: both hands on the floor in front of the knees,
+arms straight, head down between the shoulders, the top of the hair toward the viewer.
+Frame 4 (DOWN): lying face down on the floor, seen from the front and above: the top of the head at the
+BOTTOM of the figure (closest to the viewer), arms spread on the floor beside the head, the body and
+legs going away up the image, very flat (about 30 pixels tall).
+COMPOSITION: the 4 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a three-quarter or side view; turning the body away; the arms swapped (the arm named for a
+frame is the ONLY one that strikes); any weapon or object; the frames alike; a different size;
+smaller pixels or finer detail than the reference; motion lines, speed lines, blood, sparks; text;
+floor; shadow.
