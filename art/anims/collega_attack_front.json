@@ -9,9 +9,11 @@
   "max_colors": 66,
   "sources": {
     "atk-1": "art/sprites/collega/frames/src/cf-atk-1.png",
+    "atk-lift": "art/sprites/collega/frames/src/cf-atk-lift.png",
     "atk-2": "art/sprites/collega/frames/src/cf-atk-2.png",
     "atk-swing": "art/sprites/collega/frames/src/cf-atk-swing.png",
-    "atk-3": "art/sprites/collega/frames/src/cf-atk-3.png"
+    "atk-3": "art/sprites/collega/frames/src/cf-atk-3.png",
+    "atk-rest": "art/sprites/collega/frames/src/cf-atk-rest.png"
   },
   "derived": [
     {
@@ -27,7 +29,7 @@
     },
     {
       "name": "k1",
-      "from": "atk-2",
+      "from": "atk-lift",
       "ops": [
         {
           "op": "shift",
@@ -38,6 +40,17 @@
     },
     {
       "name": "k2",
+      "from": "atk-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -1,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
       "from": "atk-swing",
       "ops": [
         {
@@ -48,7 +61,7 @@
       ]
     },
     {
-      "name": "k3",
+      "name": "k4",
       "from": "atk-3",
       "ops": [
         {
@@ -59,12 +72,12 @@
       ]
     },
     {
-      "name": "k4",
-      "from": "atk-1",
+      "name": "k5",
+      "from": "atk-rest",
       "ops": [
         {
           "op": "shift",
-          "dx": -9,
+          "dx": -5,
           "dy": 0
         }
       ]
@@ -75,17 +88,22 @@
     "k1",
     "k2",
     "k3",
-    "k4"
+    "k4",
+    "k5"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    320,
-    740,
+    260,
+    120,
+    680,
     60,
     600,
     900
   ],
   "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "tween_turn": 0,
   "out": {
     "frames": "art/sprites/collega/frames/attack-front-{}.png",
     "strip": "art/sprites/collega/attack-front.png",

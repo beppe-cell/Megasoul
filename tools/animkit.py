@@ -251,7 +251,7 @@ def tween_pair(a, b, max_turn=12):
     pa, pb = body_pose(a), body_pose(b)
     base, pbase, poth = (a, pa, pb) if pa[1][1] <= pb[1][1] else (b, pb, pa)
     d_ang = max(-max_turn, min(max_turn, (poth[0] - pbase[0]) / 2))
-    dy = min(6, int(round((poth[1][1] - pbase[1][1]) / 2)))  # more squashes the body
+    dy = min(6 if max_turn else 10, int(round((poth[1][1] - pbase[1][1]) / 2)))  # more squashes the body
     hx, hy = pbase[1]
     h, w = base.shape[:2]
     out = rotate_part(base, d_ang, [hx, hy], [0, 0, w, hy])
@@ -273,7 +273,7 @@ def tween_pair(a, b, max_turn=12):
     return out
 
 
-def auto_tweens(frames, durs, tween_ms, loop, min_jump=8, min_angle=8):
+def auto_tweens(frames, durs, tween_ms, loop, min_jump=8, min_angle=8, max_turn=12):
     """Insert one in-between where the head jumps more than min_jump px or the torso turns more
     than min_angle degrees between two keys (not across the loop seam of one-shots)."""
     out, d = [], []
@@ -291,7 +291,7 @@ def auto_tweens(frames, durs, tween_ms, loop, min_jump=8, min_angle=8):
             # key durations, so every view keeps the same timing whatever in-betweens it gets
             t = min(tween_ms, d[-1] // 2)
             d[-1] -= t
-            out.append(tween_pair(f, frames[j])); d.append(t)
+            out.append(tween_pair(f, frames[j], max_turn)); d.append(t)
     return out, d
 
 
@@ -393,7 +393,8 @@ def build(recipe_path):
             frames.append(compose(keys[(i + 1) % len(keys)], k, hand))  # arms lead, legs follow
     dur_keys = R.get("durations_ms")
     if R.get("auto_tweens") and dur_keys:
-        frames, R["durations_ms"] = auto_tweens(frames, dur_keys, R.get("tween_ms", 70), R.get("loop", True))
+        frames, R["durations_ms"] = auto_tweens(frames, dur_keys, R.get("tween_ms", 70), R.get("loop", True),
+                                                max_turn=R.get("tween_turn", 12))  # 0 = front/back: no side tilt
     from spriteclean import clean_frame
     frames = [clean_frame(clean(np.ascontiguousarray(f))) for f in frames]
     if R.get("flip_output"):  # e.g. build the left-facing side view from right-facing sources

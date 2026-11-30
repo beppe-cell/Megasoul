@@ -45,6 +45,9 @@
     2200
   ],
   "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 60,
+  "tween_turn": 0,
   "out": {
     "frames": "art/sprites/collega/frames/death-front-{}.png",
     "strip": "art/sprites/collega/death-front.png",
