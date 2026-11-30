@@ -1,0 +1,55 @@
+{
+  "anim": "hit_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "hit-a": "art/sprites/player/frames/src/bare/cb-hit-a.png",
+    "hit-b": "art/sprites/player/frames/src/bare/cb-hit-b.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "hit-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -1,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "hit-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -3,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    130,
+    260
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-hit-right-{}.png",
+    "strip": "art/sprites/player/bare/hit-right.png",
+    "preview": "art/preview-player-hit-right.gif"
+  },
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+}

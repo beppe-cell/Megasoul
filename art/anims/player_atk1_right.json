@@ -1,0 +1,83 @@
+{
+  "anim": "atk1_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "atk1-a-a": "art/sprites/player/frames/src/bare/cb-atk1-a-a.png",
+    "atk1-a-b": "art/sprites/player/frames/src/bare/cb-atk1-a-b.png",
+    "atk1-b-a": "art/sprites/player/frames/src/bare/cb-atk1-b-a.png",
+    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk1-a-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 3,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "atk1-a-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "atk1-b-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 4,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "atk1-b-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    90,
+    110,
+    170,
+    150
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-atk1-right-{}.png",
+    "strip": "art/sprites/player/bare/atk1-right.png",
+    "preview": "art/preview-player-atk1-right.gif"
+  },
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+}

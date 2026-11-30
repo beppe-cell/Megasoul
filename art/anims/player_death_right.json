@@ -1,0 +1,83 @@
+{
+  "anim": "death_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "death-a-a": "art/sprites/player/frames/src/bare/cb-death-a-a.png",
+    "death-a-b": "art/sprites/player/frames/src/bare/cb-death-a-b.png",
+    "death-b-a": "art/sprites/player/frames/src/bare/cb-death-b-a.png",
+    "death-b-b": "art/sprites/player/frames/src/bare/cb-death-b-b.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "death-a-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 5,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "death-a-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 12,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "death-b-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "death-b-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 53,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    300,
+    500,
+    250,
+    2000
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-death-right-{}.png",
+    "strip": "art/sprites/player/bare/death-right.png",
+    "preview": "art/preview-player-death-right.gif"
+  },
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+}

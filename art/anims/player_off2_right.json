@@ -1,0 +1,69 @@
+{
+  "anim": "off2_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "atk2-b": "art/sprites/player/frames/src/bare/cb-atk2-b.png",
+    "off-b-a": "art/sprites/player/frames/src/bare/cb-off-b-a.png",
+    "off-b-b": "art/sprites/player/frames/src/bare/cb-off-b-b.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "atk2-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "off-b-a",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -6,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "off-b-b",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -5,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    160,
+    140,
+    140
+  ],
+  "loop": false,
+  "auto_tweens": true,
+  "tween_ms": 50,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-off2-right-{}.png",
+    "strip": "art/sprites/player/bare/off2-right.png",
+    "preview": "art/preview-player-off2-right.gif"
+  },
+  "notes": "Weapon-free combat animation (fist ready for any weapon). Back foot fixed at x=70."
+}
