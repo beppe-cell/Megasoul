@@ -27,6 +27,21 @@
       "from": "hit-1",
       "ops": [
         {
+          "op": "bend",
+          "angle": -14
+        },
+        {
+          "op": "shift",
+          "dx": -2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "hit-1",
+      "ops": [
+        {
           "op": "shift",
           "dx": -2,
           "dy": 0
@@ -36,12 +51,14 @@
   ],
   "keys": [
     "k0",
-    "k1"
+    "k1",
+    "k2"
   ],
   "inbetweens": "none",
   "durations_ms": [
     130,
-    260
+    100,
+    160
   ],
   "loop": false,
   "auto_tweens": false,

@@ -22,10 +22,13 @@ ANIMS = {
     "atk2": (["atk1-1", "atk1-0", "atk1-1"], [150, 160, 150]),   # placeholder until its sheet
     "off2": (["off-0m", "off-2m", "off-0m"], [160, 160, 120]),
     "heavy": (["heavy-0", "heavy-1"], [600, 400]),
-    "hit": (["hit-0", "hit-1"], [130, 260]),
+    "hit": (["hit-0", "hit-1", "hit-1"], [130, 100, 160]),
     "death": (["death-0", "death-1", "death-2", "death-3"], [300, 500, 250, 2000]),
 }
 TWEENS = {"heavy", "death"}
+# hand-made in-betweens: (anim, key index) -> extra ops (hit: the stagger pose straightened up,
+# halfway between the snap-back and the hunch; auto tweens only shifted the stagger)
+EXTRA = {("hit", 1): [{"op": "bend", "angle": -14}]}
 
 
 def feet(a):
@@ -43,7 +46,8 @@ for name, (frames, dur) in ANIMS.items():
     der = []
     for i, f in enumerate(frames):
         cx, bot = feet(A[f])
-        der.append({"name": f"k{i}", "from": f, "ops": [{"op": "shift", "dx": int(round(96 - cx)), "dy": int(127 - bot)}]})
+        der.append({"name": f"k{i}", "from": f, "ops": EXTRA.get((name, i), []) +
+                    [{"op": "shift", "dx": int(round(96 - cx)), "dy": int(127 - bot)}]})
     R = {"anim": f"{name}_front", "frame_size": [192, 128], "prop_hand": "image_left", "max_colors": 66,
          "sources": {f: D + f + ".png" for f in frames}, "derived": der, "keys": [d["name"] for d in der],
          "inbetweens": "none", "durations_ms": dur, "loop": False, "auto_tweens": name in TWEENS,
