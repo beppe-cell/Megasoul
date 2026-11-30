@@ -1,0 +1,68 @@
+=== walk-r1 -> art/raw/collega-back-walk-r1.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the RIGHT SIDE OF THE IMAGE steps forward. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
+REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
+PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
+Frame 1 (CONTACT):
+- MOVING leg = the leg on the RIGHT SIDE OF THE IMAGE: knee straight, foot HIGHER in the image and partly hidden by the body (farther from the viewer), about 10 pixels from the other foot, heel on the floor, toes up
+- the leg on the LEFT SIDE OF THE IMAGE: LOWER in the image, the sole of the shoe visible, about 10 pixels from the moving foot, heel lifted 3 pixels, only the toes on the floor
+- arms swing opposite to the legs: the arm on the side of the MOVING leg is back, the other arm forward
+- head at its normal height (as in the reference)
+Frame 2 (DOWN):
+- the leg on the RIGHT SIDE OF THE IMAGE: SAME place as in frame 1, foot now flat, knee bent, carrying all the weight
+- the leg on the LEFT SIDE OF THE IMAGE: same place as in frame 1, heel lifted 5 pixels, knee bent more
+- arms as in frame 1
+- head 3 pixels LOWER than in frame 1
+COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
+
+=== walk-r2 -> art/raw/collega-back-walk-r2.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the LEFT SIDE OF THE IMAGE swings through. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
+REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
+PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
+Frame 1 (PASSING):
+- the leg on the RIGHT SIDE OF THE IMAGE: straight and vertical under the body, foot flat, carrying all the weight
+- MOVING leg = the leg on the LEFT SIDE OF THE IMAGE: knee bent, foot lifted 6 pixels off the floor, right beside the ankle of the standing leg
+- both arms hanging close to the body
+- head at its normal height
+Frame 2 (UP):
+- the leg on the RIGHT SIDE OF THE IMAGE: straight, heel lifted 3 pixels, standing on the toes
+- MOVING leg = the leg on the LEFT SIDE OF THE IMAGE: foot still 4 pixels off the floor, now HIGHER in the image and partly hidden by the body (farther from the viewer), about to land heel first
+- arms swinging the other way than in frame 1 of the previous sheet
+- head 2 pixels HIGHER than normal
+COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
+
+=== walk-l1 -> art/raw/collega-back-walk-l1.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the LEFT SIDE OF THE IMAGE steps forward. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
+REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
+PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
+Frame 1 (CONTACT):
+- MOVING leg = the leg on the LEFT SIDE OF THE IMAGE: knee straight, foot HIGHER in the image and partly hidden by the body (farther from the viewer), about 10 pixels from the other foot, heel on the floor, toes up
+- the leg on the RIGHT SIDE OF THE IMAGE: LOWER in the image, the sole of the shoe visible, about 10 pixels from the moving foot, heel lifted 3 pixels, only the toes on the floor
+- arms swing opposite to the legs: the arm on the side of the MOVING leg is back, the other arm forward
+- head at its normal height (as in the reference)
+Frame 2 (DOWN):
+- the leg on the LEFT SIDE OF THE IMAGE: SAME place as in frame 1, foot now flat, knee bent, carrying all the weight
+- the leg on the RIGHT SIDE OF THE IMAGE: same place as in frame 1, heel lifted 5 pixels, knee bent more
+- arms as in frame 1
+- head 3 pixels LOWER than in frame 1
+COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
+
+=== walk-l2 -> art/raw/collega-back-walk-l2.jpg  (attach art/raw/collega-back.jpg; 16:9; _style.txt first) ===
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the attached image WALKING, seen STRAIGHT from BEHIND, exactly like the attached reference: back of the head, no face, both shoulders equally wide; he walks straight UP the screen away from the camera. In this sheet: the leg on the RIGHT SIDE OF THE IMAGE swings through. Each frame states BOTH legs; follow them exactly. Returning the reference unchanged or similar frames is a failed result.
+REFERENCE (identity, pixel size and angle): same face, balding grey hair, grey-green skin, brown cardigan, pink-grey shirt with yellow stripe, dark trousers, slippers; about 120 pixels tall, the head exactly as big as in the reference. Do not zoom in or out.
+PROPS: the white plastic chair is in the hand on the RIGHT side of the image; the crushed coffee cup is in the hand on the LEFT side of the image. Never swapped, never dropped.
+Frame 1 (PASSING):
+- the leg on the LEFT SIDE OF THE IMAGE: straight and vertical under the body, foot flat, carrying all the weight
+- MOVING leg = the leg on the RIGHT SIDE OF THE IMAGE: knee bent, foot lifted 6 pixels off the floor, right beside the ankle of the standing leg
+- both arms hanging close to the body
+- head at its normal height
+Frame 2 (UP):
+- the leg on the LEFT SIDE OF THE IMAGE: straight, heel lifted 3 pixels, standing on the toes
+- MOVING leg = the leg on the RIGHT SIDE OF THE IMAGE: foot still 4 pixels off the floor, now HIGHER in the image and partly hidden by the body (farther from the viewer), about to land heel first
+- arms swinging the other way than in frame 1 of the previous sheet
+- head 2 pixels HIGHER than normal
+COMPOSITION: the frames in one row, wide empty magenta gaps, nothing touching or cropped, same ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a three-quarter or side view; walking to the left or right; the props in the other hand; both feet side by side at the same height in a CONTACT or DOWN frame; both feet on the floor in a PASSING or UP frame; the non-moving leg moving; two frames alike; a different size; smaller pixels or finer detail than the reference; motion lines; text; floor; shadow.
+# Build order of the 8 frames: r1.1 r1.2 r2.1 r2.2 l1.1 l1.2 l2.1 l2.2 (contact, down, passing, up for each leg). Check with tools/sheetcheck.py.
