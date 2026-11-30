@@ -78,8 +78,8 @@ Frame 1 (REACH):
 - legs: lunging, front (far) knee bent over the toes, back (near) leg straight, heel up 4 pixels;
 - torso leaning forward 15 degrees, head 4 pixels lower than standing.
 Frame 2 (FOLLOW-THROUGH):
-- near arm continued past the target, fist now low in front of the LEFT hip... no: fist low in
-  front of the belly, blade pointing down-right;
+- near arm continued past the target, the fist now low in front of the belly, blade pointing
+  down-right;
 - far arm hanging;
 - legs: back foot sliding forward, both knees bent; head 2 pixels lower than standing.
 COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped (the whole
