@@ -16,8 +16,11 @@
       "from": "heavy-a",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -5,
+          "dx": -3,
           "dy": 0
         }
       ]
@@ -27,9 +30,12 @@
       "from": "heavy-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -6,
-          "dy": 2
+          "dx": -5,
+          "dy": 1
         }
       ]
     }

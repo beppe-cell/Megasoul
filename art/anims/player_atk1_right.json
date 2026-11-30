@@ -8,7 +8,6 @@
   "max_colors": 66,
   "sources": {
     "atk1-a-a": "art/sprites/player/frames/src/bare/cb-atk1-a-a.png",
-    "atk1-a-b": "art/sprites/player/frames/src/bare/cb-atk1-a-b.png",
     "atk1-b-a": "art/sprites/player/frames/src/bare/cb-atk1-b-a.png",
     "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png"
   },
@@ -18,27 +17,22 @@
       "from": "atk1-a-a",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": 3,
+          "dx": 2,
           "dy": 0
         }
       ]
     },
     {
       "name": "k1",
-      "from": "atk1-a-b",
-      "ops": [
-        {
-          "op": "shift",
-          "dx": -7,
-          "dy": 0
-        }
-      ]
-    },
-    {
-      "name": "k2",
       "from": "atk1-b-a",
       "ops": [
+        {
+          "op": "remove_badge"
+        },
         {
           "op": "shift",
           "dx": -8,
@@ -47,9 +41,12 @@
       ]
     },
     {
-      "name": "k3",
+      "name": "k2",
       "from": "atk1-b-b",
       "ops": [
+        {
+          "op": "remove_badge"
+        },
         {
           "op": "shift",
           "dx": -2,
@@ -61,18 +58,16 @@
   "keys": [
     "k0",
     "k1",
-    "k2",
-    "k3"
+    "k2"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    90,
-    110,
+    200,
     170,
     150
   ],
   "loop": false,
-  "auto_tweens": true,
+  "auto_tweens": false,
   "tween_ms": 50,
   "out": {
     "frames": "art/sprites/player/frames/bare-atk1-right-{}.png",

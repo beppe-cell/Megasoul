@@ -18,8 +18,11 @@
       "from": "death-a-a",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -14,
+          "dx": -15,
           "dy": 0
         }
       ]
@@ -29,8 +32,11 @@
       "from": "death-a-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -14,
+          "dx": -13,
           "dy": 0
         }
       ]
@@ -39,6 +45,9 @@
       "name": "k2",
       "from": "death-b-a",
       "ops": [
+        {
+          "op": "remove_badge"
+        },
         {
           "op": "shift",
           "dx": -29,
@@ -51,8 +60,11 @@
       "from": "death-b-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -2,
+          "dx": -1,
           "dy": 0
         }
       ]

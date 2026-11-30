@@ -7,25 +7,60 @@
   "prop_hand": "near",
   "max_colors": 66,
   "sources": {
-    "off-a-a": "art/sprites/player/frames/src/bare/cb-off-a-a.png",
-    "off-a-b": "art/sprites/player/frames/src/bare/cb-off-a-b.png"
+    "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png",
+    "fa-half": "art/sprites/player/frames/src/bare/cb-fa-half.png",
+    "fa-ext": "art/sprites/player/frames/src/bare/cb-fa-ext.png"
   },
   "derived": [
     {
       "name": "k0",
-      "from": "off-a-a",
+      "from": "atk1-b-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -1,
+          "dx": -2,
           "dy": 0
         }
       ]
     },
     {
       "name": "k1",
-      "from": "off-a-b",
+      "from": "fa-half",
       "ops": [
+        {
+          "op": "remove_badge"
+        },
+        {
+          "op": "shift",
+          "dx": -2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "fa-ext",
+      "ops": [
+        {
+          "op": "remove_badge"
+        },
+        {
+          "op": "shift",
+          "dx": -2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "atk1-b-b",
+      "ops": [
+        {
+          "op": "remove_badge"
+        },
         {
           "op": "shift",
           "dx": -2,
@@ -36,15 +71,19 @@
   ],
   "keys": [
     "k0",
-    "k1"
+    "k1",
+    "k2",
+    "k3"
   ],
   "inbetweens": "none",
   "durations_ms": [
-    170,
-    250
+    70,
+    100,
+    150,
+    100
   ],
   "loop": false,
-  "auto_tweens": true,
+  "auto_tweens": false,
   "tween_ms": 50,
   "out": {
     "frames": "art/sprites/player/frames/bare-off1-right-{}.png",

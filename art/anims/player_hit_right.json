@@ -16,8 +16,11 @@
       "from": "hit-a",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": 4,
+          "dx": 3,
           "dy": 0
         }
       ]
@@ -27,8 +30,11 @@
       "from": "hit-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -2,
+          "dx": -3,
           "dy": 0
         }
       ]
@@ -44,7 +50,7 @@
     260
   ],
   "loop": false,
-  "auto_tweens": true,
+  "auto_tweens": false,
   "tween_ms": 50,
   "out": {
     "frames": "art/sprites/player/frames/bare-hit-right-{}.png",

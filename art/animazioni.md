@@ -387,3 +387,11 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   a x=100), non sul piede dietro: col piede il corpo tremava di 10-15 px tra pose e tra attacchi
   concatenati. Solo l'heavy avanza (affondo +10 px). Anteprima combo = atk1 off1 atk2 off2 heavy;
   colpito e morte hanno anteprime a parte.
+- Pugno col braccio DIETRO (vista laterale): Gemini lo disegna sempre col braccio vicino, anche
+  con prompt near/far. Soluzione: `tools/fararm.py` prende il braccio del pugno da un frame
+  "braccio vicino", lo scurisce e lo incolla DIETRO il busto della posa di guardia (atk1-b-b):
+  spalla nascosta, braccio vicino in guardia. Stesso corpo in tutti i frame = niente vibrazione.
+- Uniformità: tutti i fogli importati alla stessa scala della testa (riga testa 39-40 px come
+  idle-right; atk a --grid 6.10, heavy/hit/death a 5.24). Ogni mossa della combo parte e finisce
+  sulla stessa guardia; niente tween automatici sulle mosse della combo (aggiungevano tremolio);
+  niente pose quasi uguali in fila (due frame di allungo leggermente diversi = vibrazione).

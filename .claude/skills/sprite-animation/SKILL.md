@@ -171,3 +171,12 @@ character's left/right only; send an animation without running sheetcheck.
   action say what each arm looks like in the picture: "the near arm, drawn on top of the shirt,
   stays back behind the hip; the far arm, whose shoulder is hidden behind the torso, comes out
   in front of the chest", and put "the arm drawn over the shirt reaching forward" in AVOID.
+
+## Combat (side views): uniformity and the back arm
+- Gemini draws every side-view action with the NEAR arm. For back-arm (off-hand) punches do not
+  re-prompt: run `tools/fararm.py BASE ARM_SRC OUT` (arm cut from a near-arm punch, shaded, pasted
+  behind the guard's torso).
+- Import every combat sheet at the same head scale as idle (head row 39-40 px for the player);
+  re-import with a scaled --grid instead of resizing.
+- All combo moves start and end on one shared guard frame; no auto in-betweens on combo moves;
+  never two nearly identical poses in a row (reads as vibration). Align on the torso.

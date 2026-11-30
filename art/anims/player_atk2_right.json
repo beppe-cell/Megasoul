@@ -8,14 +8,16 @@
   "max_colors": 66,
   "sources": {
     "atk1-b-b": "art/sprites/player/frames/src/bare/cb-atk1-b-b.png",
-    "atk2-a": "art/sprites/player/frames/src/bare/cb-atk2-a.png",
-    "atk2-b": "art/sprites/player/frames/src/bare/cb-atk2-b.png"
+    "atk2-a": "art/sprites/player/frames/src/bare/cb-atk2-a.png"
   },
   "derived": [
     {
       "name": "k0",
       "from": "atk1-b-b",
       "ops": [
+        {
+          "op": "remove_badge"
+        },
         {
           "op": "shift",
           "dx": -2,
@@ -28,19 +30,25 @@
       "from": "atk2-a",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": -10,
+          "dx": -9,
           "dy": 0
         }
       ]
     },
     {
       "name": "k2",
-      "from": "atk2-b",
+      "from": "atk1-b-b",
       "ops": [
         {
+          "op": "remove_badge"
+        },
+        {
           "op": "shift",
-          "dx": 1,
+          "dx": -2,
           "dy": 0
         }
       ]
@@ -58,7 +66,7 @@
     150
   ],
   "loop": false,
-  "auto_tweens": true,
+  "auto_tweens": false,
   "tween_ms": 50,
   "out": {
     "frames": "art/sprites/player/frames/bare-atk2-right-{}.png",
