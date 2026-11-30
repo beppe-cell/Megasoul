@@ -1,0 +1,288 @@
+# Collega di spalle: 7 fogli. Ogni blocco === e' completo (stile incluso). Chat nuova, 16:9,
+# allegare art/raw/collega-back.jpg. Salvare come art/raw/collega-back-<nome>.jpg.
+
+=== 1-sleep -> art/raw/collega-back-1-sleep.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: sleeping, seated on the chair.
+SEATED on the white plastic chair, seen from behind: the chair's backrest is in front of us,
+partly covering his lower back; his seat on the chair; slippers on the floor under the seat.
+Frame 1 (BREATHE IN):
+- head dropped forward, the back of the neck showing, the head 4 pixels lower than when standing
+  straight seated; shoulders round;
+- arm on the RIGHT side of the image hanging down beside the chair seat, hand open;
+- arm on the LEFT side of the image bent, the cup resting in his lap (hidden by the body).
+Frame 2 (BREATHE OUT):
+- same pose; shoulders and back 2 pixels LOWER and 1 pixel wider than in frame 1; the head 2
+  pixels lower again.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 2-standup-a -> art/raw/collega-back-2-standup-a.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: waking and starting to get up.
+SEATED on the chair at the start (the backrest in front of us).
+Frame 1 (WAKE):
+- head jerked UP and straight, 4 pixels higher than in a slumped seat; shoulders raised 2 pixels;
+- hand on the RIGHT side of the image gripping the edge of the chair seat;
+- cup arm (LEFT side of the image) bent, cup in his lap.
+Frame 2 (LEAN FORWARD):
+- upper body bent far FORWARD, away from the viewer: the head now HIGHER in the image and smaller,
+  the back long and tilted; hips lifting off the seat by 4 pixels;
+- hand on the RIGHT side of the image pushing down on the chair seat;
+- cup arm on the LEFT side of the image resting on his left knee.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 3-standup-b -> art/raw/collega-back-3-standup-b.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: standing up.
+Frame 1 (HALF UP):
+- deep crouch, knees bent, back round, head 12 pixels lower than standing;
+- the chair upright on the floor BESIDE him on the RIGHT side of the image, his hand on its
+  backrest;
+- cup arm on the LEFT side of the image bent, cup at belly height.
+Frame 2 (STANDING):
+- standing in the hunched pose of the reference, head at normal height;
+- the chair tilted on two legs, dragged beside his right leg on the RIGHT side of the image;
+- cup on the LEFT side of the image at belly height.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 8-attack-a -> art/raw/collega-back-8-attack-a.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: starting an attack AWAY from the viewer (he attacks someone in front of him).
+Frame 1 (WIND-UP):
+- crouched, knees bent, feet 10 pixels apart, head 6 pixels lower than standing;
+- arm on the RIGHT side of the image pulled back and DOWN, the chair hanging low beside his
+  right leg, its legs toward the viewer;
+- arm on the LEFT side of the image forward, cup held out for balance.
+Frame 2 (RAISED):
+- standing tall, head 3 pixels higher than in the reference;
+- arm on the RIGHT side of the image straight UP, the chair held high above his head, upside
+  down, ABOVE the head (higher in the image than the head);
+- cup arm on the LEFT side of the image pulled in against his body.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 9-attack-b -> art/raw/collega-back-9-attack-b.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: ending the attack: he smashes the chair AWAY from the viewer.
+Frame 1 (SLAM):
+- the chair smashed down on the floor IN FRONT of him, away from the viewer: HIGHER in the image
+  than his feet, drawn a little SMALLER, upside down, legs splayed up, partly hidden by his body;
+- arm on the RIGHT side of the image fully stretched forward and down toward the chair;
+- upper body folded forward away from us: the back of the head 10 pixels lower and the shoulders
+  bent over, the back seen from above;
+- the leg on the RIGHT side of the image a step forward (its foot 6 pixels HIGHER in the image).
+Frame 2 (RECOVERY):
+- same place: the chair upside down in front of him, the hand on the RIGHT side of the image still
+  gripping it; body bent over, out of breath, head hanging 8 pixels lower than in the reference;
+- cup arm on the LEFT side of the image hanging.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 10-hit -> art/raw/collega-back-10-hit.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: getting hit from the front (from the side away from the viewer).
+Frame 1 (RECOIL):
+- body thrown BACKWARD toward the viewer: the head tipped back so we see more of the top of the
+  bald head, 3 pixels LOWER in the image than normal; shoulders pushed back;
+- the chair swinging up on the RIGHT side of the image, off the floor;
+- cup arm on the LEFT side of the image flung out to the side.
+Frame 2 (STAGGER):
+- one small step back toward the viewer: the foot on the LEFT side of the image 6 pixels LOWER in
+  the image than the other; shoulders hunched;
+- the chair back on the floor on the RIGHT side of the image;
+- cup pulled in against the chest on the LEFT side of the image.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
+
+=== 11-death -> art/raw/collega-back-11-death.jpg ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 2 frames of the enemy in the attached image, seen
+STRAIGHT from BEHIND exactly like the reference: back of the balding grey head, NO face, both
+shoulders equally wide, the brown cardigan's back. Same identity, pixel size and head size as the
+reference (about 120 pixels tall standing; the head stays exactly as big in every pose).
+PROPS: the white plastic chair is ALWAYS in the hand on the RIGHT side of the image; the coffee
+cup is ALWAYS in the hand on the LEFT side of the image (seen from behind).
+ACTION: death: one last break.
+Frame 1 (COLLAPSE):
+- knees giving way, body sinking 10 pixels, head tilting to the LEFT side of the image;
+- the chair pulled under him on the RIGHT side of the image, still upright;
+- cup arm on the LEFT side of the image hanging, the cup tipping.
+Frame 2 (DEAD, SEATED):
+- he sits on the chair one last time, seen from behind: the backrest in front of us, his back
+  slumped, head fallen forward out of sight behind the shoulders (only the top of the head
+  visible), both arms hanging straight down beside the chair;
+- the cup upside down hanging from the fingers on the LEFT side of the image.
+COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a face; a front, side or three-quarter view; the chair on the left side of the image; the
+cup on the right side of the image; the two frames alike; a different size; smaller pixels or
+finer detail than the reference; motion lines, dust, impact effects; text; floor; shadow.
