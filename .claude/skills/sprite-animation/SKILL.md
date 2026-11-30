@@ -167,3 +167,7 @@ character's left/right only; send an animation without running sheetcheck.
   art/anims/weapon_anchors.json (`tools/weaponrig.py guess` gives a first guess; check it), and
   build a "-bare" strip without the weapon (propmask capsules). `weaponrig.py compose` then draws
   any weapon of that class. In the game (Godot) the weapon is a child sprite on the hand anchor.
+- Side views: Gemini makes the NEAR arm (drawn over the shirt) do every action. For a FAR-arm
+  action say what each arm looks like in the picture: "the near arm, drawn on top of the shirt,
+  stays back behind the hip; the far arm, whose shoulder is hidden behind the torso, comes out
+  in front of the chest", and put "the arm drawn over the shirt reaching forward" in AVOID.

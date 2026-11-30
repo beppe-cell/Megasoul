@@ -1,5 +1,4 @@
-# Combo con la mano sinistra (braccio lontano). Vista DESTRA. Allegare art/raw/bare/idle-right.jpg.
-# Catena: atk1-a, atk1-b (destra) -> off-a (sinistra) -> atk2 (destra) -> off-b (sinistra) -> heavy.
+# Combo con il braccio LONTANO (sinistro). Vista DESTRA. Allegare art/raw/bare/idle-right.jpg.
 
 === off-a -> art/raw/bare/player-off-a.jpg ===
 MEGASOUL ART DIRECTION (applies to every image):
@@ -23,27 +22,31 @@ TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the atta
 STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
 visible, name badge not visible). Same identity, pixel size and size as the reference (about
 115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
-HANDS: NO weapon and NO object anywhere. BOTH hands are CLOSED FISTS. In these frames the
-attacking hand is his LEFT hand, the FAR arm (the arm farther from the viewer, partly behind his
-body when it is back). His RIGHT hand, the NEAR arm (nearest to the viewer), is a closed fist
-held back at his side as if gripping a handle (a weapon will be added later in that fist).
-ACTION: combo link 1: after a swing with the right hand, he follows with a hook punch of the LEFT (far) fist at the opponent to his RIGHT.
+HANDS: no weapon, no object; both hands are closed fists.
+THE TWO ARMS (read carefully, this is the point of the image):
+- the NEAR arm is drawn ON TOP of the shirt (its sleeve covers the side of the torso). In BOTH
+  frames the NEAR arm stays BACK: elbow bent behind the body, its fist BEHIND the hip, at the
+  LEFT edge of the body. It never reaches forward.
+- the FAR arm is the other one: its shoulder is hidden BEHIND the torso. It is the arm that
+  punches. When it punches, its forearm and fist come out from behind the chest and stick out
+  to the RIGHT of the body, in front of the face line.
+So in frame 2 the only arm in front of the body (to the RIGHT) is the FAR arm, and the near arm
+is clearly back at the LEFT, behind the hip.
+ACTION: a hook punch with the FAR arm at an opponent standing to his RIGHT.
 Frame 1 (CHAMBER):
-- far arm (LEFT fist): elbow bent, fist pulled back beside his chest, partly hidden behind the
-  body, shoulder turned back;
-- near arm (RIGHT fist): low in front of the belly where the previous swing ended;
-- legs: front (far) foot forward, knees bent, weight on the back leg; head 3 pixels lower than
-  standing.
+- FAR arm: hidden behind the torso, only its fist visible just in front of the chest, at chest
+  height, 4 pixels in front of the shirt;
+- NEAR arm: back, fist behind the hip at the LEFT edge of the body;
+- legs: front foot forward, knees bent; shoulders turned back; head 3 pixels lower than standing.
 Frame 2 (HOOK):
-- far arm swinging round in front of the body at head height, the LEFT fist 26 pixels in front
-  of the chest, elbow bent at a right angle, the arm now in FRONT of the body and visible;
-- near arm pulled back beside the hip;
-- torso turned toward the right, weight on the front (far) leg, back heel up 4 pixels; head 2
-  pixels lower than standing.
+- FAR arm: forearm and fist out in front of the body at head height, the fist 24 pixels to the
+  RIGHT of the chest, elbow bent at a right angle, the upper arm still hidden behind the chest;
+- NEAR arm: still back, fist behind the hip at the LEFT;
+- weight on the front foot, back heel up 4 pixels; head 2 pixels lower than standing.
 COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
 ground line, flat solid pure magenta background (#FF00FF).
-AVOID: any weapon, knife, box cutter or object in either hand; the NEAR arm doing the attack;
-turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
+AVOID: the arm drawn over the shirt (near arm) reaching forward; both arms forward; any weapon or
+object; turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
 different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
 blood, sparks; text; floor; shadow.
 
@@ -69,25 +72,31 @@ TASK: Draw a NEW sprite sheet with exactly 2 frames of the character in the atta
 STRICT SIDE PROFILE facing RIGHT exactly like the reference (nose pointing right, one eye
 visible, name badge not visible). Same identity, pixel size and size as the reference (about
 115 pixels tall standing; the head stays exactly as big in every pose). Do not zoom in or out.
-HANDS: NO weapon and NO object anywhere. BOTH hands are CLOSED FISTS. In these frames the
-attacking hand is his LEFT hand, the FAR arm (the arm farther from the viewer, partly behind his
-body when it is back). His RIGHT hand, the NEAR arm (nearest to the viewer), is a closed fist
-held back at his side as if gripping a handle (a weapon will be added later in that fist).
-ACTION: combo link 2: after a thrust with the right hand, a straight shove with the LEFT (far) palm-fist at the opponent to his RIGHT, then back to guard.
+HANDS: no weapon, no object; both hands are closed fists.
+THE TWO ARMS (read carefully, this is the point of the image):
+- the NEAR arm is drawn ON TOP of the shirt (its sleeve covers the side of the torso). In BOTH
+  frames the NEAR arm stays BACK: elbow bent behind the body, its fist BEHIND the hip, at the
+  LEFT edge of the body. It never reaches forward.
+- the FAR arm is the other one: its shoulder is hidden BEHIND the torso. It is the arm that
+  punches. When it punches, its forearm and fist come out from behind the chest and stick out
+  to the RIGHT of the body, in front of the face line.
+So in frame 2 the only arm in front of the body (to the RIGHT) is the FAR arm, and the near arm
+is clearly back at the LEFT, behind the hip.
+ACTION: a straight shove with the FAR arm at an opponent standing to his RIGHT, then back to guard.
 Frame 1 (SHOVE):
-- far arm (LEFT fist) pushed STRAIGHT forward at chest height, fully extended, 32 pixels in front
-  of the chest, in front of the near arm;
-- near arm (RIGHT fist) pulled back beside the hip, elbow behind the body;
-- legs: long step, front foot 12 pixels further right than the back foot, front knee bent;
-  torso leaning forward, head 4 pixels lower than standing.
+- FAR arm: fully straight, reaching out to the RIGHT at chest height from behind the chest, the
+  fist 32 pixels to the RIGHT of the chest;
+- NEAR arm: back, elbow behind the body, fist behind the hip at the LEFT;
+- legs: long step, front foot 12 pixels further right than the back foot, front knee bent; torso
+  leaning forward, head 4 pixels lower than standing.
 Frame 2 (GUARD):
-- both fists back in front of the chest, the far fist slightly higher, the near fist at belly
-  height;
+- FAR arm: pulled back, fist just in front of the chest, upper arm hidden behind the torso;
+- NEAR arm: fist in front of the belly, drawn over the shirt;
 - legs: back foot brought forward under the hips, knees slightly bent; head 1 pixel lower than
   standing.
 COMPOSITION: 2 figures in one row, wide empty magenta gap, nothing touching or cropped, same
 ground line, flat solid pure magenta background (#FF00FF).
-AVOID: any weapon, knife, box cutter or object in either hand; the NEAR arm doing the attack;
-turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
+AVOID: the arm drawn over the shirt (near arm) reaching forward; both arms forward; any weapon or
+object; turning toward the viewer; a front, back or three-quarter view; the two frames alike; a
 different size; smaller pixels or finer detail than the reference; motion lines, speed lines,
 blood, sparks; text; floor; shadow.
