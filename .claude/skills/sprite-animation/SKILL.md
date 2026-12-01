@@ -263,3 +263,8 @@ flight frames 6-8 px (`--lift`). Gemini keeps the feet on the ground in flight: 
 Every pose-guide prompt carries a HANDS paragraph: hands intact as in the identity reference
 (same size, shape, skin, shading, outline, fingers), only rotated and placed where the dummy's
 hand is; never shrunk, melted into sleeve or hip, blobs, stumps or mittens.
+Run v2 ("più slancio, rotazione del torso, mani più dettagliate"): `render_run` leans 14-18 deg
+(most at push-off), twists the shoulders 3 px with the arms and the hips the other way, pumps
+the arms 46 deg, stride x1.2, flight 7 px, and the soft dummy has a `fist()` hand. Frames reach
+68 px: too wide for 8x2 cells (57), so two 5x2 sheets (cells 91) with 2 frames of overlap
+(A = frames 1-10, B = 9-16 + 1-2). Prompts `guide-run-right-a/-b.txt`.

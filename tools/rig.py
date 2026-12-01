@@ -135,6 +135,8 @@ def render_walk(parts, R, n, size=(96, 128)):
         arm = SWING * math.cos(2 * math.pi * t)
         arms = {"A": [("upperarm", arm), ("forearm", arm - 10)],       # arm on the side of leg A: back when A is forward
                 "B": [("upperarm", -arm), ("forearm", -arm - 10)]}
+        if "hand" in parts:
+            arms["A"].append(("hand", arm - 14)); arms["B"].append(("hand", -arm - 14))
         canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
         body = parts["body"]
         bx = size[0] // 2 - R["hip"][0]
@@ -182,35 +184,51 @@ def run_pose(t):
     return thigh, knee, foot
 
 
-RUN_LEAN, RUN_ARM = 10, 34
+RUN_LEAN, RUN_ARM, RUN_TWIST, RUN_BOB = 14, 46, 3, 3
+
+
+def run_pose_strong(t):
+    """run_pose with a longer stride and a higher knee."""
+    th, kn, ft = run_pose(t)
+    return th * 1.2, kn * 1.1, ft
 
 
 def render_run(parts, R, n, size=(96, 128)):
-    """Run cycle, same layering as render_walk; torso leans forward, arms bent ~85 degrees and
-    pumping opposite to the legs, flight frames lifted off the ground."""
+    """Run cycle with momentum: torso leaning forward (more at push-off), shoulders rotating with
+    the arms (near shoulder forward when the near arm swings forward, hips counter-rotating),
+    arms bent ~85 degrees with a big pump and a fist, body lowest just after contact and lifted
+    in flight."""
     frames = []
     for i in range(n):
         t = i / n
         layers = {}
         for leg, ph in (("A", t), ("B", t + .5)):
-            th, kn, ft = run_pose(ph)
+            th, kn, ft = run_pose_strong(ph)
             layers[leg] = [("thigh", -th), ("shin", -th + kn), ("foot", -th + kn - ft)]
-        arm = RUN_ARM * math.cos(2 * math.pi * t)
+        c = math.cos(2 * math.pi * t)                       # +1: near leg forward, near arm back
+        arm = RUN_ARM * c
         arms = {"A": [("upperarm", arm), ("forearm", arm - 85)],
                 "B": [("upperarm", -arm), ("forearm", -arm - 85)]}
+        if "hand" in parts:
+            arms["A"].append(("hand", arm - 95)); arms["B"].append(("hand", -arm - 95))
+        tt = (t % .5) / .5                                   # one step: 0 contact .. 1 next contact
+        lean = RUN_LEAN + 4 * math.sin(math.pi * min(1, tt / .7))   # leans most at push-off
         canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
         bx = size[0] // 2 - R["hip"][0] - 4
         by = 30
-        hip = (bx + R["hip"][0], by + R["hip"][1])
-        body, piv = rot_piece(parts["body"], RUN_LEAN, R["hip"])
-        bpos = (hip[0] - piv[0], hip[1] - piv[1])
-        a = math.radians(RUN_LEAN)
+        hip0 = (bx + R["hip"][0], by + R["hip"][1])
+        body, piv = rot_piece(parts["body"], lean, R["hip"])
+        bpos = (hip0[0] - piv[0], hip0[1] - piv[1])
+        a = math.radians(lean)
         vx, vy = R["shoulder"][0] - R["hip"][0], R["shoulder"][1] - R["hip"][1]
-        sh = (hip[0] + vx * math.cos(a) - vy * math.sin(a), hip[1] + vx * math.sin(a) + vy * math.cos(a))
-        far_leg, _ = limb(parts, R, hip, layers["B"], True)
-        near_leg, _ = limb(parts, R, hip, layers["A"], False)
-        far_arm, _ = limb(parts, R, sh, arms["B"], True)
-        near_arm, _ = limb(parts, R, sh, arms["A"], False)
+        sh = (hip0[0] + vx * math.cos(a) - vy * math.sin(a), hip0[1] + vx * math.sin(a) + vy * math.cos(a))
+        tw = RUN_TWIST * c                                   # shoulder twist seen from the side
+        sh_near, sh_far = (sh[0] - tw, sh[1]), (sh[0] + tw, sh[1] - 1)
+        hip_near, hip_far = (hip0[0] + tw * .6, hip0[1]), (hip0[0] - tw * .6, hip0[1])
+        far_leg, _ = limb(parts, R, hip_far, layers["B"], True)
+        near_leg, _ = limb(parts, R, hip_near, layers["A"], False)
+        far_arm, _ = limb(parts, R, sh_far, arms["B"], True)
+        near_arm, _ = limb(parts, R, sh_near, arms["A"], False)
         for img, at in far_arm + far_leg:
             paste(canvas, img, at)
         paste(canvas, body, bpos)
@@ -221,8 +239,7 @@ def render_run(parts, R, n, size=(96, 128)):
             paste(canvas, img, at)
         op = canvas[..., 3] > 0
         ground = np.nonzero(op.any(1))[0].max()
-        tt = t % .5
-        lift = round(5 * math.sin(math.pi * (tt - .35) / .15)) if tt >= .35 else 0   # flight
+        lift = round(7 * math.sin(math.pi * (tt - .7) / .3)) if tt >= .7 else 0     # flight
         out = np.zeros((size[1], size[0], 4), np.uint8)
         shift = size[1] - 1 - ground - lift
         ys, xs = np.nonzero(op)
@@ -233,26 +250,27 @@ def render_run(parts, R, n, size=(96, 128)):
     return frames
 
 
-def mannequin_parts():
-    """Pose-guide mannequin with the player's proportions (idle-right: 119 px; head 41, torso 28,
-    leg 50 = thigh 22 + shin 22 + foot 6, arm 36). Near limbs light, far limbs dark when drawn:
-    only a POSE GUIDE for Gemini to redraw the real character on, never shipped."""
-    def block(w, h, col):
-        a = np.zeros((h, w, 4), np.uint8); a[...] = (*col, 255)
-        a[0, :] = a[-1, :] = a[:, 0] = a[:, -1] = (11, 13, 18, 255)
-        return a
-    body = np.zeros((72, 34, 4), np.uint8)
-    body[0:38, 4:32] = (95, 75, 60, 255)              # head (hair + face)
-    body[0:38, 4] = body[0:38, 31] = body[0, 4:32] = (11, 13, 18, 255)
-    body[38:70, 6:28] = (150, 30, 40, 255)            # torso
-    body[38:70, 6] = body[38:70, 27] = body[69, 6:28] = (11, 13, 18, 255)
-    face = body[10:30, 26:32]; face[...] = (150, 120, 110, 255)   # face side = facing right
-    parts = {"body": body, "thigh": block(11, 24, (70, 80, 110)), "shin": block(10, 24, (70, 80, 110)),
-             "foot": block(15, 7, (30, 30, 36)), "upperarm": block(8, 19, (150, 30, 40)),
-             "forearm": block(7, 21, (190, 155, 140))}
-    R = {"hip": [17, 68], "shoulder": [17, 42], "thigh": [5, 1, 5, 22], "shin": [5, 1, 5, 22],
-         "foot": [4, 1], "upperarm": [4, 1, 4, 17], "forearm": [3, 1, 3, 19]}
-    return parts, R
+def fist():
+    """Loosely closed fist seen from the side, pointing down from the wrist (top centre): palm
+    block, four knuckle bumps on the front edge, darker finger creases, thumb on the near side."""
+    SK, SH, HI = (190, 155, 140), (150, 115, 105), (215, 185, 170)
+    a = np.zeros((10, 9, 4), np.uint8)
+    rows = ["  xxxxx  ",
+            " xxxxxxx ",
+            "xxxxxxxxx",
+            "xxxxxxxkx",
+            "xtxxxxxxk",
+            "xtxxxxxkx",
+            "xtxxxxxxk",
+            " xxxxxxkx",
+            "  xxxxxk ",
+            "   xxxx  "]
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != " ":
+                a[y, x] = (*{"x": SK, "k": SH, "t": HI}[ch], 255)
+    a[5, 3:7] = (*SH, 255); a[7, 3:6] = (*SH, 255)          # finger creases
+    return a
 
 
 def soft_mannequin_parts():
@@ -279,9 +297,10 @@ def soft_mannequin_parts():
     TR, SK = (70, 80, 110), (190, 155, 140)
     parts = {"body": body, "thigh": capsule(12, 22, TR), "shin": capsule(10, 22, TR),
              "foot": capsule(7, 10, (30, 30, 36)).transpose(1, 0, 2).copy(), "upperarm": capsule(8, 13, (150, 30, 40)),
-             "forearm": capsule(7, 16, SK)}
+             "forearm": capsule(7, 13, SK), "hand": fist()}
     R = {"hip": [17, 66], "shoulder": [17, 44], "thigh": [6, 6, 6, 28], "shin": [5, 5, 5, 27],
-         "foot": [3.5, 3.5], "upperarm": [4, 4, 4, 17], "forearm": [3.5, 3.5, 3.5, 19.5]}
+         "foot": [3.5, 3.5], "upperarm": [4, 4, 4, 17], "forearm": [3.5, 3.5, 3.5, 16.5],
+         "hand": [4, 1]}
     return parts, R
 
 
