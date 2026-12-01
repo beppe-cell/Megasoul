@@ -213,3 +213,11 @@ and 3 (down, down+) with a 12-cell guide sheet (2 x 6, tools/guidesheet.py --col
 CONTACT (legs and arms widest) -> DOWN (lowest, front leg takes the weight) -> PASSING (planted
 leg straight, free leg passes) -> UP (highest, push off the toes) -> CONTACT with the other leg.
 Make the 8 keys first (guide sheet 2 x 4, far leg darker), check the leg order, THEN in-betweens.
+
+## Limbs and frame order: tools/limbs.py
+- `show` paints near leg red, far leg cyan, near arm yellow, far arm green, head white: check the
+  split by eye in one image. `order` prints per frame which leg is in front, stride, foot lift,
+  head height, Williams phase and the leg carrying the weight, then the cycle order.
+  `swap` makes the other step (same poses, near/far leg colours swapped, shoes kept).
+- It needs the far leg drawn DARKER (purplish family) than the near leg (bluish family): always
+  ask Gemini for it. Without that contrast nobody (tool or Claude) can tell the legs apart.
