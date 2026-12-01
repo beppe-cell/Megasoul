@@ -1,0 +1,48 @@
+=== walk-right-refine -> art/raw/guide/walk-right-refine-gemini.png
+    (allega 1) art/raw/guide/walk-right-refine.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 10 cells in 2 rows of 5 (cells 1-5 top row, 6-10
+bottom row, left to right). Cell 1 and cell 10 are the FINISHED character: a tired supermarket
+employee in a MEGA-red polo, dark trousers, black shoes, walking to the RIGHT in strict side
+profile. Cells 2 to 9 show the same character in the right poses, but drawn badly, like a
+jointed wooden mannequin made of separate rigid pieces: dark lines cut across the knees and
+elbows, thighs and shins are straight rectangles, shoes are flat boxes, the arm is a stiff tube.
+Redraw cells 2 to 9 so they look like cell 1: a real person in soft clothes, NOT a puppet.
+KEEP from each cell: the exact pose, the angle of each leg, where each foot touches the ground,
+the knee bend, the head height, the position inside the cell.
+FIX in each cell:
+- trousers are ONE continuous piece of loose fabric from hip to ankle, no line across the knee;
+  the knee is a soft rounded bend with a few folds on the inner side; the trousers are a bit
+  baggy and taper at the ankle;
+- shoes are real worn work shoes like in cell 1: rounded toe, a heel, tilted with the foot;
+- the near arm hangs relaxed with a soft elbow bend, a real hand like in cell 1, the sleeve with
+  a fold; the far arm, darker and in shadow, peeks out on the other side of the torso, swinging
+  opposite to the near one;
+- the leg nearer to the viewer overlaps the far leg; both legs the SAME trouser colour as cell 1,
+  the far one only a little darker where it is in shadow;
+- light hunched, tired posture like cell 1, torso slightly leaning forward.
+Arms swing only a little: hands never more than 8 game pixels in front of or behind the hips.
+SIZE: every figure exactly as big as cell 1: the top of the head on the upper dotted line, the
+feet on the lower dotted line. Same head, same face, same hair, same 3x3 pixel blocks (one game
+pixel = one 3x3 block), same colours, same dark outline. Each figure fully inside its own cell.
+Keep cells 1 and 10 exactly as they are. No weapon, no object.
+AVOID: lines or gaps at the joints; straight rectangular limbs; box shoes; a pose different from
+the cell; legs swapped; big arm swings; smaller or bigger figures; finer pixels, anti-aliasing,
+blur, gradients; a purple or pink halo; a different view; text, numbers; floor; shadow; any
+colour on the magenta background (the dotted lines may stay).

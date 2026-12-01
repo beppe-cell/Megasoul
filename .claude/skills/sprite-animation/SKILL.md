@@ -237,3 +237,6 @@ frames with `guidesheet.py --cols 5 --rows 2 --lines` and ask Gemini to REDRAW t
 over each mannequin pose (prompt `art/prompts/guide-walk-right-mannequin.txt`). The rig never
 ships: the cut-out look reads as a puppet. Cut with cutsheet, check with `limbs.py order`, repeat
 the step twice for 16 frames.
+Gemini copies the mannequin too literally (lines across the knees, rectangular legs, box shoes,
+tube arms: "sembra un manichino"). Always run a second REFINE pass: the cut frames between two
+real frames, prompt `art/prompts/guide-walk-right-refine.txt` (keep the pose, fix the anatomy).
