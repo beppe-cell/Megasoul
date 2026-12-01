@@ -329,3 +329,5 @@ collar, skin never overwritten. Works when the forearms stay outside the torso (
 Up-down jitter: measure head tops AFTER the head lock (assemble16 pass 2), then move the upper
 body so the head follows the dummy's bob exactly (clamp +-4). When the torso goes up, fill the
 gap with the trousers' waist row, never by repeating the shirt hem (a red band).
+"Le spalle vibrano": `--bodylock` also copies the first `--shoulders` rows under the collar
+WHOLE (outline and sleeves), so the shoulder silhouette is the same in every frame.

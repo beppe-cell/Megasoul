@@ -108,7 +108,8 @@ def pairs(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--headlock", type=int); ap.add_argument("--bodylock", type=int, help="frame whose shirt replaces every shirt"); ap.add_argument("--headrows", type=int, default=34)
+    ap.add_argument("--headlock", type=int); ap.add_argument("--bodylock", type=int, help="frame whose shirt replaces every shirt");
+    ap.add_argument("--shoulders", type=int, default=12, help="rows under the collar copied whole with --bodylock"); ap.add_argument("--headrows", type=int, default=34)
     ap.add_argument("--lift"); ap.add_argument("--body")
     ap.add_argument("--seams", action="store_true", help="remove dark lines across wrists/elbows (copied dummy borders)")
     ap.add_argument("--unbrown", action="store_true", help="brownish trouser/shoe pixels below the shirt hem back to the trouser ramp")
@@ -156,7 +157,16 @@ def main():
             r, g, b = (f[..., k].astype(int) for k in range(3))
             lum = r * .3 + g * .59 + b * .11
             skin = (f[..., 3] > 0) & (lum > 45) & (r > b + 3) & (r - g < 70) & (b > .55 * r)
-            for y in range(c, h + 1):
+            # shoulder band: whole rows (outline and sleeves included) from the source, so the
+            # shoulders keep one silhouette ("le spalle vibrano"); the elbows are lower
+            for k in range(a.shoulders):
+                y, sy = c + k, sc + k
+                row = np.zeros_like(f[y])
+                xs = np.arange(f.shape[1]); src_x = xs - dx
+                ok = (src_x >= 0) & (src_x < f.shape[1])
+                row[ok] = src[sy, src_x[ok]]
+                f[y] = row
+            for y in range(c + a.shoulders, h + 1):
                 sy = sc + (y - c)
                 if sy > sh_:
                     break
