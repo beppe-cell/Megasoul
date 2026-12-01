@@ -1,0 +1,50 @@
+=== walk-right-step8 -> art/raw/guide/walk-right-step8-gemini.png
+    (allega 1) art/raw/guide/walk-right-step8.png  2) art/reference/walk-williams-keys.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The FIRST attached image is a sprite sheet of 10 cells in 2 rows of 5 (cells 1-5 top row,
+6-10 bottom row, left to right). Cell 1 and cell 9 hold the SAME drawn frame: the character
+walking to the RIGHT in strict side profile, at CONTACT. Draw cells 2 to 8: ONE STEP of the walk,
+from the contact of cell 1 to the next contact of cell 9, following the SECOND image (Richard
+Williams' walk chart). Cell 10 stays empty. The FRONT leg of cell 1 carries the weight and slides
+backwards; the BACK leg of cell 1 lifts, swings forward and lands in front at cell 9 (where the
+picture looks again like cell 1). Both legs keep the SAME trouser colour as in cell 1.
+ 2 DOWN: front foot flat, front knee bending, body 2 game pixels lower than cell 1; back heel
+   lifting; feet about 40 game pixels apart.
+ 3 DOWN+: the LOWEST frame, body 4 pixels lower than cell 1; front leg bent under the hips taking
+   the weight; back leg behind on its toes; feet about 34 apart.
+ 4 PREPARE PASSING: body rising (2 pixels lower than cell 1), head one frame late; the back foot
+   lifts off the ground, toes 3 pixels up; feet about 26 apart.
+ 5 PASSING: body at the height of cell 1; the standing leg straight and vertical under the
+   body; the free leg bent, its foot beside the standing ankle, 5 pixels off the ground.
+ 6 UP: the HIGHEST frame, body 2 pixels higher than cell 1; the standing leg behind, pushing
+   on its toes; the free leg forward, knee bent, foot 4 pixels in the air.
+ 7 REACH: body coming down (at cell 1 height); the free leg stretched forward, heel 2 pixels
+   above the ground; the back leg on its toes; feet about 36 apart.
+ 8 PRE-CONTACT: almost cell 9: the front heel 1 pixel above the ground; feet about 40 apart.
+ARMS: small swing, opposite to the legs, elbows almost straight, hands never more than 8 game
+pixels in front of or behind the body; in cell 5 both hands beside the hips.
+SIZE: every figure exactly as big as cell 1: the top of the head on the upper dotted line (only
+the small bob listed above), the feet on the lower dotted line. Same head size, same body, same
+3x3 pixel blocks (one game pixel = one 3x3 block), same colours, same dark outline. Each figure
+fully inside its own cell. Keep cells 1 and 9 exactly as they are. No weapon, no object.
+Do not copy the chart's stick figures, colours or text.
+AVOID: two cells alike; a pose out of order; big arm swings; smaller or bigger figures; finer
+pixels, anti-aliasing, blur, gradients; a purple or pink halo; a different view; anything in
+cell 10; text, numbers; floor; shadow; any colour on the magenta background (the dotted lines
+may stay).
