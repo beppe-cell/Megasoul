@@ -315,3 +315,6 @@ turn into yellow specks.
 Back run arms ("le mani non vanno bene come movimento"): from behind, a weak swing reads as
 hanging arms. Dummy: the arm swinging back has the elbow raised and out (fist by the waist), the
 arm swinging forward is a short upper arm with the elbow low and tight, fist hidden.
+Back-view arm swing reference: `art/reference/walk-3views.gif` (user's choice, for the back run
+arms): back-swinging arm opens, fist outside the hip; forward arm bends, forearm hidden in front,
+elbow at the waist; shoulders tilt.

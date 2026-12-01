@@ -498,10 +498,13 @@ def render_front_run(n, size=(96, 128), back=False):
             if back:   # seen from behind: the arm swinging BACK comes to the viewer, elbow raised and out,
                 # fist by the waist; the arm swinging FORWARD goes away: elbow low and tight to the
                 # side, forearm and fist hidden in front of the body
+                # after art/reference/walk-3views.gif (back view): the back-swinging arm opens a
+                # little, fist outside the hip, bigger; the forward arm bends, its forearm hides in
+                # front of the body, only the elbow at the waist and the fist's edge peek out
                 bk = 1 - s_                                   # 1 = swinging back (towards the viewer)
-                el = (cx + side * (18 + 5 * bk), 75 - 12 * bk + bob)
-                hd = (cx + side * (9 + 9 * bk), 66 + 12 * bk + bob)
-                sh = (cx + side * 16, 54 + bob - 1.5 * bk)
+                el = (cx + side * (19 + 1.5 * bk), 74 - 5 * bk + bob)
+                hd = (cx + side * (12 + 10 * bk), 70 + 14 * bk + bob)
+                sh = (cx + side * 16, 54 + bob + 1 * bk)      # shoulders tilt with the swing
                 fa = 2 * bk - 1                               # > 0: drawn over the torso
             arms.append((fa, sh, el, hd, col))
         arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
