@@ -141,15 +141,19 @@ def render_walk(parts, R, n, size=(96, 128)):
         by = 30
         hip = (bx + R["hip"][0], by + R["hip"][1])
         sh = (bx + R["shoulder"][0], by + R["shoulder"][1])
-        # leg A is the NEAR leg, leg B the FAR one; the arm opposite to the near leg is the far arm
+        # leg A is the NEAR leg, leg B the FAR one; the near arm is on the same side of the body as
+        # the near leg, so it swings OPPOSITE to it (arms["A"]: back when leg A is forward)
         far_leg, fe = limb(parts, R, hip, layers["B"], True)
         near_leg, ne = limb(parts, R, hip, layers["A"], False)
-        far_arm, _ = limb(parts, R, sh, arms["A"], True)
-        near_arm, _ = limb(parts, R, sh, arms["B"], False)
+        far_arm, _ = limb(parts, R, sh, arms["B"], True)
+        near_arm, _ = limb(parts, R, sh, arms["A"], False)
         for img, at in far_arm + far_leg:
             paste(canvas, img, at)
         paste(canvas, body, (bx, by))
-        for img, at in near_leg + near_arm:
+        for img, at in near_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, (bx, by))          # untucked shirt over the top of the near thigh
+        for img, at in near_arm:
             paste(canvas, img, at)
         op = canvas[..., 3] > 0
         ground = np.nonzero(op.any(1))[0].max()
@@ -185,6 +189,47 @@ def mannequin_parts():
     return parts, R
 
 
+def soft_mannequin_parts():
+    """Like mannequin_parts but with capsule limbs (rounded knees and elbows, no lines across the
+    joints) and no inner outlines: only the outer silhouette gets the dark outline (see
+    outline_frames). Gemini copied the block mannequin literally; this one reads as a body."""
+    def capsule(w, L, col):
+        h = L + w
+        yy, xx = np.mgrid[0:h, 0:w] + .5
+        r = w / 2
+        cy = np.clip(yy, r, h - r)
+        m = (xx - r) ** 2 + (yy - cy) ** 2 <= r * r
+        a = np.zeros((h, w, 4), np.uint8); a[m] = (*col, 255)
+        return a
+    body = np.zeros((72, 34, 4), np.uint8)
+    yy, xx = np.mgrid[0:40, 0:34]
+    head = ((xx - 17) / 15.5) ** 2 + ((yy - 19) / 19) ** 2 <= 1
+    body[0:40][head] = (95, 75, 60, 255)
+    face = head & (xx > 22) & (yy > 10) & (yy < 33)
+    body[0:40][face] = (150, 120, 110, 255)
+    yy, xx = np.mgrid[0:34, 0:34]
+    torso = (xx >= 7) & (xx <= 27) & (yy >= 1) & ((xx - 17) ** 2 / 110 + (yy - 30) ** 2 / 700 <= 1.3)
+    body[38:72][torso] = (150, 30, 40, 255)
+    TR, SK = (70, 80, 110), (190, 155, 140)
+    parts = {"body": body, "thigh": capsule(12, 22, TR), "shin": capsule(10, 22, TR),
+             "foot": capsule(7, 10, (30, 30, 36)).transpose(1, 0, 2).copy(), "upperarm": capsule(8, 13, (150, 30, 40)),
+             "forearm": capsule(7, 16, SK)}
+    R = {"hip": [17, 66], "shoulder": [17, 44], "thigh": [6, 6, 6, 28], "shin": [5, 5, 5, 27],
+         "foot": [3.5, 3.5], "upperarm": [4, 4, 4, 17], "forearm": [3.5, 3.5, 3.5, 19.5]}
+    return parts, R
+
+
+def outline_frames(frames):
+    """Dark outline around the outer silhouette only."""
+    out = []
+    for f in frames:
+        op = f[..., 3] > 0
+        p = np.pad(op, 1)
+        ring = ~op & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
+        g = f.copy(); g[ring] = (11, 13, 18, 255); out.append(g)
+    return out
+
+
 def demo_parts():
     """Synthetic parts (coloured blocks with an outline) to check the motion alone."""
     def block(w, h, col):
@@ -204,7 +249,7 @@ def demo_parts():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["walk", "demo", "mannequin"]); ap.add_argument("parts", nargs="?")
+    ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
     a = ap.parse_args()
@@ -212,11 +257,15 @@ def main():
         parts, R = demo_parts()
     elif a.cmd == "mannequin":
         parts, R = mannequin_parts()
+    elif a.cmd == "soft":
+        parts, R = soft_mannequin_parts()
     else:
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
     frames = render_walk(parts, R, a.frames)
+    if a.cmd == "soft":
+        frames = outline_frames(frames)
     out = a.out or "rig-walk.png"
     Image.fromarray(np.concatenate(frames, 1)).save(out)
     gif = []

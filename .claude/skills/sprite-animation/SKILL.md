@@ -245,3 +245,7 @@ swing at stride frequency, so step B needs the opposite arm poses or they snap a
 Arms pass: legs locked, two sheets (`guide-walk-right-arms-a/-b.txt`) with the near-hand offset
 per cell (-5..+5 game px, cosine) and the far arm opposite. Gemini turns black shoes brown on
 refine passes: recolour browns below the hands to the shoe/trouser ramp after cutting.
+Best single-pass walk: `rig.py soft --frames 16` (capsule dummy, no inner lines, outer outline,
+shirt over the near thigh, near arm opposite the near leg) on one 8x2 sheet, plus the real frame
+as a separate identity image. Prompt `art/prompts/guide-walk-right-16soft.txt`. All 16 frames
+are distinct, so legs and arms stay right across both steps; no repetition, no arm sheets.
