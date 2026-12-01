@@ -28,6 +28,10 @@ The FIRST image is the layout and the POSE GUIDE: 16 cells in 2 rows of 8 (cells
 Replace every dummy with the real character, in EXACTLY the dummy's pose: same height of each
 foot, same knee bend of the lifted leg, same position of each hand, same small up-down bob of
 the body, same feet positions in the cell.
+JOINTS: the white dots with a dark ring on the dummy mark its joints (shoulders, elbows,
+wrists, hips, knees, ankles), and each limb segment has its own shade, so you can see exactly
+where every limb bends. Put the character's real joints in the same places. The dots are only
+markers: NEVER draw white dots, circles or rings on the character.
 How to read the dummy: a leg whose foot sits LOWER in the cell is the leg in front (closer to
 the viewer); a foot drawn HIGHER, with a shorter leg, is lifted and passing forward; a hand that
 sits LOWER and a bit bigger is swinging forward, towards the viewer.
@@ -62,7 +66,7 @@ SIZE: every figure exactly as tall as the dummy in its cell: the top of the head
 dotted line (follow the dummy's small up-down bob), the lowest foot on the lower dotted line.
 Same size in all 16 cells, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours,
 heavy dark outline. Each figure fully inside its own cell. No weapon, no object.
-AVOID: any trace of the dummy (round head, flat colours, capsule limbs, legs, arms or hands
+AVOID: any trace of the dummy (white joint dots, round head, flat colours, capsule limbs, legs, arms or hands
 copied and pasted from it); legs, arms or hands less detailed than in the second image; hands
 different from the second image; a pose different from its dummy; legs swapped; two cells
 alike; a side view or a turned body; big arm swings; brown shoes; smaller or bigger figures;
