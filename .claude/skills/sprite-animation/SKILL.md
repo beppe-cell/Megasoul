@@ -283,10 +283,10 @@ Front/back walk: `rig.py soft --gait front-walk|back-walk --frames 16` draws the
 (capsule legs side by side, lifted foot higher and shorter leg, leg in front lower on screen,
 hands lower when forward, 1 px bob). Labels by IMAGE side: left-of-image leg/arm light.
 Identity image = `idle-front-1.png`. Prompt `guide-walk-front-16soft.txt`.
-Joint markers ("fai ben distinguere le articolazioni", "senza puntini, piuttosto bordi"): in
-`soft` every limb segment is its own piece with a dark border (`piece()`/`ring()`, MARK_JOINTS)
-and its own shade; no dots. Every prompt adds a JOINTS paragraph (borders are guide marks, never
-lines across the character's knees or elbows) and lists them under AVOID.
+Joint markers: no dots, no borders ("cambia solo il colore delle articolazioni"): in `soft`
+every limb segment has its own strong colour (thigh/shin, upper arm/forearm/hand), the colour
+change marks the joint. Every prompt adds a JOINTS paragraph (colours are guide marks only) and a
+DO NOT SIMPLIFY THE CONCEPT paragraph: keep every detail of the reference, only animate it.
 With the bordered dummy Gemini may still copy the forearm/hand border as a dark line across the
 wrist: `framefix.py --seams` (dark pixel, lum < 40, with skin on two opposite sides within 3 px
 -> skin). Run it on every cut that used the bordered dummy.

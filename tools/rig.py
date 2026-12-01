@@ -88,7 +88,7 @@ def paste(canvas, piece, at):
     canvas[ys:ye, xs:xe][m] = sub[m]
 
 
-MARK_JOINTS = False  # set by the "soft" command: each limb segment gets its own dark border
+MARK_JOINTS = False  # set by the "soft" command (segments differ by colour, no borders)
 JOINTS = []          # every joint point of the current frame (pose-guide markers)
 
 
@@ -332,8 +332,7 @@ def piece(canvas, draw):
     """Draw one limb segment on its own layer, give it a border, paste it over the canvas: the
     borders show where each segment ends, i.e. where the limb bends."""
     layer = np.zeros_like(canvas)
-    draw(layer)
-    ring(layer)
+    draw(layer)                       # no border: segments differ by colour only
     m = layer[..., 3] > 0
     canvas[m] = layer[m]
 
@@ -389,7 +388,7 @@ def render_front_walk(n, size=(96, 128), back=False):
             return tuple(int(min(255, v * k)) for v in col)
         for f, hip, knee, ank, col, side in legs:
             piece(c, lambda L: seg(L, hip, knee, 6, col))
-            piece(c, lambda L: seg(L, knee, ank, 5, shade(col, .78 if col == TR_L else 1.6)))
+            piece(c, lambda L: seg(L, knee, ank, 5, shade(col, .7 if col == TR_L else 2.0)))
             near = -f if back else f
             piece(c, lambda L: ellipse(L, (ank[0], ank[1] + 3), 6.5 + .5 * near, 3.5 + .5 * max(near, 0), SHOE))
         def torso(L):
@@ -404,7 +403,7 @@ def render_front_walk(n, size=(96, 128), back=False):
             piece(c, lambda L: seg(L, sh, el, 4, (185, 60, 70)))
             piece(c, lambda L: seg(L, el, hd, 3.5, col))
             grow = max(-fa, 0) if back else max(fa, 0)            # the hand nearer the camera is bigger
-            piece(c, lambda L: ellipse(L, hd, 4 + .5 * grow, 4.5 + .5 * grow, shade(col, .85)))
+            piece(c, lambda L: ellipse(L, hd, 4 + .5 * grow, 4.5 + .5 * grow, shade(col, .7)))
         ellipse(c, (cx, 31 + bob), 19, 20, HAIR)
         if not back:
             H, W = c.shape[:2]
@@ -448,7 +447,7 @@ def soft_mannequin_parts():
         cy = np.clip(yy, r, h - r)
         m = (xx - r) ** 2 + (yy - cy) ** 2 <= r * r
         a = np.zeros((h, w, 4), np.uint8); a[m] = (*col, 255)
-        return ring(a) if MARK_JOINTS else a
+        return a
     body = np.zeros((72, 34, 4), np.uint8)
     yy, xx = np.mgrid[0:40, 0:34]
     head = ((xx - 17) / 15.5) ** 2 + ((yy - 19) / 19) ** 2 <= 1
