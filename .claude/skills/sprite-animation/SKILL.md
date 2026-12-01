@@ -355,3 +355,7 @@ Third image for weapons = fists + the weapon sprite enlarged (`hands-cutter-ref.
 Side sheets: run `precolor.py --no-stripe` too (the side polo has only a small badge; the stripe
 fix turned orange stains into a yellow blob). Armed cuts are anchored on the FEET (not the bbox),
 so a weapon far from the body does not shift the figure.
+Weapon hand consistency beats the far-hand theory: Gemini draws the side-view cutter in the near
+(light) arm in almost every cell, and the user flags the one cell where it switches. Keep ONE hand
+across all frames; a recovery pose can reuse the approved armed idle frame (feet-anchored).
+Moving a weapon between hands by pixel surgery leaves smears: don't.
