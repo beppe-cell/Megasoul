@@ -272,3 +272,6 @@ Two-sheet run assembly: cut both with `--fw 96`, A cells 1-8 + B cells 1-8, cent
 `headalign.py`, then `framefix.py --headlock 1 --unbrown --body <head = dummy head + c>
 --lift <dummy ground lift>` (order matters: align before the head lock). Tell A from B by the
 near arm in cell 1 (A: near arm back, B: near arm forward).
+Idle: `rig.py soft --gait idle --frames 16` (breath b: knees 6-14, lean 4-11, shoulders drop
+2 px, arms lag 0.12 cycle), identity image = `idle-right-1.png`, prompt
+`guide-idle-right-16soft.txt`. After cutting: feet must not move (align on the feet, headlock).

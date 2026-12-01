@@ -250,6 +250,56 @@ def render_run(parts, R, n, size=(96, 128)):
     return frames
 
 
+def render_idle(parts, R, n, size=(96, 128)):
+    """Tired idle, standing in profile: b = 0 inhale (tallest) .. 1 exhale (slumped). Knees
+    bend a little and the torso leans forward on the exhale, the shoulders drop, the arms hang
+    and swing a little behind the body motion (they lag a quarter cycle)."""
+    frames = []
+    for i in range(n):
+        t = i / n
+        b = (1 - math.cos(2 * math.pi * t)) / 2
+        lag = (1 - math.cos(2 * math.pi * (t - .12))) / 2          # arms follow late
+        kn = 6 + 8 * b
+        legs = {"A": [("thigh", -(8 + kn * .5)), ("shin", -(8 + kn * .5) + kn), ("foot", 0)],      # near leg a bit forward
+                "B": [("thigh", 6 - kn * .5), ("shin", 6 - kn * .5 + kn), ("foot", 0)]}
+        lean = 4 + 7 * b
+        arm = 3 + 5 * lag
+        arms = {"A": [("upperarm", -arm + lean), ("forearm", -arm + lean - 12)],
+                "B": [("upperarm", -arm + lean + 6), ("forearm", -arm + lean - 6)]}
+        if "hand" in parts:
+            arms["A"].append(("hand", -arm + lean - 14)); arms["B"].append(("hand", -arm + lean - 8))
+        canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
+        bx = size[0] // 2 - R["hip"][0]
+        by = 30
+        hip = (bx + R["hip"][0], by + R["hip"][1])
+        body, piv = rot_piece(parts["body"], lean, R["hip"])
+        bpos = (hip[0] - piv[0], hip[1] - piv[1])
+        a = math.radians(lean)
+        vx, vy = R["shoulder"][0] - R["hip"][0], R["shoulder"][1] - R["hip"][1]
+        sh = (hip[0] + vx * math.cos(a) - vy * math.sin(a), hip[1] + vx * math.sin(a) + vy * math.cos(a) + 2 * b)
+        far_leg, _ = limb(parts, R, (hip[0] - 1, hip[1]), legs["B"], True)
+        near_leg, _ = limb(parts, R, (hip[0] + 1, hip[1]), legs["A"], False)
+        far_arm, _ = limb(parts, R, (sh[0] + 1, sh[1] - 1), arms["B"], True)
+        near_arm, _ = limb(parts, R, sh, arms["A"], False)
+        for img, at in far_arm + far_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, bpos)
+        for img, at in near_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, bpos)
+        for img, at in near_arm:
+            paste(canvas, img, at)
+        op = canvas[..., 3] > 0
+        ground = np.nonzero(op.any(1))[0].max()
+        out = np.zeros((size[1], size[0], 4), np.uint8)
+        ys, xs = np.nonzero(op)
+        ty = ys + size[1] - 1 - ground
+        ok = (ty >= 0) & (ty < size[1])
+        out[ty[ok], xs[ok]] = canvas[ys[ok], xs[ok]]
+        frames.append(out)
+    return frames
+
+
 def fist():
     """Loosely closed fist seen from the side, pointing down from the wrist (top centre): palm
     block, four knuckle bumps on the front edge, darker finger creases, thumb on the near side."""
@@ -337,7 +387,7 @@ def main():
     ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
-    ap.add_argument("--gait", choices=["walk", "run"], default="walk")
+    ap.add_argument("--gait", choices=["walk", "run", "idle"], default="walk")
     a = ap.parse_args()
     if a.cmd == "demo":
         parts, R = demo_parts()
@@ -349,7 +399,7 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
-    frames = (render_run if a.gait == "run" else render_walk)(parts, R, a.frames)
+    frames = {"run": render_run, "idle": render_idle}.get(a.gait, render_walk)(parts, R, a.frames)
     if a.cmd == "soft":
         frames = outline_frames(frames)
     out = a.out or "rig-walk.png"
