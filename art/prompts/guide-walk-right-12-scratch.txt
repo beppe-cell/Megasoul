@@ -1,0 +1,50 @@
+=== walk-right-12-scratch -> art/raw/guide/walk-right-12-scratch-gemini.png
+    (allega 1) art/raw/guide/walk-right-12-scratch.png  2) art/reference/walk-cycle-12-saint11.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The FIRST attached image is a sprite sheet of 12 cells in 2 rows of 6 (cells 1-6 top row,
+7-12 bottom row, left to right). Only cell 1 is drawn: the character walking to the RIGHT in
+strict side profile, at the CONTACT pose. Draw the other 11 cells so the 12 cells are ONE walk
+cycle, following EXACTLY the 12-frame scheme of the SECOND attached image (the walk-cycle chart):
+6 frames for each leg, in this order:
+Cells 1-6 (step of LEG A; LEG A = the leg in front in cell 1, LEG B = the other):
+ 1 CONTACT (drawn): LEG A in front, heel on the ground; LEG B behind on its toes.
+ 2 DOWN: the impact pushes torso and head down 2 game pixels; LEG A foot flat; LEG B heel up.
+ 3 DOWN+: the LOWEST frame (3 pixels down); arms at their WIDEST; LEG A bent under the body.
+ 4 PREPARE PASSING: body starts rising, head one frame late; LEG B's foot lifts off behind.
+ 5 PASSING: LEG B swings past LEG A, foot off the ground; body rising.
+ 6 UP: the HIGHEST frame (1 pixel above contact); LEG B forward in the air; LEG A behind on toes.
+Cells 7-12 (step of LEG B): the same six frames with the legs swapped:
+ 7 CONTACT: LEG B in front, heel on the ground; LEG A behind on its toes.
+ 8 DOWN, 9 DOWN+, 10 PREPARE PASSING (LEG A lifts off behind), 11 PASSING (LEG A swings past
+ LEG B), 12 UP (LEG A forward in the air). After cell 12 comes cell 1 again.
+The leg that LIFTS behind is ALWAYS the same leg that then passes, goes forward and lands in the
+next CONTACT. Arms ALWAYS opposite to the legs, small swing. The leg on the ground ALWAYS moves
+backwards.
+FAR SIDE IN SHADOW: the FAR leg and FAR arm (the ones on the far side of the body, drawn behind)
+are clearly DARKER than the near ones, in every cell, so the two legs are always told apart.
+SIZE: every figure exactly as big as cell 1: the top of the head touches the upper dotted line
+of its row, the feet stand on the lower dotted line (the head bobs only the 1-3 pixels listed
+above). Same head size, same body, same 3x3 pixel blocks (one game pixel = one 3x3 block), same
+colours and dark outline. Each figure fully inside its own cell. Keep cell 1 exactly as it is.
+No weapon, no object in the hands. Do not copy the chart's white figure, colours or text: use
+only its timing and poses.
+AVOID: two cells alike; a leg changing role between cells; smaller or bigger figures; big or
+raised arm swings; finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; a
+different view; text, numbers, labels; floor; shadow; any colour on the magenta background
+(the dotted lines may stay).

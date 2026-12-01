@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--order", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--scale", type=int, default=3); ap.add_argument("--cols", type=int, default=8)
     ap.add_argument("--rows", type=int, default=2)
+    ap.add_argument("--lines", action="store_true",
+                    help="dark-magenta guide lines at the head top and ground of every row (keyed out by cutsheet)")
     a = ap.parse_args()
     strip = np.array(Image.open(a.strip).convert("RGBA"))
     fh = strip.shape[0]
@@ -55,6 +57,14 @@ def main():
                 tx, ty = ox + xx, oy + yy
                 if x0 <= tx < x0 + cw and y0 <= ty < y0 + ch:
                     canvas[ty, tx] = f[yy, xx]
+    if a.lines:                                              # head-top and ground lines: scale anchors
+        keys_ = [frames[int(o)] for o in order if o != "_"]
+        top = min(np.nonzero((f[..., 3] > 0).any(1))[0].min() for f in keys_) + ch - fh
+        for r in range(a.rows):
+            for y in (r * ch + top - 1, r * ch + ch - 1 + 0):
+                if 0 <= y < gh:
+                    row = canvas[y]; empty = row[..., 0] == KEY[0]
+                    row[empty & (np.arange(gw) % 2 == 0)] = (192, 0, 192, 255)
     img = Image.fromarray(canvas, "RGBA").convert("RGB").resize((gw * a.scale, gh * a.scale), Image.NEAREST)
     full = Image.new("RGB", (W, H), KEY); full.paste(img, (0, 0))
     full.save(a.out)
