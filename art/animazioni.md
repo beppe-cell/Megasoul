@@ -469,3 +469,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   linee tratteggiate testa/piedi in ogni fila + lo schema di riferimento come secondo allegato.
   Scala costante (testa 37-39). Frame allineati sul busto, larghi 80. Taglierino: mano seguita
   frame per frame (la mano più vicina alla posizione precedente), indietro nel passo A, avanti nel B.
+- Camminata a 12 riordinata con la gamba in secondo piano (pantaloni scuri-violacei, classe
+  colore b-r<7 lisciata): Gemini aveva fatto 10 frame su 12 col passo della stessa gamba. Ordine
+  Williams: passo A = 1 contatto, 2 giù, 3 giù+, 4 preparazione, 5 passaggio, 11 su; passo B =
+  12 contatto + gli stessi 2-5 e 11 con i colori delle gambe SCAMBIATI (chi è in secondo piano).
+  Le braccia nel passo B restano quelle del passo A (da rifare con le pose chiave).
