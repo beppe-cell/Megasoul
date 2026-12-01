@@ -424,7 +424,7 @@ def render_front_walk(n, size=(96, 128), back=False, run=False):
     return outline_frames([f for f, _ in frames])
 
 
-def render_front_run(n, size=(96, 128)):
+def render_front_run(n, size=(96, 128), back=False):
     """Front-view run dummy after art/reference/run-front-cycle-16.png: the feet converge under the
     body, the contact leg reaches towards the viewer (foot low and big), the other leg first kicks
     up behind, then its knee comes forward and up;
@@ -452,18 +452,29 @@ def render_front_run(n, size=(96, 128)):
         for side, ph, col in ((-1, t, TR_L), (1, t + .5, TR_D)):
             ph %= 1
             z = math.cos(2 * math.pi * ph)                     # +1 towards the viewer
-            if ph < .5:                                        # stance: foot from front (low) to back
+            if back:
+                z = -z                                         # from behind: the landing foot is far away
+            if ph < .5:                                        # stance: foot from front to back
                 u = ph / .5
-                ay, ax = 124 - 8 * u + (bob if u > 0 else 0), side * (3 + 1 * u)
+                if back:                                       # lands far (higher, small), pushes off near (low)
+                    ay, fs = 118 + 6 * u + (bob if u > 0 else 0), .3 + .7 * u
+                else:
+                    ay, fs = 124 - 8 * u + (bob if u > 0 else 0), 1 - u
+                ax = side * (3 + 1 * u)
                 ky, kx = hy + 20, side * 5
-                fs = 1 - u
             else:                                              # swing: kick up behind, knee forward, reach
                 u = (ph - .5) / .5
-                ay = 116 - 12 * (u / .35) if u < .35 else (104 + 6 * (u - .35) / .4 if u < .75 else 110 + 14 * (u - .75) / .25)
+                if back:   # heel kicks up towards the viewer (sole big and high), then goes away to land
+                    ay = 124 - 18 * (u / .35) if u < .35 else (106 + 6 * (u - .35) / .4 if u < .75 else 112 + 6 * (u - .75) / .25)
+                    fs = 1.2 if u < .45 else max(.3, 1.2 - (u - .45) * 2)
+                    ky = hy + 20 - 3 * math.sin(math.pi * u)
+                else:
+                    ay = 116 - 12 * (u / .35) if u < .35 else (104 + 6 * (u - .35) / .4 if u < .75 else 110 + 14 * (u - .75) / .25)
+                    fs = max(0, (u - .6) / .4)
+                    ky = hy + 20 - 10 * math.sin(math.pi * u)
                 ay += bob * (u < .75)
                 ax = side * (5 - 2 * math.sin(math.pi * u))
-                ky, kx = hy + 20 - 10 * math.sin(math.pi * u), side * (5 - 2 * math.sin(math.pi * u))
-                fs = max(0, (u - .6) / .4)
+                kx = side * (5 - 2 * math.sin(math.pi * u))
             legs.append((z, side, col, (cx + side * 7, hy), (cx + kx, ky), (cx + ax, ay), fs))
         legs.sort(key=lambda l: l[0])
         for z, side, col, hip, knee, ank, fs in legs:
@@ -484,17 +495,30 @@ def render_front_run(n, size=(96, 128)):
             sh = (cx + side * 16, 54 + bob)
             el = (cx + side * mix(20, 19), mix(70, 73) + bob)
             hd = (cx + side * mix(19, 11), mix(84, 72) + bob)
+            if back:   # forward fist goes away, in front of the body (hidden); back fist comes near, by the hip
+                el = (cx + side * mix(21, 19), mix(68, 72) + bob)
+                hd = (cx + side * mix(19, 12), mix(82, 72) + bob)
+                fa = -fa
             arms.append((fa, sh, el, hd, col))
         arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
+        if back:                                               # arms going away are drawn BEHIND the torso
+            for fa, sh, el, hd, col in arms:
+                if fa < 0:
+                    piece(c, lambda L: seg(L, sh, el, 4, RED2))
+                    piece(c, lambda L: seg(L, el, hd, 3.5, col))
+                    piece(c, lambda L: ellipse(L, hd, 4, 4, shade(col, .7)))
+            piece(c, torso)
+            arms = [a_ for a_ in arms if a_[0] >= 0]
         for fa, sh, el, hd, col in arms:
             piece(c, lambda L: seg(L, sh, el, 4, RED2))
             piece(c, lambda L: seg(L, el, hd, 3.5, col))
             piece(c, lambda L: ellipse(L, hd, 4 + .8 * max(fa, 0), 4 + .8 * max(fa, 0), shade(col, .7)))
         hb = bob + 2
         ellipse(c, (cx, 31 + hb), 19, 20, HAIR)
-        H, W = c.shape[:2]
-        yy, xx = np.mgrid[0:H, 0:W] + .5
-        ellipse(c, (cx, 37 + hb), 13, 12.5, FACE, mask=yy > 27 + hb)
+        if not back:
+            H, W = c.shape[:2]
+            yy, xx = np.mgrid[0:H, 0:W] + .5
+            ellipse(c, (cx, 37 + hb), 13, 12.5, FACE, mask=yy > 27 + hb)
         frames.append(c)
     return outline_frames(frames)
 
@@ -600,8 +624,8 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
-    if a.gait == "front-run":
-        frames = render_front_run(a.frames)
+    if a.gait in ("front-run", "back-run"):
+        frames = render_front_run(a.frames, back=a.gait == "back-run")
         out = a.out or "rig-walk.png"
         Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "frames"); return
     if a.gait in ("front-walk", "back-walk", "front-run", "back-run"):
