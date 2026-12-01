@@ -96,13 +96,11 @@ def render(P, view, size=(112, 128)):
     # torso: quad between shoulders and hips
     shl, shr, hl, hr = S(J["sh_l"]), S(J["sh_r"]), S(J["hip_l"]), S(J["hip_r"])
 
-    def torso(c):
-        from PIL import ImageDraw
-        im = Image.fromarray(c)
-        ImageDraw.Draw(im).polygon([(shl[0] + (2 if shl[0] < shr[0] else -2), shl[1] - 2),
-                                    (shr[0] + (2 if shr[0] < shl[0] else -2), shr[1] - 2),
-                                    (hr[0], hr[1] + 3), (hl[0], hl[1] + 3)], fill=(*COL["torso"], 255))
-        c[...] = np.array(im)
+    def torso(c):          # a box between the shoulders and the hips (a twist narrows it a little)
+        cx = (shl[0] + shr[0] + hl[0] + hr[0]) / 4
+        w = max(24, abs(shl[0] - shr[0]) + 4)
+        top = min(shl[1], shr[1]) - 2; bot = max(hl[1], hr[1]) + 3
+        c[int(top):int(bot), int(cx - w / 2):int(cx + w / 2)] = (*COL["torso"], 255)
     add(0, torso)
     neck = S(J["neck"])
     hc = (neck[0], neck[1] - 16)
