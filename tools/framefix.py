@@ -18,10 +18,16 @@ from PIL import Image
 
 
 def shirt_hem(f):
+    """Last row of the shirt: walk down from the collar while the rows stay red (>= 6 px), so
+    red shoes or a red weapon lower down are not taken for the shirt."""
     op = f[..., 3] > 0
     r, g, b = (f[..., k].astype(int) for k in range(3))
     sh = op & (r > 70) & (r - g > 40)
-    return np.nonzero(sh.any(1))[0].max()
+    cnt = sh.sum(1)
+    y = collar(f)
+    while y + 1 < f.shape[0] and cnt[y + 1] >= 6:
+        y += 1
+    return y
 
 
 def collar(f):
@@ -30,7 +36,17 @@ def collar(f):
     op = f[..., 3] > 0
     r, g, b = (f[..., k].astype(int) for k in range(3))
     sh = op & (r > 70) & (r - g > 40)
-    return np.nonzero(sh.sum(1) >= 12)[0].min()
+    rows = np.nonzero(sh.sum(1) >= 12)[0]
+    # the shirt is the LONGEST run of consecutive wide-red rows; a red weapon tube or red shoes
+    # make only short runs
+    best, start, prev, run_start = (0, int(rows.min())), None, None, None
+    for y in rows:
+        if prev is None or y != prev + 1:
+            run_start = y
+        prev = y
+        if y - run_start + 1 > best[0]:
+            best = (y - run_start + 1, int(run_start))
+    return best[1]
 
 
 def collar_x(f):
