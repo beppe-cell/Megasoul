@@ -342,3 +342,5 @@ Movesets (`docs/moveset.md`): `rig.py pose art/anims/moveset-<class>.json` rende
 angles (0 = hanging down, positive = forward; near = left side), optional weapon guide `prop`.
 Two 4x2 sheets per class (cells 114 px), prompts `guide-moveset-<class>-a/-b.txt` with a
 per-cell description of each pose; third image = fist close-up (`hands-front-ref.png`).
+Side pose dummy: shoulder = orange disc, upper arm (biceps) = pink, so shoulder and biceps read
+apart from the red torso ("si devono distinguere anche i bicipiti e le spalle").

@@ -41,8 +41,9 @@ THE POSES, cell by cell:
    left fist pulled back to the chin.
  7 CROSS, follow-through: leaning even further in, the right arm still extended.
  8 CROSS, recovery: back towards the guard.
-JOINTS: every limb segment of the dummy (upper arm, forearm, fist, thigh, shin, shoe) has its
-own colour, so you can see exactly where every limb bends. Put the character's real joints in the
+JOINTS: every limb segment of the dummy has its own colour, so you can see exactly where every
+limb bends: the ORANGE disc is the shoulder, the PINK segment is the upper arm (biceps), then the
+forearm, the fist, the thigh, the shin and the shoe. Put the character's real joints in the
 same places. These colours are only guide marks: never copy them onto the character.
 WHICH SIDE IS WHICH: the dummy's LIGHT leg and LIGHT skin arm are his LEFT side, nearer to the
 viewer, drawn in front of the body; the near-black leg and the dark arm are his RIGHT side,

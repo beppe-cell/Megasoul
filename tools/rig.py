@@ -598,6 +598,7 @@ def render_pose(parts, R, P, size=(96, 128)):
             seg(L, p_a, p_b, prop.get("w", 2), PROP)
     for img, at in far_arm + far_leg:
         paste(canvas, img, at)
+    ellipse(canvas, (sh[0] + 2, sh[1]), 4.5, 5, (110, 62, 34))     # far shoulder, in shadow
     if prop and prop["hand"] == "far":
         piece(canvas, draw_prop)
     paste(canvas, body, bpos)
@@ -608,6 +609,8 @@ def render_pose(parts, R, P, size=(96, 128)):
         piece(canvas, draw_prop)
     for img, at in near_arm:
         paste(canvas, img, at)
+    # shoulder (deltoid) as its own colour, so the shoulder joint and the biceps read apart
+    ellipse(canvas, (sh[0], sh[1] + 1), 5, 5.5, (235, 140, 75))
     if prop and prop["hand"] == "near":
         piece(canvas, draw_prop)
     op = canvas[..., 3] > 0
@@ -671,7 +674,7 @@ def soft_mannequin_parts():
     body[38:72][torso] = (150, 30, 40, 255)
     TR, SK = (70, 80, 110), (190, 155, 140)
     parts = {"body": body, "thigh": capsule(12, 22, TR), "shin": capsule(10, 22, (52, 60, 88)),
-             "foot": capsule(7, 10, (30, 30, 36)).transpose(1, 0, 2).copy(), "upperarm": capsule(8, 13, (150, 30, 40)),
+             "foot": capsule(7, 10, (30, 30, 36)).transpose(1, 0, 2).copy(), "upperarm": capsule(8, 13, (215, 95, 105)),
              "forearm": capsule(7, 13, SK), "hand": fist()}
     R = {"hip": [17, 66], "shoulder": [17, 44], "thigh": [6, 6, 6, 28], "shin": [5, 5, 5, 27],
          "foot": [3.5, 3.5], "upperarm": [4, 4, 4, 17], "forearm": [3.5, 3.5, 3.5, 16.5],
