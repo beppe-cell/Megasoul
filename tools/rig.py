@@ -502,10 +502,11 @@ def render_front_run(n, size=(96, 128), back=False):
                 # little, fist outside the hip, bigger; the forward arm bends, its forearm hides in
                 # front of the body, only the elbow at the waist and the fist's edge peek out
                 bk = 1 - s_                                   # 1 = swinging back (towards the viewer)
-                el = (cx + side * (19 + 1.5 * bk), 74 - 5 * bk + bob)
-                hd = (cx + side * (12 + 10 * bk), 70 + 14 * bk + bob)
+                # forearms always visible OUTSIDE the torso ("gli avambracci stanno nascosti dal busto")
+                el = (cx + side * (20 + 1.5 * bk), 73 - 4 * bk + bob)
+                hd = (cx + side * (19.5 + 2.5 * bk), 80 + 5 * bk + bob)
                 sh = (cx + side * 16, 54 + bob + 1 * bk)      # shoulders tilt with the swing
-                fa = 2 * bk - 1                               # > 0: drawn over the torso
+                fa = 1                                        # every arm drawn over the torso
             arms.append((fa, sh, el, hd, col))
         arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
         if back:                                               # arms going away are drawn BEHIND the torso

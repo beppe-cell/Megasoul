@@ -318,3 +318,5 @@ arm swinging forward is a short upper arm with the elbow low and tight, fist hid
 Back-view arm swing reference: `art/reference/walk-3views.gif` (user's choice, for the back run
 arms): back-swinging arm opens, fist outside the hip; forward arm bends, forearm hidden in front,
 elbow at the waist; shoulders tilt.
+Back run: forearms must stay visible beside the torso ("gli avambracci stanno nascosti dal
+busto"): the forward arm is foreshortened at the side of the waist, not hidden in front.
