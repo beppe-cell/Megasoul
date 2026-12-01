@@ -326,3 +326,6 @@ the whole cut-and-fix pipeline for a 16-cell dummy sheet; body corrections are c
 Still vibrating ("vibra troppo"): `--bodylock N` (framefix / assemble16) also locks the shirt:
 frame N's shirt rows collar..hem pasted inside every frame's own torso outline, aligned on the
 collar, skin never overwritten. Works when the forearms stay outside the torso (back run).
+Up-down jitter: measure head tops AFTER the head lock (assemble16 pass 2), then move the upper
+body so the head follows the dummy's bob exactly (clamp +-4). When the torso goes up, fill the
+gap with the trousers' waist row, never by repeating the shirt hem (a red band).

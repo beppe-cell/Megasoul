@@ -48,9 +48,9 @@ def move_upper(f, dy):
     sb = shirt_hem(f)
     up = f[:sb + 1].copy()
     g = np.zeros_like(f); g[sb + 1:] = f[sb + 1:]
-    if dy < 0:
+    if dy < 0:     # the torso goes up: the gap above the trousers is filled with their waist row
         for k in range(-dy):
-            g[sb - k] = f[sb]
+            g[sb - k] = f[min(sb + 1, f.shape[0] - 1)]
     t = np.zeros_like(f)
     t[max(0, dy):sb + 1 + dy] = up[max(0, -dy):]
     m = t[..., 3] > 0; g[m] = t[m]

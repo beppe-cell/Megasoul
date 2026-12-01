@@ -58,15 +58,21 @@ def main():
         dd = np.nonzero((d[:, a.dfw * i:a.dfw * (i + 1)][..., 3] > 0).any(1))[0]
         l = int(127 - dd.max()); lift.append(l); dum.append(int(dd.min() + l)); act.append(int(ys.min() + 127 - ys.max()))
     strip = os.path.join(T, "strip.png"); Image.fromarray(np.concatenate(out, 1)).save(strip)
-    c = int(np.median(np.array(act) - np.array(dum)))
-    # clamp: a big correction means a mis-measured frame, and moving the torso far tears the waist
-    dys = [max(-2, min(2, (dum[i] + c) - act[i])) for i in range(n)]
-    body = ",".join(f"{i + 1}:{v}" for i, v in enumerate(dys) if v)
-    lifts = ",".join(f"{i + 1}:{v}" for i, v in enumerate(lift) if v)
     al = os.path.join(T, "al.png")
     run(os.path.join(HERE, "headalign.py"), strip, "--fw", str(a.fw), "--out", al)
-    args = [os.path.join(HERE, "framefix.py"), al, "--fw", str(a.fw), "--out", a.out,
-            "--headlock", str(a.headlock), "--unbrown", "--seams"] + (["--bodylock", str(a.bodylock)] if a.bodylock else [])
+    # pass 1: locks and clean-up only
+    locked = os.path.join(T, "locked.png")
+    run(os.path.join(HERE, "framefix.py"), al, "--fw", str(a.fw), "--out", locked,
+        "--headlock", str(a.headlock), "--unbrown", "--seams", *(["--bodylock", str(a.bodylock)] if a.bodylock else []))
+    # pass 2: measure the head tops AFTER the lock (the locked head has its own height) and move
+    # the upper body so they follow the dummy's bob exactly; then lift the flight frames
+    L = np.array(Image.open(locked))
+    act = [int(np.nonzero((L[:, a.fw * i:a.fw * (i + 1)][..., 3] > 0).any(1))[0].min()) for i in range(n)]
+    c = int(round(np.median(np.array(act) - np.array(dum))))
+    dys = [max(-4, min(4, (dum[i] + c) - act[i])) for i in range(n)]
+    body = ",".join(f"{i + 1}:{v}" for i, v in enumerate(dys) if v)
+    lifts = ",".join(f"{i + 1}:{v}" for i, v in enumerate(lift) if v)
+    args = [os.path.join(HERE, "framefix.py"), locked, "--fw", str(a.fw), "--out", a.out]
     if body:
         args += ["--body", body]
     if lifts:
