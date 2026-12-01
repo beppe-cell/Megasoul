@@ -24,10 +24,10 @@ dark charcoal trousers, black work shoes. Copy his head, hair, clothes, colours,
 pixel style exactly from the second image (same view). A clumsy, desperate street fighter, every
 blow committed with his whole weight.
 The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top row,
-5-8 bottom row, left to right), each with a simple flat-coloured human mannequin (face, ears, collar, fists with thumbs) seen from the same side.
+5-8 bottom row, left to right), each with a smooth wooden ARTIST'S MANNEQUIN (shaded 3D, no face, a small nose bump shows where it looks) seen from the same side.
 Replace every dummy with the real character in EXACTLY the dummy's pose: same position of every
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
-WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the dummy's light leg, light skin arm, orange shoulder and pink upper arm), his RIGHT side is on the RIGHT of the image (dark leg, dark arm). Follow the dummy cell by cell; never swap the arms.
+WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT wood arm and leg), his RIGHT side is on the RIGHT of the image (DARK wood arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
 How to read the dummy: A fist that strikes forward, away from the viewer, goes UP and outward beside the head, the arm stretched and seen from behind with the elbow showing; the other arm stays bent by the side. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
@@ -39,9 +39,8 @@ THE POSES, cell by cell:
  6 SHOULDER CHARGE, lunge: a long step forward, the body leaning forward, the LEFT shoulder leading.
  7 SHOULDER CHARGE, impact: leaning far forward, the left shoulder driven into the target.
  8 SHOULDER CHARGE, recovery: standing back up.
-JOINTS: every limb segment of the dummy has its own colour (orange shoulder, pink upper arm, skin
-forearm, fist; light leg blue-grey, dark leg near-black). These colours are only guide marks:
-never copy them onto the character.
+MANNEQUIN COLOURS: light wood = his left limbs, dark wood = his right limbs. Only a guide to tell
+the arms and legs apart: never copy the wood, the colours or the shading onto the character.
 DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, stains, folds,
 trouser highlights, outline thickness. Only the pose changes.
 LEGS: NOT blue jeans: near-black charcoal trousers with thin blue-grey highlights and small folds;
@@ -54,8 +53,8 @@ SIZE: every figure exactly as tall as the dummy in its cell: the head top level 
 the feet on the lower dotted line. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (segment colours,
-round head, flat colours, capsule limbs); blob hands; blue trousers; a simplified or redesigned
+AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (wood colours,
+bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its dummy; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects; text, numbers;
 floor; shadow; any colour on the magenta background (the dotted lines may stay).

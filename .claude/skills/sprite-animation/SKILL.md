@@ -390,3 +390,9 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
   cell centre): placing on the feet made the figure slide left and right.
 - A Gemini row drawn bigger: rescale its cells in the precolored source (LANCZOS, bottom-centre)
   before cutsheet, never the cut pixel frames.
+- Pose guides now use a shaded wooden ARTIST'S MANNEQUIN (the user rejected the flat dummies):
+  `tools/mocap.py` renders real motion capture (CMU BVH in art/reference/mocap/, any azimuth and
+  pitch); `tools/posemannequin.py spec.json --view side|front|back` puts the same mannequin on our
+  own key poses (pose3d skeleton -> CMU names). His left limbs light wood, right limbs dark wood.
+  CMU has boxing (13_17, 13_18, 14_01-03), swordplay 02_07-09, baseball swing 124_07, chopping wood
+  79_01, lunges 144_11/17, blocks 144_07/26; no uppercut or shoulder charge.

@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""The mocap artist mannequin (tools/mocap.py) on our own key poses (art/anims/moveset-*.json).
+
+The side pose angles become a 3D skeleton (pose3d.skeleton), renamed and scaled to the CMU
+skeleton, and rendered by mocap.render: same shaded wooden mannequin, his left side light, right
+side dark, nose showing the facing. Views: side (faces right, his left side near, like the game's
+side sprites), front, back; pitch 25 by default.
+
+  python tools/posemannequin.py art/anims/moveset-unarmed.json --view front --out f16.png
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pose3d import skeleton  # noqa: E402
+import mocap  # noqa: E402
+
+K = 7.5 / 22          # pose3d px -> CMU units (thigh)
+TREE = [("Hips", None), ("LHipJoint", "Hips"), ("LeftUpLeg", "LHipJoint"), ("LeftLeg", "LeftUpLeg"),
+        ("LeftFoot", "LeftLeg"), ("LeftToeBase", "LeftFoot"), ("LeftToeBase_end", "LeftToeBase"),
+        ("RHipJoint", "Hips"), ("RightUpLeg", "RHipJoint"), ("RightLeg", "RightUpLeg"),
+        ("RightFoot", "RightLeg"), ("RightToeBase", "RightFoot"), ("RightToeBase_end", "RightToeBase"),
+        ("LowerBack", "Hips"), ("Spine", "LowerBack"), ("Spine1", "Spine"), ("Neck", "Spine1"),
+        ("Neck1", "Neck"), ("Head", "Neck1"), ("Head_end", "Head"),
+        ("LeftShoulder", "Spine1"), ("LeftArm", "LeftShoulder"), ("LeftForeArm", "LeftArm"),
+        ("LeftHand", "LeftForeArm"), ("LeftHand_end", "LeftHand"),
+        ("RightShoulder", "Spine1"), ("RightArm", "RightShoulder"), ("RightForeArm", "RightArm"),
+        ("RightHand", "RightForeArm"), ("RightHand_end", "RightHand")]
+JOINTS = {n: {"parent": p} for n, p in TREE}
+
+
+def to_world(v):
+    """pose3d (x fwd, y down, z side, his left -z) -> mocap world (y up, facing +z, his left +x)."""
+    return np.array([-v[2], -v[1], v[0]]) * K
+
+
+def pose_points(P):
+    J = {k: to_world(v) for k, v in skeleton(P, drift=0).items()}
+    for sd in "lr":            # CMU shoulders are narrower: slide each arm chain in towards the spine
+        c = (J["sh_l"] + J["sh_r"]) / 2; d = (J["sh_" + sd] - c) * (1 - 3.6 / (15 * K))
+        for j in ("sh_", "elb_", "hand_"):
+            J[j + sd] = J[j + sd] - d
+    hip = (J["hip_l"] + J["hip_r"]) / 2; sh = (J["sh_l"] + J["sh_r"]) / 2
+    up = (J["neck"] - sh); up = up / (np.linalg.norm(up) + 1e-9)
+    fwd = np.array([0, 0, 1.0])
+    pos = {"Hips": hip, "LHipJoint": hip, "RHipJoint": hip, "LowerBack": hip,
+           "Spine": hip + (sh - hip) * .3, "Spine1": hip + (sh - hip) * .62, "Neck": sh,
+           "Neck1": J["neck"], "Head": J["neck"] + up * 1.0, "Head_end": J["neck"] + up * 2.7}
+    for s, n in (("l", "Left"), ("r", "Right")):
+        pos[n + "UpLeg"] = J["hip_" + s]; pos[n + "Leg"] = J["knee_" + s]; pos[n + "Foot"] = J["ank_" + s]
+        pos[n + "ToeBase"] = J["ank_" + s] + fwd * 2.2 + np.array([0, -.8, 0])
+        pos[n + "ToeBase_end"] = pos[n + "ToeBase"] + fwd * 1.1
+        pos[n + "Shoulder"] = pos["Spine1"]; pos[n + "Arm"] = J["sh_" + s]
+        pos[n + "ForeArm"] = J["elb_" + s]; pos[n + "Hand"] = J["hand_" + s]
+        d = J["hand_" + s] - J["elb_" + s]
+        pos[n + "Hand_end"] = J["hand_" + s] + d / (np.linalg.norm(d) + 1e-9) * 1.0
+    return pos
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("spec")
+    ap.add_argument("--view", choices=["side", "front", "back"], required=True)
+    ap.add_argument("--pitch", type=float, default=25); ap.add_argument("--out", required=True)
+    ap.add_argument("--w", type=int); ap.add_argument("--poses", help="comma list of pose indices")
+    a = ap.parse_args()
+    spec = json.load(open(a.spec)); w = a.w or spec.get("size", [112, 128])[0]
+    poses = spec["poses"] if not a.poses else [spec["poses"][int(i)] for i in a.poses.split(",")]
+    az = {"side": 90, "front": 0, "back": 180}[a.view]
+    stand = pose_points({"near_leg": [0, 0], "far_leg": [0, 0], "near_arm": [5, 5], "far_arm": [5, 5]})
+    _, s, _ = mocap.render(stand, JOINTS, az, a.pitch, (w, 128))
+    tiles = []
+    for P in poses:
+        t, _, _ = mocap.render(pose_points(P), JOINTS, az, a.pitch, (w, 128), ground=s)
+        tiles.append(t[:, ::-1] if a.view == "side" else t)      # side: mirrored to face right
+    Image.fromarray(np.concatenate(tiles, 1)).save(a.out); print(a.out, len(tiles), "poses")
+
+
+if __name__ == "__main__":
+    main()
