@@ -320,3 +320,6 @@ arms): back-swinging arm opens, fist outside the hip; forward arm bends, forearm
 elbow at the waist; shoulders tilt.
 Back run: forearms must stay visible beside the torso ("gli avambracci stanno nascosti dal
 busto"): the forward arm is foreshortened at the side of the waist, not hidden in front.
+`tools/assemble16.py gemini.jpg guide.json dummy16.png --out ... --gif ... [--no-stripe]` runs
+the whole cut-and-fix pipeline for a 16-cell dummy sheet; body corrections are clamped to +-2 px
+(a bigger one means a mis-measured frame and tears the waist).
