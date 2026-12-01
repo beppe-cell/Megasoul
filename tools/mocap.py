@@ -75,8 +75,8 @@ def side(name):
 
 
 # bone radii (BVH units; CMU skeleton ~ 1.6 units per inch-ish scale, body height ~ 30)
-RAD = {"UpLeg": 1.25, "Leg": .95, "Foot": .7, "ToeBase": .55, "Arm": .8, "ForeArm": .65, "Hand": .7,
-       "Spine": 1.35, "Spine1": 1.55, "Neck": .7, "Neck1": .7, "Head": 1.5, "LowerBack": 1.25, "HipJoint": 1.1}
+RAD = {"UpLeg": 1.05, "Leg": .95, "Foot": .7, "ToeBase": .55, "Arm": .8, "ForeArm": .65, "Hand": .7,
+       "Spine": 1.35, "Spine1": 1.55, "Neck": .7, "Neck1": .7, "Head": 1.5, "LowerBack": 1.25, "HipJoint": .9}
 
 
 def radius(child):
@@ -143,6 +143,15 @@ def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, 
         n = max(2, int(np.linalg.norm(b3 - a3) / (r * .15)) + 1)
         for t in np.linspace(0, 1, n):
             sphere(a3 + (b3 - a3) * t, r, col)
+    # solid trunk: a lattice of spheres between the shoulder line and the hip line (no gaps between
+    # the spine, the shoulders and the hips, so the body never looks disjointed)
+    sl, sr = P["LeftArm"], P["RightArm"]; hl, hr = P["LeftUpLeg"], P["RightUpLeg"]
+    for v in np.linspace(0, 1, 14):
+        a3 = sl + (hl - sl) * v; b3 = sr + (hr - sr) * v
+        a3 = a3 + (b3 - a3) * .22; b3 = b3 + (a3 - b3) * .22      # a little inside the joints
+        rr = (1.15 - .2 * math.sin(v * math.pi)) * THICK          # chest and seat wider than the waist
+        for t in np.linspace(0, 1, 8):
+            sphere(a3 + (b3 - a3) * t, rr, MID)
     # head egg and nose (facing), shoulders' cap
     hd, he = P["Head"], P.get("Head_end", P["Head"])
     hc = hd + (he - hd) * .6

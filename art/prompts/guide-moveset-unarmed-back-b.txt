@@ -29,7 +29,7 @@ Replace every dummy with the real character in EXACTLY the dummy's pose: same po
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT wood arm and leg), his RIGHT side is on the RIGHT of the image (DARK wood arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: A fist that strikes forward, away from the viewer, goes UP and outward beside the head, the arm stretched and seen from behind with the elbow showing; the other arm stays bent by the side. A leg stepping forward sits higher in the cell.
+How to read the dummy: A fist that strikes forward, away from the viewer, is mostly hidden by his own head and back: only the elbow and the upper arm show beside the head, a little raised; the other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip.
  2 UPPERCUT, rising: legs pushing up, the LEFT fist coming up.

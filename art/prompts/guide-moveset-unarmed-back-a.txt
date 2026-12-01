@@ -29,15 +29,15 @@ Replace every dummy with the real character in EXACTLY the dummy's pose: same po
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT wood arm and leg), his RIGHT side is on the RIGHT of the image (DARK wood arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: A fist that strikes forward, away from the viewer, goes UP and outward beside the head, the arm stretched and seen from behind with the elbow showing; the other arm stays bent by the side. A leg stepping forward sits higher in the cell.
+How to read the dummy: A fist that strikes forward, away from the viewer, is mostly hidden by his own head and back: only the elbow and the upper arm show beside the head, a little raised; the other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 JAB, guard: knees bent, both fists up by the chin.
  2 JAB, wind-up: a small dip, the LEFT fist pulled back to the cheek.
- 3 JAB, the hit: the LEFT fist (image left) shoots forward into the picture: the arm up and out beside the head, elbow showing.
+ 3 JAB, the hit: the LEFT fist (image left) shoots forward into the picture: only the elbow and upper arm visible beside the head.
  4 JAB, recovery: back towards the guard.
  5 CROSS, wind-up: back still square to the viewer, the RIGHT fist (image right) pulled back by the hip.
- 6 CROSS, the hit: back still square to the viewer, the RIGHT arm (image right) driven forward into the picture, up and out beside the head, the left fist back at the chin.
- 7 CROSS, follow-through: leaning into the picture, the right arm still extended beside the head.
+ 6 CROSS, the hit: back still square to the viewer, the RIGHT arm (image right) driven forward into the picture, only the elbow and upper arm showing beside the head, the left fist back at the chin.
+ 7 CROSS, follow-through: leaning into the picture, the right elbow still showing beside the head.
  8 CROSS, recovery: back towards the guard.
 MANNEQUIN COLOURS: light wood = his left limbs, dark wood = his right limbs. Only a guide to tell
 the arms and legs apart: never copy the wood, the colours or the shading onto the character.
