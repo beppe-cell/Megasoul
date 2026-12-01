@@ -187,3 +187,20 @@ python tools/pixelize.py art/raw/lockers.png --mode tile --size 64x128 --out art
 ```
 
 Poi la stanza si costruisce a blocchi nel prototipo (`prototipo/`) con queste texture.
+
+## Regole di combattimento (prototipo, da portare in Godot)
+
+| Cosa | Valore |
+|---|---|
+| Straordinari (stamina) | 100; +45/s dopo 0,5 s; colpo 16, colpo con l'altra mano 14, pesante 30, capriola 22, corsa 12/s |
+| Impegno | ci si muove (1,1 u/s) solo nella carica; dall'impatto alla fine del colpo si resta fermi; il recupero si annulla solo con la capriola |
+| Buffer comandi | 0,3 s (colpo, capriola, caffè) |
+| Capriola | 560 ms, 2,1 u, invulnerabile 40-340 ms, poi 0,16 s senza attaccare |
+| Equilibrio Collega | 30, +12/s dopo 1 s; dimezzato il danno all'equilibrio mentre attacca; barcolla solo a 0 |
+| Punizione | dopo lo schianto danno x1,5; alle spalle (fuori dall'attacco) critico x2,5 + barcollamento |
+| Avviso | cerchio rosso a terra dove cadrà la sedia, da 0,35 s all'impatto (1,12 s) |
+| Caffè | 3; 1 s fermo, +45 PV a 0,55 s (perso se colpito prima) |
+| Busta paga | morendo i Punti Fedeltà restano a terra; si riprendono con F; morendo di nuovo si perdono |
+| Timbracartellino | riposo: vita, caffè e stamina pieni, il Collega torna al suo posto |
+| Aggancio | L / Tab / ◎: si guarda sempre il bersaglio, colpi verso di lui, camera tra i due |
+| Colpo subito | arretramento 0,3 u, hit-stop 80 ms, scossa camera, barra gialla che scende lenta |

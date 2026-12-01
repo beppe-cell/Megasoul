@@ -12,19 +12,25 @@
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px}
 #view{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
 .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 1px 0 #000}
-#zone{top:12px;left:16px;font-size:18px;letter-spacing:.08em}
-#zone small{display:block;font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
-#help{left:16px;bottom:12px;font-size:12px;color:var(--dim);line-height:1.6}
+#zone{top:calc(10px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));font-size:12px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+#zone small{display:none}
+#help{right:16px;top:12px;text-align:right;max-width:46vw;font-size:11px;color:var(--dim);line-height:1.6;transition:opacity 1.5s}
+#help.fade{opacity:0}
 #help b{color:var(--fg)}
-#prompt{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:72px;background:rgba(14,16,22,.92);
+#prompt{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:rgba(14,16,22,.92);
   border:1px solid #6d5a2e;padding:6px 12px;font-size:13px;white-space:nowrap}
 #prompt kbd{font-family:inherit;color:var(--gold);margin-right:6px}
-#bars{position:fixed;z-index:5;top:44px;left:16px;pointer-events:none}
-.bar{width:180px;height:7px;background:#1a1c22;border:1px solid #3a3f4a;margin-bottom:4px}
-.bar i{display:block;height:100%;background:#c8262a;transition:width .15s}
-#boss{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;width:min(420px,80vw);
+#bars{position:fixed;z-index:5;top:calc(30px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));pointer-events:none}
+.bar{position:relative;width:200px;height:9px;background:rgba(10,11,15,.8);border:1px solid #2c3038;margin-bottom:4px;box-shadow:0 1px 0 #000}
+.bar i{position:relative;display:block;height:100%;background:#c8262a;transition:width .12s}
+.bar b{position:absolute;left:0;top:0;height:100%;background:#d9b45a;opacity:.85;width:100%}
+.bar.st{width:150px;height:5px}.bar.st i{background:#7fa36a;transition:none}
+#items{display:flex;gap:14px;font-size:12px;color:var(--fg);margin-top:4px;text-shadow:0 1px 0 #000}
+#items span{opacity:.9}
+#boss{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(320px,40vw);
   pointer-events:none;text-align:center;font-size:12px;letter-spacing:.1em;text-shadow:0 1px 0 #000}
-#boss .bar{width:100%}
+#boss .bar{width:100%;height:6px}
+#boss span{font-size:10px;letter-spacing:.16em}
 #hurt{position:fixed;inset:0;z-index:4;pointer-events:none;background:#c8262a;opacity:0;transition:opacity .3s}
 #msg{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100vw - 32px));
   box-sizing:border-box;background:rgba(14,16,22,.94);border:1px solid #6d5a2e;padding:12px 14px;line-height:1.5}
@@ -32,13 +38,18 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #fade{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;transition:opacity 2.4s ease}
 [hidden]{display:none!important}
 #touch{position:fixed;inset:0;z-index:4;touch-action:none}
-.tb{position:fixed;touch-action:manipulation;z-index:6;width:52px;height:52px;border-radius:50%;background:rgba(20,22,28,.75);
-  border:1px solid #6d5a2e;color:var(--gold);font:600 16px var(--f-ui);display:grid;place-items:center;user-select:none}
-#tf{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-#tq{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
-#ta{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:64px;height:64px;color:#e2312d;border-color:#c8262a}
-#tr{right:calc(160px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-#te{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+/* touch buttons: one cluster under the right thumb; attack biggest, roll right next to it */
+.tb{position:fixed;touch-action:none;z-index:6;width:54px;height:54px;border-radius:50%;background:rgba(14,16,22,.72);
+  border:2px solid rgba(217,180,90,.55);color:var(--fg);font:600 20px var(--f-ui);display:grid;place-items:center;user-select:none;
+  -webkit-user-select:none}
+.tb small{position:absolute;bottom:-15px;font-size:9px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+.tb:active{transform:scale(.94);background:rgba(40,30,20,.85)}
+#ta{width:84px;height:84px;font-size:30px;border-color:#c8262a;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+#tr{width:70px;height:70px;font-size:28px;border-color:#7fa36a;right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+#tf{right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#th{width:48px;height:48px;font-size:18px;right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+#tl{width:44px;height:44px;font-size:18px;right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(218px + env(safe-area-inset-bottom,0px))}
+#tl.on{border-color:#e2312d;color:#e2312d}
 #jbase,#jknob{position:fixed;z-index:5;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #jbase{width:120px;height:120px;border:1px solid rgba(217,180,90,.45);background:rgba(20,22,28,.35)}
 #jbase::after{content:"";position:absolute;inset:25%;border-radius:50%;border:1px dashed rgba(217,180,90,.3)}
@@ -49,17 +60,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 </head>
 <body>
 <canvas id="view"></canvas>
-<div class="hud" id="zone"><small>Punto Vendita n.999 · Periferia Est</small><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/clic attacca (premi di nuovo per la combo) · <b>Spazio</b>/<b>K</b> capriola · <b>X</b> taglierino / mani nude</div>
+<div class="hud" id="zone"><span id="zname">Spogliatoio</span></div>
+<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>L</b> aggancia · <b>F</b> usa · <b>Q E</b> camera · <b>X</b> arma</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
-<div id="bars"><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
+<div id="bars"><div class="bar hp"><b id="hptrail"></b><i id="hpbar" style="width:100%"></i></div>
+<div class="bar st"><i id="stbar" style="width:100%"></i></div>
+<div id="items"><span id="coffee">☕ 3</span><span id="pf">0 PF</span></div></div>
 <div id="boss" hidden><span>COLLEGA IN PAUSA PERPETUA</span><div class="bar"><i id="cbar" style="width:100%"></i></div></div>
 <div id="hurt"></div>
 <div id="fade"></div>
 <div id="touch" hidden></div>
-<div class="tb" id="tf" hidden>F</div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div><div class="tb" id="ta" hidden>✊</div><div class="tb" id="tr" hidden>⤼</div>
+<div class="tb" id="tf" hidden>✋<small>USA</small></div><div id="jbase" hidden></div><div id="jknob" hidden></div>
+<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div><div class="tb" id="tl" hidden>◎<small>AGGANCIA</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -288,6 +301,15 @@ const armed = () => weapon === 'bare' ? '' : 't';
 const IMPACT = {atk1: 200, off1: 170, atk2: 150, off2: 160, heavy: 600};          // ms, art/weapons.json
 const DAMAGE = {bare: {atk1: 6, off1: 6, atk2: 7, off2: 7, heavy: 15}, taglierino: {atk1: 11, atk2: 12, heavy: 26}};
 player.hp = 100; player.maxHp = 100;
+/* souls rules (prototype numbers) */
+const STAMINA = {max: 100, regen: 45, delay: .5, light: 16, off: 14, heavy: 30, roll: 22, run: 12};
+const POISE_DMG = {bare: {atk1: 6, off1: 6, atk2: 7, off2: 7, heavy: 18}, taglierino: {atk1: 10, atk2: 11, heavy: 26}};
+const BUFFER_S = .3;                     // a press is remembered this long while the body is busy
+const ROLL_RECOVERY = .16;               // after a roll: no attack for this long
+const HEAL = {time: 1.0, at: .55, hp: 45};
+player.stam = STAMINA.max; player.stamWait = 0; player.pf = 0; player.trail = 100; player.shake = 0;
+const spend = n => { player.stam -= n; player.stamWait = STAMINA.delay; };
+const costOf = m => m === 'heavy' ? STAMINA.heavy : m.startsWith('off') ? STAMINA.off : STAMINA.light;
 function faceVec(face) {               // the screen direction the sprite faces, as a world vector
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
   return {back: [fx, fz], front: [-fx, -fz], right: [rx, rz], left: [-rx, -rz]}[face];
@@ -297,10 +319,12 @@ function viewOf(dx, dz) {              // world direction -> sprite view for the
   const sx = dx * rx + dz * rz, sy = dx * fx + dz * fz;
   return Math.abs(sx) >= Math.abs(sy) ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'back' : 'front');
 }
-function hurtPlayer(dmg) {
+function hurtPlayer(dmg, from) {
   if (player.dead || player.hurtT > 0) return;
-  if (player.iframe) { say('Schivata', 'Il colpo ti passa addosso senza toccarti.'); return; }
-  player.rolling = false; player.hold = false;
+  if (player.iframe) return;                                  // rolled through it
+  player.rolling = false; player.hold = false; player.healing = false;
+  hitStop = .08; player.shake = .25;
+  if (from) { const kx = player.x - from[0], kz = player.z - from[1], kd = Math.hypot(kx, kz) || 1; player.knock = [kx / kd * 2, kz / kd * 2, .15]; }
   player.hp = Math.max(0, player.hp - dmg); player.hurtT = .5;
   $('hurt').style.opacity = .35; setTimeout(() => { $('hurt').style.opacity = 0; }, 120);
   player.attacking = false; combo.queued = false; combo.grace = 0; player.locked = true;
@@ -308,6 +332,7 @@ function hurtPlayer(dmg) {
   if (player.hp <= 0) {
     player.dead = true;
     play('death' + armed() + '_' + v);
+    dropBag();
     player.onEnd = () => { player.hold = true; setTimeout(respawn, 900); $('fade').style.opacity = 1; };
   } else {
     play('hit' + armed() + '_' + v);
@@ -316,11 +341,25 @@ function hurtPlayer(dmg) {
 }
 function respawn() {
   const at = state.stamped ? [12.5, 2.3] : [2.5, 2.5];
-  Object.assign(player, {x: at[0], z: at[1], hp: player.maxHp, dead: false, hold: false, locked: false, hurtT: 0});
+  Object.assign(player, {x: at[0], z: at[1], hp: player.maxHp, dead: false, hold: false, locked: false, hurtT: 0,
+                         stam: STAMINA.max, trail: 100, attacking: false, healing: false, rolling: false});
+  state.coffee = 3; lockOn = false; buf = null;
   player.anim = ''; play('idle_right'); player.face = 'right';
   resetCollega();
   setTimeout(() => { $('fade').style.opacity = 0; }, 400);
-  say(state.stamped ? 'Turno ripreso' : 'Sei ancora qui', state.stamped ? 'Il Timbracartellino ti ha rimesso in servizio.' : 'Nessuno ha notato la tua assenza. Il turno continua.');
+  say(state.stamped ? 'Turno ripreso' : 'Sei ancora qui', (state.stamped ? 'Il Timbracartellino ti ha rimesso in servizio.' : 'Nessuno ha notato la tua assenza. Il turno continua.') +
+      (bag ? ' La tua busta paga è rimasta dove sei caduto.' : ''));
+}
+/* Punti Fedeltà: dying leaves them in a pay envelope where you fell; die again first and it is gone */
+let bag = null;
+const bagMesh = new THREE.Mesh(new THREE.PlaneGeometry(.3, .2), new THREE.MeshBasicMaterial({color: 0xd9b45a}));
+bagMesh.rotation.x = -Math.PI / 2; bagMesh.visible = false; scene.add(bagMesh);
+const bagLight = new THREE.PointLight(0xd9b45a, .8, 1.6); scene.add(bagLight); bagLight.visible = false;
+function dropBag() {
+  if (bag) say('Busta paga persa', 'Quella di prima non la rivedrai più.');
+  bag = player.pf > 0 ? {x: player.x, z: player.z, pf: player.pf} : null; player.pf = 0;
+  bagMesh.visible = bagLight.visible = !!bag;
+  if (bag) { bagMesh.position.set(bag.x, .02, bag.z); bagLight.position.set(bag.x, .4, bag.z); }
 }
 
 /* ---------- the Collega in Pausa Perpetua (art/sprites/collega, see animations.json) ---------- */
@@ -333,7 +372,7 @@ const csprite = new THREE.Mesh(spriteGeo, new THREE.MeshBasicMaterial({alphaTest
 const cshadow = shadow.clone(); scene.add(csprite, cshadow);
 const col = window.collega = {};
 function resetCollega() {
-  Object.assign(col, {stun: 0, atkCd: 0, shake: 0, x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
+  Object.assign(col, {poise: 30, maxPoise: 30, poiseWait: 0, punish: false, stun: 0, atkCd: 0, shake: 0, x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
                       atkT: 0, hitDone: false, dir: [-1, 0], fd: [-1, 0], dead: false});   // asleep facing west, into the room
   cPlay('sleep'); $('boss').hidden = true;
 }
@@ -344,21 +383,36 @@ function cPlay(anim) {
   col.key = k; col.anim = anim; col.f = 0; col.t = 0;
   csprite.material.map = a.tex; csprite.material.needsUpdate = true;
 }
-function hurtCollega(dmg) {
+function hurtCollega(dmg, poiseDmg, crit) {
   if (col.dead) return;
-  col.hp -= dmg; $('boss').hidden = false; $('cbar').style.width = Math.max(0, col.hp / col.maxHp * 100) + '%';
+  if (crit) { dmg *= 2.5; poiseDmg = 999; say('Critico', 'Alle spalle. Non se l\'aspettava, come sempre.'); }
+  else if (col.punish) dmg *= 1.5;                           // bent after the slam: open
+  col.hp -= dmg; col.poiseWait = 1;
+  col.poise -= col.st === 'attack' ? poiseDmg / 2 : poiseDmg;   // he holds firm mid-swing $('boss').hidden = false; $('cbar').style.width = Math.max(0, col.hp / col.maxHp * 100) + '%';
   csprite.material.color.setRGB(1, .5, .5); col.flash = .12;
   col.shake = .18; hitStop = .06;                     // small shake + a short freeze: the hit lands
   if (col.st === 'sleep') { col.st = 'standup'; cPlay('standup'); return; }
   if (col.hp <= 0) {
     col.dead = true; col.st = 'dead'; cPlay('death');
+    player.pf += 120;
     say('Collega in Pausa Perpetua', 'La sua pausa è finita. +120 Punti Fedeltà.');
+    if (lockOn) lockOn = false;
     setTimeout(() => { $('boss').hidden = true; }, 1500);
-  } else if (col.st !== 'standup') {                 // every hit staggers him, even mid-swing
-    col.st = 'hit'; col.stun = .75; col.key = ''; cPlay('hit');
+  } else if (col.st !== 'standup' && col.poise <= 0) {   // stagger only when his poise breaks
+    col.st = 'hit'; col.stun = .75; col.key = ''; col.poise = col.maxPoise; cPlay('hit'); col.punish = false;
   }
 }
+// ground telegraph: where the chair will land
+const tele = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({color: 0xc8262a, transparent: true, opacity: 0, depthWrite: false}));
+tele.rotation.x = -Math.PI / 2; scene.add(tele);
 function updateCollega(dt) {
+  if (col.poiseWait > 0) col.poiseWait -= dt; else col.poise = Math.min(col.maxPoise, col.poise + 12 * dt);
+  tele.material.opacity = 0;
+  if (col.st === 'attack' && !col.hitDone && col.atkT > .35) {
+    const k = (col.atkT - .35) / .77;
+    tele.position.set(col.x + col.dir[0] * .9, .013, col.z + col.dir[1] * .9);
+    tele.scale.setScalar(.4 + .6 * k); tele.material.opacity = .15 + .3 * k;
+  }
   if (col.stun > 0) {
     col.stun -= dt;
     if (col.stun <= 0 && col.st === 'hit' && col.f >= CA[col.key].n - 1) { col.st = 'chase'; cPlay('walk'); col.atkCd = .5; }
@@ -384,8 +438,9 @@ function updateCollega(dt) {
     if (!col.hitDone && col.atkT >= 1.12) {          // the chair hits the floor in front of him
       col.hitDone = true;
       const hx = player.x - col.x, hz = player.z - col.z, hd = Math.hypot(hx, hz) || 1;
-      if (hd < 1.5 && (hx * col.dir[0] + hz * col.dir[1]) / hd > .3) hurtPlayer(34);
+      if (hd < 1.5 && (hx * col.dir[0] + hz * col.dir[1]) / hd > .3) hurtPlayer(34, [col.x, col.z]);
     }
+    col.punish = col.hitDone;                         // after the slam he stays bent: punish window
   }
   // the camera can turn at any time: the view follows his facing in the world, the animation keeps
   // its progress (asleep, stunned or dead he no longer shows the same side from every angle)
@@ -407,7 +462,7 @@ function updateCollega(dt) {
       if (col.anim === 'sleep' || col.anim === 'walk') col.f = 0;
       else if (col.anim === 'death') { col.t = 0; break; }
       else if (col.anim === 'hit' && col.stun > 0) { col.t = 0; break; }   // stunned: stays bent
-      else { col.st = 'chase'; cPlay('walk'); break; }
+      else { col.st = 'chase'; col.punish = false; cPlay('walk'); break; }
     } else col.f++;
   }
   const cur = CA[col.key];
@@ -419,6 +474,8 @@ function updateCollega(dt) {
   cshadow.position.set(col.x, .011, col.z);
   if (col.flash > 0 && (col.flash -= dt) <= 0) col.flash = 0;
   if (!col.flash) csprite.material.color.copy(lightAt(col.x, col.z));
+  lockMark.visible = lockOn && !col.dead;
+  lockMark.position.set(col.x, 160 * PX / Math.cos(PITCH) * .5, col.z);   // on his chest
   // he is solid: push the player out of his body
   if (!col.dead) {
     const px = player.x - col.x, pz = player.z - col.z, pd = Math.hypot(px, pz);
@@ -434,6 +491,8 @@ function lightAt(x, z) {
   }
   return c.setRGB(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b));
 }
+const lockMark = new THREE.Mesh(new THREE.CircleGeometry(.06, 12), new THREE.MeshBasicMaterial({color: 0xe2312d, depthTest: false}));
+scene.add(lockMark);
 resetCollega();
 
 /* card on the floor next to the locker */
@@ -461,10 +520,19 @@ const SPOTS = [
     if (!state.stamped) say('Macchinetta', 'Il display dice: TIMBRARE PRIMA DI CONSUMARE.');
     else say('Macchinetta', 'Caffè della macchinetta riempiti: ' + state.coffee + '/3. Ha un colore sbagliato. È caldo.');
   }},
-  {x: 12.5, z: 1.6, r: .6, label: 'Timbra il cartellino', act: () => {
+  {x: 12.5, z: 1.6, r: .6, get label() { return state.stamped ? 'Timbra (riposa)' : 'Timbra il cartellino'; }, act: () => {
     if (!state.card) return say('Timbracartellino', 'La fessura aspetta un cartellino. Il display segna 23:59 del 27/11/1999.');
+    const first = !state.stamped;
     state.stamped = true; clockL.color.set(0x5fd38a);
-    say('Turno ripreso', 'Timbracartellino attivato. Da qui riprendi il turno ogni volta che cadi.');
+    // rest: health and coffee back, the break room fills up again
+    player.hp = player.maxHp; player.trail = 100; state.coffee = 3; player.stam = STAMINA.max; resetCollega(); lockOn = false;
+    say(first ? 'Turno ripreso' : 'Pausa timbrata', first ? 'Timbracartellino attivato. Da qui riprendi il turno ogni volta che cadi.'
+                                                        : 'Vita e caffè ripristinati. Il Collega è tornato al suo posto.');
+  }},
+  {get x() { return bag ? bag.x : -9; }, get z() { return bag ? bag.z : -9; }, r: .8, label: 'Riprendi la busta paga',
+   when: () => !!bag, act: () => {
+    player.pf += bag.pf; say('Busta paga', 'Hai ripreso ' + bag.pf + ' Punti Fedeltà. Nessuno li aveva toccati.');
+    bag = null; bagMesh.visible = bagLight.visible = false;
   }},
   {x: 15.5, z: 4.5, r: .8, label: 'Porta tagliafuoco', act: () =>
     say('Porta tagliafuoco', 'Oltre il maniglione antipanico: il buio del Magazzino e, lontano, il clacson di un muletto. (Prossima zona)')}
@@ -483,8 +551,10 @@ addEventListener('keydown', e => {
   if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
-  if (k === 'j' && !e.repeat) { attack(); e.preventDefault(); return; }
-  if ((k === ' ' || k === 'k') && !e.repeat) { roll(); e.preventDefault(); return; }
+  if (k === 'j' && !e.repeat) { press('attack'); e.preventDefault(); return; }
+  if ((k === ' ' || k === 'k') && !e.repeat) { press('roll'); e.preventDefault(); return; }
+  if (k === 'r' && !e.repeat) { press('heal'); return; }
+  if ((k === 'l' || k === 'tab') && !e.repeat) { toggleLock(); e.preventDefault(); return; }
   if (k === 'x' && !e.repeat && !player.attacking) {
     weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
     say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', weapon === 'bare' ? 'Combo a due mani: destro, sinistro, destro, sinistro, colpo pesante.' : 'Attacchi solo con la mano che impugna il taglierino.');
@@ -493,19 +563,47 @@ addEventListener('keydown', e => {
   keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') attack(); });
-function attack() {
-  if (player.dead || player.hurtT > 0) return;
-  if (player.locked && !player.attacking) return;          // wake-up, messages: no attack
-  if (player.attacking) { combo.queued = true; return; }   // buffered: next move when this one ends
-  startMove(combo.grace > 0 ? (combo.i + 1) % chain().length : 0);
+addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') press('attack'); });
+/* input buffer: one pending action, kept BUFFER_S seconds, run as soon as the body is free */
+let buf = null, lockOn = false;
+function press(a) { buf = {a, t: BUFFER_S}; tryBuffer(); }
+function tryBuffer() {
+  if (!buf || player.dead || player.hurtT > 0 || intro > 0) return;
+  const free_ = !player.locked && !player.healing && !player.rolling;
+  const afterImpact = player.attacking && player.hitDone;
+  if (buf.a === 'attack') {
+    if (player.stam <= 0 || player.rollRec > 0) return;
+    if (free_) { buf = null; startMove(combo.grace > 0 ? (combo.i + 1) % chain().length : 0); }
+    else if (player.attacking) { combo.queued = true; buf = null; }       // chains when this strike ends
+  } else if (buf.a === 'roll') {
+    if (player.stam <= 0) return;
+    if (free_ || afterImpact) { buf = null; roll(); }                     // the recovery can be rolled out of
+  } else if (buf.a === 'heal') {
+    if (free_) { buf = null; heal(); }
+  }
+}
+function attack() { press('attack'); }
+function targetDir() {
+  const dx = col.x - player.x, dz = col.z - player.z, d = Math.hypot(dx, dz) || 1;
+  return [dx / d, dz / d, d];
+}
+function toggleLock() {
+  if (lockOn) { lockOn = false; return; }
+  if (!col.dead && col.st !== 'sleep' && targetDir()[2] < 6) lockOn = true;
+}
+function heal() {
+  if (state.coffee <= 0) return say('Caffè finiti', 'La macchinetta li riempie solo quando timbri.');
+  player.healing = true; player.healT = 0; player.healed = false; player.locked = true; state.coffee--;
+  play('idle_' + player.face);
 }
 function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
+  spend(costOf(chain()[i].replace(/t$/, '')));
   player.attacking = true; player.locked = true; player.atkT = 0; player.hitDone = false;
   const ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) || joy.x;
   const iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) || joy.y;
-  if (ix || iy) player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');   // each strike turns toward the stick
+  if (lockOn) { const [tx, tz] = targetDir(); player.face = viewOf(tx, tz); }   // locked: strike the target
+  else if (ix || iy) player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');   // each strike turns toward the stick
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
   const view = player.face === 'front' || player.face === 'back' ? player.face : player.side;
   let nm = chain()[i] + '_' + view;
@@ -518,16 +616,17 @@ function cancelMove() {
 }
 /* roll (dodge): ROLL_MS long, ROLL_DIST units, immune to damage between IFRAMES[0] and [1] ms.
    Animation: roll_<view> (weapon-free frames; the box cutter is not drawn during the roll yet). */
-const ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [60, 400];
+const ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [40, 340];
 function roll() {
-  if (player.dead || player.rolling || player.hurtT > 0 || (player.locked && !player.attacking)) return;
+  if (player.dead || player.rolling || player.hurtT > 0) return;
   if (player.attacking) cancelMove();
+  spend(STAMINA.roll);
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) || joy.x;
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) || joy.y;
   if (ix || iy) player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
   const [vx, vz] = faceVec(player.face);
-  Object.assign(player, {rolling: true, rollT: 0, rollV: [vx, vz], locked: true});
+  Object.assign(player, {rolling: true, rollT: 0, rollV: [vx, vz], locked: true, healing: false});
   player.anim = ''; play('roll_' + (player.face === 'front' || player.face === 'back' ? player.face : player.side));
   player.onEnd = () => { player.hold = true; };          // last frame until updateRoll ends the roll
 }
@@ -540,12 +639,14 @@ function updateRoll(dt) {
   player.iframe = player.rollT >= IFRAMES[0] && player.rollT <= IFRAMES[1];
   if (player.rollT >= ROLL_MS) {
     player.rolling = false; player.iframe = false; player.locked = false; player.hold = false; player.onEnd = null;
+    player.rollRec = ROLL_RECOVERY;
     play('idle_' + player.face);
   }
 }
 function endMove() {
   player.attacking = false; player.locked = false;
-  if (combo.queued) return startMove((combo.i + 1) % chain().length);
+  if (combo.queued && player.stam > 0) return startMove((combo.i + 1) % chain().length);
+  combo.queued = false;
   combo.grace = COMBO_GRACE; play('idle_' + player.face);
 }
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -553,18 +654,28 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'tq', 'te', 'ta', 'tr']) $(id).hidden = false;
-  $('tr').addEventListener('pointerdown', e => { e.preventDefault(); roll(); });
-  $('ta').addEventListener('pointerdown', e => { e.preventDefault(); attack(); });
+  for (const id of ['touch', 'tf', 'ta', 'tr', 'th', 'tl']) $(id).hidden = false;
+  $('help').hidden = true;
+  $('th').addEventListener('pointerdown', e => { e.preventDefault(); press('heal'); });
+  $('tl').addEventListener('pointerdown', e => { e.preventDefault(); toggleLock(); });
+  $('tr').addEventListener('pointerdown', e => { e.preventDefault(); press('roll'); });
+  $('ta').addEventListener('pointerdown', e => { e.preventDefault(); press('attack'); });
   // floating stick: appears where the thumb lands; inner ring = walk, out toward the edge = run
-  let pid = null, ox = 0, oy = 0;
+  let pid = null, ox = 0, oy = 0, sid = null, sx0 = 0, sy0 = 0, swiped = false;
   const base = $('jbase'), knob = $('jknob'), m = 60;
   const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
   $('touch').addEventListener('pointerdown', e => {
+    if (e.clientX > innerWidth * .5) { sid = e.pointerId; sx0 = e.clientX; sy0 = e.clientY; swiped = false; return; }   // right half: camera swipe
+    if (pid !== null) return;
     pid = e.pointerId; ox = e.clientX; oy = e.clientY;
     place(base, ox, oy); place(knob, ox, oy); base.hidden = knob.hidden = false;
   });
   $('touch').addEventListener('pointermove', e => {
+    if (e.pointerId === sid && !swiped) {                 // a horizontal swipe turns the camera 90 degrees
+      const dx = e.clientX - sx0, dy = e.clientY - sy0;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { targetYaw += dx < 0 ? Math.PI / 2 : -Math.PI / 2; swiped = true; }
+      return;
+    }
     if (e.pointerId !== pid) return;
     let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy);
     if (d > m) { dx *= m / d; dy *= m / d; }
@@ -573,10 +684,10 @@ if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
     joy.run = k > .7;
     place(knob, ox + dx, oy + dy); knob.classList.toggle('run', joy.run);
   });
-  const up = e => { if (e.pointerId === pid) { pid = null; joy.x = joy.y = 0; joy.run = false; base.hidden = knob.hidden = true; } };
+  const up = e => { if (e.pointerId === sid) sid = null; if (e.pointerId === pid) { pid = null; joy.x = joy.y = 0; joy.run = false; base.hidden = knob.hidden = true; } };
   $('touch').addEventListener('pointerup', up); $('touch').addEventListener('pointercancel', up);
-  $('tf').onclick = () => { if (nearest && !player.locked) nearest.act(); };
-  $('tq').onclick = () => targetYaw += Math.PI / 2; $('te').onclick = () => targetYaw -= Math.PI / 2;
+  $('tf').addEventListener('pointerdown', e => { e.preventDefault(); if (nearest && !player.locked) nearest.act(); });
+
 }
 
 function free(x, z) {
@@ -589,8 +700,9 @@ function free(x, z) {
 }
 
 /* ---------- loop ---------- */
-let last = performance.now(), clock = 0, hitStop = 0;
+let last = performance.now(), clock = 0, hitStop = 0, camFocus = null;
 setTimeout(() => { $('fade').style.opacity = 0; }, 300);
+setTimeout(() => $('help').classList.add('fade'), 12000);
 /* intro: black, fade in on the closed locker under the flickering neon, then the door bursts */
 const INTRO = 3.6;
 let intro = INTRO;
@@ -606,10 +718,17 @@ function frame(now) {
   // movement, relative to the camera; the sprite view follows the screen direction
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
-  const run = keys.shift || joy.run;
+  let run = (keys.shift || joy.run) && player.stam > 0 && !lockOn;
   if (!ix && !iy) { ix = joy.x; iy = joy.y; }
   if (player.rolling) updateRoll(dt);
-  if (player.locked && !player.attacking) ix = iy = 0;   // attacking: he keeps moving, never rooted
+  // commitment: free to move while winding up, rooted from the impact to the end of the strike
+  if (player.locked && !(player.attacking && !player.hitDone)) ix = iy = 0;
+  if (player.knock) {                                    // knockback when hit
+    const [kx, kz] = player.knock; player.knock[2] -= dt;
+    if (free(player.x + kx * dt, player.z)) player.x += kx * dt;
+    if (free(player.x, player.z + kz * dt)) player.z += kz * dt;
+    if (player.knock[2] <= 0) player.knock = null;
+  }
   if (player.attacking) {                                 // a short step forward with every strike
     const [vx, vz] = faceVec(player.face === 'front' || player.face === 'back' ? player.face : player.side);
     const lunge = player.atkT < 260 ? .9 * dt : 0;
@@ -618,16 +737,35 @@ function frame(now) {
   }
   if (ix || iy) {
     const l = Math.hypot(ix, iy); ix /= l; iy /= l;
-    const sp = player.attacking ? 1.1 : run ? 4.6 : 1.35;   // moving while striking: a bit slower than walking
+    const sp = player.attacking ? 1.1 : run ? 4.6 : 1.35;   // moving while winding up: a bit slower than walking
+    if (run && !player.attacking) spend(STAMINA.run * dt);
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const vx = (rx * ix + fx * iy) * sp * dt, vz = (rz * ix + fz * iy) * sp * dt;
     if (free(player.x + vx, player.z)) player.x += vx;
     if (free(player.x, player.z + vz)) player.z += vz;
     if (!player.attacking) {                              // the strike keeps its facing and animation
-      player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
+      if (lockOn) { const [tx, tz] = targetDir(); player.face = viewOf(tx, tz); }   // locked: always faces the target
+      else player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
+      if (player.face === 'left' || player.face === 'right') player.side = player.face;
       play((run ? 'run_' : 'walk_') + player.face);
     }
-  } else if (!player.locked) play('idle_' + player.face);
+  } else if (!player.locked) {
+    if (lockOn) { const [tx, tz] = targetDir(); player.face = viewOf(tx, tz); if (player.face === 'left' || player.face === 'right') player.side = player.face; }
+    play('idle_' + player.face);
+  }
+
+  // stamina, buffer, roll recovery, coffee, lock-on
+  if (player.stamWait > 0) player.stamWait -= dt;
+  else player.stam = Math.min(STAMINA.max, player.stam + STAMINA.regen * (player.healing ? .3 : 1) * dt);
+  player.stam = Math.max(-10, player.stam);
+  if (player.rollRec > 0) player.rollRec -= dt;
+  if (buf) { buf.t -= dt; if (buf.t <= 0) buf = null; else tryBuffer(); }
+  if (player.healing) {
+    player.healT += dt;
+    if (!player.healed && player.healT >= HEAL.at) { player.healed = true; player.hp = Math.min(player.maxHp, player.hp + HEAL.hp); player.trail = Math.max(player.trail, player.hp / player.maxHp * 100); }
+    if (player.healT >= HEAL.time) { player.healing = false; player.locked = false; }
+  }
+  if (lockOn && (col.dead || targetDir()[2] > 8)) lockOn = false;
 
   if (combo.grace > 0) combo.grace -= dt * 1000;
   if (player.hurtT > 0) player.hurtT -= dt;
@@ -638,7 +776,11 @@ function frame(now) {
       player.hitDone = true;
       const [vx, vz] = faceVec(player.face === 'front' || player.face === 'back' ? player.face : player.side);
       const hx = col.x - player.x, hz = col.z - player.z, hd = Math.hypot(hx, hz) || 1;
-      if (!col.dead && hd < 1.35 && (hx * vx + hz * vz) / hd > .2) hurtCollega(DAMAGE[weapon][move]);
+      if (!col.dead && hd < 1.35 && (hx * vx + hz * vz) / hd > .2) {
+        // behind him (his facing points away from the player) and not mid-swing: critical
+        const behind = (col.fd[0] * -hx + col.fd[1] * -hz) / hd < -.5 && col.st !== 'attack' && col.st !== 'sleep';
+        hurtCollega(DAMAGE[weapon][move], POISE_DMG[weapon][move], behind);
+      }
     }
   }
   if (intro <= 0) updateCollega(dt);
@@ -665,6 +807,7 @@ function frame(now) {
 
   // light on the unlit sprite: ambient plus the nearby lamps
   sprite.material.color.copy(lightAt(player.x, player.z));
+  if (player.healing) sprite.material.color.lerp(new THREE.Color(0x9fe0a0), .35 + .25 * Math.sin(player.healT * 20));
 
   // flicker, alarm pulse
   const flick = intro > 0 ? .5 : Math.sin(clock * 1.7) > .55 ? .35 : .02;   // heavy flicker in the intro
@@ -677,8 +820,13 @@ function frame(now) {
   yaw += (targetYaw - yaw) * Math.min(1, dt * 9);
   const D = camDist();
   scene.fog.density = .03 * 9 / D;                 // same haze at any distance
-  camera.position.set(player.x + Math.sin(yaw) * D * Math.cos(PITCH), D * Math.sin(PITCH), player.z + Math.cos(yaw) * D * Math.cos(PITCH));
-  camera.lookAt(player.x, .7, player.z);
+  let fx = player.x, fz = player.z;
+  if (lockOn) { fx = (player.x * 2 + col.x) / 3; fz = (player.z * 2 + col.z) / 3; }   // frame both
+  camFocus = camFocus || [fx, fz]; camFocus[0] += (fx - camFocus[0]) * Math.min(1, dt * 6); camFocus[1] += (fz - camFocus[1]) * Math.min(1, dt * 6);
+  let shx = 0, shy = 0;
+  if (player.shake > 0) { player.shake -= dt; shx = (Math.random() - .5) * .25 * player.shake; shy = (Math.random() - .5) * .25 * player.shake; }
+  camera.position.set(camFocus[0] + Math.sin(yaw) * D * Math.cos(PITCH) + shx, D * Math.sin(PITCH) + shy, camFocus[1] + Math.cos(yaw) * D * Math.cos(PITCH));
+  camera.lookAt(camFocus[0] + shx, .7 + shy, camFocus[1]);
 
   // walls between the camera and the player drop to a stub
   const cx = Math.sin(yaw), cz = Math.cos(yaw);
@@ -699,7 +847,12 @@ function frame(now) {
   const p = $('prompt');
   if (nearest && !player.locked) { p.hidden = false; p.innerHTML = '<kbd>F</kbd>' + nearest.label; } else p.hidden = true;
   if (msgTimer > 0 && (msgTimer -= dt) <= 0) $('msg').hidden = true;
-  $('hpbar').style.width = player.hp / player.maxHp * 100 + '%';
+  const hpPct = player.hp / player.maxHp * 100;
+  if (player.trail > hpPct) player.trail = Math.max(hpPct, player.trail - 25 * dt); else player.trail = hpPct;
+  $('hpbar').style.width = hpPct + '%'; $('hptrail').style.width = player.trail + '%';
+  $('stbar').style.width = Math.max(0, player.stam) / STAMINA.max * 100 + '%';
+  $('tl').classList.toggle('on', lockOn); $('tf').style.opacity = nearest && !player.locked ? 1 : .35;
+  $('coffee').textContent = '☕ ' + state.coffee; $('pf').textContent = player.pf + ' PF';
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
