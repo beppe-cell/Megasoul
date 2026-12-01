@@ -38,7 +38,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #msg b{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 #inv{position:fixed;inset:0;z-index:8;background:rgba(5,6,9,.88);display:flex;align-items:center;justify-content:center;padding:16px}
 #invbox{display:flex;gap:18px;width:min(760px,100%);max-height:100%;box-sizing:border-box;background:#0f1117;border:1px solid #3a3f4a;padding:16px}
-#invlist{display:flex;flex-direction:column;gap:4px;min-width:200px;overflow:auto}
+#invleft{min-width:230px;display:flex;flex-direction:column}
+#tabs{display:flex;gap:2px;margin-bottom:8px}#tabs button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:9px;letter-spacing:.1em;padding:6px 2px;border-bottom:1px solid #2c3038;color:var(--dim)}
+#tabs button.sel{color:var(--gold);border-color:var(--gold)}
+#invlist{display:flex;flex-direction:column;gap:3px;overflow:auto}
+#invlist button small{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+#invlist button b{color:var(--gold);float:right}
+#invlist button.hdr{color:var(--dim)}
+.invtop{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+#lvl{position:fixed;inset:0;z-index:8;background:rgba(5,6,9,.9);display:flex;align-items:center;justify-content:center;padding:16px}
+#lvlbox{width:min(520px,100%);background:#0f1117;border:1px solid #6d5a2e;padding:18px;box-sizing:border-box}
+#lvlbox h2{margin:0;font-size:14px;letter-spacing:.16em;color:var(--gold)}#lvlbox .sub{color:var(--dim);font-size:11px;margin:4px 0 12px}
+.lrow{display:grid;grid-template-columns:1fr 70px 34px 34px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #1c1f26}
+.lrow small{display:block;font-size:10px;color:var(--dim)}.lrow .lv{text-align:right}.lrow i{color:var(--gold);font-style:normal}
+.pm{all:unset;cursor:pointer;text-align:center;border:1px solid #3a3f4a;height:28px;line-height:28px}
+#lvlinfo{font-size:11px;color:var(--dim);margin:12px 0}
+.lbtn{display:flex;justify-content:flex-end;gap:10px}.lbtn button{all:unset;cursor:pointer;padding:6px 14px;border:1px solid #3a3f4a}
+#lvlok{border-color:var(--gold)!important;color:var(--gold)}
 #invlist button{all:unset;cursor:pointer;padding:8px 10px;border:1px solid transparent;font-size:13px}
 #invlist button.sel{border-color:#6d5a2e;background:#1a1610;color:var(--gold)}
 #invdet{flex:1;overflow:auto}
@@ -47,9 +63,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #invdet h3{margin:14px 0 4px;font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:400}
 #invlore{font-style:italic;line-height:1.5;margin:0;color:#d8d2c0}
 #invplay{line-height:1.5;margin:0}
-#invtop{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
 #invclose{all:unset;cursor:pointer;color:var(--gold)}
 @media (max-width:600px){#invbox{flex-direction:column}#invlist{min-width:0}}
+#tb{width:56px;height:56px;right:calc(206px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+#tw{width:40px;height:40px;font-size:16px;right:calc(130px + env(safe-area-inset-right,0px));bottom:calc(214px + env(safe-area-inset-bottom,0px))}
 #tz{width:46px;height:46px;font-size:18px;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px))}
 #fade{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;transition:opacity 2.4s ease}
 [hidden]{display:none!important}
@@ -75,12 +92,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>I</b> zaino · <b>Q E</b> camera · <b>X</b> arma</div>
+<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>I</b> zaino · <b>Q E</b> camera · <b>X</b> cambia arma · <b>U</b>/destro para</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
-<div id="inv" hidden><div id="invbox"><div><div id="invtop"><span>ZAINO</span></div><div id="invlist"></div></div>
-<div id="invdet"><div id="invtop"><span id="invpf"></span><button id="invclose">CHIUDI ✕</button></div>
+<div id="inv" hidden><div id="invbox"><div id="invleft"><div id="tabs"><button id="tab-eq">EQUIPAGGIAMENTO</button><button id="tab-ogg">OGGETTI</button><button id="tab-st">STATISTICHE</button></div><div id="invlist"></div></div>
+<div id="invdet"><div class="invtop"><span id="invpf"></span><button id="invclose">CHIUDI ✕</button></div>
 <h2 id="invname"></h2><small id="invkind"></small><h3>STORIA</h3><p id="invlore"></p><h3>IN GIOCO</h3><p id="invplay"></p></div></div></div>
+<div id="lvl" hidden><div id="lvlbox"><h2>COLLOQUIO DI VALUTAZIONE</h2><p class="sub">La fessura del Timbracartellino aspetta. Ogni livello costa Punti Fedeltà.</p>
+<div id="lvlrows"></div><p id="lvlinfo"></p><div class="lbtn"><button id="lvlno">ESCI</button><button id="lvlok">CONFERMA</button></div></div></div>
 <div id="bars"><div class="bar hp"><b id="hptrail"></b><i id="hpbar" style="width:100%"></i></div>
 <div class="bar st"><i id="stbar" style="width:100%"></i></div>
 <div id="items"><span id="coffee">☕ 3</span><span id="pf">0 PF</span></div></div>
@@ -89,7 +108,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>✋<small>USA</small></div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div><div class="tb" id="tz" hidden>🎒<small>ZAINO</small></div>
+<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div><div class="tb" id="tz" hidden>🎒<small>ZAINO</small></div><div class="tb" id="tb" hidden>🛡<small>PARA</small></div><div class="tb" id="tw" hidden>⇄<small>ARMA</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -342,7 +361,16 @@ function hurtPlayer(dmg, from) {
   player.rolling = false; player.hold = false; player.healing = false;
   hitStop = .08; player.shake = .25;
   if (from) { const kx = player.x - from[0], kz = player.z - from[1], kd = Math.hypot(kx, kz) || 1; player.knock = [kx / kd * 2, kz / kd * 2, .15]; }
-  player.hp = Math.max(0, player.hp - dmg); player.hurtT = .5;
+  dmg *= 1 - derived.def;
+  if (player.blocking && from) {                 // blocked from the front: the shield takes most of it
+    const [vx, vz] = faceVec(viewNow()), ax = from[0] - player.x, az = from[1] - player.z, ad = Math.hypot(ax, az) || 1;
+    if ((ax * vx + az * vz) / ad > .2) {
+      const S = DB[eq.l]; spend(dmg * (100 - S.stab) / 30); hitStop = .05; player.shake = .12;
+      if (player.stam > 0) { player.hp = Math.max(1, Math.round(player.hp - dmg * (1 - S.block))); player.hurtT = .3; return; }
+      say('Guardia rotta', ''); player.blocking = false;     // out of stamina: the blow goes through
+    }
+  }
+  player.hp = Math.max(0, Math.round(player.hp - dmg)); player.hurtT = .5;
   $('hurt').style.opacity = .35; setTimeout(() => { $('hurt').style.opacity = 0; }, 120);
   player.attacking = false; combo.queued = false; combo.grace = 0; player.locked = true;
   const v = viewNow();
@@ -410,8 +438,9 @@ function hurtCollega(dmg, poiseDmg, crit) {
   if (col.st === 'sleep') { col.st = 'standup'; cPlay('standup'); return; }
   if (col.hp <= 0) {
     col.dead = true; col.st = 'dead'; cPlay('death');
-    player.pf += 120;
-    say('Nemico sconfitto', '+120 Punti Fedeltà');
+    player.pf += Math.round(120 * derived.pfMul);
+    if (!inv.includes('spilla_25')) setTimeout(() => gain('spilla_25'), 1200);
+    say('Nemico sconfitto', '+' + Math.round(120 * derived.pfMul) + ' Punti Fedeltà');
     if (lockOn) lockOn = false;
     setTimeout(() => { $('boss').hidden = true; }, 1500);
   } else if (col.st !== 'standup' && col.poise <= 0) {   // stagger only when his poise breaks
@@ -527,21 +556,22 @@ const SPOTS = [
     gain('cartellino');
   }},
   {x: 1.9, z: 2.5, r: .9, label: 'Esamina l\'armadietto', act: () =>
-    say('Armadietto 0000', 'Chiuso da fuori')},
+    { if (!inv.includes('scarpe')) gain('scarpe'); else say('Armadietto 0000', 'Chiuso da fuori'); }},
   {x: 13.6, z: 1.6, r: .7, label: 'Leggi la bacheca', act: () =>
-    gain('circolare12')},
+    { gain('circolare12'); if (!inv.includes('spilla_mese')) setTimeout(() => gain('spilla_mese'), 1400); }},
   {x: 8.5, z: 1.8, r: .9, label: 'Guardati allo specchio', act: () =>
     say('Specchio', 'Non riflette niente')},
   {x: 15.5, z: 2.1, r: .9, label: 'Macchinetta del caffè', act: () => {
     say('Macchinetta', state.stamped ? 'Si riempie quando timbri' : 'TIMBRARE PRIMA DI CONSUMARE');
   }},
-  {x: 12.5, z: 1.6, r: .6, get label() { return state.stamped ? 'Timbra (riposa)' : 'Timbra il cartellino'; }, act: () => {
+  {x: 12.5, z: 1.6, r: .6, get label() { return state.stamped ? 'Timbra (riposa e valutazione)' : 'Timbra il cartellino'; }, act: () => {
     if (!state.card) return say('Timbracartellino', 'Serve il cartellino');
     const first = !state.stamped;
     state.stamped = true; clockL.color.set(0x5fd38a);
     // rest: health and coffee back, the break room fills up again
     player.hp = player.maxHp; player.trail = 100; state.coffee = 3; player.stam = STAMINA.max; resetCollega(); lockOn = false;
     say(first ? 'Timbracartellino attivato' : 'Pausa timbrata', 'Vita e caffè pieni');
+    if (!first) openLevel();                     // Colloquio di valutazione
   }},
   {get x() { return bag ? bag.x : -9; }, get z() { return bag ? bag.z : -9; }, r: .8, label: 'Riprendi la busta paga',
    when: () => !!bag, act: () => {
@@ -557,42 +587,197 @@ function say(title, text) {              // short toast: what happened, never a 
   m.append(b); if (text) { const t = document.createElement('span'); t.textContent = text; m.append(t); }
   m.hidden = false; msgTimer = 2.6;
 }
-/* ---------- inventory: everything picked up, with its story and what it does ---------- */
-const ITEMS = {
-  taglierino: {icon: '🔪', name: 'Taglierino', kind: 'Arma corta',
+/* ---------- equipment, inventory and levels (souls-like, see docs/equipaggiamento.md) ---------- */
+// scaling letters -> bonus per stat point above 10
+const SC = {S: .05, A: .04, B: .03, C: .02, D: .012, E: .006, '-': 0};
+const DB = {
+  // right hand: weapons (class 'short' uses the box cutter animations; the scissors have no sprites yet)
+  taglierino: {cat: 'arma', icon: '🔪', name: 'Taglierino', kind: 'Arma corta', w: 1, anim: 'taglierino',
+    dmg: {atk1: 11, atk2: 12, heavy: 26}, poise: {atk1: 10, atk2: 11, heavy: 26}, sc: {sol: 'E', sca: 'C'}, req: {sol: 6, sca: 8},
     lore: 'Lama a segmenti, manico rosso MEGA. L\'unica cosa che l\'azienda ti ha dato senza fartela firmare.',
-    play: 'Una mano. Colpo 11, pesante 26. Combo: colpo, colpo, pesante. Attacca solo la mano che lo impugna. X: passa a mani nude (combo a due mani, danno minore).'},
-  caffe: {icon: '☕', name: 'Caffè della macchinetta', kind: 'Cura', count: () => state.coffee + '/3',
+    play: 'Arma corta, una mano. Combo: colpo, colpo, pesante. Scala con Scaffalatura (C).'},
+  forbici: {cat: 'arma', icon: '✂️', name: 'Forbici per etichette', kind: 'Arma corta', w: 1.5, anim: 'taglierino',
+    dmg: {atk1: 9, atk2: 10, heavy: 20}, poise: {atk1: 7, atk2: 8, heavy: 18}, sc: {sol: '-', sca: 'B'}, req: {sol: 5, sca: 11},
+    lore: 'Servivano a tagliare i cartellini dei saldi. Le punte sono state affilate su qualcosa che non era carta.',
+    play: 'Arma corta, una mano. Meno danno, scala meglio con Scaffalatura (B). Richiede Scaffalatura 11. (Usa ancora le animazioni del taglierino.)'},
+  // left hand: shields
+  coperchio: {cat: 'scudo', icon: '🛡️', name: 'Coperchio di cassetta', kind: 'Scudo', w: 2.5, block: .7, stab: 35,
+    lore: 'Coperchio di plastica di una cassetta della frutta. Ha retto a tre traslochi del reparto e a un responsabile.',
+    play: 'Tieni premuto U (o tasto destro, o 🛡) per parare: assorbe il 70% del danno frontale, ogni colpo parato costa Straordinari. A zero la guardia si rompe.'},
+  // clothing
+  cappellino: {cat: 'testa', icon: '🧢', name: 'Cappellino MEGA', kind: 'Testa', w: .3, def: .02,
+    lore: 'Regalato alla convention del 1998. Il logo si è scolorito in tutti i punti tranne uno.',
+    play: 'Difesa 2%.'},
+  gilet: {cat: 'busto', icon: '🦺', name: 'Gilet catarifrangente', kind: 'Busto', w: 2, def: .07,
+    lore: 'Taglia unica, nominativo cancellato. Le bande riflettenti funzionano ancora: chi ti cerca ti trova.',
+    play: 'Difesa 7%.'},
+  guanti: {cat: 'mani', icon: '🧤', name: 'Guanti da magazzino', kind: 'Mani', w: .5, def: .03,
+    lore: 'Gomma sul palmo, consumata nel punto esatto dove si stringe un transpallet.',
+    play: 'Difesa 3%.'},
+  scarpe: {cat: 'gambe', icon: '🥾', name: 'Scarpe antinfortunistiche', kind: 'Gambe', w: 1.5, def: .05,
+    lore: 'Punta in acciaio, numero 43. Erano nell\'armadietto 0000. Ti stanno perfette.',
+    play: 'Difesa 5%.'},
+  // talismans: company pins
+  spilla_mese: {cat: 'spilla', icon: '🏅', name: 'Spilla "Dipendente del mese"', kind: 'Spilla', w: 0,
+    lore: 'Novembre 1999. Nessun nome inciso: l\'hanno vinta tutti, a turno, senza saperlo.',
+    play: '+20% Punti Fedeltà ottenuti.'},
+  spilla_25: {cat: 'spilla', icon: '🎖️', name: 'Spilla "25 anni di servizio"', kind: 'Spilla', w: 0,
+    lore: 'Era appuntata sul cardigan del Collega. Venticinque anni, di cui ventiquattro in pausa.',
+    play: '+20 Straordinari massimi.'},
+  spilla_sicurezza: {cat: 'spilla', icon: '⛑️', name: 'Spilla "Zero infortuni"', kind: 'Spilla', w: 0,
+    lore: 'Il cartello accanto alla porta tagliafuoco segna 0 giorni senza infortuni. Da sempre.',
+    play: '-10% danno subito.'},
+  // consumables, key items, documents
+  caffe: {cat: 'oggetto', icon: '☕', name: 'Caffè della macchinetta', kind: 'Cura', count: () => state.coffee + '/3',
     lore: 'Ha un colore sbagliato. È caldo. È l\'unica cosa calda dell\'edificio.',
-    play: 'Bevi (R o ☕): resti fermo 1 s, +45 vita dopo mezzo secondo. Se ti colpiscono prima il caffè è perso. Si riempie timbrando.'},
-  cartellino: {icon: '🪪', name: 'Cartellino', kind: 'Oggetto chiave',
+    play: 'Bevi (R o ☕): resti fermo 1 s; cura a metà sorso. Se ti colpiscono prima è perso. Formazione aumenta la cura. Si riempie timbrando.'},
+  cartellino: {cat: 'oggetto', icon: '🪪', name: 'Cartellino', kind: 'Oggetto chiave',
     lore: 'Matricola 0000. Il nome è stato grattato via. Sul retro, a penna: «Se lo stai leggendo hai ancora il turno.»',
-    play: 'Serve per timbrare. Al Timbracartellino riposi: vita, caffè e Straordinari pieni, i nemici tornano al loro posto, e da lì riprendi quando cadi.'},
-  circolare12: {icon: '📄', name: 'Circolare n.12', kind: 'Documento',
+    play: 'Al Timbracartellino riposi (vita, caffè, Straordinari; i nemici tornano) e fai il Colloquio di valutazione per salire di livello.'},
+  circolare12: {cat: 'oggetto', icon: '📄', name: 'Circolare n.12', kind: 'Documento',
     lore: 'È vietato fermarsi nei corridoi. Chi si ferma viene considerato in pausa. La pausa non è retribuita.',
-    play: 'Nessun effetto. I documenti raccontano il Punto Vendita.'},
+    play: 'Nessun effetto.'},
 };
+const SLOTS = [['r1', 'Mano destra 1', 'arma'], ['r2', 'Mano destra 2', 'arma'], ['l', 'Mano sinistra', 'scudo'],
+  ['testa', 'Testa', 'testa'], ['busto', 'Busto', 'busto'], ['mani', 'Mani', 'mani'], ['gambe', 'Gambe', 'gambe'],
+  ['t1', 'Spilla 1', 'spilla'], ['t2', 'Spilla 2', 'spilla']];
 const inv = ['taglierino', 'caffe'];
-let invSel = 0;
+const eq = {r1: 'taglierino', r2: null, l: null, testa: null, busto: null, mani: null, gambe: null, t1: null, t2: null, rActive: 'r1'};
+const STATS = [['vig', 'Vigore', 'Vita massima'], ['str', 'Straordinari', 'Stamina massima e recupero'],
+  ['sol', 'Sollevamento', 'Carico massimo, danno armi pesanti'], ['sca', 'Scaffalatura', 'Danno armi corte e veloci'],
+  ['for', 'Formazione', 'Cura del caffè'], ['fed', 'Fedeltà', 'Punti Fedeltà ottenuti']];
+const stats = {vig: 10, str: 10, sol: 10, sca: 10, for: 10, fed: 10}, LV0 = 60;   // level = sum of stats
+const level = () => Object.values(stats).reduce((a, b) => a + b, 0) - LV0 + 1;
+const levelCost = L => Math.round(60 + 12 * L + 1.6 * L * L);                  // PF for the NEXT level
+let derived = {};
+function recalc() {
+  const has = id => [eq.t1, eq.t2].includes(id);
+  const wl = Object.keys(eq).filter(k => k !== 'rActive' && eq[k]).reduce((a, k) => a + DB[eq[k]].w, 0);
+  const maxLoad = 12 + 1.2 * stats.sol, load = wl / maxLoad;
+  const def = ['testa', 'busto', 'mani', 'gambe'].reduce((a, k) => a + (eq[k] ? DB[eq[k]].def : 0), 0) + (has('spilla_sicurezza') ? .1 : 0);
+  derived = {maxHp: Math.round(60 + 4 * stats.vig), maxStam: Math.round(70 + 3 * stats.str + (has('spilla_25') ? 20 : 0)),
+    regen: 40 + .8 * stats.str, load, wl, maxLoad, def, heal: 40 + 3 * (stats.for - 10),
+    pfMul: 1 + .02 * (stats.fed - 10) + (has('spilla_mese') ? .2 : 0)};
+  const was = player.maxHp || derived.maxHp;
+  player.maxHp = derived.maxHp; player.hp = Math.min(player.maxHp, (player.hp || was) * derived.maxHp / was);
+  STAMINA.max = derived.maxStam; STAMINA.regen = derived.regen; HEAL.hp = derived.heal;
+  // equip load sets the roll: light / medium / fat
+  if (load <= .3) { ROLL_MS = 560; ROLL_DIST = 2.1; IFRAMES = [40, 340]; derived.roll = 'Leggera'; }
+  else if (load <= .7) { ROLL_MS = 640; ROLL_DIST = 1.8; IFRAMES = [40, 320]; derived.roll = 'Media'; }
+  else { ROLL_MS = 900; ROLL_DIST = 1.0; IFRAMES = [80, 260]; derived.roll = 'Pesante'; }
+  const w = eq[eq.rActive];
+  weapon = w ? DB[w].anim : 'bare';
+}
+function weaponDamage(move) {          // base * (1 + scaling), halved when a requirement is missing
+  const id = eq[eq.rActive];
+  if (!id) return [DAMAGE.bare[move], POISE_DMG.bare[move]];
+  const W = DB[id]; let m = 1;
+  for (const st of ['sol', 'sca']) m += SC[W.sc[st]] * (stats[st] - 10);
+  if (stats.sol < W.req.sol || stats.sca < W.req.sca) m *= .5;
+  return [Math.round(W.dmg[move] * m), W.poise[move]];
+}
+function switchWeapon() {
+  if (player.attacking) return;
+  eq.rActive = eq.rActive === 'r1' ? 'r2' : 'r1'; recalc(); combo.grace = 0;
+  const id = eq[eq.rActive]; say(id ? DB[id].name : 'Mani nude', eq.rActive === 'r1' ? 'Mano destra 1' : 'Mano destra 2');
+}
 function gain(id) {
   if (!inv.includes(id)) inv.push(id);
-  say('Raccolto: ' + ITEMS[id].name, 'Zaino (I) per leggerlo');
+  say('Raccolto: ' + DB[id].name, 'Zaino (I)');
 }
-function openInv(on) {
-  $('inv').hidden = !on; paused = on;
-  if (on) drawInv();
+/* ---------- inventory UI: tabs Equipaggiamento / Oggetti / Statistiche ---------- */
+let invTab = 'eq', invSel = 0, pickSlot = null;
+function openInv(on) { $('inv').hidden = !on; paused = on || !$('lvl').hidden; pickSlot = null; if (on) drawInv(); }
+function itemDetail(id) {
+  const it = DB[id];
+  if (!it) { $('invname').textContent = '—'; $('invkind').textContent = ''; $('invlore').textContent = ''; $('invplay').textContent = 'Slot vuoto.'; return; }
+  $('invname').textContent = it.icon + ' ' + it.name; $('invkind').textContent = it.kind + (it.w ? ' · peso ' + it.w : '');
+  $('invlore').textContent = it.lore;
+  let pl = it.play;
+  if (it.cat === 'arma') { const keep = eq.rActive; eq.rActive = '_'; eq._ = id; const d = weaponDamage('atk1')[0], h = weaponDamage('heavy')[0]; delete eq._; eq.rActive = keep;
+    pl += ` Danno ora: colpo ${d}, pesante ${h}. Requisiti: Sollevamento ${it.req.sol}, Scaffalatura ${it.req.sca}.`; }
+  $('invplay').textContent = pl;
 }
+function btn(txt, cls, fn) { const b = document.createElement('button'); b.textContent = txt; if (cls) b.className = cls; b.onclick = fn; return b; }
 function drawInv() {
+  for (const t of ['eq', 'ogg', 'st']) $('tab-' + t).classList.toggle('sel', invTab === t);
   const list = $('invlist'); list.innerHTML = '';
-  inv.forEach((id, i) => {
-    const it = ITEMS[id], li = document.createElement('button');
-    li.className = i === invSel ? 'sel' : ''; li.textContent = it.icon + ' ' + it.name + (it.count ? '  ' + it.count() : '');
-    li.onclick = () => { invSel = i; drawInv(); }; list.append(li);
+  $('invpf').textContent = player.pf + ' PF · Livello ' + level();
+  if (invTab === 'eq') {
+    if (pickSlot) {           // choosing what goes in a slot
+      const [key, label, cat] = SLOTS.find(s => s[0] === pickSlot);
+      list.append(btn('← ' + label, 'hdr', () => { pickSlot = null; drawInv(); }));
+      list.append(btn('(vuoto)', eq[key] ? '' : 'sel', () => { eq[key] = null; recalc(); pickSlot = null; drawInv(); }));
+      inv.filter(id => DB[id].cat === cat).forEach(id => {
+        const other = SLOTS.find(s => s[0] !== key && eq[s[0]] === id);
+        list.append(btn(DB[id].icon + ' ' + DB[id].name + (other ? '  (' + other[1] + ')' : ''), eq[key] === id ? 'sel' : '', () => {
+          if (other) eq[other[0]] = eq[key];            // swap with the slot that had it
+          eq[key] = id; recalc(); pickSlot = null; drawInv();
+        }));
+        list.lastChild.onmouseenter = () => itemDetail(id);
+      });
+      itemDetail(eq[key]);
+    } else {
+      SLOTS.forEach(([key, label], i) => {
+        const id = eq[key], b = btn('', i === invSel ? 'sel' : '', () => { invSel = i; pickSlot = key; drawInv(); });
+        b.innerHTML = '<small>' + label + (key === eq.rActive ? ' ●' : '') + '</small>' + (id ? DB[id].icon + ' ' + DB[id].name : '—');
+        b.onmouseenter = () => { invSel = i; itemDetail(id); };
+        list.append(b);
+      });
+      itemDetail(eq[SLOTS[Math.min(invSel, SLOTS.length - 1)][0]]);
+      $('invkind').textContent += `  ·  carico ${derived.wl.toFixed(1)}/${derived.maxLoad.toFixed(1)} (${derived.roll})`;
+    }
+  } else if (invTab === 'ogg') {
+    const own = inv.filter(id => DB[id].cat === 'oggetto' || !SLOTS.some(s => eq[s[0]] === id));
+    if (invSel >= own.length) invSel = 0;
+    own.forEach((id, i) => { const it = DB[id];
+      list.append(btn(it.icon + ' ' + it.name + (it.count ? '  ' + it.count() : ''), i === invSel ? 'sel' : '', () => { invSel = i; drawInv(); })); });
+    itemDetail(own[invSel]);
+  } else {
+    STATS.forEach(([k, n, d]) => { const b = btn('', '', () => {}); b.innerHTML = `<small>${d}</small>${n}  <b>${stats[k]}</b>`; list.append(b); });
+    $('invname').textContent = 'Matricola 0000 · Livello ' + level();
+    $('invkind').textContent = 'Valutazione: al Timbracartellino';
+    $('invlore').textContent = 'Il Colloquio di valutazione si fa al Timbracartellino. Si paga in Punti Fedeltà. Nessuno ha mai saputo chi c\'è dall\'altra parte della fessura.';
+    $('invplay').textContent = `Vita ${derived.maxHp} · Straordinari ${derived.maxStam} · Difesa ${Math.round(derived.def * 100)}% · ` +
+      `Carico ${derived.wl.toFixed(1)}/${derived.maxLoad.toFixed(1)} (capriola ${derived.roll}) · Cura caffè ${derived.heal} · PF ×${derived.pfMul.toFixed(2)}`;
+  }
+}
+/* ---------- Colloquio di valutazione (level up at the time clock) ---------- */
+let pend = null;
+function openLevel() {
+  pend = {...stats}; $('lvl').hidden = false; paused = true; drawLevel();
+}
+function closeLevel() { $('lvl').hidden = true; paused = !$('inv').hidden; }
+function pendCost() {   // total PF for the pending levels
+  let L = level(), c = 0; const target = Object.values(pend).reduce((a, b) => a + b, 0) - LV0 + 1;
+  while (L < target) { c += levelCost(L); L++; } return c;
+}
+function drawLevel() {
+  const box = $('lvlrows'); box.innerHTML = '';
+  STATS.forEach(([k, n, d]) => {
+    const row = document.createElement('div'); row.className = 'lrow';
+    row.innerHTML = `<span><b>${n}</b><small>${d}</small></span><span class="lv">${stats[k]}${pend[k] > stats[k] ? ' → <i>' + pend[k] + '</i>' : ''}</span>`;
+    row.append(btn('−', 'pm', () => { if (pend[k] > stats[k]) { pend[k]--; drawLevel(); } }),
+               btn('+', 'pm', () => { pend[k]++; if (pendCost() > player.pf) pend[k]--; drawLevel(); }));
+    box.append(row);
   });
-  const it = ITEMS[inv[invSel]];
-  $('invname').textContent = it.icon + ' ' + it.name; $('invkind').textContent = it.kind;
-  $('invlore').textContent = it.lore; $('invplay').textContent = it.play;
-  $('invpf').textContent = player.pf + ' Punti Fedeltà';
+  const cost = pendCost(), next = levelCost(Object.values(pend).reduce((a, b) => a + b, 0) - LV0 + 1);
+  $('lvlinfo').textContent = `Livello ${level()} · PF ${player.pf} · costo ${cost} · prossimo livello ${next}`;
+}
+function confirmLevel() {
+  const cost = pendCost(); if (!cost) return closeLevel();
+  player.pf -= cost; Object.assign(stats, pend); recalc(); player.hp = player.maxHp; player.stam = STAMINA.max;
+  say('Valutazione positiva', 'Livello ' + level()); closeLevel();
+}
+/* loot on the floor: a faint glint, F to pick up */
+const LOOT = [
+  {id: 'forbici', x: 8.5, z: 4.6}, {id: 'coperchio', x: 11.5, z: 5.3}, {id: 'gilet', x: 1.5, z: 4.5},
+  {id: 'cappellino', x: 6.5, z: 2.4}, {id: 'guanti', x: 9.5, z: 2.6}, {id: 'spilla_sicurezza', x: 15.5, z: 3.5}];
+const glintMat = new THREE.MeshBasicMaterial({color: 0xe8d9a8, transparent: true, opacity: .8, depthWrite: false});
+for (const L of LOOT) {
+  L.mesh = new THREE.Mesh(new THREE.CircleGeometry(.07, 8), glintMat); L.mesh.rotation.x = -Math.PI / 2;
+  L.mesh.position.set(L.x, .02, L.z); scene.add(L.mesh);
+  SPOTS.push({x: L.x, z: L.z, r: .6, label: 'Raccogli', when: () => !L.taken, act: () => { L.taken = true; L.mesh.visible = false; gain(L.id); }});
 }
 
 /* ---------- input ---------- */
@@ -601,26 +786,21 @@ let yaw = 0, targetYaw = 0, nearest = null;
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if ((k === 'i' || k === 'escape') && !e.repeat) { openInv(k === 'i' ? $('inv').hidden : false); return; }
-  if (paused) {
-    if (k === 'arrowdown' || k === 's') { invSel = (invSel + 1) % inv.length; drawInv(); }
-    if (k === 'arrowup' || k === 'w') { invSel = (invSel + inv.length - 1) % inv.length; drawInv(); }
-    return;
-  }
+  if (!$('lvl').hidden) { if (k === 'escape') closeLevel(); return; }
+  if (paused) return;
   if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
   if (k === 'j' && !e.repeat) { press('attack'); e.preventDefault(); return; }
   if ((k === ' ' || k === 'k') && !e.repeat) { press('roll'); e.preventDefault(); return; }
   if (k === 'r' && !e.repeat) { press('heal'); return; }
-  if (k === 'x' && !e.repeat && !player.attacking) {
-    weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
-    say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', '');
-    return;
-  }
+  if (k === 'x' && !e.repeat) { switchWeapon(); return; }
   keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') press('attack'); });
+addEventListener('mousedown', e => { if (e.button === 0 && e.target.id === 'view') press('attack'); if (e.button === 2) keys.block = true; });
+addEventListener('mouseup', e => { if (e.button === 2) keys.block = false; });
+addEventListener('contextmenu', e => e.preventDefault());
 /* input buffer: one pending action, kept BUFFER_S seconds, run as soon as the body is free */
 let buf = null, lockOn = false;
 function press(a) { buf = {a, t: BUFFER_S}; tryBuffer(); }
@@ -673,7 +853,7 @@ function cancelMove() {
 }
 /* roll (dodge): ROLL_MS long, ROLL_DIST units, immune to damage between IFRAMES[0] and [1] ms.
    Animation: roll_<view> (weapon-free frames; the box cutter is not drawn during the roll yet). */
-const ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [40, 340];
+let ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [40, 340];   // set by the equip load (recalc)
 function roll() {
   if (player.dead || player.rolling || player.hurtT > 0) return;
   if (player.attacking) cancelMove();
@@ -711,7 +891,10 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'ta', 'tr', 'th', 'tz']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'ta', 'tr', 'th', 'tz', 'tb', 'tw']) $(id).hidden = false;
+  $('tw').addEventListener('pointerdown', e => { e.preventDefault(); switchWeapon(); });
+  $('tb').addEventListener('pointerdown', e => { e.preventDefault(); keys.block = true; });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('tb').addEventListener(ev, () => { keys.block = false; });
   $('tz').addEventListener('pointerdown', e => { e.preventDefault(); openInv(true); });
   $('help').hidden = true;
   $('th').addEventListener('pointerdown', e => { e.preventDefault(); press('heal'); });
@@ -760,6 +943,9 @@ function free(x, z) {
 let last = performance.now(), clock = 0, hitStop = 0, camFocus = null, paused = false;
 setTimeout(() => { $('fade').style.opacity = 0; }, 300);
 setTimeout(() => $('help').classList.add('fade'), 12000);
+for (const t of ['eq', 'ogg', 'st']) $('tab-' + t).onclick = () => { invTab = t; invSel = 0; pickSlot = null; drawInv(); };
+$('lvlok').onclick = confirmLevel; $('lvlno').onclick = closeLevel;
+recalc(); player.hp = player.maxHp;
 $('invclose').onclick = () => openInv(false);
 /* intro: black, fade in on the closed locker under the flickering neon, then the door bursts */
 const INTRO = 3.6;
@@ -777,7 +963,8 @@ function frame(now) {
   // movement, relative to the camera; the sprite view follows the screen direction
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
-  let run = (keys.shift || joy.run) && player.stam > 0 && !lockOn;
+  player.blocking = !!eq.l && (keys.u || keys.block) && player.stam > 0 && !player.locked && !player.dead;
+  let run = (keys.shift || joy.run) && player.stam > 0 && !lockOn && !player.blocking;
   if (!ix && !iy) { ix = joy.x; iy = joy.y; }
   if (player.rolling) updateRoll(dt);
   // commitment: free to move while winding up, rooted from the impact to the end of the strike
@@ -796,7 +983,7 @@ function frame(now) {
   }
   if (ix || iy) {
     const l = Math.hypot(ix, iy); ix /= l; iy /= l;
-    const sp = player.attacking ? 1.1 : run ? 4.6 : 1.35;   // moving while winding up: a bit slower than walking
+    const sp = player.attacking ? 1.1 : player.blocking ? .7 : run ? 4.6 : 1.35;   // winding up / guarding: slower
     if (run && !player.attacking) spend(STAMINA.run * dt);
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const vx = (rx * ix + fx * iy) * sp * dt, vz = (rz * ix + fz * iy) * sp * dt;
@@ -815,7 +1002,7 @@ function frame(now) {
 
   // stamina, buffer, roll recovery, coffee, lock-on
   if (player.stamWait > 0) player.stamWait -= dt;
-  else player.stam = Math.min(STAMINA.max, player.stam + STAMINA.regen * (player.healing ? .3 : 1) * dt);
+  else player.stam = Math.min(STAMINA.max, player.stam + STAMINA.regen * (player.healing || player.blocking ? .3 : 1) * dt);
   player.stam = Math.max(-10, player.stam);
   if (player.rollRec > 0) player.rollRec -= dt;
   if (buf) { buf.t -= dt; if (buf.t <= 0) buf = null; else tryBuffer(); }
@@ -840,7 +1027,8 @@ function frame(now) {
       if (!col.dead && hd < 1.35 && (hx * vx + hz * vz) / hd > .2) {
         // behind him (his facing points away from the player) and not mid-swing: critical
         const behind = (col.fd[0] * -hx + col.fd[1] * -hz) / hd < -.5 && col.st !== 'attack' && col.st !== 'sleep';
-        hurtCollega(DAMAGE[weapon][move], POISE_DMG[weapon][move], behind);
+        const [dm, pd] = weaponDamage(move);
+        hurtCollega(dm, pd, behind);
       }
     }
   }
@@ -869,6 +1057,7 @@ function frame(now) {
   // light on the unlit sprite: ambient plus the nearby lamps
   sprite.material.color.copy(lightAt(player.x, player.z));
   if (player.healing) sprite.material.color.lerp(new THREE.Color(0x9fe0a0), .35 + .25 * Math.sin(player.healT * 20));
+  if (player.blocking) sprite.material.color.lerp(new THREE.Color(0x8fb0e0), .35);   // guard up (no shield sprites yet)
 
   // flicker, alarm pulse
   const flick = intro > 0 ? .5 : Math.sin(clock * 1.7) > .55 ? .35 : .02;   // heavy flicker in the intro
@@ -912,6 +1101,7 @@ function frame(now) {
   if (player.trail > hpPct) player.trail = Math.max(hpPct, player.trail - 25 * dt); else player.trail = hpPct;
   $('hpbar').style.width = hpPct + '%'; $('hptrail').style.width = player.trail + '%';
   $('stbar').style.width = Math.max(0, player.stam) / STAMINA.max * 100 + '%';
+  $('stbar').parentNode.style.width = 1.5 * STAMINA.max + 'px'; $('hpbar').parentNode.style.width = 2 * player.maxHp + 'px';
 $('tf').style.opacity = nearest && !player.locked ? 1 : .35;
   $('coffee').textContent = '☕ ' + state.coffee; $('pf').textContent = player.pf + ' PF';
 
