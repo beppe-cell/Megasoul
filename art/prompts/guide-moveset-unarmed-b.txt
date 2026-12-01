@@ -1,0 +1,75 @@
+=== moveset-unarmed-b -> art/raw/guide/moveset-unarmed-b-gemini.png
+    (allega 1) art/raw/guide/moveset-unarmed-b.png  2) art/raw/guide/moveset-side-ref.png
+     3) art/raw/guide/hands-front-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 8 KEY POSES of the character in the SECOND image FIGHTING BARE-HANDED: an UPPERCUT with the left fist (cells 1-4) and a SHOULDER CHARGE (cells 5-8). He is a
+tired supermarket employee with messy brown hair, hollow dark-ringed eyes and a bruised face,
+short-sleeved MEGA-red polo with a small yellow name badge, dark charcoal trousers, black work
+shoes, facing RIGHT in strict side profile. Copy his head, face, hair, clothes, colours,
+proportions and pixel style exactly from the second image. A clumsy, desperate street fighter,
+not a trained boxer, but every blow is committed, with his whole weight behind it.
+The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top
+row, 5-8 bottom row, left to right), each with a faceless round-headed dummy. Replace every
+dummy with the real character in EXACTLY the dummy's pose: same lean of the torso, same angle of
+each upper arm and forearm, same fist position, same angle of each thigh and shin, same feet
+positions in the cell, same height of the head.
+THE POSES, cell by cell:
+ 1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip, right fist at the chin.
+ 2 UPPERCUT, rising: legs pushing up, the LEFT fist coming up in front of the body.
+ 3 UPPERCUT, the hit: body stretched up and leaning slightly back, the LEFT fist driven high up
+   in front of the face, elbow bent, knuckles leading; the back heel lifted.
+ 4 UPPERCUT, recovery: back towards the guard.
+ 5 SHOULDER CHARGE, gather: crouched, leaning slightly back, both fists tucked to the chest.
+ 6 SHOULDER CHARGE, lunge: a long step forward, the whole body leaning forward, the LEFT shoulder
+   leading, arms tucked, the back leg pushing with the heel lifted.
+ 7 SHOULDER CHARGE, impact: leaning far forward, the left shoulder driven into the target, the
+   back leg fully extended behind.
+ 8 SHOULDER CHARGE, recovery: standing back up towards the guard.
+JOINTS: every limb segment of the dummy (upper arm, forearm, fist, thigh, shin, shoe) has its
+own colour, so you can see exactly where every limb bends. Put the character's real joints in the
+same places. These colours are only guide marks: never copy them onto the character.
+WHICH SIDE IS WHICH: the dummy's LIGHT leg and LIGHT skin arm are his LEFT side, nearer to the
+viewer, drawn in front of the body; the near-black leg and the dark arm are his RIGHT side,
+farther, behind the body and partly hidden. On the character both legs wear the same trousers and
+both arms have the same skin; the far side is only one shade darker, in shadow.
+DO NOT SIMPLIFY THE CONCEPT: the second image is the finished concept and it must stay exactly
+as detailed as it is: every hair strand, stain, fold and shade, the bruises, the outline
+thickness. Do not redesign, clean up, flatten or reduce the number of colours. Your only job is to
+put that same drawing into the dummy's poses.
+THE DUMMY IS ONLY FOR THE MOVEMENT, NEVER FOR THE LOOK. Do NOT copy and paste the dummy's limbs or
+shapes: draw the REAL legs, arms and hands of the second image, with their details and shading.
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers with a thin blue-grey
+highlight along the front edge, darker shadow on the back edge, small folds at the knee and the
+ankle, fabric bunching behind a bent knee; near-black worn work shoes. Never brown shoes.
+HANDS (the THIRD image is a close-up of his real fists): every fist must be drawn exactly like
+the fists of the third image, solid and readable, with the knuckles, curled fingers and the
+thumb, the greyish skin with its darker shading and the heavy dark outline. A punching fist is a
+tight fist with the knuckles leading. Never a blob, a stump, a mitten or a smear of skin colour.
+CONSISTENCY: the head, hair, face, shirt and outline stay the same in all 8 cells; only the body
+pose changes.
+SIZE: every figure exactly as tall as the dummy in its cell: the top of the head on the upper
+dotted line (follow the dummy's small up-down movement), the feet on the lower dotted line except
+where the dummy is in the air. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel =
+one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
+weapon, no object.
+AVOID: a simplified or redesigned character; any trace of the dummy (segment colours, round head,
+flat colours, capsule limbs); blob hands; blue trousers; a pose different from its dummy; the
+near and far sides swapped; a front or back view; smaller or bigger figures; finer pixels,
+anti-aliasing, blur, gradients; a purple or pink halo; motion lines, impact stars, effects; text,
+numbers; floor; shadow; any colour on the magenta background (the dotted lines may stay).

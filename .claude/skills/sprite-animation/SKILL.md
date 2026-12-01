@@ -338,3 +338,7 @@ much (each drawing stays twice as long). Prompt `guide-run-back-8.txt`.
 Back run, final choice of the user: built from the approved back WALK with `tools/walk2run.py`
 (40 ms, bounce 3 px up between contacts, sway 1.5 px, upper body hunched 1 px). Gemini back-run
 sheets (16 and 8 poses) kept vibrating or looked wrong ("orribile").
+Movesets (`docs/moveset.md`): `rig.py pose art/anims/moveset-<class>.json` renders key poses from
+angles (0 = hanging down, positive = forward; near = left side), optional weapon guide `prop`.
+Two 4x2 sheets per class (cells 114 px), prompts `guide-moveset-<class>-a/-b.txt` with a
+per-cell description of each pose; third image = fist close-up (`hands-front-ref.png`).

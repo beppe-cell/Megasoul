@@ -532,6 +532,99 @@ def render_front_run(n, size=(96, 128), back=False, amp=1.0):
     return outline_frames(frames)
 
 
+def render_pose(parts, R, P, size=(96, 128)):
+    """One side-view pose from a dict (see art/anims/moveset-*.json). All angles in degrees with
+    0 = hanging straight down and POSITIVE = swung FORWARD (towards the right, the way the
+    character faces); forearm / shin angles are absolute, not relative.
+      lean        torso lean forward (negative = backwards)
+      dx, air     body shift right, and height above the ground (both px)
+      near_leg / far_leg   [thigh, knee_bend, foot]   (knee_bend positive = bends back)
+      near_arm / far_arm   [upper, forearm]
+      prop        optional weapon/shield guide: {"hand": "near"|"far"|"both", "len": px,
+                  "w": px, "angle": deg (same convention; default = forearm direction),
+                  "back": px of handle behind the hand, "shape": "bar"|"disc"}
+    Near = the character's LEFT side (closest to the viewer when facing right)."""
+    lean = P.get("lean", 0)
+    canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
+    JOINTS.clear()
+    bx = size[0] // 2 - R["hip"][0] - 6 + P.get("dx", 0)
+    by = 30
+    hip = (bx + R["hip"][0], by + R["hip"][1])
+    body, piv = rot_piece(parts["body"], lean, R["hip"])
+    bpos = (hip[0] - piv[0], hip[1] - piv[1])
+    a = math.radians(lean)
+    vx, vy = R["shoulder"][0] - R["hip"][0], R["shoulder"][1] - R["hip"][1]
+    sh = (hip[0] + vx * math.cos(a) - vy * math.sin(a), hip[1] + vx * math.sin(a) + vy * math.cos(a))
+
+    def leg(v):
+        th, kn, ft = (list(v) + [0, 0, 0])[:3]
+        return [("thigh", -th), ("shin", -th + kn), ("foot", -th + kn - ft)]
+
+    def arm(v):
+        up, fo = v
+        ch = [("upperarm", -up), ("forearm", -fo)]
+        if "hand" in parts:
+            ch.append(("hand", -fo))
+        return ch
+    far_leg, _ = limb(parts, R, hip, leg(P.get("far_leg", [-8, 6, 0])), True)
+    near_leg, _ = limb(parts, R, hip, leg(P.get("near_leg", [8, 6, 0])), False)
+    far_arm, far_end = limb(parts, R, (sh[0] + 2, sh[1] - 1), arm(P.get("far_arm", [5, 10])), True)
+    near_arm, near_end = limb(parts, R, sh, arm(P.get("near_arm", [5, 10])), False)
+    prop = P.get("prop")
+    PROP = (225, 200, 40)
+
+    def draw_prop(L):
+        hand_pt = {"near": near_end, "far": far_end}
+        if prop["hand"] == "both":
+            p0, p1 = far_end, near_end
+            ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+            start = p0
+        else:
+            start = hand_pt[prop["hand"]]
+            fo = (P["near_arm"] if prop["hand"] == "near" else P["far_arm"])[1]
+            ang_deg = prop.get("angle", fo)
+            ang = math.radians(90 - ang_deg)          # forward-positive convention -> screen
+            ang = math.atan2(math.sin(ang), math.cos(ang))
+            # 0 = down: screen vector (sin(-a)...): build from the convention directly
+            ad = math.radians(ang_deg)
+            ang = math.atan2(math.cos(ad), math.sin(ad))
+        ux, uy = math.cos(ang), math.sin(ang)
+        back = prop.get("back", 0)
+        p_a = (start[0] - ux * back, start[1] - uy * back)
+        p_b = (start[0] + ux * prop["len"], start[1] + uy * prop["len"])
+        if prop.get("shape") == "disc":
+            ellipse(L, start, prop["len"] / 2, prop.get("w", 4), PROP)
+        else:
+            seg(L, p_a, p_b, prop.get("w", 2), PROP)
+    for img, at in far_arm + far_leg:
+        paste(canvas, img, at)
+    if prop and prop["hand"] == "far":
+        piece(canvas, draw_prop)
+    paste(canvas, body, bpos)
+    for img, at in near_leg:
+        paste(canvas, img, at)
+    paste(canvas, body, bpos)
+    if prop and prop["hand"] in ("both",):
+        piece(canvas, draw_prop)
+    for img, at in near_arm:
+        paste(canvas, img, at)
+    if prop and prop["hand"] == "near":
+        piece(canvas, draw_prop)
+    op = canvas[..., 3] > 0
+    ys, xs = np.nonzero(op)
+    # feet: the lowest point of the legs goes on the ground, then lift by `air`
+    lc = np.zeros_like(canvas)
+    for img, at in near_leg + far_leg:
+        paste(lc, img, at)
+    leg_low = int(np.nonzero((lc[..., 3] > 0).any(1))[0].max()) + 1
+    shift = size[1] - leg_low - P.get("air", 0)
+    out = np.zeros((size[1], size[0], 4), np.uint8)
+    ty = ys + shift
+    ok = (ty >= 0) & (ty < size[1])
+    out[ty[ok], xs[ok]] = canvas[ys[ok], xs[ok]]
+    return out
+
+
 def fist():
     """Loosely closed fist seen from the side, pointing down from the wrist (top centre): palm
     block, four knuckle bumps on the front edge, darker finger creases, thumb on the near side."""
@@ -615,8 +708,9 @@ def demo_parts():
 
 
 def main():
+    global MARK_JOINTS
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
+    ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft", "pose"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
     ap.add_argument("--amp", type=float, default=1.0, help="motion amplitude (front/back run)")
@@ -627,13 +721,21 @@ def main():
     elif a.cmd == "mannequin":
         parts, R = mannequin_parts()
     elif a.cmd == "soft":
-        global MARK_JOINTS
         MARK_JOINTS = True
         parts, R = soft_mannequin_parts()
-    else:
+    elif a.cmd == "walk":
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
+    if a.cmd == "pose":
+        import json as _j
+        MARK_JOINTS = True
+        parts, R = soft_mannequin_parts()
+        spec = _j.load(open(a.parts))
+        frames = outline_frames([render_pose(parts, R, P, size=tuple(spec.get("size", [112, 128])))
+                                 for P in spec["poses"]])
+        out = a.out or "rig-pose.png"
+        Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "poses"); return
     if a.gait in ("front-run", "back-run"):
         frames = render_front_run(a.frames, back=a.gait == "back-run", amp=a.amp)
         out = a.out or "rig-walk.png"
