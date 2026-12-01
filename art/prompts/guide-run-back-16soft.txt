@@ -65,8 +65,8 @@ on the LEFT of the image (seen from behind, that is the character's left leg); i
 leg is ALWAYS the leg on the RIGHT of the image. Follow them cell by cell, never swap them. This
 light/dark difference is ONLY a label for the guide: on the character both legs wear the SAME
 trousers of the second image.
-ARMS: running arms bent about 90 degrees, pumping hard and opposite to the legs, exactly as the
-dummy shows (never both arms hanging down, never both hands at the hips at the same time): the light skin arm is the
+ARMS: running arms swinging opposite to the legs, exactly as the dummy shows (never both arms
+hanging the same way, never both fists outside the hips at the same time): the light skin arm is the
 arm on the LEFT of the image, the darker one the arm on the RIGHT of the image (on the character
 both have the same skin). Draw the REAL arms of the second image, not the dummy's sticks: short
 red sleeves with their dark shading and folds, the same greyish skin with the same bruise marks,
@@ -85,7 +85,7 @@ dotted line (follow the dummy's up-down movement), the lowest foot on the lower 
 except in the airborne cells. Same size in all 16 cells, same 3x3 pixel blocks (one game pixel =
 one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: both arms hanging, both fists at the hips together, blob hands, blue trousers, brown soles; a simplified or redesigned character, fewer
+AVOID: both arms hanging the same way, both fists outside the hips together, blob hands, blue trousers, brown soles; a simplified or redesigned character, fewer
 details or colours than the second image; any trace of the dummy (segment colours, round head,
 flat colours, capsule limbs, legs, arms or hands copied and pasted from it); a face or a turned
 head; a pose different from its dummy; legs swapped; two cells alike; a side view or a turned
