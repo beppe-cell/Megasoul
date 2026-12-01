@@ -452,3 +452,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Nemici nel prototipo: la vista si calcola ogni frame dalla direzione in cui guardano NEL MONDO
   (col.fd) e dall'angolo della camera, anche da addormentati, storditi o morti; cambiando vista
   l'animazione mantiene il punto in cui era (tempo trascorso), la morte resta sull'ultima posa.
+- Fogli guida (Gemini free 1K, celle a 3x): funzionano SOLO se ogni cella vuota ha due pose vere
+  accanto (le copia in scala). Con 14 celle vuote su 16 Gemini ha rimpicciolito una fila intera
+  (testa 33 invece di 39) e inventato pose: inutilizzabile. Gli intermedi vanno chiesti con la
+  distanza dei piedi in pixel per cella (media dei vicini) e braccia "come i vicini".
