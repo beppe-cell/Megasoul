@@ -33,11 +33,11 @@ How to read the dummy: the camera looks down from above, so a fist punched strai
 THE POSES, cell by cell:
  1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip.
  2 UPPERCUT, rising: legs pushing up, the LEFT fist coming up.
- 3 UPPERCUT, the hit: body stretched up, the LEFT fist driven high, elbow bent.
+ 3 UPPERCUT, the hit: body stretched up, the LEFT fist (image right) driven up in front of the chin, elbow bent, facing the viewer.
  4 UPPERCUT, recovery: back towards the guard.
  5 SHOULDER CHARGE, gather: crouched, both fists tucked to the chest.
- 6 SHOULDER CHARGE, lunge: a long step forward, the body leaning forward, the LEFT shoulder leading.
- 7 SHOULDER CHARGE, impact: leaning far forward, the left shoulder driven into the target.
+ 6 SHOULDER CHARGE, lunge: a long step towards the viewer, the body leaning towards the viewer, head down, the LEFT shoulder (image right) a little lower and forward.
+ 7 SHOULDER CHARGE, impact: leaning far towards the viewer, head tucked, the left shoulder driven at the viewer.
  8 SHOULDER CHARGE, recovery: standing back up.
 JOINTS: every limb segment of the dummy has its own colour (orange shoulder, pink upper arm, skin
 forearm, fist; light leg blue-grey, dark leg near-black). These colours are only guide marks:

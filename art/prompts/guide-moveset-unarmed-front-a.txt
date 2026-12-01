@@ -33,11 +33,11 @@ How to read the dummy: the camera looks down from above, so a fist punched strai
 THE POSES, cell by cell:
  1 JAB, guard: knees bent, both fists up by the chin.
  2 JAB, wind-up: a small dip, the LEFT fist pulled back to the cheek.
- 3 JAB, the hit: the LEFT fist shoots straight forward at shoulder height, fully extended.
+ 3 JAB, the hit: the LEFT fist (image right) shoots straight at the viewer: big, low in front of the chest, forearm foreshortened.
  4 JAB, recovery: back towards the guard.
- 5 CROSS, wind-up: the torso turns, the RIGHT fist pulled back.
- 6 CROSS, the hit: hips and shoulders turned into the punch, the RIGHT fist driven straight forward at shoulder height, the left fist back at the chin.
- 7 CROSS, follow-through: leaning further in, the right arm still extended.
+ 5 CROSS, wind-up: chest still facing the viewer, the RIGHT fist (image left) pulled back by the hip.
+ 6 CROSS, the hit: chest still facing the viewer, the RIGHT fist (image left) driven straight at the viewer: big and low in front of the belly, the left fist back at the chin.
+ 7 CROSS, follow-through: leaning towards the viewer, the right fist still big and low in front.
  8 CROSS, recovery: back towards the guard.
 JOINTS: every limb segment of the dummy has its own colour (orange shoulder, pink upper arm, skin
 forearm, fist; light leg blue-grey, dark leg near-black). These colours are only guide marks:
