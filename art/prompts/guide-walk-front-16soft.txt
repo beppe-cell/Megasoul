@@ -1,0 +1,70 @@
+=== walk-front-16soft -> art/raw/guide/walk-front-16soft-gemini.png
+    (allega 1) art/raw/guide/walk-front-16soft.png  2) art/raw/guide/walk-front-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a complete 16-frame WALK CYCLE sprite sheet of the character in the SECOND image: a
+tired supermarket employee with messy brown hair, hollow dark-ringed eyes and a bruised face,
+short-sleeved MEGA-red polo with a yellow stripe across the chest and a small name badge, dark
+charcoal trousers, black work shoes, seen from the FRONT, walking straight TOWARDS the viewer,
+slow and exhausted. Copy his head, face, hair, clothes, colours, proportions and pixel style
+exactly from the second image.
+The FIRST image is the layout and the POSE GUIDE: 16 cells in 2 rows of 8 (cells 1-8 top row,
+9-16 bottom row, left to right), each with a faceless round-headed dummy seen from the front.
+Replace every dummy with the real character, in EXACTLY the dummy's pose: same height of each
+foot, same knee bend of the lifted leg, same position of each hand, same small up-down bob of
+the body, same feet positions in the cell.
+How to read the dummy: a leg whose foot sits LOWER in the cell is the leg in front (closer to
+the viewer); a foot drawn HIGHER, with a shorter leg, is lifted and passing forward; a hand that
+sits LOWER and a bit bigger is swinging forward, towards the viewer.
+THE DUMMY IS ONLY FOR THE MOVEMENT, NEVER FOR THE LOOK. Do NOT copy and paste the dummy's legs,
+arms, hands or shapes into the final drawing: they are rough coloured sticks made only to show
+WHERE each limb goes. Use the dummy to understand the position, then draw the REAL legs, arms and
+hands of the character from the SECOND image, with the same details, the same shading, the same
+colours and the same pixel style as in that image.
+LEGS AS IN THE SECOND IMAGE: near-black charcoal trousers, slim and slightly loose, a slightly
+lighter blue-grey highlight down the front of each leg, darker shadow on the inner side, a few
+small 1-pixel folds at the knee and the ankle, the heavy dark outline; near-black worn work shoes
+seen from the front, rounded toes. A lifted leg shows a bent knee coming forward and the shoe
+sole tilted. Never the dummy's flat blue-grey or flat black, never brown shoes, never smooth
+capsule shapes.
+WHICH LEG IS WHICH (the most important rule): the dummy's LIGHT blue-grey leg is ALWAYS the leg
+on the LEFT of the image (the character's right leg); its near-black leg is ALWAYS the leg on the
+RIGHT of the image. Follow them cell by cell, never swap them. This light/dark difference is ONLY
+a label for the guide: on the character both legs wear the SAME trousers of the second image.
+ARMS: the arms hang along the sides and swing a little, always opposite to the legs, as the
+dummy shows: the light skin arm is the arm on the LEFT of the image, the darker one the arm on
+the RIGHT of the image (on the character both have the same skin). Draw the REAL arms of the
+second image, not the dummy's sticks: short red sleeves with their dark shading and folds, the
+same greyish skin with the same bruise marks.
+HANDS (keep them intact): every hand must be exactly the hand of the second image, the same
+size, the same shape, the same greyish skin with the same darker shading on the knuckles, the
+same dark outline, loosely closed with the fingers drawn as in that image. Only place it where
+the dummy's hand is. Never shrink it, melt it into the trousers, turn it into a blob, a stump or
+a mitten, add or remove fingers, or change its colour.
+FACE AND TORSO: the same tired face, looking straight ahead, in every cell; the polo with the
+same yellow stripe and badge in every cell, only following the small bob.
+SIZE: every figure exactly as tall as the dummy in its cell: the top of the head on the upper
+dotted line (follow the dummy's small up-down bob), the lowest foot on the lower dotted line.
+Same size in all 16 cells, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours,
+heavy dark outline. Each figure fully inside its own cell. No weapon, no object.
+AVOID: any trace of the dummy (round head, flat colours, capsule limbs, legs, arms or hands
+copied and pasted from it); legs, arms or hands less detailed than in the second image; hands
+different from the second image; a pose different from its dummy; legs swapped; two cells
+alike; a side view or a turned body; big arm swings; brown shoes; smaller or bigger figures;
+finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; text, numbers; floor;
+shadow; any colour on the magenta background (the dotted lines may stay).

@@ -300,6 +300,71 @@ def render_idle(parts, R, n, size=(96, 128)):
     return frames
 
 
+def seg(canvas, p0, p1, r, col):
+    """Thick rounded segment (capsule) from p0 to p1 with radius r, painted in col."""
+    H, W = canvas.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W] + .5
+    (x0, y0), (x1, y1) = p0, p1
+    dx, dy = x1 - x0, y1 - y0
+    L2 = dx * dx + dy * dy or 1e-6
+    u = np.clip(((xx - x0) * dx + (yy - y0) * dy) / L2, 0, 1)
+    d2 = (xx - x0 - u * dx) ** 2 + (yy - y0 - u * dy) ** 2
+    canvas[d2 <= r * r] = (*col, 255)
+
+
+def ellipse(canvas, c, rx, ry, col, mask=None):
+    H, W = canvas.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W] + .5
+    m = ((xx - c[0]) / rx) ** 2 + ((yy - c[1]) / ry) ** 2 <= 1
+    if mask is not None:
+        m &= mask
+    canvas[m] = (*col, 255)
+
+
+def render_front_walk(n, size=(96, 128), back=False):
+    """Front (or back) view walk dummy drawn directly: legs side by side; the swinging leg lifts
+    its foot and bends its knee, the leg in front sits lower on screen (closer to the camera);
+    arms swing opposite to the legs (the forward hand lower and a bit bigger); body bobs 1 px.
+    Labels: the leg and arm on the LEFT of the image are light, those on the right are dark."""
+    TR_L, TR_D, SK_L, SK_D = (70, 80, 110), (25, 25, 32), (190, 155, 140), (95, 78, 70)
+    SHOE, RED, HAIR, FACE = (30, 30, 36), (150, 30, 40), (95, 75, 60), (150, 120, 110)
+    frames = []
+    for i in range(n):
+        t = i / n
+        c = np.zeros((size[1], size[0], 4), np.uint8)
+        cx = size[0] / 2
+        bob = round(1.2 * math.cos(4 * math.pi * t))           # down at contacts, up at passing
+        hy = 84 + bob
+        legs = []
+        for side, ph, col in ((-1, t, TR_L), (1, t + .5, TR_D)):
+            ph %= 1
+            f = math.cos(2 * math.pi * ph)                      # +1 forward (contact), -1 back
+            lift = math.sin(math.pi * (ph - .5) / .5) if ph > .5 else 0
+            hip = (cx + side * 7, hy)
+            ank = (cx + side * 7.5, 121 + 2.5 * f - 7 * lift)
+            knee = (cx + side * 8, hy + 18 + 1.5 * f - 4 * lift)
+            legs.append((f, hip, knee, ank, col, side))
+        legs.sort(key=lambda l: l[0])                          # the leg in front drawn last
+        for f, hip, knee, ank, col, side in legs:
+            seg(c, hip, knee, 6, col); seg(c, knee, ank, 5, col)
+            ellipse(c, (ank[0], ank[1] + 3), 6.5 + .5 * f, 3.5 + .5 * max(f, 0), SHOE)
+        c[48 + bob:88 + bob, int(cx - 17):int(cx + 17)] = (*RED, 255)       # torso
+        for side, ph, col in ((-1, t + .5, SK_L), (1, t, SK_D)):            # arm opposite its leg
+            fa = math.cos(2 * math.pi * ph)
+            sh = (cx + side * 16, 54 + bob)
+            el = (cx + side * 18.5, 74 + bob + 1.5 * fa)
+            hd = (cx + side * (18 - 1.5 * fa), 92 + bob + 3 * fa)
+            seg(c, sh, el, 4, RED if not back else RED); seg(c, el, hd, 3.5, col)
+            ellipse(c, hd, 4 + .5 * max(fa, 0), 4.5 + .5 * max(fa, 0), col)
+        ellipse(c, (cx, 31 + bob), 19, 20, HAIR)
+        if not back:
+            H, W = c.shape[:2]
+            yy, xx = np.mgrid[0:H, 0:W] + .5
+            ellipse(c, (cx, 37 + bob), 13, 12.5, FACE, mask=yy > 27 + bob)
+        frames.append(c)
+    return outline_frames(frames)
+
+
 def fist():
     """Loosely closed fist seen from the side, pointing down from the wrist (top centre): palm
     block, four knuckle bumps on the front edge, darker finger creases, thumb on the near side."""
@@ -387,7 +452,7 @@ def main():
     ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
-    ap.add_argument("--gait", choices=["walk", "run", "idle"], default="walk")
+    ap.add_argument("--gait", choices=["walk", "run", "idle", "front-walk", "back-walk"], default="walk")
     a = ap.parse_args()
     if a.cmd == "demo":
         parts, R = demo_parts()
@@ -399,6 +464,10 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
+    if a.gait in ("front-walk", "back-walk"):
+        frames = render_front_walk(a.frames, back=a.gait == "back-walk")
+        out = a.out or "rig-walk.png"
+        Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "frames"); return
     frames = {"run": render_run, "idle": render_idle}.get(a.gait, render_walk)(parts, R, a.frames)
     if a.cmd == "soft":
         frames = outline_frames(frames)

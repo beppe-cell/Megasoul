@@ -279,3 +279,7 @@ Idle lesson: Gemini returns 16 near-identical idle frames that differ only by re
 boils). Pick the cleanest cut frame and build the breath with `tools/breathe.py` (upper body and
 hands with their outline sink 2 px, head leans 1 px, legs fixed). The dummy sheet is still worth
 it: it gives a clean, on-model standing pose.
+Front/back walk: `rig.py soft --gait front-walk|back-walk --frames 16` draws the dummy directly
+(capsule legs side by side, lifted foot higher and shorter leg, leg in front lower on screen,
+hands lower when forward, 1 px bob). Labels by IMAGE side: left-of-image leg/arm light.
+Identity image = `idle-front-1.png`. Prompt `guide-walk-front-16soft.txt`.
