@@ -257,3 +257,6 @@ high knee, torso lean 10, arms bent 85 and pumping), prompt `art/prompts/guide-r
 Jitter after cutting a Gemini sheet: Gemini draws the head 1-2 px off the dummy's bob at random.
 Shift only the UPPER BODY (rows down to the shirt hem) so the head top = dummy head + constant;
 feet stay on the ground. Horizontal: `tools/headalign.py` (head-shape overlap, not mean x).
+Still "trema" / "manca di slancio": `tools/framefix.py` locks one head on every frame (the
+redrawn face boils otherwise), dips the upper body 1-2 px after contact (`--body`) and lifts the
+flight frames 6-8 px (`--lift`). Gemini keeps the feet on the ground in flight: always re-lift.
