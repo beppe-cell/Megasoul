@@ -69,7 +69,11 @@ def main():
     L = np.array(Image.open(locked))
     act = [int(np.nonzero((L[:, a.fw * i:a.fw * (i + 1)][..., 3] > 0).any(1))[0].min()) for i in range(n)]
     c = int(round(np.median(np.array(act) - np.array(dum))))
-    dys = [max(-4, min(4, (dum[i] + c) - act[i])) for i in range(n)]
+    raw = [(dum[i] + c) - act[i] for i in range(n)]
+    dys = [max(-2, min(2, v)) for v in raw]            # more than 2 px tears the waist
+    for i, v in enumerate(raw):                        # in the air: the rest becomes extra lift
+        if v < -2 and lift[i] > 0:
+            lift[i] += -v - 2
     body = ",".join(f"{i + 1}:{v}" for i, v in enumerate(dys) if v)
     lifts = ",".join(f"{i + 1}:{v}" for i, v in enumerate(lift) if v)
     args = [os.path.join(HERE, "framefix.py"), locked, "--fw", str(a.fw), "--out", a.out]
