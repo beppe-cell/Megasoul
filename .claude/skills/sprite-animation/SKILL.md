@@ -299,3 +299,6 @@ Colour drift fix BEFORE cutting: `tools/precolor.py` (orange stripe -> concept y
 Melted hands: `tools/handfix.py` pastes the idle's real fists, OK for hanging hands, NOT for a
 fist crossing the torso (leaves holes): regenerate instead, attaching
 `art/raw/guide/hands-front-ref.png` as a THIRD image with a HANDS paragraph pointing at it.
+After cutting, drop components under 40 px before measuring: Gemini's figures can overflow their
+cell and leave the feet of the row above in the cell below, which wrecks height alignment.
+The hands close-up as third image worked: the run-front fists came out readable.
