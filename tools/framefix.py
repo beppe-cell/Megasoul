@@ -31,6 +31,15 @@ def collar(f):
     return np.nonzero(sh.any(1))[0].min()
 
 
+def collar_x(f):
+    """Centre x of the shirt's top 6 rows (the neck line)."""
+    op = f[..., 3] > 0
+    r, g, b = (f[..., k].astype(int) for k in range(3))
+    sh = op & (r > 70) & (r - g > 40)
+    c = np.nonzero(sh.any(1))[0].min()
+    return np.nonzero(sh[c:c + 6])[1].mean()
+
+
 def move_upper(f, dy):
     if not dy:
         return f
@@ -108,14 +117,20 @@ def main():
         # the whole head of the source frame (top .. collar), pasted so its chin sits on each
         # frame's own collar; the frame's old head is cleared down to its collar (a head drawn
         # longer would otherwise leave a second chin/mouth under the pasted one)
+        # and centred on that collar too, so the head rides on the neck as the body sways
         src = fr[a.headlock - 1]; op = src[..., 3] > 0
         top = np.nonzero(op.any(1))[0].min(); cut = collar(src)
         head = src[top:cut].copy(); hm = head[..., 3] > 0
+        sx = collar_x(src)
         for f in fr:
             o = f[..., 3] > 0; t = np.nonzero(o.any(1))[0].min(); c = collar(f)
+            dx = int(round(collar_x(f) - sx))
             f[t:c] = 0
             y0 = c - head.shape[0]
-            f[y0:c][hm] = head[hm]
+            ys, xs = np.nonzero(hm)
+            tx = xs + dx
+            ok = (tx >= 0) & (tx < f.shape[1])
+            f[y0 + ys[ok], tx[ok]] = head[ys[ok], xs[ok]]
     if a.unbrown:
         for f in fr:
             fix_brown(f)

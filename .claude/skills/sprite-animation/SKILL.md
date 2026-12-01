@@ -305,3 +305,5 @@ The hands close-up as third image worked: the run-front fists came out readable.
 Head lock must take the WHOLE head (top to collar) and seat its chin on each frame's own collar,
 clearing the old head down to the collar: with a fixed row count, frames whose head was drawn
 longer kept a second chin/mouth under the pasted one ("la bocca fa un effetto strano").
+The locked head also follows each frame's collar in x (`collar_x`): a head pinned in place while
+the body sways reads as "la testa è disconnessa dal corpo".
