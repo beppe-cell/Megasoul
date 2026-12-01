@@ -254,3 +254,6 @@ copy-paste its limbs; draw the REAL legs and arms of the identity reference with
 details, shading, colours and style (describe them: highlight edge, shadow edge, folds, shoes).
 Same method for the run: `rig.py soft --gait run --frames 16` (stance 0-0.35, flight lifted,
 high knee, torso lean 10, arms bent 85 and pumping), prompt `art/prompts/guide-run-right-16soft.txt`.
+Jitter after cutting a Gemini sheet: Gemini draws the head 1-2 px off the dummy's bob at random.
+Shift only the UPPER BODY (rows down to the shirt hem) so the head top = dummy head + constant;
+feet stay on the ground. Horizontal: `tools/headalign.py` (head-shape overlap, not mean x).
