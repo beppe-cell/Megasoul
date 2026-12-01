@@ -193,3 +193,11 @@ character's left/right only; send an animation without running sheetcheck.
 
 ## Prompts in chat
 - Give EVERY sheet as a FULL prompt in its own code block (style block + whole task), never "same as sheet 1, replace X": the user copies each one as is.
+
+## Guide sheets (Gemini free = 1K): more frames per sheet
+- tools/guidesheet.py puts existing frames pixel-exact at 3x in a 2x8 grid, empty cells between;
+  Gemini draws only the in-betweens; tools/cutsheet.py cuts by cells at the same scale (lossless
+  round trip: keys come back identical). 16 frames per sheet instead of 4-5.
+- Gemini's in-betweens often repeat the contact pose. Measure the stride (ground span of the
+  feet) of every frame and ORDER by it: contact (max) -> down -> passing (min) -> up -> contact;
+  drop or reuse duplicates. Place in-betweens by the head x (average of the neighbours).
