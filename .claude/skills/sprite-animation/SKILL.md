@@ -359,3 +359,4 @@ Weapon hand consistency beats the far-hand theory: Gemini draws the side-view cu
 (light) arm in almost every cell, and the user flags the one cell where it switches. Keep ONE hand
 across all frames; a recovery pose can reuse the approved armed idle frame (feet-anchored).
 Moving a weapon between hands by pixel surgery leaves smears: don't.
+Lunges reach ~105 px: armed attack frames are 128 px wide (moveset-light-b), not 112.
