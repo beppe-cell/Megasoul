@@ -1,0 +1,47 @@
+=== walk-right-cycle -> art/raw/guide/walk-right-cycle-gemini.png  (allega SOLO art/raw/guide/walk-right-cycle.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 16 cells in 2 rows of 8 (cells 1-8 top row, 9-16
+bottom row, left to right). Cells 1 and 9 already hold finished frames of the character WALKING
+to the RIGHT in strict side profile. Draw the other 14 cells so the 16 cells are ONE smooth walk
+cycle, every cell a small step from the previous one, exactly as listed below. LEG A is the leg that is FORWARD in cell 1 (it is the one behind in cell 9); LEG B is the
+other. "forward" = to the RIGHT, "behind" = to the LEFT. Arms always swing opposite to the legs:
+the arm on the side of the forward leg is back, the other arm forward, a small swing. Distances are in game pixels (one game pixel = one 3x3 block of the sheet).
+Cell 1 (CONTACT, already drawn): LEG A forward, heel down; LEG B behind, on its toes; feet 17 pixels apart; head normal height.
+Cell 2 (DOWN): LEG A forward, foot flat, knee bent; LEG B behind, heel up 3 pixels; feet 15 pixels apart; head 2 pixels lower.
+Cell 3 (DOWN): LEG A under the body, knee bent, carrying the weight; LEG B behind, heel up 5 pixels; feet 12 pixels apart; head 3 pixels lower.
+Cell 4 (PASSING): LEG A straight under the body; LEG B lifting off, toes 3 pixels off the floor, knee bent; feet 8 pixels apart; head 2 pixels lower.
+Cell 5 (PASSING): LEG A straight under the body; LEG B swinging through beside the ankle of leg A, foot 5 pixels off the floor; feet 3 pixels apart; head normal height.
+Cell 6 (UP): LEG A behind the body, on its toes; LEG B forward, foot 4 pixels off the floor; feet 8 pixels apart; head 1 pixel higher.
+Cell 7 (UP): LEG A behind, heel lifted; LEG B forward, reaching, heel 2 pixels off the floor; feet 13 pixels apart; head 1 pixel higher.
+Cell 8 (REACH): LEG A behind, on its toes; LEG B forward, about to land heel first; feet 16 pixels apart; head normal height.
+Cell 9 (CONTACT, already drawn): LEG A behind, on its toes; LEG B forward, heel down; feet 17 pixels apart; head normal height.
+Cell 10 (DOWN): LEG A behind, heel up 3 pixels; LEG B forward, foot flat, knee bent; feet 15 pixels apart; head 2 pixels lower.
+Cell 11 (DOWN): LEG A behind, heel up 5 pixels; LEG B under the body, knee bent, carrying the weight; feet 12 pixels apart; head 3 pixels lower.
+Cell 12 (PASSING): LEG A lifting off, toes 3 pixels off the floor, knee bent; LEG B straight under the body; feet 8 pixels apart; head 2 pixels lower.
+Cell 13 (PASSING): LEG A swinging through beside the ankle of leg B, foot 5 pixels off the floor; LEG B straight under the body; feet 3 pixels apart; head normal height.
+Cell 14 (UP): LEG A forward, foot 4 pixels off the floor; LEG B behind the body, on its toes; feet 8 pixels apart; head 1 pixel higher.
+Cell 15 (UP): LEG A forward, reaching, heel 2 pixels off the floor; LEG B behind, heel lifted; feet 13 pixels apart; head 1 pixel higher.
+Cell 16 (REACH): LEG A forward, about to land heel first; LEG B behind, on its toes; feet 16 pixels apart; head normal height.
+KEEP cells 1 and 9 exactly as they are. Arms swing only a LITTLE, as in cells 1 and 9: never
+raised, never far from the body. Same body, same head size, same height, same 3x3 pixel blocks,
+same colours, same dark outline, feet on the same ground line in each row, each figure fully
+inside its own cell, not touching the neighbours. No weapon, no object in the hands.
+AVOID: two cells alike; big arm swings; changing cells 1 and 9; smaller or bigger figures; finer
+pixels, anti-aliasing, blur, gradients; a purple or pink halo around the figure; a different
+view; text, numbers, grid lines; floor; shadow; any colour on the magenta background.

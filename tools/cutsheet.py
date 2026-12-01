@@ -42,7 +42,9 @@ def main():
     blocks = px[:gh * s, :gw * s].reshape(gh, s, gw, s, 3).transpose(0, 2, 1, 3, 4).reshape(gh, gw, s * s, 3)
     # background: a block whose majority is magenta-ish
     mag = (blocks[..., 0] > 150) & (blocks[..., 2] > 150) & (blocks[..., 1] < 110)
-    bg = mag.sum(-1) > s * s // 2
+    # a block counts as background as soon as a quarter of it is magenta: JPEG bleeds the
+    # background into the outline, and those purple fringes must not survive as pixels
+    bg = mag.sum(-1) >= max(1, s * s // 4)
     # colour: the median of the non-magenta samples, snapped to the palette
     P = palette(a.palette)
     keep = ~mag[..., None]
@@ -53,6 +55,10 @@ def main():
     d = ((col[:, :, None, :] - P[None, None]) ** 2).sum(-1)
     snapped = P[d.argmin(-1)]
     rgba = np.zeros((gh, gw, 4), np.uint8); rgba[..., :3] = snapped; rgba[..., 3] = np.where(bg, 0, 255)
+    # clean outline: every opaque pixel touching the background becomes the outline colour
+    op = rgba[..., 3] > 0
+    edge = op & ~(np.pad(op, 1)[:-2, 1:-1] & np.pad(op, 1)[2:, 1:-1] & np.pad(op, 1)[1:-1, :-2] & np.pad(op, 1)[1:-1, 2:])
+    rgba[edge, :3] = (11, 13, 18)
     fh = L["frame_h"]; out = []
     for i, c in enumerate(L["cells"]):
         cell = rgba[c["y"]:c["y"] + c["h"], c["x"]:c["x"] + c["w"]].copy()
