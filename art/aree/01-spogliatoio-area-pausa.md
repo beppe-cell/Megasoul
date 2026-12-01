@@ -202,5 +202,5 @@ Poi la stanza si costruisce a blocchi nel prototipo (`prototipo/`) con queste te
 | Caffè | 3; 1 s fermo, +45 PV a 0,55 s (perso se colpito prima) |
 | Busta paga | morendo i Punti Fedeltà restano a terra; si riprendono con F; morendo di nuovo si perdono |
 | Timbracartellino | riposo: vita, caffè e stamina pieni, il Collega torna al suo posto |
-| Aggancio | L / Tab / ◎: si guarda sempre il bersaglio, colpi verso di lui, camera tra i due |
+| Aggancio | automatico: nemico sveglio entro 5 u (si sgancia oltre 8 o alla sua morte); si guarda sempre il bersaglio, colpi verso di lui, camera tra i due |
 | Colpo subito | arretramento 0,3 u, hit-stop 80 ms, scossa camera, barra gialla che scende lenta |

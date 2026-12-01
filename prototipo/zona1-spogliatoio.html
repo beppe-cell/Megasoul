@@ -45,11 +45,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .tb small{position:absolute;bottom:-15px;font-size:9px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
 .tb:active{transform:scale(.94);background:rgba(40,30,20,.85)}
 #ta{width:84px;height:84px;font-size:30px;border-color:#c8262a;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px))}
-#tr{width:70px;height:70px;font-size:28px;border-color:#7fa36a;right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+#tr{width:70px;height:70px;font-size:28px;border-color:#7fa36a;right:calc(116px + env(safe-area-inset-right,0px));bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 #tf{right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
-#th{width:48px;height:48px;font-size:18px;right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px))}
-#tl{width:44px;height:44px;font-size:18px;right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(218px + env(safe-area-inset-bottom,0px))}
-#tl.on{border-color:#e2312d;color:#e2312d}
+#th{width:48px;height:48px;font-size:18px;left:calc(14px + env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px))}
 #jbase,#jknob{position:fixed;z-index:5;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #jbase{width:120px;height:120px;border:1px solid rgba(217,180,90,.45);background:rgba(20,22,28,.35)}
 #jbase::after{content:"";position:absolute;inset:25%;border-radius:50%;border:1px dashed rgba(217,180,90,.3)}
@@ -61,7 +59,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>L</b> aggancia · <b>F</b> usa · <b>Q E</b> camera · <b>X</b> arma</div>
+<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>Q E</b> camera · <b>X</b> arma</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
 <div id="bars"><div class="bar hp"><b id="hptrail"></b><i id="hpbar" style="width:100%"></i></div>
@@ -72,7 +70,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>✋<small>USA</small></div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div><div class="tb" id="tl" hidden>◎<small>AGGANCIA</small></div>
+<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -554,7 +552,6 @@ addEventListener('keydown', e => {
   if (k === 'j' && !e.repeat) { press('attack'); e.preventDefault(); return; }
   if ((k === ' ' || k === 'k') && !e.repeat) { press('roll'); e.preventDefault(); return; }
   if (k === 'r' && !e.repeat) { press('heal'); return; }
-  if ((k === 'l' || k === 'tab') && !e.repeat) { toggleLock(); e.preventDefault(); return; }
   if (k === 'x' && !e.repeat && !player.attacking) {
     weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
     say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', weapon === 'bare' ? 'Combo a due mani: destro, sinistro, destro, sinistro, colpo pesante.' : 'Attacchi solo con la mano che impugna il taglierino.');
@@ -654,10 +651,9 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'ta', 'tr', 'th', 'tl']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'ta', 'tr', 'th']) $(id).hidden = false;
   $('help').hidden = true;
   $('th').addEventListener('pointerdown', e => { e.preventDefault(); press('heal'); });
-  $('tl').addEventListener('pointerdown', e => { e.preventDefault(); toggleLock(); });
   $('tr').addEventListener('pointerdown', e => { e.preventDefault(); press('roll'); });
   $('ta').addEventListener('pointerdown', e => { e.preventDefault(); press('attack'); });
   // floating stick: appears where the thumb lands; inner ring = walk, out toward the edge = run
@@ -765,7 +761,9 @@ function frame(now) {
     if (!player.healed && player.healT >= HEAL.at) { player.healed = true; player.hp = Math.min(player.maxHp, player.hp + HEAL.hp); player.trail = Math.max(player.trail, player.hp / player.maxHp * 100); }
     if (player.healT >= HEAL.time) { player.healing = false; player.locked = false; }
   }
-  if (lockOn && (col.dead || targetDir()[2] > 8)) lockOn = false;
+  // automatic lock-on: an awake enemy within 5 units; released when he dies or is beyond 8
+  { const d = targetDir()[2], awake = !col.dead && col.st !== 'sleep' && !player.dead;
+    lockOn = awake && (lockOn ? d < 8 : d < 5); }
 
   if (combo.grace > 0) combo.grace -= dt * 1000;
   if (player.hurtT > 0) player.hurtT -= dt;
@@ -851,7 +849,7 @@ function frame(now) {
   if (player.trail > hpPct) player.trail = Math.max(hpPct, player.trail - 25 * dt); else player.trail = hpPct;
   $('hpbar').style.width = hpPct + '%'; $('hptrail').style.width = player.trail + '%';
   $('stbar').style.width = Math.max(0, player.stam) / STAMINA.max * 100 + '%';
-  $('tl').classList.toggle('on', lockOn); $('tf').style.opacity = nearest && !player.locked ? 1 : .35;
+$('tf').style.opacity = nearest && !player.locked ? 1 : .35;
   $('coffee').textContent = '☕ ' + state.coffee; $('pf').textContent = player.pf + ' PF';
 
   renderer.render(scene, camera);
