@@ -1,0 +1,36 @@
+=== rig-parts-player -> art/raw/guide/rig-parts-player-gemini.png  (allega SOLO art/raw/guide/rig-parts-player.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sheet of 12 cells in 2 rows of 6 (cells 1-6 top row, 7-12 bottom
+row). Cell 1 holds the character standing in strict side profile facing RIGHT. Draw the SAME
+character TAKEN APART, like a paper puppet, one piece per cell, every piece exactly as big as in
+cell 1 (same 3x3 pixel blocks, one game pixel = one 3x3 block), same colours, same dark outline,
+each piece closed by its own outline:
+ cell 2: BODY = head + neck + torso + shirt + the top of the trousers (the hips), facing right,
+         WITHOUT arms and WITHOUT legs (clean shoulders and a clean flat hip line).
+ cell 3: UPPER ARM = shoulder to elbow, short red sleeve + bare skin, hanging straight down.
+ cell 4: FOREARM = elbow to hand, bare skin, the hand a closed relaxed fist, hanging straight down.
+ cell 5: THIGH = hip to knee, dark trousers, hanging straight down, rounded at both ends.
+ cell 6: SHIN = knee to ankle, dark trousers, hanging straight down, rounded at both ends.
+ cell 7: FOOT = the black work shoe seen from the side, toe pointing RIGHT, flat.
+Cells 8-12 stay EMPTY. Every piece is centred in its cell, upright, with empty magenta around it,
+not touching anything. The lengths must match cell 1: upper arm + forearm = the arm of cell 1,
+thigh + shin + foot = the leg of cell 1.
+AVOID: drawing a whole figure again; joined pieces; pieces at an angle; a different size; finer
+pixels, anti-aliasing, blur, gradients; a purple or pink halo; text, numbers, labels; floor;
+shadow; any colour on the magenta background.

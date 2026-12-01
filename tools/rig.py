@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Cut-out rig for side-view pixel characters: animations computed from joint angles, so the
+order of the legs, the arm opposition, the scale and the number of frames are always right.
+
+Gemini draws the character ONCE, taken apart (art/prompts/rig-parts-*.txt); every animation is
+then generated here, at any frame count, with no per-frame drawing:
+
+  python tools/rig.py walk art/rig/player --frames 16 --out art/sprites/player/rig/walk-right.png
+  python tools/rig.py demo            # synthetic parts: checks the motion only
+
+Parts folder (each part drawn hanging straight down, PNG with transparency, game pixels):
+  body.png        head + torso, no arms, no legs
+  thigh.png shin.png foot.png         one leg (the far leg is the same parts, darkened)
+  upperarm.png forearm.png            one arm (hand included in the forearm)
+  rig.json  {"hip": [x, y], "shoulder": [x, y]}   joints in body.png
+            {"thigh": [top_x, top_y, bottom_x, bottom_y], "shin": [...], "upperarm": [...],
+             "forearm": [...], "foot": [ankle_x, ankle_y]}   joint points inside each part
+Draw order: far arm, far leg, body, near leg, near arm. The far limbs are drawn darker.
+
+Walk (Richard Williams, art/reference/walk-williams-keys.jpg): leg A contact at t=0, leg B at
+t=0.5. Thigh swings +-THIGH degrees, the knee bends a little in the stance (DOWN) and a lot in the
+swing (PASSING), the foot rolls off at toe-off and lands heel first; the body is placed so the
+lowest foot touches the ground, which gives the down / up bob by itself. Arms: opposite to the
+legs, SWING degrees (small), elbow slightly bent.
+"""
+import argparse
+import json
+import math
+import os
+
+import numpy as np
+from PIL import Image
+
+K = 4  # supersampling for rotations: nearest at 4x, then majority back down
+
+
+def rot_piece(img, angle, pivot):
+    """Rotate an RGBA piece by `angle` degrees (screen clockwise positive) about pivot; returns
+    (image, new pivot) at 1x, pixels kept on the grid."""
+    h, w = img.shape[:2]
+    big = np.repeat(np.repeat(img, K, 0), K, 1)
+    pad = int(max(h, w) * K * 1.5)
+    canvas = np.zeros((big.shape[0] + 2 * pad, big.shape[1] + 2 * pad, 4), np.uint8)
+    canvas[pad:pad + big.shape[0], pad:pad + big.shape[1]] = big
+    cx, cy = pad + pivot[0] * K + K / 2, pad + pivot[1] * K + K / 2
+    a = math.radians(angle)
+    c, s = math.cos(a), math.sin(a)
+    H, W = canvas.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    dx, dy = xx - cx, yy - cy
+    sx = np.round(cx + c * dx + s * dy).astype(int)       # inverse rotation
+    sy = np.round(cy - s * dx + c * dy).astype(int)
+    ok = (sx >= 0) & (sx < W) & (sy >= 0) & (sy < H)
+    out = np.zeros_like(canvas)
+    out[ok] = canvas[sy[ok], sx[ok]]
+    # back to 1x with a majority vote per KxK block, aligned so the pivot stays on a pixel centre
+    ox = int(round(cx - K / 2)) % K
+    oy = int(round(cy - K / 2)) % K
+    out = out[oy:, ox:]
+    hh, ww = out.shape[0] // K, out.shape[1] // K
+    blocks = out[:hh * K, :ww * K].reshape(hh, K, ww, K, 4).transpose(0, 2, 1, 3, 4).reshape(hh, ww, K * K, 4)
+    opaque = blocks[..., 3] > 0
+    small = np.zeros((hh, ww, 4), np.uint8)
+    keep = opaque.sum(-1) > K * K // 2
+    for y, x in zip(*np.nonzero(keep)):
+        cols, cnt = np.unique(blocks[y, x][opaque[y, x]], axis=0, return_counts=True)
+        small[y, x] = cols[cnt.argmax()]
+    return small, ((cx - ox) / K - .5, (cy - oy) / K - .5)
+
+
+def darker(img, f=.72):
+    out = img.copy()
+    out[..., :3] = (out[..., :3].astype(float) * f).astype(np.uint8)
+    return out
+
+
+def paste(canvas, piece, at):
+    """Paste piece with its top-left at `at` (x, y), alpha over."""
+    x0, y0 = int(round(at[0])), int(round(at[1]))
+    h, w = piece.shape[:2]
+    H, W = canvas.shape[:2]
+    xs, ys = max(0, x0), max(0, y0)
+    xe, ye = min(W, x0 + w), min(H, y0 + h)
+    if xs >= xe or ys >= ye:
+        return
+    sub = piece[ys - y0:ye - y0, xs - x0:xe - x0]
+    m = sub[..., 3] > 0
+    canvas[ys:ye, xs:xe][m] = sub[m]
+
+
+def limb(parts, R, root, angles, dark):
+    """Chain of pieces from `root` (screen x, y) with absolute angles; returns draw list and the
+    end point of the chain."""
+    draws, p = [], root
+    for name, ang in angles:
+        img = parts[name]
+        if dark:
+            img = darker(img)
+        top = R[name][0:2] if len(R[name]) >= 4 else R[name]
+        img2, piv = rot_piece(img, ang, top)
+        draws.append((img2, (p[0] - piv[0], p[1] - piv[1])))
+        if len(R[name]) >= 4:              # next joint = bottom point rotated about the top
+            bx, by = R[name][2] - R[name][0], R[name][3] - R[name][1]
+            a = math.radians(ang)
+            p = (p[0] + bx * math.cos(a) - by * math.sin(a), p[1] + bx * math.sin(a) + by * math.cos(a))
+    return draws, p
+
+
+THIGH, SWING = 24, 14
+
+
+def walk_pose(t):
+    """Angles (degrees, 0 = hanging straight down, positive = swung FORWARD for a figure facing
+    right) for one leg at cycle phase t (0 = its contact)."""
+    t %= 1
+    thigh = THIGH * math.cos(2 * math.pi * t)                       # forward at contact, back at toe-off
+    if t < .5:                                                       # stance: small bend at DOWN
+        knee = 14 * math.sin(math.pi * min(1, t / .25)) if t < .25 else 3
+    else:                                                            # swing: big bend at PASSING
+        knee = 55 * math.sin(math.pi * (t - .5) / .5)
+    foot = (-12 if t < .06 else 0) + (25 * math.sin(math.pi * (t - .4) / .25) if .4 < t < .65 else 0)
+    return thigh, knee, foot
+
+
+def render_walk(parts, R, n, size=(96, 128)):
+    frames = []
+    for i in range(n):
+        t = i / n
+        layers = {}
+        for leg, ph in (("A", t), ("B", t + .5)):
+            th, kn, ft = walk_pose(ph)
+            # screen angle: forward (right) = counter-clockwise on screen = negative in rot_piece
+            angs = [("thigh", -th), ("shin", -th + kn), ("foot", -th + kn - ft)]
+            layers[leg] = angs
+        arm = SWING * math.cos(2 * math.pi * t)
+        arms = {"A": [("upperarm", arm), ("forearm", arm - 10)],       # arm on the side of leg A: back when A is forward
+                "B": [("upperarm", -arm), ("forearm", -arm - 10)]}
+        canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
+        body = parts["body"]
+        bx = size[0] // 2 - R["hip"][0]
+        by = 30
+        hip = (bx + R["hip"][0], by + R["hip"][1])
+        sh = (bx + R["shoulder"][0], by + R["shoulder"][1])
+        # leg A is the NEAR leg, leg B the FAR one; the arm opposite to the near leg is the far arm
+        far_leg, fe = limb(parts, R, hip, layers["B"], True)
+        near_leg, ne = limb(parts, R, hip, layers["A"], False)
+        far_arm, _ = limb(parts, R, sh, arms["A"], True)
+        near_arm, _ = limb(parts, R, sh, arms["B"], False)
+        for img, at in far_arm + far_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, (bx, by))
+        for img, at in near_leg + near_arm:
+            paste(canvas, img, at)
+        op = canvas[..., 3] > 0
+        ground = np.nonzero(op.any(1))[0].max()
+        out = np.zeros((size[1], size[0], 4), np.uint8)
+        shift = size[1] - 1 - ground                                  # lowest foot on the ground
+        ys, xs = np.nonzero(op)
+        ty = ys + shift
+        ok = (ty >= 0) & (ty < size[1])
+        out[ty[ok], xs[ok]] = canvas[ys[ok], xs[ok]]
+        frames.append(out)
+    return frames
+
+
+def demo_parts():
+    """Synthetic parts (coloured blocks with an outline) to check the motion alone."""
+    def block(w, h, col):
+        a = np.zeros((h, w, 4), np.uint8); a[...] = (*col, 255)
+        a[0, :] = a[-1, :] = a[:, 0] = a[:, -1] = (11, 13, 18, 255)
+        return a
+    body = np.zeros((70, 30, 4), np.uint8)
+    body[0:24, 4:26] = (110, 80, 60, 255)            # head
+    body[24:62, 2:28] = (150, 30, 40, 255)           # torso
+    parts = {"body": body, "thigh": block(9, 26, (40, 44, 60)), "shin": block(8, 26, (40, 44, 60)),
+             "foot": block(14, 6, (20, 20, 24)), "upperarm": block(7, 20, (150, 30, 40)),
+             "forearm": block(6, 20, (160, 130, 120))}
+    R = {"hip": [15, 60], "shoulder": [15, 28], "thigh": [4, 1, 4, 24], "shin": [4, 1, 4, 24],
+         "foot": [3, 1], "upperarm": [3, 1, 3, 18], "forearm": [3, 1, 3, 18]}
+    return parts, R
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["walk", "demo"]); ap.add_argument("parts", nargs="?")
+    ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
+    ap.add_argument("--ms", type=int, default=65)
+    a = ap.parse_args()
+    if a.cmd == "demo":
+        parts, R = demo_parts()
+    else:
+        R = json.load(open(os.path.join(a.parts, "rig.json")))
+        parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
+                 for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
+    frames = render_walk(parts, R, a.frames)
+    out = a.out or "rig-walk.png"
+    Image.fromarray(np.concatenate(frames, 1)).save(out)
+    gif = []
+    for f in frames:
+        bg = Image.new("RGBA", (f.shape[1], f.shape[0]), (60, 62, 70, 255)); bg.alpha_composite(Image.fromarray(f))
+        gif.append(bg.resize((f.shape[1] * 3, f.shape[0] * 3), Image.NEAREST).convert("P"))
+    gif[0].save(out.replace(".png", ".gif"), save_all=True, append_images=gif[1:], duration=a.ms, loop=0)
+    print(out, len(frames), "frames")
+
+
+if __name__ == "__main__":
+    main()

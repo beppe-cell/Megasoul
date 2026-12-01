@@ -221,3 +221,9 @@ Make the 8 keys first (guide sheet 2 x 4, far leg darker), check the leg order, 
   `swap` makes the other step (same poses, near/far leg colours swapped, shoes kept).
 - It needs the far leg drawn DARKER (purplish family) than the near leg (bluish family): always
   ask Gemini for it. Without that contrast nobody (tool or Claude) can tell the legs apart.
+
+## Cut-out rig (tools/rig.py): the end of per-frame drawing for side views
+Gemini draws the character ONCE taken apart (art/prompts/rig-parts-player.txt: body, upper arm,
+forearm, thigh, shin, foot); tools/rig.py animates the pieces from joint angles (walk from the
+Williams chart, any frame count). Leg order, arm opposition, scale and far-side shading are then
+guaranteed by construction. Per-frame Gemini sheets only for poses a rig cannot do (falls, wake).
