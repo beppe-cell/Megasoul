@@ -465,3 +465,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   due passi (K5, K6), quindi in un passo la gamba cambiava identità dal contatto al passaggio.
   Nel foglio a 12 il secondo passo usa solo contatto e su veri; passaggi e giù li ridisegna Gemini
   con le gambe scambiate (gamba A / gamba B definite nel prompt).
+- Camminata laterale a 12 (6 per gamba) RIUSCITA: foglio guida con SOLO il frame di contatto +
+  linee tratteggiate testa/piedi in ogni fila + lo schema di riferimento come secondo allegato.
+  Scala costante (testa 37-39). Frame allineati sul busto, larghi 80. Taglierino: mano seguita
+  frame per frame (la mano più vicina alla posizione precedente), indietro nel passo A, avanti nel B.
