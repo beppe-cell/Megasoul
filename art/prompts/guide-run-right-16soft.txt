@@ -53,6 +53,11 @@ dummy shows: the dummy's light skin arm is the near arm, in front of the torso; 
 the far arm, behind the torso. Draw the REAL arms of the second image, not the dummy's sticks:
 short red sleeve with its dark shading and a fold, the same greyish skin with the same bruise
 marks, a real loosely closed fist. The far arm one shade darker, in shadow.
+HANDS (keep them intact): every hand must be exactly the hand of the second image, the same
+size, the same shape, the same greyish skin with the same darker shading on the knuckles, the
+same dark outline, loosely closed with the fingers drawn as in that image. Only rotate and place
+it where the dummy's hand is. Never shrink it, melt it into the sleeve or the hip, turn it into a
+blob, a stump or a mitten, add or remove fingers, or change its colour.
 POSTURE: torso leaning forward as the dummy, shoulders hunched, head pushed forward, an
 exhausted, clumsy run, the polo untucked and flapping slightly.
 SIZE: every figure exactly as tall as the dummy in its cell: the top of the head on the upper
@@ -61,7 +66,7 @@ airborne cells. Same size in all 16 cells, same 3x3 pixel blocks (one game pixel
 block), same colours, heavy dark outline. Each figure fully inside its own cell. No weapon, no
 object.
 AVOID: any trace of the dummy (round head, flat colours, capsule limbs, legs or arms copied and
-pasted from it); legs or arms less detailed than in the second image; a pose different from its
+pasted from it); legs, arms or hands less detailed than in the second image; hands different from the second image; a pose different from its
 dummy; legs swapped; two cells alike; straight stiff arms; brown shoes; smaller or bigger
 figures; finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; a different view;
 text, numbers; floor; shadow; motion lines; dust; any colour on the magenta background (the

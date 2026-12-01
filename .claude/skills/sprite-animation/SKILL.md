@@ -260,3 +260,6 @@ feet stay on the ground. Horizontal: `tools/headalign.py` (head-shape overlap, n
 Still "trema" / "manca di slancio": `tools/framefix.py` locks one head on every frame (the
 redrawn face boils otherwise), dips the upper body 1-2 px after contact (`--body`) and lifts the
 flight frames 6-8 px (`--lift`). Gemini keeps the feet on the ground in flight: always re-lift.
+Every pose-guide prompt carries a HANDS paragraph: hands intact as in the identity reference
+(same size, shape, skin, shading, outline, fingers), only rotated and placed where the dummy's
+hand is; never shrunk, melted into sleeve or hip, blobs, stumps or mittens.
