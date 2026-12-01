@@ -424,7 +424,7 @@ def render_front_walk(n, size=(96, 128), back=False, run=False):
     return outline_frames([f for f, _ in frames])
 
 
-def render_front_run(n, size=(96, 128), back=False):
+def render_front_run(n, size=(96, 128), back=False, amp=1.0):
     """Front-view run dummy after art/reference/run-front-cycle-16.png: the feet converge under the
     body, the contact leg reaches towards the viewer (foot low and big), the other leg first kicks
     up behind, then its knee comes forward and up;
@@ -443,7 +443,7 @@ def render_front_run(n, size=(96, 128), back=False):
         t = i / n
         c = np.zeros((size[1], size[0], 4), np.uint8)
         tt = (t % .5) / .5                                     # one step
-        bob = 2 * math.sin(math.pi * min(tt, .7) / .7) if tt < .7 else -5 * math.sin(math.pi * (tt - .7) / .3)
+        bob = 2 * amp * math.sin(math.pi * min(tt, .7) / .7) if tt < .7 else -5 * amp * math.sin(math.pi * (tt - .7) / .3)
         bob = round(bob)
         sway = 1.5 * math.cos(2 * math.pi * t)                 # towards the image-left leg at t=0
         cx = size[0] / 2 - sway
@@ -465,8 +465,9 @@ def render_front_run(n, size=(96, 128), back=False):
             else:                                              # swing: kick up behind, knee forward, reach
                 u = (ph - .5) / .5
                 if back:   # heel kicks up towards the viewer (sole big and high), then goes away to land
-                    ay = 124 - 18 * (u / .35) if u < .35 else (106 + 6 * (u - .35) / .4 if u < .75 else 112 + 6 * (u - .75) / .25)
-                    fs = 1.2 if u < .45 else max(.3, 1.2 - (u - .45) * 2)
+                    K = 18 * amp
+                    ay = 124 - K * (u / .35) if u < .35 else (124 - K + 6 * (u - .35) / .4 if u < .75 else 130 - K + (K - 6) * (u - .75) / .25)
+                    fs = 1.2 * amp if u < .45 else max(.3, 1.2 * amp - (u - .45) * 2)
                     ky = hy + 20 - 3 * math.sin(math.pi * u)
                 else:
                     ay = 116 - 12 * (u / .35) if u < .35 else (104 + 6 * (u - .35) / .4 if u < .75 else 110 + 14 * (u - .75) / .25)
@@ -503,9 +504,9 @@ def render_front_run(n, size=(96, 128), back=False):
                 # front of the body, only the elbow at the waist and the fist's edge peek out
                 bk = 1 - s_                                   # 1 = swinging back (towards the viewer)
                 # forearms always visible OUTSIDE the torso ("gli avambracci stanno nascosti dal busto")
-                el = (cx + side * (20 + 1.5 * bk), 73 - 4 * bk + bob)
-                hd = (cx + side * (19.5 + 2.5 * bk), 80 + 5 * bk + bob)
-                sh = (cx + side * 16, 54 + bob + 1 * bk)      # shoulders tilt with the swing
+                el = (cx + side * (20 + 2.5 * amp * bk), 74 - 6 * amp * bk + bob)
+                hd = (cx + side * (19 + 4 * amp * bk), 79 + 5 * amp * bk + bob)
+                sh = (cx + side * 16, 54 + bob + 1 * amp * bk)      # shoulders tilt with the swing
                 fa = 1                                        # every arm drawn over the torso
             arms.append((fa, sh, el, hd, col))
         arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
@@ -618,6 +619,7 @@ def main():
     ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
+    ap.add_argument("--amp", type=float, default=1.0, help="motion amplitude (front/back run)")
     ap.add_argument("--gait", choices=["walk", "run", "idle", "front-walk", "back-walk", "front-run", "back-run"], default="walk")
     a = ap.parse_args()
     if a.cmd == "demo":
@@ -633,7 +635,7 @@ def main():
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
     if a.gait in ("front-run", "back-run"):
-        frames = render_front_run(a.frames, back=a.gait == "back-run")
+        frames = render_front_run(a.frames, back=a.gait == "back-run", amp=a.amp)
         out = a.out or "rig-walk.png"
         Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "frames"); return
     if a.gait in ("front-walk", "back-walk", "front-run", "back-run"):

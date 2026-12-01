@@ -1,0 +1,100 @@
+=== run-back-8 -> art/raw/guide/run-back-8-gemini.png
+    (allega 1) art/raw/guide/run-back-8.png  2) art/raw/guide/run-back-ref.png
+     3) art/raw/guide/hands-back-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw the 8 KEY POSES of a RUN CYCLE sprite sheet of the character in the SECOND image: a
+tired supermarket employee with messy brown hair, short-sleeved MEGA-red polo with dirty dark
+stains on the back, dark charcoal trousers, black work shoes, seen from BEHIND, RUNNING FAST
+straight AWAY from the viewer, a desperate, exhausted sprint. We never see his face. Copy his
+head, hair, clothes, stains, colours, proportions and pixel style exactly from the second image
+(there he stands: here he runs).
+The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top row,
+5-8 bottom row, left to right), each with a round-headed dummy seen from behind. Replace every
+dummy with the real character, in EXACTLY the dummy's pose: same height and size of each foot,
+same position of each elbow and fist, same up-down movement of the body (in some cells he is in
+the air: keep him in the air), same feet positions in the cell.
+JOINTS: every limb segment of the dummy (upper arm, forearm, fist, thigh, shin, shoe) has its
+own colour, so you can see exactly where every limb bends: where the colour changes, there is a
+joint. Put the character's real shoulders, elbows, wrists, hips, knees and ankles in the same
+places. These colours are only guide marks: never copy them onto the character.
+CLEAR, STRONG POSES: these 8 poses are the whole run, so each one must read at a glance: the
+heel kick with the shoe sole facing the viewer, the arms clearly alternating (one opened out
+with the fist low by the hip, the other tucked with the elbow bent), the body dipping and lifting.
+CONSISTENCY: the head, hair, shirt, stains, shoulders and outline must be IDENTICAL in all 8
+cells (same pixels), only the limbs move and the whole body moves up and down; no redrawn
+details, no wobbling outlines.
+DO NOT SIMPLIFY THE CONCEPT: the second image is the finished concept and it must stay exactly
+as detailed as it is. Keep every hair strand and highlight, every stain, fold and shade of the
+polo, every highlight and fold of the trousers, the worn shoes, the skin tones and bruises, the
+outline thickness. Do not redesign, clean up, flatten or reduce the number of colours. Your only
+job is to ANIMATE that same drawing: move its limbs into the dummy's poses.
+How to read the dummy (seen from behind): the feet stay close together under the body, almost on
+one line. A big shoe drawn HIGH, near the seat of the trousers, is a heel kicking up behind
+towards the viewer: draw the bent leg with the worn shoe SOLE facing the viewer. A small shoe a
+little higher than the other, under a short leg, is the foot reaching forward, away from the
+viewer, to land. A long leg with the shoe low is the leg pushing off, closest to the viewer. The
+body sways a little towards the standing leg and is in the air in the last cell of each row.
+Arms: both forearms are ALWAYS visible beside the torso, outside its outline, never hidden
+behind the body. An arm that opens a little away from the body, its fist lower and a bit bigger
+beside the hip, is the arm swinging BACK towards the viewer; an arm held closer, the elbow bent,
+the forearm shorter (foreshortened) and the fist a little higher at the side of the waist, is the
+arm swinging FORWARD, away from the viewer. The two arms clearly alternate; the shoulders tilt a
+little with the swing.
+THE DUMMY IS ONLY FOR THE MOVEMENT, NEVER FOR THE LOOK. Do NOT copy and paste the dummy's legs,
+arms, hands or shapes into the final drawing: they are rough coloured sticks made only to show
+WHERE each limb goes. Use the dummy to understand the position, then draw the REAL legs, arms and
+hands of the character from the SECOND image, with the same details, the same shading, the same
+colours and the same pixel style as in that image.
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers, slim and slightly
+loose, a slightly lighter blue-grey highlight on the outer side of each leg, darker shadow on the
+inner side, small 1-pixel folds behind the knee and at the ankle, fabric bunching behind a bent
+knee, the heavy dark outline; near-black worn work shoes seen from behind: heels, and the dark
+worn sole when the heel kicks up. Never the dummy's flat colours, never brown shoes or brown
+soles, never smooth capsule shapes.
+WHICH LEG IS WHICH (the most important rule): the dummy's LIGHT blue-grey leg is ALWAYS the leg
+on the LEFT of the image (seen from behind, that is the character's left leg); its near-black
+leg is ALWAYS the leg on the RIGHT of the image. Follow them cell by cell, never swap them. This
+light/dark difference is ONLY a label for the guide: on the character both legs wear the SAME
+trousers of the second image.
+ARMS: running arms swinging opposite to the legs, exactly as the dummy shows (both forearms always visible beside the torso, never both arms hanging the same way): the light skin arm is the
+arm on the LEFT of the image, the darker one the arm on the RIGHT of the image (on the character
+both have the same skin). Draw the REAL arms of the second image, not the dummy's sticks: short
+red sleeves with their dark shading and folds, the same greyish skin with the same bruise marks,
+elbows seen from behind.
+HANDS (the THIRD image is a close-up of his real hands seen from behind): every visible hand must
+be drawn exactly like the hands of the third image: a solid, clearly readable fist seen from the
+back, with the knuckles, the greyish skin with its darker shading, the heavy dark outline, the
+same size (a little bigger when it swings back towards the viewer). Only place each fist where
+the dummy's fist is. Never draw a hand as a blob, a stump, a mitten, a smear of skin colour, or a
+forearm that simply ends; never change its colour.
+HEAD AND BACK: the same messy brown hair seen from behind and the same ears in every cell, no
+face; the head pushed slightly forward and lower between the shoulders; the polo with the same
+stains on the back in every cell, flapping a little.
+SIZE: every figure exactly as tall as the dummy in its cell: the top of the head on the upper
+dotted line (follow the dummy's up-down movement), the lowest foot on the lower dotted line
+except in the airborne cells. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel =
+one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
+weapon, no object.
+AVOID: forearms hidden behind the torso, both arms hanging the same way, both fists outside the hips together, blob hands, blue trousers, brown soles; a simplified or redesigned character, fewer
+details or colours than the second image; any trace of the dummy (segment colours, round head,
+flat colours, capsule limbs, legs, arms or hands copied and pasted from it); a face or a turned
+head; a pose different from its dummy; legs swapped; two cells alike; a side view or a turned
+body; straight stiff arms; smaller or bigger figures; finer pixels, anti-aliasing, blur,
+gradients; a purple or pink halo; text, numbers; floor; shadow; motion lines; dust; any colour
+on the magenta background (the dotted lines may stay).

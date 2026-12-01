@@ -331,3 +331,7 @@ body so the head follows the dummy's bob exactly (clamp +-4). When the torso goe
 gap with the trousers' waist row, never by repeating the shirt hem (a red band).
 "Le spalle vibrano": `--bodylock` also copies the first `--shoulders` rows under the collar
 WHOLE (outline and sleeves), so the shoulder silhouette is the same in every frame.
+When a 16-frame sheet keeps vibrating and reads unclear ("tutto vibra, il movimento non è
+chiaro"), go to 8 KEY POSES in 4x2 cells (114 px wide), exaggerated dummy (`--amp 1.6`),
+prompt asking for identical head/shirt/outline across cells; 8 frames at ~75 ms vibrate half as
+much (each drawing stays twice as long). Prompt `guide-run-back-8.txt`.
