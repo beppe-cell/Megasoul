@@ -294,3 +294,8 @@ Front run follows `art/reference/run-front-cycle-16.png` for legs and body (feet
 under the body, contact leg reaching to the viewer, kick up behind, knee forward, body sway,
 low at passing, airborne before contact) but NOT its caricatural arms: normal swing, forward
 fist in front of the lower chest, back fist by the hip (`render_front_run`).
+Colour drift fix BEFORE cutting: `tools/precolor.py` (orange stripe -> concept yellow, blue jeans
+-> charcoal ramp); otherwise the palette snap turns them into pink/purple blotches on the legs.
+Melted hands: `tools/handfix.py` pastes the idle's real fists, OK for hanging hands, NOT for a
+fist crossing the torso (leaves holes): regenerate instead, attaching
+`art/raw/guide/hands-front-ref.png` as a THIRD image with a HANDS paragraph pointing at it.

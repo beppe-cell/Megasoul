@@ -1,5 +1,6 @@
 === run-front-16soft -> art/raw/guide/run-front-16soft-gemini.png
-    (allega 1) art/raw/guide/run-front-16soft.png  2) art/raw/guide/run-front-ref.png; 16:9) ===
+    (allega 1) art/raw/guide/run-front-16soft.png  2) art/raw/guide/run-front-ref.png
+     3) art/raw/guide/hands-front-ref.png; 16:9) ===
 MEGASOUL ART DIRECTION (applies to every image):
 Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
 never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
@@ -19,7 +20,7 @@ Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
 
 TASK: Draw a complete 16-frame RUN CYCLE sprite sheet of the character in the SECOND image: a
 tired supermarket employee with messy brown hair, hollow dark-ringed eyes and a bruised face,
-short-sleeved MEGA-red polo with a yellow stripe across the chest and a small name badge, dark
+short-sleeved MEGA-red polo with a bright YELLOW stripe (never orange) across the chest and a small name badge, dark
 charcoal trousers, black work shoes, seen from the FRONT, RUNNING FAST straight TOWARDS the
 viewer, a desperate, exhausted sprint. Copy his head, face, hair, clothes, colours, proportions
 and pixel style exactly from the second image (there he stands: here he runs).
@@ -51,7 +52,7 @@ arms, hands or shapes into the final drawing: they are rough coloured sticks mad
 WHERE each limb goes. Use the dummy to understand the position, then draw the REAL legs, arms and
 hands of the character from the SECOND image, with the same details, the same shading, the same
 colours and the same pixel style as in that image.
-LEGS AS IN THE SECOND IMAGE: near-black charcoal trousers, slim and slightly loose, a slightly
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers, slim and slightly loose, a slightly
 lighter blue-grey highlight down the front of each leg, darker shadow on the inner side, small
 1-pixel folds at the knee and the ankle, fabric bunching on a lifted knee, the heavy dark
 outline; near-black worn work shoes, rounded toes. Never the dummy's flat colours, never brown
@@ -64,11 +65,14 @@ ARMS: running arms pumping opposite to the legs, as the dummy shows: the light s
 arm on the LEFT of the image, the darker one the arm on the RIGHT of the image (on the character
 both have the same skin). Draw the REAL arms of the second image, not the dummy's sticks: short
 red sleeves with their dark shading and folds, the same greyish skin with the same bruise marks.
-HANDS (keep them intact): every hand is a real fist exactly like the hand of the second image:
-the same size (a little bigger when it comes towards the viewer), the same shape, the same
-greyish skin with the same darker shading on the knuckles, the same dark outline, fingers curled
-and visible. Only place it where the dummy's fist is. Never shrink it, melt it into the body,
-turn it into a blob, a stump or a mitten, add or remove fingers, or change its colour.
+HANDS (the THIRD image is a close-up of his two real hands): every hand in every cell must be
+drawn exactly like the hands of the third image: a solid, clearly readable fist with four
+curled fingers, the knuckles, the thumb folded over, the greyish skin with its darker shading,
+the heavy dark outline around it, the same size as in the third image (a little bigger when it
+comes towards the viewer). The fist in front of the belly is drawn OVER the polo, complete, with
+its outline, never merged into the shirt. Only place each fist where the dummy's fist is. Never
+draw a hand as a blob, a stump, a mitten, a smear of skin colour, or a forearm that simply ends;
+never add or remove fingers; never change its colour.
 FACE AND POSTURE: the same tired face in every cell, mouth open gasping, head pushed slightly
 forward and lower between the shoulders; the polo with the same stripe and badge, flapping a
 little.
@@ -77,7 +81,7 @@ dotted line (follow the dummy's up-down movement), the lowest foot on the lower 
 except in the airborne cells. Same size in all 16 cells, same 3x3 pixel blocks (one game pixel =
 one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: a simplified or redesigned character, fewer details or colours than the second image;
+AVOID: blob hands, hands merged into the shirt, blue trousers, an orange stripe; a simplified or redesigned character, fewer details or colours than the second image;
 any trace of the dummy (segment colours, round head, flat colours, capsule limbs, legs, arms or
 hands copied and pasted from it); hands different from the second image; a pose different from
 its dummy; legs swapped; two cells alike; a side view or a turned body; straight stiff arms;
