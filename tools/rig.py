@@ -358,7 +358,7 @@ def ellipse(canvas, c, rx, ry, col, mask=None):
     canvas[m] = (*col, 255)
 
 
-def render_front_walk(n, size=(96, 128), back=False):
+def render_front_walk(n, size=(96, 128), back=False, run=False):
     """Front (or back) view walk dummy drawn directly: legs side by side; the swinging leg lifts
     its foot and bends its knee, the leg in front sits lower on screen (closer to the camera);
     arms swing opposite to the legs (the forward hand lower and a bit bigger); body bobs 1 px.
@@ -372,6 +372,10 @@ def render_front_walk(n, size=(96, 128), back=False):
         joints = []
         cx = size[0] / 2
         bob = round(1.2 * math.cos(4 * math.pi * t))           # down at contacts, up at passing
+        if run:                                                 # down after contact, lifted in flight
+            tt = (t % .5) / .5
+            bob = round(2 * math.sin(math.pi * min(1, tt / .35))) if tt < .35 else \
+                (round(-5 * math.sin(math.pi * (tt - .6) / .4)) if tt > .6 else 0)
         hy = 84 + bob
         legs = []
         for side, ph, col in ((-1, t, TR_L), (1, t + .5, TR_D)):
@@ -380,8 +384,10 @@ def render_front_walk(n, size=(96, 128), back=False):
             lift = math.sin(math.pi * (ph - .5) / .5) if ph > .5 else 0
             hip = (cx + side * 7, hy)
             dz = -1 if back else 1                               # seen from behind, forward = away = higher
-            ank = (cx + side * 7.5, 121 + dz * 2.5 * f - 7 * lift)
-            knee = (cx + side * 8, hy + 18 + dz * 1.5 * f - 4 * lift)
+            A, KL, AL = (4, 10, 15) if run else (2.5, 4, 7)      # depth swing, knee lift, foot lift
+            ank = (cx + side * 7.5, 121 + bob + dz * A * f - AL * lift) if run else \
+                (cx + side * 7.5, 121 + dz * A * f - AL * lift)
+            knee = (cx + side * 8, hy + 18 + dz * A * .6 * f - KL * lift)
             legs.append((f, hip, knee, ank, col, side))
         legs.sort(key=lambda l: -l[0] if back else l[0])       # the leg nearer the camera drawn last
         def shade(col, k):
@@ -398,17 +404,22 @@ def render_front_walk(n, size=(96, 128), back=False):
             fa = math.cos(2 * math.pi * ph)
             sh = (cx + side * 16, 54 + bob)
             dz = -1 if back else 1
-            el = (cx + side * 18.5, 74 + bob + dz * 1.5 * fa)
-            hd = (cx + side * (18 - 1.5 * fa), 92 + bob + dz * 3 * fa)
+            if run:      # elbows bent ~90: the forward fist comes up to the chest, the back one by the hip
+                el = (cx + side * (19 + 1.5 * max(-fa, 0)), 70 + bob - 3 * max(-fa, 0))
+                hd = (cx + side * (15 - 4 * fa), 79 + bob - dz * 6 * fa)
+            else:
+                el = (cx + side * 18.5, 74 + bob + dz * 1.5 * fa)
+                hd = (cx + side * (18 - 1.5 * fa), 92 + bob + dz * 3 * fa)
             piece(c, lambda L: seg(L, sh, el, 4, (185, 60, 70)))
             piece(c, lambda L: seg(L, el, hd, 3.5, col))
             grow = max(-fa, 0) if back else max(fa, 0)            # the hand nearer the camera is bigger
             piece(c, lambda L: ellipse(L, hd, 4 + .5 * grow, 4.5 + .5 * grow, shade(col, .7)))
-        ellipse(c, (cx, 31 + bob), 19, 20, HAIR)
+        hb = bob + (2 if run else 0)                           # running: head pushed forward, sits lower
+        ellipse(c, (cx, 31 + hb), 19, 20, HAIR)
         if not back:
             H, W = c.shape[:2]
             yy, xx = np.mgrid[0:H, 0:W] + .5
-            ellipse(c, (cx, 37 + bob), 13, 12.5, FACE, mask=yy > 27 + bob)
+            ellipse(c, (cx, 37 + hb), 13, 12.5, FACE, mask=yy > 27 + hb)
         frames.append((c, joints))
     return outline_frames([f for f, _ in frames])
 
@@ -500,7 +511,7 @@ def main():
     ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
-    ap.add_argument("--gait", choices=["walk", "run", "idle", "front-walk", "back-walk"], default="walk")
+    ap.add_argument("--gait", choices=["walk", "run", "idle", "front-walk", "back-walk", "front-run", "back-run"], default="walk")
     a = ap.parse_args()
     if a.cmd == "demo":
         parts, R = demo_parts()
@@ -514,8 +525,8 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
-    if a.gait in ("front-walk", "back-walk"):
-        frames = render_front_walk(a.frames, back=a.gait == "back-walk")
+    if a.gait in ("front-walk", "back-walk", "front-run", "back-run"):
+        frames = render_front_walk(a.frames, back=a.gait.startswith("back"), run=a.gait.endswith("run"))
         out = a.out or "rig-walk.png"
         Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "frames"); return
     frames = {"run": render_run, "idle": render_idle}.get(a.gait, render_walk)(parts, R, a.frames)
