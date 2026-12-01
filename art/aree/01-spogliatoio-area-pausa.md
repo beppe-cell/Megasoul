@@ -212,3 +212,6 @@ I testi lunghi stanno nello **zaino** (I / 🎒): ogni oggetto raccolto ha STORI
 IN GIOCO (cosa fa, numeri). Oggetti della zona: Taglierino, Caffè della macchinetta (dosi),
 Cartellino (oggetto chiave), Circolare n.12 (documento, dalla bacheca). Lo zaino mette il gioco
 in pausa.
+
+- Parata perfetta: guardia alzata entro 0,2 s prima dell'impatto della sedia (cerchio rosso pieno):
+  danno 0, +12 stamina, il Collega barcolla 1,6 s, il colpo seguente è critico x2,5.

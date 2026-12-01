@@ -92,7 +92,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>I</b> zaino · <b>Q E</b> camera · <b>X</b> cambia arma · <b>U</b>/destro para</div>
+<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>I</b> zaino · <b>Q E</b> camera · <b>X</b> cambia arma · <b>U</b>/destro para (all'ultimo: parata perfetta)</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
 <div id="inv" hidden><div id="invbox"><div id="invleft"><div id="tabs"><button id="tab-eq">EQUIPAGGIAMENTO</button><button id="tab-ogg">OGGETTI</button><button id="tab-st">STATISTICHE</button></div><div id="invlist"></div></div>
@@ -366,6 +366,7 @@ function hurtPlayer(dmg, from) {
   if (player.blocking && from) {                 // blocked from the front: the shield takes most of it
     const [vx, vz] = faceVec(viewNow()), ax = from[0] - player.x, az = from[1] - player.z, ad = Math.hypot(ax, az) || 1;
     if ((ax * vx + az * vz) / ad > .2) {
+      if (player.parryT > 0) { perfectParry(from); return; }
       const S = DB[eq.l]; spend(dmg * (100 - S.stab) / 30); hitStop = .05; player.shake = .12;
       if (player.stam > 0) { player.hp = Math.max(1, Math.round(player.hp - dmg * (1 - S.block))); player.hurtT = .3; return; }
       say('Guardia rotta', ''); player.blocking = false;     // out of stamina: the blow goes through
@@ -384,6 +385,22 @@ function hurtPlayer(dmg, from) {
     play('hit' + armed() + '_' + v);
     player.onEnd = () => { player.locked = false; play('idle_' + player.face); };
   }
+}
+/* Parata perfetta: guard raised just before the blow. No damage, stamina back, the enemy reels
+   and the next strike within PARRY.riposte seconds is a critical (x2.5). */
+const PARRY = {window: .2, cd: .6, riposte: 1.6, stam: 12};
+const spark = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 20), new THREE.MeshBasicMaterial({color: 0xfff2c0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide}));
+scene.add(spark); spark.t = 0;
+function perfectParry(from) {
+  player.parryT = 0; player.hurtT = .3; hitStop = .18; player.knock = null; player.shake = .15; player.parryFlash = .18;
+  player.stam = Math.min(STAMINA.max, player.stam + PARRY.stam);
+  const ax = from[0] - player.x, az = from[1] - player.z, ad = Math.hypot(ax, az) || 1;
+  spark.position.set(player.x + ax / ad * .35, .75, player.z + az / ad * .35); spark.t = .3;
+  if (!col.dead) {
+    col.st = 'hit'; col.stun = PARRY.riposte; col.key = ''; cPlay('hit'); col.punish = false;
+    col.poise = col.maxPoise; col.riposte = PARRY.riposte; col.shake = .25;
+  }
+  say('Parata perfetta', 'Contrattacca: critico');
 }
 function respawn() {
   const at = state.stamped ? [12.5, 2.3] : [2.5, 2.5];
@@ -417,7 +434,7 @@ const csprite = new THREE.Mesh(spriteGeo, new THREE.MeshBasicMaterial({alphaTest
 const cshadow = shadow.clone(); scene.add(csprite, cshadow);
 const col = window.collega = {};
 function resetCollega() {
-  Object.assign(col, {poise: 30, maxPoise: 30, poiseWait: 0, punish: false, stun: 0, atkCd: 0, shake: 0, x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
+  Object.assign(col, {riposte: 0, poise: 30, maxPoise: 30, poiseWait: 0, punish: false, stun: 0, atkCd: 0, shake: 0, x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
                       atkT: 0, hitDone: false, dir: [-1, 0], fd: [-1, 0], dead: false});   // asleep facing west, into the room
   cPlay('sleep'); $('boss').hidden = true;
 }
@@ -452,6 +469,7 @@ function hurtCollega(dmg, poiseDmg, crit) {
 const tele = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({color: 0xc8262a, transparent: true, opacity: 0, depthWrite: false}));
 tele.rotation.x = -Math.PI / 2; scene.add(tele);
 function updateCollega(dt) {
+  if (col.riposte > 0) col.riposte -= dt;
   if (col.poiseWait > 0) col.poiseWait -= dt; else col.poise = Math.min(col.maxPoise, col.poise + 12 * dt);
   tele.material.opacity = 0;
   if (col.st === 'attack' && !col.hitDone && col.atkT > .35) {
@@ -604,7 +622,7 @@ const DB = {
   // left hand: shields
   coperchio: {cat: 'scudo', icon: '🛡️', name: 'Coperchio di cassetta', kind: 'Scudo', w: 2.5, block: .7, stab: 35,
     lore: 'Coperchio di plastica di una cassetta della frutta. Ha retto a tre traslochi del reparto e a un responsabile.',
-    play: 'Tieni premuto U (o tasto destro, o 🛡) per parare: assorbe il 70% del danno frontale, ogni colpo parato costa Straordinari. A zero la guardia si rompe.'},
+    play: 'Tieni premuto U (o tasto destro, o 🛡) per parare: assorbe il 70% del danno frontale, ogni colpo parato costa Straordinari. A zero la guardia si rompe. Alza lo scudo un attimo prima del colpo (quando il cerchio rosso è pieno): parata perfetta, nessun danno, e il colpo dopo è un critico.'},
   // clothing
   cappellino: {cat: 'testa', icon: '🧢', name: 'Cappellino MEGA', kind: 'Testa', w: .3, def: .02,
     lore: 'Regalato alla convention del 1998. Il logo si è scolorito in tutti i punti tranne uno.',
@@ -965,6 +983,12 @@ function frame(now) {
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
   player.blocking = !!eq.l && (keys.u || keys.block) && player.stam > 0 && !player.locked && !player.dead;
+  // perfect parry: the guard raised (rising edge) less than PARRY.window before the blow lands;
+  // a cooldown stops tapping the guard over and over
+  if (player.blocking && !player.wasBlocking && (player.parryCd || 0) <= 0) { player.parryT = PARRY.window; player.parryCd = PARRY.cd; }
+  player.wasBlocking = player.blocking;
+  if (player.parryT > 0) player.parryT -= dt;
+  if (player.parryCd > 0) player.parryCd -= dt;
   let run = (keys.shift || joy.run) && player.stam > 0 && !lockOn && !player.blocking;
   if (!ix && !iy) { ix = joy.x; iy = joy.y; }
   if (player.rolling) updateRoll(dt);
@@ -1029,7 +1053,9 @@ function frame(now) {
         // behind him (his facing points away from the player) and not mid-swing: critical
         const behind = (col.fd[0] * -hx + col.fd[1] * -hz) / hd < -.5 && col.st !== 'attack' && col.st !== 'sleep';
         const [dm, pd] = weaponDamage(move);
-        hurtCollega(dm, pd, behind);
+        const riposte = col.riposte > 0;                 // reeling after a perfect parry
+        col.riposte = 0;
+        hurtCollega(dm, pd, behind || riposte);
       }
     }
   }
@@ -1059,6 +1085,11 @@ function frame(now) {
   sprite.material.color.copy(lightAt(player.x, player.z));
   if (player.healing) sprite.material.color.lerp(new THREE.Color(0x9fe0a0), .35 + .25 * Math.sin(player.healT * 20));
   if (player.blocking) sprite.material.color.lerp(new THREE.Color(0x8fb0e0), .35);   // guard up (no shield sprites yet)
+  if (player.parryFlash > 0) { player.parryFlash -= dt; sprite.material.color.lerp(new THREE.Color(0xffffff), .8); }
+  if (spark.t > 0) {                                     // the parry spark: a ring that grows and fades
+    spark.t -= dt; const k = 1 - spark.t / .3;
+    spark.scale.setScalar(1 + 2.5 * k); spark.material.opacity = .9 * (1 - k); spark.rotation.y = yaw;
+  } else spark.material.opacity = 0;
 
   // flicker, alarm pulse
   const flick = intro > 0 ? .5 : Math.sin(clock * 1.7) > .55 ? .35 : .02;   // heavy flicker in the intro

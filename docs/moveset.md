@@ -60,3 +60,11 @@ Lo scudo nella sinistra (mano vicina nella vista a destra), arma o pugno nella d
 
 Nota: "spazzata di ritorno" e "leva" sono state tolte (finivano con l'arma dietro la testa e
 sembravano andare all'indietro); al loro posto "ariete" e "colpo dalla spalla".
+
+## Parata perfetta (prototipo)
+
+Con uno scudo equipaggiato: alzare la guardia (fronte rivolto al colpo) meno di 0,2 s prima che il
+colpo arrivi. Nessun danno, +12 Straordinari, il nemico barcolla 1,6 s e il primo colpo in quel
+tempo è un critico (x2,5, rompe la poise). Ricarica 0,6 s tra due alzate di guardia, così non si
+può martellare il tasto. Segnale: il cerchio rosso a terra pieno. Più tardi la guardia funziona
+come una parata normale (70%).
