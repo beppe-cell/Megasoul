@@ -34,6 +34,8 @@ def main():
     ap.add_argument("img"); ap.add_argument("layout"); ap.add_argument("--palette", required=True)
     ap.add_argument("--fw", type=int, default=64); ap.add_argument("--out", required=True)
     ap.add_argument("--tol", type=int, default=90)
+    ap.add_argument("--unmark", action="store_true",
+                    help="turn the marker leg colours (near grey-blue, far near-black) back into trousers")
     a = ap.parse_args()
     L = json.load(open(a.layout)); s = L["scale"]
     im = Image.open(a.img).convert("RGB").resize((W, H), Image.LANCZOS)
@@ -77,6 +79,12 @@ def main():
                 ty, tx = y + oy, x + ox
                 if 0 <= ty < fh and 0 <= tx < a.fw:
                     f[ty, tx] = cell[y, x]
+        if a.unmark:     # the leg colours were only markers for Gemini: back to the real trousers
+            M = {(0x56, 0x60, 0x7A): (37, 38, 45), (0x4A, 0x54, 0x68): (32, 34, 43), (0x3C, 0x44, 0x56): (31, 35, 44),
+                 (0x2E, 0x34, 0x44): (28, 29, 36), (0x14, 0x12, 0x18): (24, 22, 28)}
+            for src, dst in M.items():
+                m = (f[..., 0] == src[0]) & (f[..., 1] == src[1]) & (f[..., 2] == src[2]) & (f[..., 3] > 0)
+                f[m, :3] = dst
         Image.fromarray(f, "RGBA").save(f"{a.out}-{i:02d}.png"); out.append(f)
     sheet = np.concatenate(out, 1)
     bgc = np.zeros_like(sheet); bgc[..., 1] = 160; bgc[..., 3] = 255

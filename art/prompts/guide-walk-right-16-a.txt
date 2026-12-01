@@ -26,13 +26,17 @@ before it and the key just after it (cell 2 between 1 and 3, cell 4 between 3 an
 between 5 and 7, cell 8 between 7 and 9). Cell 10 stays EMPTY.
 An in-between is the two neighbours AVERAGED, not a new pose: copy body, head and clothes and put
 every leg, foot, arm and the head exactly halfway between their two positions.
-LEG COLOURS (keep them exactly): the LIGHT GREY-BLUE leg is in the FOREGROUND, the ALMOST BLACK
+LEG COLOURS (markers, keep them exactly): the LIGHT GREY-BLUE leg is in the FOREGROUND, the ALMOST BLACK
 leg is in the BACKGROUND, in every cell; each leg keeps its own colour while it moves. In this sheet the LIGHT leg carries the weight and the DARK leg swings from behind to the front.
-The leg on the ground always moves backwards; arms always opposite to the legs, small swing.
+The leg on the ground always moves backwards; arms always opposite to the legs.
+ARMS SWING LESS: in EVERY cell, the keys included, redraw ONLY the two arms with about HALF the
+swing they have now: elbows almost straight, hands close to the hips, never more than 8 game
+pixels in front of or behind the body; in PASSING both hands beside the hips. Everything else of
+the key cells stays exactly as it is.
 SIZE: every new figure exactly as big as the keys: the top of the head on the upper dotted line
 (the head bobs 1-4 pixels as in the keys), the feet on the lower dotted line. Same head size,
 same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours, same dark outline, each
-figure inside its own cell. KEEP the key cells exactly as they are, pixel for pixel.
+figure inside its own cell. KEEP the key cells exactly as they are (apart from the smaller arm swing).
 No weapon, no object in the hands. Do not copy the chart's stick figures, colours or text.
 AVOID: a pose that is not between its two neighbours; the same pose as a neighbour; swapped leg
 colours; smaller or bigger figures; finer pixels, anti-aliasing, blur, gradients; a purple or
