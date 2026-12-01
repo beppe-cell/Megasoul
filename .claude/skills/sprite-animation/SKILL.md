@@ -268,3 +268,7 @@ Run v2 ("più slancio, rotazione del torso, mani più dettagliate"): `render_run
 the arms 46 deg, stride x1.2, flight 7 px, and the soft dummy has a `fist()` hand. Frames reach
 68 px: too wide for 8x2 cells (57), so two 5x2 sheets (cells 91) with 2 frames of overlap
 (A = frames 1-10, B = 9-16 + 1-2). Prompts `guide-run-right-a/-b.txt`.
+Two-sheet run assembly: cut both with `--fw 96`, A cells 1-8 + B cells 1-8, centre on the head,
+`headalign.py`, then `framefix.py --headlock 1 --unbrown --body <head = dummy head + c>
+--lift <dummy ground lift>` (order matters: align before the head lock). Tell A from B by the
+near arm in cell 1 (A: near arm back, B: near arm forward).
