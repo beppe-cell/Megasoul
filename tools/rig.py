@@ -68,7 +68,7 @@ def rot_piece(img, angle, pivot):
     return small, ((cx - ox) / K - .5, (cy - oy) / K - .5)
 
 
-def darker(img, f=.72):
+def darker(img, f=.45):
     out = img.copy()
     out[..., :3] = (out[..., :3].astype(float) * f).astype(np.uint8)
     return out
@@ -163,6 +163,28 @@ def render_walk(parts, R, n, size=(96, 128)):
     return frames
 
 
+def mannequin_parts():
+    """Pose-guide mannequin with the player's proportions (idle-right: 119 px; head 41, torso 28,
+    leg 50 = thigh 22 + shin 22 + foot 6, arm 36). Near limbs light, far limbs dark when drawn:
+    only a POSE GUIDE for Gemini to redraw the real character on, never shipped."""
+    def block(w, h, col):
+        a = np.zeros((h, w, 4), np.uint8); a[...] = (*col, 255)
+        a[0, :] = a[-1, :] = a[:, 0] = a[:, -1] = (11, 13, 18, 255)
+        return a
+    body = np.zeros((72, 34, 4), np.uint8)
+    body[0:38, 4:32] = (95, 75, 60, 255)              # head (hair + face)
+    body[0:38, 4] = body[0:38, 31] = body[0, 4:32] = (11, 13, 18, 255)
+    body[38:70, 6:28] = (150, 30, 40, 255)            # torso
+    body[38:70, 6] = body[38:70, 27] = body[69, 6:28] = (11, 13, 18, 255)
+    face = body[10:30, 26:32]; face[...] = (150, 120, 110, 255)   # face side = facing right
+    parts = {"body": body, "thigh": block(11, 24, (70, 80, 110)), "shin": block(10, 24, (70, 80, 110)),
+             "foot": block(15, 7, (30, 30, 36)), "upperarm": block(8, 19, (150, 30, 40)),
+             "forearm": block(7, 21, (190, 155, 140))}
+    R = {"hip": [17, 68], "shoulder": [17, 42], "thigh": [5, 1, 5, 22], "shin": [5, 1, 5, 22],
+         "foot": [4, 1], "upperarm": [4, 1, 4, 17], "forearm": [3, 1, 3, 19]}
+    return parts, R
+
+
 def demo_parts():
     """Synthetic parts (coloured blocks with an outline) to check the motion alone."""
     def block(w, h, col):
@@ -182,12 +204,14 @@ def demo_parts():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["walk", "demo"]); ap.add_argument("parts", nargs="?")
+    ap.add_argument("cmd", choices=["walk", "demo", "mannequin"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
     a = ap.parse_args()
     if a.cmd == "demo":
         parts, R = demo_parts()
+    elif a.cmd == "mannequin":
+        parts, R = mannequin_parts()
     else:
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))

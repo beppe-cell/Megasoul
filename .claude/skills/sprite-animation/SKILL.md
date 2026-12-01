@@ -227,3 +227,13 @@ Gemini draws the character ONCE taken apart (art/prompts/rig-parts-player.txt: b
 forearm, thigh, shin, foot); tools/rig.py animates the pieces from joint angles (walk from the
 Williams chart, any frame count). Leg order, arm opposition, scale and far-side shading are then
 guaranteed by construction. Per-frame Gemini sheets only for poses a rig cannot do (falls, wake).
+
+### Walk from a mannequin pose guide (leg order solved by construction)
+Gemini cannot keep the leg order of a walk by itself, and Claude cannot judge depth without
+colour contrast. Do not ask Gemini to invent poses. `tools/rig.py mannequin --frames 16` renders
+a block mannequin with the player's proportions whose walk is correct by maths (Williams keys,
+bob, near limbs light, far limbs dark). Paste frames 1-8 (one step) between two real contact
+frames with `guidesheet.py --cols 5 --rows 2 --lines` and ask Gemini to REDRAW the real character
+over each mannequin pose (prompt `art/prompts/guide-walk-right-mannequin.txt`). The rig never
+ships: the cut-out look reads as a puppet. Cut with cutsheet, check with `limbs.py order`, repeat
+the step twice for 16 frames.

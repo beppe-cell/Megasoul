@@ -1,0 +1,45 @@
+=== walk-right-mannequin -> art/raw/guide/walk-right-mannequin-gemini.png
+    (allega 1) art/raw/guide/walk-right-mannequin.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 10 cells in 2 rows of 5 (cells 1-5 top row, 6-10
+bottom row, left to right). Cell 1 and cell 10 hold the REAL character: a tired supermarket
+employee in a MEGA-red polo, dark trousers, black shoes, walking to the RIGHT in strict side
+profile. Cells 2 to 9 hold a crude MANNEQUIN made of flat blocks: it is ONLY a pose guide.
+Redraw cells 2 to 9: replace every mannequin with the REAL character of cell 1, in EXACTLY the
+mannequin's pose: same angle of each thigh, shin and foot, same knee bend, same foot height,
+same feet positions inside the cell, same head height. Nothing of the mannequin must remain:
+no flat blocks, no straight rectangles; real drawn anatomy, folds in the trousers, bent knees
+drawn like the real character's.
+LEGS: the LIGHTER blue-grey mannequin leg is the leg nearest to the viewer; the near-black
+mannequin leg is the far leg, in the background, partly behind the near one. Draw the near leg
+with the normal trouser colour of cell 1 and the far leg one shade darker (it is in shadow),
+both with black shoes. Never swap them: the near leg must be in front where the mannequin's light
+leg is.
+ARMS: small, calm swing, opposite to the legs, elbows slightly bent, hands never more than 8 game
+pixels in front of or behind the hips. The near arm is where the mannequin's light arm is; the
+far arm (darker, in shadow) mirrors it on the other side of the torso, mostly hidden.
+SIZE: every figure exactly as big as cell 1: the top of the head on the upper dotted line (the
+mannequin's small up-down bob included), the feet on the lower dotted line. Same head, same face,
+same hair, same body, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours,
+same dark outline. Each figure fully inside its own cell. Keep cells 1 and 10 exactly as they
+are. No weapon, no object.
+AVOID: any trace of the mannequin; a pose different from its mannequin; legs swapped; big arm
+swings; smaller or bigger figures; finer pixels, anti-aliasing, blur, gradients; a purple or pink
+halo; a different view; text, numbers; floor; shadow; any colour on the magenta background (the
+dotted lines may stay).
