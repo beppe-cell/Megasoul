@@ -14,7 +14,8 @@ import sys
 import numpy as np
 from PIL import Image
 
-FLIP = {"r": "l", "l": "r", "ur": "ul", "ul": "ur", "dr": "dl", "dl": "dr", "u": "u", "d": "d"}
+FLIP = {"r": "l", "l": "r", "ur": "ul", "ul": "ur", "dr": "dl", "dl": "dr", "u": "u", "d": "d",
+        "none": "none", "far": "far", "toward": "toward", "away": "away"}
 AJ = "art/sprites/player/animations.json"
 ANCH = "art/anims/weapon_anchors.json"
 
