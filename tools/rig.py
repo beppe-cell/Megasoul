@@ -495,10 +495,14 @@ def render_front_run(n, size=(96, 128), back=False):
             sh = (cx + side * 16, 54 + bob)
             el = (cx + side * mix(20, 19), mix(70, 73) + bob)
             hd = (cx + side * mix(19, 11), mix(84, 72) + bob)
-            if back:   # forward fist goes away, in front of the body (hidden); back fist comes near, by the hip
-                el = (cx + side * mix(21, 19), mix(68, 72) + bob)
-                hd = (cx + side * mix(19, 12), mix(82, 72) + bob)
-                fa = -fa
+            if back:   # seen from behind: the arm swinging BACK comes to the viewer, elbow raised and out,
+                # fist by the waist; the arm swinging FORWARD goes away: elbow low and tight to the
+                # side, forearm and fist hidden in front of the body
+                bk = 1 - s_                                   # 1 = swinging back (towards the viewer)
+                el = (cx + side * (18 + 5 * bk), 75 - 12 * bk + bob)
+                hd = (cx + side * (9 + 9 * bk), 66 + 12 * bk + bob)
+                sh = (cx + side * 16, 54 + bob - 1.5 * bk)
+                fa = 2 * bk - 1                               # > 0: drawn over the torso
             arms.append((fa, sh, el, hd, col))
         arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
         if back:                                               # arms going away are drawn BEHIND the torso

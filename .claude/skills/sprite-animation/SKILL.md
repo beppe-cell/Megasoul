@@ -312,3 +312,6 @@ colour test, and a collar found at the mouth left the frame's own mouth under th
 ("sbavatura nella parte inferiore della bocca"). Pick a head source with a clean mouth and chin.
 Back views have no yellow stripe: run `precolor.py --no-stripe`, or orange stains on the back
 turn into yellow specks.
+Back run arms ("le mani non vanno bene come movimento"): from behind, a weak swing reads as
+hanging arms. Dummy: the arm swinging back has the elbow raised and out (fist by the waist), the
+arm swinging forward is a short upper arm with the elbow low and tight, fist hidden.

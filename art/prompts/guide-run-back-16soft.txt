@@ -44,9 +44,11 @@ towards the viewer: draw the bent leg with the worn shoe SOLE facing the viewer.
 little higher than the other, under a short leg, is the foot reaching forward, away from the
 viewer, to land. A long leg with the shoe low is the leg pushing off, closest to the viewer. The
 body sways a little towards the standing leg and is in the air in the last cells of each row.
-Arms: elbows bent about 90 degrees; a fist beside the hip, a bit bigger, is the arm swinging
-back towards the viewer (elbow pointing back); an arm whose fist is hidden in front of the body,
-with only the elbow showing at the side, is the arm swinging forward, away.
+Arms (the arms PUMP HARD and clearly alternate, never both hanging): an arm with the elbow
+RAISED high and sticking out to the side, the forearm going down to a fist beside the waist, is
+the arm swinging BACK towards the viewer; an arm with only a short upper arm and the elbow low
+and tight against the side, forearm and fist hidden in front of the body, is the arm swinging
+FORWARD, away from the viewer. Every few cells the two arms swap roles.
 THE DUMMY IS ONLY FOR THE MOVEMENT, NEVER FOR THE LOOK. Do NOT copy and paste the dummy's legs,
 arms, hands or shapes into the final drawing: they are rough coloured sticks made only to show
 WHERE each limb goes. Use the dummy to understand the position, then draw the REAL legs, arms and
@@ -63,7 +65,8 @@ on the LEFT of the image (seen from behind, that is the character's left leg); i
 leg is ALWAYS the leg on the RIGHT of the image. Follow them cell by cell, never swap them. This
 light/dark difference is ONLY a label for the guide: on the character both legs wear the SAME
 trousers of the second image.
-ARMS: running arms pumping opposite to the legs, as the dummy shows: the light skin arm is the
+ARMS: running arms bent about 90 degrees, pumping hard and opposite to the legs, exactly as the
+dummy shows (never both arms hanging down, never both hands at the hips at the same time): the light skin arm is the
 arm on the LEFT of the image, the darker one the arm on the RIGHT of the image (on the character
 both have the same skin). Draw the REAL arms of the second image, not the dummy's sticks: short
 red sleeves with their dark shading and folds, the same greyish skin with the same bruise marks,
@@ -82,7 +85,7 @@ dotted line (follow the dummy's up-down movement), the lowest foot on the lower 
 except in the airborne cells. Same size in all 16 cells, same 3x3 pixel blocks (one game pixel =
 one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: blob hands, blue trousers, brown soles; a simplified or redesigned character, fewer
+AVOID: both arms hanging, both fists at the hips together, blob hands, blue trousers, brown soles; a simplified or redesigned character, fewer
 details or colours than the second image; any trace of the dummy (segment colours, round head,
 flat colours, capsule limbs, legs, arms or hands copied and pasted from it); a face or a turned
 head; a pose different from its dummy; legs swapped; two cells alike; a side view or a turned
