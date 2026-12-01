@@ -59,6 +59,37 @@ def fix_brown(f):
         f[sel, :3] = c
 
 
+def fix_seams(f):
+    """Dark lines copied from the dummy's segment borders (across a wrist or an elbow): a dark
+    pixel with skin on two opposite sides (within 2 px) takes the skin colour of its neighbour."""
+    def skin_of(a):
+        r, g, b = (a[..., k].astype(int) for k in range(3))
+        lum = r * .3 + g * .59 + b * .11
+        return (a[..., 3] > 0) & (lum > 45) & (r > b + 3) & (r - g < 70) & ~((r > 70) & (r - g > 40))
+    top = collar(f)
+    for _ in range(2):
+        sk = skin_of(f)
+        r, g, b = (f[..., k].astype(int) for k in range(3))
+        dark = (f[..., 3] > 0) & (r * .3 + g * .59 + b * .11 < 40)
+        H, W = sk.shape
+        out = f.copy()
+        for y, x in zip(*np.nonzero(dark)):
+            if y < top:
+                continue
+            for dy, dx in ((1, 0), (0, 1)):
+                for k1 in (1, 2):
+                    for k2 in (1, 2):
+                        y1, x1, y2, x2 = y - dy * k1, x - dx * k1, y + dy * k2, x + dx * k2
+                        if 0 <= y1 < H and 0 <= y2 < H and 0 <= x1 < W and 0 <= x2 < W and sk[y1, x1] and sk[y2, x2] \
+                                and k1 + k2 <= 3:
+                            out[y, x] = f[y1, x1]
+                            break
+                    else:
+                        continue
+                    break
+        f[...] = out
+
+
 def pairs(s):
     return {int(k) - 1: int(v) for k, v in (p.split(":") for p in s.split(","))} if s else {}
 
@@ -68,6 +99,7 @@ def main():
     ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--headlock", type=int); ap.add_argument("--headrows", type=int, default=34)
     ap.add_argument("--lift"); ap.add_argument("--body")
+    ap.add_argument("--seams", action="store_true", help="remove dark lines across wrists/elbows (copied dummy borders)")
     ap.add_argument("--unbrown", action="store_true", help="brownish trouser/shoe pixels below the shirt hem back to the trouser ramp")
     a = ap.parse_args()
     s = np.array(Image.open(a.strip).convert("RGBA"))
@@ -83,6 +115,9 @@ def main():
     if a.unbrown:
         for f in fr:
             fix_brown(f)
+    if a.seams:
+        for f in fr:
+            fix_seams(f)
     for i, dy in pairs(a.body).items():
         fr[i] = move_upper(fr[i], dy)
     for i, l in pairs(a.lift).items():

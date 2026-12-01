@@ -287,3 +287,6 @@ Joint markers ("fai ben distinguere le articolazioni", "senza puntini, piuttosto
 `soft` every limb segment is its own piece with a dark border (`piece()`/`ring()`, MARK_JOINTS)
 and its own shade; no dots. Every prompt adds a JOINTS paragraph (borders are guide marks, never
 lines across the character's knees or elbows) and lists them under AVOID.
+With the bordered dummy Gemini may still copy the forearm/hand border as a dark line across the
+wrist: `framefix.py --seams` (dark pixel, lum < 40, with skin on two opposite sides within 3 px
+-> skin). Run it on every cut that used the bordered dummy.
