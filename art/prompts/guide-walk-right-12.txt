@@ -18,26 +18,22 @@ Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
 
 TASK: The attached image is a sprite sheet of 12 cells in 2 rows of 6 (cells 1-6 top row, 7-12
 bottom row, left to right): ONE walk cycle of the character walking to the RIGHT in strict side
-profile, 6 frames for each leg. Cells 1, 2, 5, 6, 7, 8, 11, 12 are already drawn. Cells 3, 4, 9
-and 10 are EMPTY: draw them. The six frames of each step are:
-1 CONTACT: the front leg touches the ground (cells 1 and 7, drawn).
-2 DOWN: the impact pushes torso and head down (cells 2 and 8, drawn).
-3 DOWN+ (EMPTY cells 3 and 9): the LOWEST frame of the cycle: head and torso 1-2 game pixels
-  lower than in the DOWN frame beside it; the arms at their WIDEST: the arm opposite the front
-  leg swung furthest forward, the other furthest back (still a small swing, as in the drawn
-  frames); the front leg now flat on the ground and slightly bent, carrying the weight; the back
-  leg behind on its toes; feet about 30 game pixels apart.
-4 PREPARE PASSING (EMPTY cells 4 and 10): the body starts to rise; the HEAD LAGS one frame (still
-  as low as in DOWN+, the torso already 1 pixel higher); the back foot lifts off the ground, toes
-  2 pixels up, knee bending; the leg on the ground straightens and moves back under the body;
-  feet about 26 game pixels apart; arms coming back toward the body.
+profile, 6 frames for each leg. Cells 1, 4, 5, 6, 7, 10, 11, 12 are already drawn. Cells 2, 3, 8
+and 9 are EMPTY: draw them. The six frames of each step are:
+1 CONTACT: the front heel touches the ground, legs wide apart (cells 1 and 7, drawn).
+2 DOWN (EMPTY cells 2 and 8): the impact: the front foot now flat, front knee bending, torso and
+  head 2 game pixels lower than in CONTACT; legs still wide, feet about 46 game pixels apart; the
+  back leg behind, heel lifting; arms as in CONTACT, a little wider.
+3 DOWN+ (EMPTY cells 3 and 9): the LOWEST frame of the cycle: torso and head 3 game pixels lower
+  than in CONTACT; the front leg under the body, bent, carrying the weight; the back leg behind
+  on its toes; feet about 38 game pixels apart; the arms at their WIDEST (still a small swing).
+4 PREPARE PASSING: the back foot lifts off, head one frame late (cells 4 and 10, drawn).
 5 PASSING: the free leg passes the leg on the ground (cells 5 and 11, drawn).
 6 UP: the highest point of the cycle (cells 6 and 12, drawn).
-RULES: arms ALWAYS move opposite to the legs; the leg on the ground ALWAYS moves backwards. Each
-new frame must sit between the drawn frames beside it: cell 3 between cells 2 and 5, cell 4
-between cell 3 and cell 5; cell 9 between cells 8 and 11, cell 10 between cell 9 and cell 11.
-Same legs as the neighbours: the leg that is in front in cells 1-2 is in front in cells 3-4, the
-leg in front in cells 7-8 is in front in cells 9-10.
+RULES: arms ALWAYS move opposite to the legs; the leg on the ground ALWAYS moves backwards. Cell 2
+goes between cells 1 and 4 (closer to 1), cell 3 between cells 2 and 4; cell 8 between cells 7
+and 10 (closer to 7), cell 9 between cells 8 and 10. Same legs as the neighbours: the leg in
+front in cell 1 stays in front in cells 2-3; the leg in front in cell 7 stays in front in 8-9.
 SIZE: exactly as big as the drawn frames: same head size, same height, same 3x3 pixel blocks (one
 game pixel = one 3x3 block), feet on the same ground line as the other frames of that row, each
 figure fully inside its own cell. KEEP the drawn cells exactly as they are, pixel for pixel.
