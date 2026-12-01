@@ -1,0 +1,59 @@
+=== moveset-unarmed-cross -> art/raw/guide/moveset-unarmed-cross-gemini.png
+    (allega 1) art/raw/guide/moveset-unarmed-cross.png  2) art/raw/guide/hands-front-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 8 large cells in 2 rows of 4. The TOP ROW (cells
+1-4) is FINISHED: the real character, a tired supermarket employee in a MEGA-red polo, dark
+charcoal trousers and black work shoes, facing RIGHT in side profile, throwing a JAB with his
+LEFT fist. Keep the top row exactly as it is. In the BOTTOM ROW (cells 5-8) round-headed dummies
+show the next blow, a CROSS with his RIGHT fist. Replace every dummy with this same character,
+copied exactly from the top row (same head, face, hair, shirt, trousers, shoes, colours, size,
+pixel style), in EXACTLY the dummy's pose.
+THE CROSS IS THROWN WITH THE OTHER ARM, THE RIGHT ONE, THE FAR ONE (the most important rule).
+Facing right, his RIGHT arm is the arm on the FAR side of his body, away from the viewer. In
+cells 6 and 7 the punching arm starts from the right shoulder HIDDEN BEHIND his chest: only the
+forearm and the fist (and a bit of the upper arm) come out in front of the chest, one shade darker
+because they are in shadow. His LEFT arm, the NEAR one that punched in the top row, is now pulled
+back and BENT: its fist up by his chin, its elbow down in front of the chest, drawn OVER the
+punching arm. The cross must NOT look like the jab of cell 3: there the near arm is straight and
+the far one is hidden; here the near arm is bent at the chin and the far one is straight.
+THE POSES, cell by cell:
+ 5 CROSS, wind-up: the torso turns slightly back, the right (far) fist pulled back and hidden
+   behind the shoulder, the left fist up at the chin.
+ 6 CROSS, the hit: the hips and shoulders turn into the punch, the right (far) arm drives
+   straight forward at shoulder height, fully extended, knuckles leading; the left arm bent, fist
+   at the chin; the back heel lifted, the torso leaning in.
+ 7 CROSS, follow-through: leaning even further in, the right arm still extended.
+ 8 CROSS, recovery: back towards the guard of cell 1.
+JOINTS: every limb segment of the dummy has its own colour: the ORANGE disc is the near (left)
+shoulder, the PINK segment the near upper arm, the light skin forearm and fist are the near arm,
+the DARK brown arm is the far (right) arm. These colours are only guide marks: never copy them.
+HANDS (the SECOND image is a close-up of his real fists): every fist drawn exactly like those,
+solid and readable, knuckles, curled fingers, thumb, greyish skin with darker shading, heavy dark
+outline. Never a blob, a stump or a mitten.
+DO NOT SIMPLIFY: keep every detail of the top-row character: hair strands, bruises, stains,
+folds, trouser highlights, outline thickness. Only the pose changes.
+SIZE: every figure exactly as tall as the top-row character, the head top on the upper dotted
+line, the feet on the lower dotted line; same 3x3 pixel blocks (one game pixel = one 3x3 block),
+same colours, heavy dark outline. Each figure fully inside its own cell. No weapon, no object.
+AVOID: the cross thrown with the near (left) arm; a cross identical to the jab; any trace of the
+dummy (segment colours, round head, flat colours, capsule limbs); blob hands; blue trousers; a
+simplified or redesigned character; changes to the top row; a front or back view; smaller or
+bigger figures; finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; motion lines,
+effects; text, numbers; floor; shadow; any colour on the magenta background (the dotted lines
+may stay).

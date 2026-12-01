@@ -568,7 +568,8 @@ def render_pose(parts, R, P, size=(96, 128)):
         return ch
     far_leg, _ = limb(parts, R, hip, leg(P.get("far_leg", [-8, 6, 0])), True)
     near_leg, _ = limb(parts, R, hip, leg(P.get("near_leg", [8, 6, 0])), False)
-    far_arm, far_end = limb(parts, R, (sh[0] + 2, sh[1] - 1), arm(P.get("far_arm", [5, 10])), True)
+    tw = P.get("twist", 0)          # px: far shoulder brought forward (torso turned into a cross)
+    far_arm, far_end = limb(parts, R, (sh[0] + 2 + tw, sh[1] - 1), arm(P.get("far_arm", [5, 10])), True)
     near_arm, near_end = limb(parts, R, sh, arm(P.get("near_arm", [5, 10])), False)
     prop = P.get("prop")
     PROP = (225, 200, 40)
@@ -598,7 +599,7 @@ def render_pose(parts, R, P, size=(96, 128)):
             seg(L, p_a, p_b, prop.get("w", 2), PROP)
     for img, at in far_arm + far_leg:
         paste(canvas, img, at)
-    ellipse(canvas, (sh[0] + 2, sh[1]), 4.5, 5, (110, 62, 34))     # far shoulder, in shadow
+    ellipse(canvas, (sh[0] + 2 + tw, sh[1]), 4.5, 5, (110, 62, 34))     # far shoulder, in shadow
     if prop and prop["hand"] == "far":
         piece(canvas, draw_prop)
     paste(canvas, body, bpos)

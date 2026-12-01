@@ -1,23 +1,365 @@
 {
  "class": "mani libere",
- "size": [112, 128],
- "moves": {"jab": [0, 4], "diretto": [4, 8], "montante": [8, 12], "spallata": [12, 16]},
+ "size": [
+  112,
+  128
+ ],
+ "moves": {
+  "jab": [
+   0,
+   4
+  ],
+  "diretto": [
+   4,
+   8
+  ],
+  "montante": [
+   8,
+   12
+  ],
+  "spallata": [
+   12,
+   16
+  ]
+ },
  "poses": [
-  {"name": "jab 1 guardia",    "lean": 6,  "near_leg": [16, 10], "far_leg": [-14, 12], "near_arm": [25, 150], "far_arm": [15, 160]},
-  {"name": "jab 2 carica",     "lean": 2,  "near_leg": [16, 18], "far_leg": [-14, 20], "near_arm": [0, 135],  "far_arm": [15, 160]},
-  {"name": "jab 3 colpo",      "lean": 10, "dx": 3, "near_leg": [22, 8], "far_leg": [-18, 10], "near_arm": [88, 92], "far_arm": [20, 160]},
-  {"name": "jab 4 ritorno",    "lean": 7,  "dx": 1, "near_leg": [17, 10], "far_leg": [-15, 12], "near_arm": [40, 140], "far_arm": [15, 160]},
-  {"name": "diretto 1 rotazione", "lean": 0, "near_leg": [16, 16], "far_leg": [-16, 18], "near_arm": [35, 150], "far_arm": [-15, 140]},
-  {"name": "diretto 2 colpo",  "lean": 14, "dx": 5, "near_leg": [24, 12], "far_leg": [-24, 4, 12], "near_arm": [20, 155], "far_arm": [88, 90]},
-  {"name": "diretto 3 slancio", "lean": 18, "dx": 6, "near_leg": [26, 14], "far_leg": [-26, 4, 16], "near_arm": [15, 150], "far_arm": [80, 84]},
-  {"name": "diretto 4 ritorno", "lean": 8, "dx": 3, "near_leg": [18, 10], "far_leg": [-16, 12], "near_arm": [25, 150], "far_arm": [30, 150]},
-  {"name": "montante 1 piegamento", "lean": 4, "near_leg": [18, 32], "far_leg": [-12, 34], "near_arm": [10, 55], "far_arm": [20, 160]},
-  {"name": "montante 2 salita", "lean": 0, "near_leg": [16, 16], "far_leg": [-12, 18], "near_arm": [45, 140], "far_arm": [20, 160]},
-  {"name": "montante 3 colpo",  "lean": -6, "air": 2, "near_leg": [12, 2], "far_leg": [-10, 2, 10], "near_arm": [130, 172], "far_arm": [20, 155]},
-  {"name": "montante 4 ritorno", "lean": 4, "near_leg": [16, 10], "far_leg": [-14, 12], "near_arm": [50, 150], "far_arm": [15, 160]},
-  {"name": "spallata 1 raccolta", "lean": -4, "near_leg": [12, 26], "far_leg": [-18, 26], "near_arm": [10, 150], "far_arm": [5, 150]},
-  {"name": "spallata 2 slancio",  "lean": 22, "dx": 6, "near_leg": [30, 20], "far_leg": [-30, 6, 16], "near_arm": [0, 140], "far_arm": [-10, 120]},
-  {"name": "spallata 3 impatto",  "lean": 28, "dx": 10, "near_leg": [34, 14], "far_leg": [-34, 4, 22], "near_arm": [-5, 135], "far_arm": [-15, 115]},
-  {"name": "spallata 4 ritorno",  "lean": 8, "dx": 6, "near_leg": [18, 10], "far_leg": [-16, 12], "near_arm": [25, 150], "far_arm": [15, 160]}
+  {
+   "name": "jab 1 guardia",
+   "lean": 6,
+   "near_leg": [
+    16,
+    10
+   ],
+   "far_leg": [
+    -14,
+    12
+   ],
+   "near_arm": [
+    25,
+    150
+   ],
+   "far_arm": [
+    15,
+    160
+   ]
+  },
+  {
+   "name": "jab 2 carica",
+   "lean": 2,
+   "near_leg": [
+    16,
+    18
+   ],
+   "far_leg": [
+    -14,
+    20
+   ],
+   "near_arm": [
+    0,
+    135
+   ],
+   "far_arm": [
+    15,
+    160
+   ]
+  },
+  {
+   "name": "jab 3 colpo",
+   "lean": 10,
+   "dx": 3,
+   "near_leg": [
+    22,
+    8
+   ],
+   "far_leg": [
+    -18,
+    10
+   ],
+   "near_arm": [
+    88,
+    92
+   ],
+   "far_arm": [
+    20,
+    160
+   ]
+  },
+  {
+   "name": "jab 4 ritorno",
+   "lean": 7,
+   "dx": 1,
+   "near_leg": [
+    17,
+    10
+   ],
+   "far_leg": [
+    -15,
+    12
+   ],
+   "near_arm": [
+    40,
+    140
+   ],
+   "far_arm": [
+    15,
+    160
+   ]
+  },
+  {
+   "name": "diretto 1 rotazione",
+   "lean": 0,
+   "near_leg": [
+    16,
+    16
+   ],
+   "far_leg": [
+    -16,
+    18
+   ],
+   "near_arm": [
+    20,
+    155
+   ],
+   "far_arm": [
+    -20,
+    135
+   ],
+   "twist": -2
+  },
+  {
+   "name": "diretto 2 colpo",
+   "lean": 14,
+   "dx": 5,
+   "near_leg": [
+    24,
+    12
+   ],
+   "far_leg": [
+    -24,
+    4,
+    12
+   ],
+   "near_arm": [
+    -5,
+    165
+   ],
+   "far_arm": [
+    90,
+    90
+   ],
+   "twist": 7
+  },
+  {
+   "name": "diretto 3 slancio",
+   "lean": 18,
+   "dx": 6,
+   "near_leg": [
+    26,
+    14
+   ],
+   "far_leg": [
+    -26,
+    4,
+    16
+   ],
+   "near_arm": [
+    -8,
+    165
+   ],
+   "far_arm": [
+    84,
+    86
+   ],
+   "twist": 8
+  },
+  {
+   "name": "diretto 4 ritorno",
+   "lean": 8,
+   "dx": 3,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -16,
+    12
+   ],
+   "near_arm": [
+    25,
+    150
+   ],
+   "far_arm": [
+    30,
+    150
+   ],
+   "twist": 3
+  },
+  {
+   "name": "montante 1 piegamento",
+   "lean": 4,
+   "near_leg": [
+    18,
+    32
+   ],
+   "far_leg": [
+    -12,
+    34
+   ],
+   "near_arm": [
+    10,
+    55
+   ],
+   "far_arm": [
+    20,
+    160
+   ]
+  },
+  {
+   "name": "montante 2 salita",
+   "lean": 0,
+   "near_leg": [
+    16,
+    16
+   ],
+   "far_leg": [
+    -12,
+    18
+   ],
+   "near_arm": [
+    45,
+    140
+   ],
+   "far_arm": [
+    20,
+    160
+   ]
+  },
+  {
+   "name": "montante 3 colpo",
+   "lean": -6,
+   "air": 2,
+   "near_leg": [
+    12,
+    2
+   ],
+   "far_leg": [
+    -10,
+    2,
+    10
+   ],
+   "near_arm": [
+    130,
+    172
+   ],
+   "far_arm": [
+    20,
+    155
+   ]
+  },
+  {
+   "name": "montante 4 ritorno",
+   "lean": 4,
+   "near_leg": [
+    16,
+    10
+   ],
+   "far_leg": [
+    -14,
+    12
+   ],
+   "near_arm": [
+    50,
+    150
+   ],
+   "far_arm": [
+    15,
+    160
+   ]
+  },
+  {
+   "name": "spallata 1 raccolta",
+   "lean": -4,
+   "near_leg": [
+    12,
+    26
+   ],
+   "far_leg": [
+    -18,
+    26
+   ],
+   "near_arm": [
+    10,
+    150
+   ],
+   "far_arm": [
+    5,
+    150
+   ]
+  },
+  {
+   "name": "spallata 2 slancio",
+   "lean": 22,
+   "dx": 6,
+   "near_leg": [
+    30,
+    20
+   ],
+   "far_leg": [
+    -30,
+    6,
+    16
+   ],
+   "near_arm": [
+    0,
+    140
+   ],
+   "far_arm": [
+    -10,
+    120
+   ]
+  },
+  {
+   "name": "spallata 3 impatto",
+   "lean": 28,
+   "dx": 10,
+   "near_leg": [
+    34,
+    14
+   ],
+   "far_leg": [
+    -34,
+    4,
+    22
+   ],
+   "near_arm": [
+    -5,
+    135
+   ],
+   "far_arm": [
+    -15,
+    115
+   ]
+  },
+  {
+   "name": "spallata 4 ritorno",
+   "lean": 8,
+   "dx": 6,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -16,
+    12
+   ],
+   "near_arm": [
+    25,
+    150
+   ],
+   "far_arm": [
+    15,
+    160
+   ]
+  }
  ]
 }

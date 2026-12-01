@@ -344,3 +344,8 @@ Two 4x2 sheets per class (cells 114 px), prompts `guide-moveset-<class>-a/-b.txt
 per-cell description of each pose; third image = fist close-up (`hands-front-ref.png`).
 Side pose dummy: shoulder = orange disc, upper arm (biceps) = pink, so shoulder and biceps read
 apart from the red torso ("si devono distinguere anche i bicipiti e le spalle").
+Side view, far-arm punches ("ha dato il pugno con lo stesso braccio"): Gemini throws every
+punch with the near arm. Fix: dummy `twist` (far shoulder forward) + near arm bent at the chin
+over the punching arm; regenerate the far-arm move on a sheet whose top row holds the finished
+near-arm frames as reference, prompt stating the far arm starts hidden behind the chest
+(`guide-moveset-unarmed-cross.txt`).

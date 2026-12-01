@@ -45,6 +45,8 @@ JOINTS: every limb segment of the dummy has its own colour, so you can see exact
 limb bends: the ORANGE disc is the shoulder, the PINK segment is the upper arm (biceps), then the
 forearm, the fist, the thigh, the shin and the shoe. Put the character's real joints in the
 same places. These colours are only guide marks: never copy them onto the character.
+FAR-ARM BLOWS: a blow with the RIGHT (far) arm starts from the shoulder hidden behind the chest,
+never with the near arm.
 WHICH SIDE IS WHICH: the dummy's LIGHT leg and LIGHT skin arm are his LEFT side, nearer to the
 viewer, drawn in front of the body; the near-black leg and the dark arm are his RIGHT side,
 farther, behind the body and partly hidden. On the character both legs wear the same trousers and
