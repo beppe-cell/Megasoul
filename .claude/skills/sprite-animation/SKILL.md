@@ -275,3 +275,7 @@ near arm in cell 1 (A: near arm back, B: near arm forward).
 Idle: `rig.py soft --gait idle --frames 16` (breath b: knees 6-14, lean 4-11, shoulders drop
 2 px, arms lag 0.12 cycle), identity image = `idle-right-1.png`, prompt
 `guide-idle-right-16soft.txt`. After cutting: feet must not move (align on the feet, headlock).
+Idle lesson: Gemini returns 16 near-identical idle frames that differ only by redraw noise (it
+boils). Pick the cleanest cut frame and build the breath with `tools/breathe.py` (upper body and
+hands with their outline sink 2 px, head leans 1 px, legs fixed). The dummy sheet is still worth
+it: it gives a clean, on-model standing pose.
