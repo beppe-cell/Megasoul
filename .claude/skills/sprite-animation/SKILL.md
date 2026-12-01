@@ -372,3 +372,5 @@ Weapons and shields: generate the OBJECT first (`art/prompts/weapon-<id>.txt`, 8
 magenta, player seed attached for scale), cut it into `art/weapons/<id>/`, and attach its views
 to every moveset sheet; otherwise Gemini redesigns the object from sheet to sheet (the
 pallet-jack handle changed length between runs).
+Cutting sheets with a held object: snap to the player palette PLUS the object's palette
+(`art/palette/player-shield.hex` = player + coperchio), or the object turns pink/black.
