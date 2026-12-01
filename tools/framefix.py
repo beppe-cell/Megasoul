@@ -105,13 +105,17 @@ def main():
     s = np.array(Image.open(a.strip).convert("RGBA"))
     fr = [s[:, a.fw * i:a.fw * (i + 1)].copy() for i in range(s.shape[1] // a.fw)]
     if a.headlock:
+        # the whole head of the source frame (top .. collar), pasted so its chin sits on each
+        # frame's own collar; the frame's old head is cleared down to its collar (a head drawn
+        # longer would otherwise leave a second chin/mouth under the pasted one)
         src = fr[a.headlock - 1]; op = src[..., 3] > 0
-        top = np.nonzero(op.any(1))[0].min(); cut = min(top + a.headrows, collar(src))
-        head = src[top:cut].copy()
-        for i, f in enumerate(fr):
-            o = f[..., 3] > 0; t = np.nonzero(o.any(1))[0].min()
-            f[t:t + head.shape[0]] = 0                   # old head out (same rows: no gap at the chin)
-            f[t:t + head.shape[0]][head[..., 3] > 0] = head[head[..., 3] > 0]
+        top = np.nonzero(op.any(1))[0].min(); cut = collar(src)
+        head = src[top:cut].copy(); hm = head[..., 3] > 0
+        for f in fr:
+            o = f[..., 3] > 0; t = np.nonzero(o.any(1))[0].min(); c = collar(f)
+            f[t:c] = 0
+            y0 = c - head.shape[0]
+            f[y0:c][hm] = head[hm]
     if a.unbrown:
         for f in fr:
             fix_brown(f)

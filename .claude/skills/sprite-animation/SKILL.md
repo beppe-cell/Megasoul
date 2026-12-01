@@ -302,3 +302,6 @@ fist crossing the torso (leaves holes): regenerate instead, attaching
 After cutting, drop components under 40 px before measuring: Gemini's figures can overflow their
 cell and leave the feet of the row above in the cell below, which wrecks height alignment.
 The hands close-up as third image worked: the run-front fists came out readable.
+Head lock must take the WHOLE head (top to collar) and seat its chin on each frame's own collar,
+clearing the old head down to the collar: with a fixed row count, frames whose head was drawn
+longer kept a second chin/mouth under the pasted one ("la bocca fa un effetto strano").
