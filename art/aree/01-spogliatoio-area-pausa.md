@@ -204,3 +204,11 @@ Poi la stanza si costruisce a blocchi nel prototipo (`prototipo/`) con queste te
 | Timbracartellino | riposo: vita, caffè e stamina pieni, il Collega torna al suo posto |
 | Aggancio | automatico: nemico sveglio entro 5 u (si sgancia oltre 8 o alla sua morte); si guarda sempre il bersaglio, colpi verso di lui, camera tra i due |
 | Colpo subito | arretramento 0,3 u, hit-stop 80 ms, scossa camera, barra gialla che scende lenta |
+
+## Testi e zaino
+
+Le interazioni mostrano solo un avviso breve in alto (titolo + al massimo una riga, 2,6 s).
+I testi lunghi stanno nello **zaino** (I / 🎒): ogni oggetto raccolto ha STORIA (trama) e
+IN GIOCO (cosa fa, numeri). Oggetti della zona: Taglierino, Caffè della macchinetta (dosi),
+Cartellino (oggetto chiave), Circolare n.12 (documento, dalla bacheca). Lo zaino mette il gioco
+in pausa.

@@ -14,7 +14,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 1px 0 #000}
 #zone{top:calc(10px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));font-size:12px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 #zone small{display:none}
-#help{right:16px;top:12px;text-align:right;max-width:46vw;font-size:11px;color:var(--dim);line-height:1.6;transition:opacity 1.5s}
+#help{right:16px;bottom:12px;text-align:right;max-width:34vw;font-size:11px;color:var(--dim);line-height:1.6;transition:opacity 1.5s}
 #help.fade{opacity:0}
 #help b{color:var(--fg)}
 #prompt{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));background:rgba(14,16,22,.92);
@@ -32,9 +32,25 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #boss .bar{width:100%;height:6px}
 #boss span{font-size:10px;letter-spacing:.16em}
 #hurt{position:fixed;inset:0;z-index:4;pointer-events:none;background:#c8262a;opacity:0;transition:opacity .3s}
-#msg{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100vw - 32px));
-  box-sizing:border-box;background:rgba(14,16,22,.94);border:1px solid #6d5a2e;padding:12px 14px;line-height:1.5}
-#msg b{display:block;color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+#msg{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));max-width:calc(100vw - 32px);
+  box-sizing:border-box;background:rgba(14,16,22,.88);border:1px solid #6d5a2e;padding:6px 14px;text-align:center;pointer-events:none}
+#msg span{display:block;font-size:11px;color:var(--dim)}
+#msg b{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#inv{position:fixed;inset:0;z-index:8;background:rgba(5,6,9,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+#invbox{display:flex;gap:18px;width:min(760px,100%);max-height:100%;box-sizing:border-box;background:#0f1117;border:1px solid #3a3f4a;padding:16px}
+#invlist{display:flex;flex-direction:column;gap:4px;min-width:200px;overflow:auto}
+#invlist button{all:unset;cursor:pointer;padding:8px 10px;border:1px solid transparent;font-size:13px}
+#invlist button.sel{border-color:#6d5a2e;background:#1a1610;color:var(--gold)}
+#invdet{flex:1;overflow:auto}
+#invdet h2{margin:0 0 2px;font-size:16px;color:var(--fg);font-weight:600}
+#invdet small{color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+#invdet h3{margin:14px 0 4px;font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:400}
+#invlore{font-style:italic;line-height:1.5;margin:0;color:#d8d2c0}
+#invplay{line-height:1.5;margin:0}
+#invtop{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+#invclose{all:unset;cursor:pointer;color:var(--gold)}
+@media (max-width:600px){#invbox{flex-direction:column}#invlist{min-width:0}}
+#tz{width:46px;height:46px;font-size:18px;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px))}
 #fade{position:fixed;inset:0;z-index:9;background:#000;pointer-events:none;transition:opacity 2.4s ease}
 [hidden]{display:none!important}
 #touch{position:fixed;inset:0;z-index:4;touch-action:none}
@@ -59,9 +75,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>Q E</b> camera · <b>X</b> arma</div>
+<div class="hud" id="help"><b>WASD</b> muovi · <b>Shift</b> corri · <b>J</b>/clic colpo · <b>Spazio</b> capriola · <b>R</b> caffè · <b>F</b> usa · <b>I</b> zaino · <b>Q E</b> camera · <b>X</b> arma</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
+<div id="inv" hidden><div id="invbox"><div><div id="invtop"><span>ZAINO</span></div><div id="invlist"></div></div>
+<div id="invdet"><div id="invtop"><span id="invpf"></span><button id="invclose">CHIUDI ✕</button></div>
+<h2 id="invname"></h2><small id="invkind"></small><h3>STORIA</h3><p id="invlore"></p><h3>IN GIOCO</h3><p id="invplay"></p></div></div></div>
 <div id="bars"><div class="bar hp"><b id="hptrail"></b><i id="hpbar" style="width:100%"></i></div>
 <div class="bar st"><i id="stbar" style="width:100%"></i></div>
 <div id="items"><span id="coffee">☕ 3</span><span id="pf">0 PF</span></div></div>
@@ -70,7 +89,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>✋<small>USA</small></div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div>
+<div class="tb" id="ta" hidden>✊<small>COLPO</small></div><div class="tb" id="tr" hidden>⤼<small>CAPRIOLA</small></div><div class="tb" id="th" hidden>☕<small>CAFFÈ</small></div><div class="tb" id="tz" hidden>🎒<small>ZAINO</small></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -345,8 +364,7 @@ function respawn() {
   player.anim = ''; play('idle_right'); player.face = 'right';
   resetCollega();
   setTimeout(() => { $('fade').style.opacity = 0; }, 400);
-  say(state.stamped ? 'Turno ripreso' : 'Sei ancora qui', (state.stamped ? 'Il Timbracartellino ti ha rimesso in servizio.' : 'Nessuno ha notato la tua assenza. Il turno continua.') +
-      (bag ? ' La tua busta paga è rimasta dove sei caduto.' : ''));
+  say(state.stamped ? 'Turno ripreso' : 'Sei ancora qui', bag ? 'La busta paga è dove sei caduto' : '');
 }
 /* Punti Fedeltà: dying leaves them in a pay envelope where you fell; die again first and it is gone */
 let bag = null;
@@ -354,7 +372,7 @@ const bagMesh = new THREE.Mesh(new THREE.PlaneGeometry(.3, .2), new THREE.MeshBa
 bagMesh.rotation.x = -Math.PI / 2; bagMesh.visible = false; scene.add(bagMesh);
 const bagLight = new THREE.PointLight(0xd9b45a, .8, 1.6); scene.add(bagLight); bagLight.visible = false;
 function dropBag() {
-  if (bag) say('Busta paga persa', 'Quella di prima non la rivedrai più.');
+  if (bag) say('Busta paga persa', '');
   bag = player.pf > 0 ? {x: player.x, z: player.z, pf: player.pf} : null; player.pf = 0;
   bagMesh.visible = bagLight.visible = !!bag;
   if (bag) { bagMesh.position.set(bag.x, .02, bag.z); bagLight.position.set(bag.x, .4, bag.z); }
@@ -383,7 +401,7 @@ function cPlay(anim) {
 }
 function hurtCollega(dmg, poiseDmg, crit) {
   if (col.dead) return;
-  if (crit) { dmg *= 2.5; poiseDmg = 999; say('Critico', 'Alle spalle. Non se l\'aspettava, come sempre.'); }
+  if (crit) { dmg *= 2.5; poiseDmg = 999; say('Critico', ''); }
   else if (col.punish) dmg *= 1.5;                           // bent after the slam: open
   col.hp -= dmg; col.poiseWait = 1;
   col.poise -= col.st === 'attack' ? poiseDmg / 2 : poiseDmg;   // he holds firm mid-swing $('boss').hidden = false; $('cbar').style.width = Math.max(0, col.hp / col.maxHp * 100) + '%';
@@ -393,7 +411,7 @@ function hurtCollega(dmg, poiseDmg, crit) {
   if (col.hp <= 0) {
     col.dead = true; col.st = 'dead'; cPlay('death');
     player.pf += 120;
-    say('Collega in Pausa Perpetua', 'La sua pausa è finita. +120 Punti Fedeltà.');
+    say('Nemico sconfitto', '+120 Punti Fedeltà');
     if (lockOn) lockOn = false;
     setTimeout(() => { $('boss').hidden = true; }, 1500);
   } else if (col.st !== 'standup' && col.poise <= 0) {   // stagger only when his poise breaks
@@ -506,39 +524,75 @@ const state = {card: false, stamped: false, coffee: 3};
 const SPOTS = [
   {x: 3.4, z: 2.75, r: .7, label: 'Raccogli', when: () => !state.card, act: () => {
     state.card = true; card.visible = false;
-    say('Cartellino', 'Matricola 0000. Il nome è stato grattato via. Sul retro, a penna: «Se lo stai leggendo hai ancora il turno.»');
+    gain('cartellino');
   }},
   {x: 1.9, z: 2.5, r: .9, label: 'Esamina l\'armadietto', act: () =>
-    say('Armadietto 0000', 'Il lucchetto è chiuso, dalla parte di fuori. Dentro, graffi fino all\'altezza degli occhi.')},
+    say('Armadietto 0000', 'Chiuso da fuori')},
   {x: 13.6, z: 1.6, r: .7, label: 'Leggi la bacheca', act: () =>
-    say('Circolare n.12', 'È vietato fermarsi nei corridoi. Chi si ferma viene considerato in pausa. La pausa non è retribuita.')},
+    gain('circolare12')},
   {x: 8.5, z: 1.8, r: .9, label: 'Guardati allo specchio', act: () =>
-    say('Specchio', 'Il vetro è nero. Non riflette niente, neanche la luce del neon.')},
+    say('Specchio', 'Non riflette niente')},
   {x: 15.5, z: 2.1, r: .9, label: 'Macchinetta del caffè', act: () => {
-    if (!state.stamped) say('Macchinetta', 'Il display dice: TIMBRARE PRIMA DI CONSUMARE.');
-    else say('Macchinetta', 'Caffè della macchinetta riempiti: ' + state.coffee + '/3. Ha un colore sbagliato. È caldo.');
+    say('Macchinetta', state.stamped ? 'Si riempie quando timbri' : 'TIMBRARE PRIMA DI CONSUMARE');
   }},
   {x: 12.5, z: 1.6, r: .6, get label() { return state.stamped ? 'Timbra (riposa)' : 'Timbra il cartellino'; }, act: () => {
-    if (!state.card) return say('Timbracartellino', 'La fessura aspetta un cartellino. Il display segna 23:59 del 27/11/1999.');
+    if (!state.card) return say('Timbracartellino', 'Serve il cartellino');
     const first = !state.stamped;
     state.stamped = true; clockL.color.set(0x5fd38a);
     // rest: health and coffee back, the break room fills up again
     player.hp = player.maxHp; player.trail = 100; state.coffee = 3; player.stam = STAMINA.max; resetCollega(); lockOn = false;
-    say(first ? 'Turno ripreso' : 'Pausa timbrata', first ? 'Timbracartellino attivato. Da qui riprendi il turno ogni volta che cadi.'
-                                                        : 'Vita e caffè ripristinati. Il Collega è tornato al suo posto.');
+    say(first ? 'Timbracartellino attivato' : 'Pausa timbrata', 'Vita e caffè pieni');
   }},
   {get x() { return bag ? bag.x : -9; }, get z() { return bag ? bag.z : -9; }, r: .8, label: 'Riprendi la busta paga',
    when: () => !!bag, act: () => {
-    player.pf += bag.pf; say('Busta paga', 'Hai ripreso ' + bag.pf + ' Punti Fedeltà. Nessuno li aveva toccati.');
+    player.pf += bag.pf; say('Busta paga ripresa', '+' + bag.pf + ' Punti Fedeltà');
     bag = null; bagMesh.visible = bagLight.visible = false;
   }},
   {x: 15.5, z: 4.5, r: .8, label: 'Porta tagliafuoco', act: () =>
-    say('Porta tagliafuoco', 'Oltre il maniglione antipanico: il buio del Magazzino e, lontano, il clacson di un muletto. (Prossima zona)')}
+    say('Porta tagliafuoco', 'Magazzino: prossima zona')}
 ];
 let msgTimer = 0;
-function say(title, text) {
+function say(title, text) {              // short toast: what happened, never a paragraph
   const m = $('msg'); m.innerHTML = ''; const b = document.createElement('b'); b.textContent = title;
-  m.append(b, document.createTextNode(text)); m.hidden = false; msgTimer = 6;
+  m.append(b); if (text) { const t = document.createElement('span'); t.textContent = text; m.append(t); }
+  m.hidden = false; msgTimer = 2.6;
+}
+/* ---------- inventory: everything picked up, with its story and what it does ---------- */
+const ITEMS = {
+  taglierino: {icon: '🔪', name: 'Taglierino', kind: 'Arma corta',
+    lore: 'Lama a segmenti, manico rosso MEGA. L\'unica cosa che l\'azienda ti ha dato senza fartela firmare.',
+    play: 'Una mano. Colpo 11, pesante 26. Combo: colpo, colpo, pesante. Attacca solo la mano che lo impugna. X: passa a mani nude (combo a due mani, danno minore).'},
+  caffe: {icon: '☕', name: 'Caffè della macchinetta', kind: 'Cura', count: () => state.coffee + '/3',
+    lore: 'Ha un colore sbagliato. È caldo. È l\'unica cosa calda dell\'edificio.',
+    play: 'Bevi (R o ☕): resti fermo 1 s, +45 vita dopo mezzo secondo. Se ti colpiscono prima il caffè è perso. Si riempie timbrando.'},
+  cartellino: {icon: '🪪', name: 'Cartellino', kind: 'Oggetto chiave',
+    lore: 'Matricola 0000. Il nome è stato grattato via. Sul retro, a penna: «Se lo stai leggendo hai ancora il turno.»',
+    play: 'Serve per timbrare. Al Timbracartellino riposi: vita, caffè e Straordinari pieni, i nemici tornano al loro posto, e da lì riprendi quando cadi.'},
+  circolare12: {icon: '📄', name: 'Circolare n.12', kind: 'Documento',
+    lore: 'È vietato fermarsi nei corridoi. Chi si ferma viene considerato in pausa. La pausa non è retribuita.',
+    play: 'Nessun effetto. I documenti raccontano il Punto Vendita.'},
+};
+const inv = ['taglierino', 'caffe'];
+let invSel = 0;
+function gain(id) {
+  if (!inv.includes(id)) inv.push(id);
+  say('Raccolto: ' + ITEMS[id].name, 'Zaino (I) per leggerlo');
+}
+function openInv(on) {
+  $('inv').hidden = !on; paused = on;
+  if (on) drawInv();
+}
+function drawInv() {
+  const list = $('invlist'); list.innerHTML = '';
+  inv.forEach((id, i) => {
+    const it = ITEMS[id], li = document.createElement('button');
+    li.className = i === invSel ? 'sel' : ''; li.textContent = it.icon + ' ' + it.name + (it.count ? '  ' + it.count() : '');
+    li.onclick = () => { invSel = i; drawInv(); }; list.append(li);
+  });
+  const it = ITEMS[inv[invSel]];
+  $('invname').textContent = it.icon + ' ' + it.name; $('invkind').textContent = it.kind;
+  $('invlore').textContent = it.lore; $('invplay').textContent = it.play;
+  $('invpf').textContent = player.pf + ' Punti Fedeltà';
 }
 
 /* ---------- input ---------- */
@@ -546,6 +600,12 @@ const keys = {};
 let yaw = 0, targetYaw = 0, nearest = null;
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if ((k === 'i' || k === 'escape') && !e.repeat) { openInv(k === 'i' ? $('inv').hidden : false); return; }
+  if (paused) {
+    if (k === 'arrowdown' || k === 's') { invSel = (invSel + 1) % inv.length; drawInv(); }
+    if (k === 'arrowup' || k === 'w') { invSel = (invSel + inv.length - 1) % inv.length; drawInv(); }
+    return;
+  }
   if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
@@ -554,7 +614,7 @@ addEventListener('keydown', e => {
   if (k === 'r' && !e.repeat) { press('heal'); return; }
   if (k === 'x' && !e.repeat && !player.attacking) {
     weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
-    say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', weapon === 'bare' ? 'Combo a due mani: destro, sinistro, destro, sinistro, colpo pesante.' : 'Attacchi solo con la mano che impugna il taglierino.');
+    say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', '');
     return;
   }
   keys[k] = true; if (e.key.startsWith('Arrow')) e.preventDefault();
@@ -589,7 +649,7 @@ function toggleLock() {
   if (!col.dead && col.st !== 'sleep' && targetDir()[2] < 6) lockOn = true;
 }
 function heal() {
-  if (state.coffee <= 0) return say('Caffè finiti', 'La macchinetta li riempie solo quando timbri.');
+  if (state.coffee <= 0) return say('Caffè finiti', '');
   player.healing = true; player.healT = 0; player.healed = false; player.locked = true; state.coffee--;
   play('idle_' + player.face);
 }
@@ -651,7 +711,8 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'ta', 'tr', 'th']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'ta', 'tr', 'th', 'tz']) $(id).hidden = false;
+  $('tz').addEventListener('pointerdown', e => { e.preventDefault(); openInv(true); });
   $('help').hidden = true;
   $('th').addEventListener('pointerdown', e => { e.preventDefault(); press('heal'); });
   $('tr').addEventListener('pointerdown', e => { e.preventDefault(); press('roll'); });
@@ -696,9 +757,10 @@ function free(x, z) {
 }
 
 /* ---------- loop ---------- */
-let last = performance.now(), clock = 0, hitStop = 0, camFocus = null;
+let last = performance.now(), clock = 0, hitStop = 0, camFocus = null, paused = false;
 setTimeout(() => { $('fade').style.opacity = 0; }, 300);
 setTimeout(() => $('help').classList.add('fade'), 12000);
+$('invclose').onclick = () => openInv(false);
 /* intro: black, fade in on the closed locker under the flickering neon, then the door bursts */
 const INTRO = 3.6;
 let intro = INTRO;
@@ -706,6 +768,7 @@ sprite.visible = false; shadow.visible = false;
 function frame(now) {
   let dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
   if (hitStop > 0) { hitStop -= dt; dt *= .05; }        // hit-stop: everything nearly freezes
+  if (paused) dt = 0;                                    // inventory open: the game waits
   if (intro > 0 && (intro -= dt) <= 0) {           // the locker bursts open, the fall starts
     window.kLocker.material[0] = window.kOpen; window.kDoor.visible = true; sprite.visible = shadow.visible = true;
     player.f = 0; player.t = 0;
