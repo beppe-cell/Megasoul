@@ -1,0 +1,394 @@
+{
+ "class": "armi pesanti (manico del transpallet, due mani)",
+ "size": [
+  150,
+  128
+ ],
+ "moves": {
+  "spazzata": [
+   0,
+   3
+  ],
+  "spazzata di ritorno": [
+   3,
+   6
+  ],
+  "schianto": [
+   6,
+   9
+  ],
+  "leva": [
+   9,
+   12
+  ]
+ },
+ "poses": [
+  {
+   "name": "spazzata 1 carica sul fianco",
+   "lean": -6,
+   "near_leg": [
+    18,
+    16
+   ],
+   "far_leg": [
+    -24,
+    16
+   ],
+   "near_arm": [
+    -35,
+    -50
+   ],
+   "far_arm": [
+    -25,
+    -40
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": -95
+   },
+   "twist": -3
+  },
+  {
+   "name": "spazzata 2 colpo",
+   "lean": 14,
+   "near_leg": [
+    28,
+    12
+   ],
+   "far_leg": [
+    -26,
+    4,
+    14
+   ],
+   "near_arm": [
+    62,
+    80
+   ],
+   "far_arm": [
+    70,
+    85
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 92
+   },
+   "dx": 4,
+   "twist": 6
+  },
+  {
+   "name": "spazzata 3 slancio",
+   "lean": 18,
+   "near_leg": [
+    30,
+    14
+   ],
+   "far_leg": [
+    -28,
+    4,
+    16
+   ],
+   "near_arm": [
+    45,
+    30
+   ],
+   "far_arm": [
+    50,
+    35
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 40
+   },
+   "dx": 6,
+   "twist": 7
+  },
+  {
+   "name": "ritorno 1 carica bassa",
+   "lean": 10,
+   "near_leg": [
+    20,
+    14
+   ],
+   "far_leg": [
+    -22,
+    14
+   ],
+   "near_arm": [
+    35,
+    25
+   ],
+   "far_arm": [
+    40,
+    30
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 22
+   },
+   "dx": 2,
+   "twist": 4
+  },
+  {
+   "name": "ritorno 2 colpo che sale",
+   "lean": 8,
+   "near_leg": [
+    26,
+    10
+   ],
+   "far_leg": [
+    -24,
+    4,
+    10
+   ],
+   "near_arm": [
+    80,
+    110
+   ],
+   "far_arm": [
+    85,
+    115
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 118
+   },
+   "dx": 4,
+   "twist": 5
+  },
+  {
+   "name": "ritorno 3 slancio alto",
+   "lean": -6,
+   "near_leg": [
+    22,
+    8
+   ],
+   "far_leg": [
+    -20,
+    4,
+    8
+   ],
+   "near_arm": [
+    138,
+    158
+   ],
+   "far_arm": [
+    142,
+    162
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 240
+   },
+   "dx": 4,
+   "twist": 2,
+   "far_front": true
+  },
+  {
+   "name": "schianto 1 sollevamento",
+   "lean": -8,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -22,
+    12
+   ],
+   "near_arm": [
+    165,
+    185
+   ],
+   "far_arm": [
+    168,
+    188
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 235
+   },
+   "far_front": true
+  },
+  {
+   "name": "schianto 2 impatto",
+   "lean": 26,
+   "near_leg": [
+    32,
+    34
+   ],
+   "far_leg": [
+    -26,
+    26,
+    10
+   ],
+   "near_arm": [
+    62,
+    45
+   ],
+   "far_arm": [
+    66,
+    48
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 48
+   },
+   "dx": 5,
+   "twist": 6
+  },
+  {
+   "name": "schianto 3 estrazione",
+   "lean": 12,
+   "near_leg": [
+    26,
+    20
+   ],
+   "far_leg": [
+    -22,
+    16
+   ],
+   "near_arm": [
+    35,
+    40
+   ],
+   "far_arm": [
+    40,
+    45
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 22
+   },
+   "dx": 4,
+   "twist": 3
+  },
+  {
+   "name": "leva 1 puntata bassa",
+   "lean": 20,
+   "near_leg": [
+    26,
+    28
+   ],
+   "far_leg": [
+    -24,
+    24
+   ],
+   "near_arm": [
+    30,
+    18
+   ],
+   "far_arm": [
+    35,
+    22
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 18
+   },
+   "dx": 2,
+   "twist": 4
+  },
+  {
+   "name": "leva 2 sollevamento",
+   "lean": 2,
+   "near_leg": [
+    22,
+    14
+   ],
+   "far_leg": [
+    -22,
+    12
+   ],
+   "near_arm": [
+    72,
+    95
+   ],
+   "far_arm": [
+    76,
+    100
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 112
+   },
+   "dx": 3,
+   "twist": 3
+  },
+  {
+   "name": "leva 3 ribaltamento",
+   "lean": -8,
+   "near_leg": [
+    18,
+    6
+   ],
+   "far_leg": [
+    -18,
+    6,
+    8
+   ],
+   "near_arm": [
+    132,
+    152
+   ],
+   "far_arm": [
+    136,
+    156
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 232
+   },
+   "dx": 3,
+   "air": 2,
+   "twist": 1,
+   "far_front": true
+  }
+ ]
+}

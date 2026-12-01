@@ -360,3 +360,7 @@ Weapon hand consistency beats the far-hand theory: Gemini draws the side-view cu
 across all frames; a recovery pose can reuse the approved armed idle frame (feet-anchored).
 Moving a weapon between hands by pixel surgery leaves smears: don't.
 Lunges reach ~105 px: armed attack frames are 128 px wide (moveset-light-b), not 112.
+Heavy two-handed weapons: prop with `head` (orange ball = striking end), length 42 so it stays in
+the cell; overhead poses tilt the weapon back (angle 230-240) to fit 128 px of height. 3 poses
+per move, cells 3x2 of 152 px (`--cols 3 --rows 2`), frames 150 px wide. No weapon sprite yet:
+the prompt describes it (pallet-jack tiller: red tube, rubber loop grip, steel hinge block).

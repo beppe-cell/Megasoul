@@ -597,6 +597,8 @@ def render_pose(parts, R, P, size=(96, 128)):
             ellipse(L, start, prop["len"] / 2, prop.get("w", 4), PROP)
         else:
             seg(L, p_a, p_b, prop.get("w", 2), PROP)
+            if prop.get("head"):          # heavy end (striking head), its own colour
+                ellipse(L, p_b, prop["head"], prop["head"], (200, 120, 30))
     ff = P.get("far_front", False)   # raised far arm drawn over head/body so it stays readable
     for img, at in (far_leg if ff else far_arm + far_leg):
         paste(canvas, img, at)
