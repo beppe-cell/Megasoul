@@ -335,3 +335,6 @@ When a 16-frame sheet keeps vibrating and reads unclear ("tutto vibra, il movime
 chiaro"), go to 8 KEY POSES in 4x2 cells (114 px wide), exaggerated dummy (`--amp 1.6`),
 prompt asking for identical head/shirt/outline across cells; 8 frames at ~75 ms vibrate half as
 much (each drawing stays twice as long). Prompt `guide-run-back-8.txt`.
+Back run, final choice of the user: built from the approved back WALK with `tools/walk2run.py`
+(40 ms, bounce 3 px up between contacts, sway 1.5 px, upper body hunched 1 px). Gemini back-run
+sheets (16 and 8 poses) kept vibrating or looked wrong ("orribile").
