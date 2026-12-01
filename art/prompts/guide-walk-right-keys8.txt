@@ -39,9 +39,11 @@ Row 2 (step of LEG B): the same four poses with the legs SWAPPED:
  8 UP: LEG B behind on its toes; LEG A forward in the air about to land (then cell 1 again).
 The leg that peels off in DOWN is the SAME leg that passes, goes forward in UP and lands in the
 next CONTACT. The leg on the ground ALWAYS moves backwards. Arms ALWAYS opposite to the legs.
-SHADING RULE (every cell, cell 1 included): LEG B's trousers and the far arm are clearly DARKER
-(almost black-blue / two shades darker skin) than LEG A and the near arm, so the two legs are
-always told apart; LEG A is always the leg drawn nearest to the viewer.
+SHADING RULE (every cell, cell 1 included), STRONG CONTRAST: the leg in the BACKGROUND (LEG B,
+the one farther from the viewer, partly hidden by the other) is ALMOST BLACK (#141218); the leg
+in the FOREGROUND (LEG A, nearest to the viewer) is a clearly lighter GREY-BLUE (#3C4456). The
+far arm is two shades darker than the near arm. The colour follows the LEG, not its position:
+LEG B stays almost black also when it is in front in the step.
 SIZE: every figure exactly as big as cell 1: the top of the head on the upper dotted line of its
 row (except the 2-4 pixel bob listed above), feet on the lower dotted line. Same head size, same
 body, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours and dark outline.
