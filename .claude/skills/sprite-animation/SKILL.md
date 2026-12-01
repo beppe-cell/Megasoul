@@ -252,3 +252,5 @@ are distinct, so legs and arms stay right across both steps; no repetition, no a
 Every pose-guide prompt must say explicitly: the dummy is ONLY for position and angle, never
 copy-paste its limbs; draw the REAL legs and arms of the identity reference with the same
 details, shading, colours and style (describe them: highlight edge, shadow edge, folds, shoes).
+Same method for the run: `rig.py soft --gait run --frames 16` (stance 0-0.35, flight lifted,
+high knee, torso lean 10, arms bent 85 and pumping), prompt `art/prompts/guide-run-right-16soft.txt`.

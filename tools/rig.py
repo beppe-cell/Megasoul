@@ -167,6 +167,72 @@ def render_walk(parts, R, n, size=(96, 128)):
     return frames
 
 
+def run_pose(t):
+    """Run: angles for one leg at phase t (0 = its contact). Stance 0-0.35 (knee compresses),
+    then swing with a high knee; both feet are off the ground in 0.35-0.5 (flight)."""
+    t %= 1
+    if t < .35:
+        u = t / .35
+        thigh, knee, foot = 18 - 48 * u, 8 + 22 * math.sin(math.pi * u), 0 if u < .7 else -25 * (u - .7) / .3
+    else:
+        u = (t - .35) / .65
+        thigh = -30 + 78 * math.sin(math.pi / 2 * min(1, u / .65)) if u < .65 else 48 - 30 * (u - .65) / .35
+        knee = 105 * math.sin(math.pi * min(1, u / .9)) if u < .9 else 8
+        foot = (-25 * (1 - u / .2) if u < .2 else 0) + 15 * math.sin(math.pi * u)
+    return thigh, knee, foot
+
+
+RUN_LEAN, RUN_ARM = 10, 34
+
+
+def render_run(parts, R, n, size=(96, 128)):
+    """Run cycle, same layering as render_walk; torso leans forward, arms bent ~85 degrees and
+    pumping opposite to the legs, flight frames lifted off the ground."""
+    frames = []
+    for i in range(n):
+        t = i / n
+        layers = {}
+        for leg, ph in (("A", t), ("B", t + .5)):
+            th, kn, ft = run_pose(ph)
+            layers[leg] = [("thigh", -th), ("shin", -th + kn), ("foot", -th + kn - ft)]
+        arm = RUN_ARM * math.cos(2 * math.pi * t)
+        arms = {"A": [("upperarm", arm), ("forearm", arm - 85)],
+                "B": [("upperarm", -arm), ("forearm", -arm - 85)]}
+        canvas = np.zeros((size[1] + 80, size[0], 4), np.uint8)
+        bx = size[0] // 2 - R["hip"][0] - 4
+        by = 30
+        hip = (bx + R["hip"][0], by + R["hip"][1])
+        body, piv = rot_piece(parts["body"], RUN_LEAN, R["hip"])
+        bpos = (hip[0] - piv[0], hip[1] - piv[1])
+        a = math.radians(RUN_LEAN)
+        vx, vy = R["shoulder"][0] - R["hip"][0], R["shoulder"][1] - R["hip"][1]
+        sh = (hip[0] + vx * math.cos(a) - vy * math.sin(a), hip[1] + vx * math.sin(a) + vy * math.cos(a))
+        far_leg, _ = limb(parts, R, hip, layers["B"], True)
+        near_leg, _ = limb(parts, R, hip, layers["A"], False)
+        far_arm, _ = limb(parts, R, sh, arms["B"], True)
+        near_arm, _ = limb(parts, R, sh, arms["A"], False)
+        for img, at in far_arm + far_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, bpos)
+        for img, at in near_leg:
+            paste(canvas, img, at)
+        paste(canvas, body, bpos)
+        for img, at in near_arm:
+            paste(canvas, img, at)
+        op = canvas[..., 3] > 0
+        ground = np.nonzero(op.any(1))[0].max()
+        tt = t % .5
+        lift = round(5 * math.sin(math.pi * (tt - .35) / .15)) if tt >= .35 else 0   # flight
+        out = np.zeros((size[1], size[0], 4), np.uint8)
+        shift = size[1] - 1 - ground - lift
+        ys, xs = np.nonzero(op)
+        ty = ys + shift
+        ok = (ty >= 0) & (ty < size[1])
+        out[ty[ok], xs[ok]] = canvas[ys[ok], xs[ok]]
+        frames.append(out)
+    return frames
+
+
 def mannequin_parts():
     """Pose-guide mannequin with the player's proportions (idle-right: 119 px; head 41, torso 28,
     leg 50 = thigh 22 + shin 22 + foot 6, arm 36). Near limbs light, far limbs dark when drawn:
@@ -252,6 +318,7 @@ def main():
     ap.add_argument("cmd", choices=["walk", "demo", "mannequin", "soft"]); ap.add_argument("parts", nargs="?")
     ap.add_argument("--frames", type=int, default=16); ap.add_argument("--out")
     ap.add_argument("--ms", type=int, default=65)
+    ap.add_argument("--gait", choices=["walk", "run"], default="walk")
     a = ap.parse_args()
     if a.cmd == "demo":
         parts, R = demo_parts()
@@ -263,7 +330,7 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
-    frames = render_walk(parts, R, a.frames)
+    frames = (render_run if a.gait == "run" else render_walk)(parts, R, a.frames)
     if a.cmd == "soft":
         frames = outline_frames(frames)
     out = a.out or "rig-walk.png"
