@@ -597,10 +597,11 @@ def render_pose(parts, R, P, size=(96, 128)):
             ellipse(L, start, prop["len"] / 2, prop.get("w", 4), PROP)
         else:
             seg(L, p_a, p_b, prop.get("w", 2), PROP)
-    for img, at in far_arm + far_leg:
+    ff = P.get("far_front", False)   # raised far arm drawn over head/body so it stays readable
+    for img, at in (far_leg if ff else far_arm + far_leg):
         paste(canvas, img, at)
     ellipse(canvas, (sh[0] + 2 + tw, sh[1]), 4.5, 5, (110, 62, 34))     # far shoulder, in shadow
-    if prop and prop["hand"] == "far":
+    if prop and prop["hand"] == "far" and not ff:
         piece(canvas, draw_prop)
     paste(canvas, body, bpos)
     for img, at in near_leg:
@@ -608,6 +609,13 @@ def render_pose(parts, R, P, size=(96, 128)):
     paste(canvas, body, bpos)
     if prop and prop["hand"] in ("both",):
         piece(canvas, draw_prop)
+    if ff:   # over the head: outline each piece and tint it so it does not melt into the hair
+        for img, at in far_arm:
+            im2 = img.copy(); m = im2[..., 3] > 0
+            im2[m, :3] = (im2[m, :3].astype(int) * .5 + np.array([60, 70, 120]) * .5).astype(np.uint8)
+            paste(canvas, ring(im2), at)
+        if prop and prop["hand"] == "far":
+            piece(canvas, draw_prop)
     for img, at in near_arm:
         paste(canvas, img, at)
     # shoulder (deltoid) as its own colour, so the shoulder joint and the biceps read apart

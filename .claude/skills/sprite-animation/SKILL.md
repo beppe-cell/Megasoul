@@ -349,3 +349,6 @@ punch with the near arm. Fix: dummy `twist` (far shoulder forward) + near arm be
 over the punching arm; regenerate the far-arm move on a sheet whose top row holds the finished
 near-arm frames as reference, prompt stating the far arm starts hidden behind the chest
 (`guide-moveset-unarmed-cross.txt`).
+Armed side poses: weapon = yellow `prop` stick in the RIGHT (far) hand; `far_front: true` draws a
+raised far arm over the head with an outline and a blue tint so it does not melt into the hair.
+Third image for weapons = fists + the weapon sprite enlarged (`hands-cutter-ref.png`).

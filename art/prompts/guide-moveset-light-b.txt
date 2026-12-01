@@ -1,0 +1,77 @@
+=== moveset-light-b -> art/raw/guide/moveset-light-b-gemini.png
+    (allega 1) art/raw/guide/moveset-light-b.png  2) art/raw/guide/moveset-side-ref.png
+     3) art/raw/guide/hands-cutter-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 8 KEY POSES of the character in the SECOND image FIGHTING WITH A BOX CUTTER: a lunging THRUST (cells 1-4) and a jumping overhead PLUNGE stab (cells 5-8), always with the right hand.
+He is a tired supermarket employee with messy brown hair, hollow dark-ringed eyes and a bruised
+face, short-sleeved MEGA-red polo with a small yellow name badge, dark charcoal trousers, black
+work shoes, facing RIGHT in strict side profile. Copy his head, face, hair, clothes, colours,
+proportions and pixel style exactly from the second image. Quick, nervous, vicious slashes of a
+desperate man, not a trained fencer.
+THE WEAPON: a red plastic box cutter (third image, right), held in his RIGHT hand, blade out. It is
+small: about as long as his hand and a half. Draw it exactly like the third image (red handle,
+grey slider, short silver blade), only rotated as the yellow stick of the dummy shows.
+THE WEAPON IS IN THE RIGHT HAND, THE FAR ONE (the most important rule). Facing right, his RIGHT
+arm is on the FAR side of his body, away from the viewer, one shade darker. When it strikes
+forward it comes out from behind the chest; when it is raised above his head (cells where the
+dummy's dark-blue outlined arm crosses the head) the arm and the cutter are drawn OVER the hair.
+His LEFT arm, the near one, holds NO weapon: it stays bent in front of the chest or swings back
+for balance, exactly as the dummy shows. Never put the cutter in the left hand.
+The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top
+row, 5-8 bottom row, left to right), each with a faceless round-headed dummy. Replace every
+dummy with the real character in EXACTLY the dummy's pose: same lean, same angle of each upper
+arm and forearm, same hand and cutter position and direction (the YELLOW stick is the blade),
+same legs, same feet positions, same head height.
+THE POSES, cell by cell:
+ 1 THRUST, draw back: weight on the back leg, torso leaning back, the right fist pulled back by
+   the waist, the cutter pointing forward; left hand forward in guard.
+ 2 THRUST, the hit: a long lunge forward, the right arm fully extended at chest height, the
+   cutter straight ahead, the torso leaning far in, the back leg extended with the heel lifted;
+   the left arm thrown back for balance.
+ 3 THRUST, hold: the same lunge pushed a little further.
+ 4 THRUST, recovery: back to the guard.
+ 5 PLUNGE, wind-up: knees bent, the right arm straight up above the head, the cutter pointing
+   up; the left arm forward.
+ 6 PLUNGE, jump: a short hop forward, both feet off the ground, knees tucked, the cutter still
+   raised high above the head.
+ 7 PLUNGE, the hit: landing in a deep crouch, the right arm driven down and forward, the cutter
+   pointing straight DOWN as if stabbing into something on the ground in front of him.
+ 8 PLUNGE, recovery: standing back up into the guard.
+JOINTS: every limb segment of the dummy has its own colour: the ORANGE disc is the near (left)
+shoulder, the PINK segment the near upper arm, the light skin forearm and fist are the near arm,
+the DARK brown (or dark-blue outlined) arm is the far (right) arm, the YELLOW stick is the box
+cutter's blade. These colours are only guide marks: never copy them onto the character.
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, bruises,
+stains, folds, trouser highlights, outline thickness. Only the pose changes.
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers with a thin blue-grey
+highlight along the front edge, darker shadow on the back edge, small folds; near-black worn work
+shoes.
+HANDS (third image, left): every hand drawn exactly like those fists, solid and readable; the
+right hand closed tight around the cutter's red handle. Never a blob, a stump or a mitten.
+CONSISTENCY: head, hair, face, shirt and outline the same in all 8 cells; only the pose changes.
+SIZE: every figure exactly as tall as the dummy in its cell: the head top on the upper dotted
+line, the feet on the lower dotted line except where the dummy is in the air. Same size in all 8
+cells, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours, heavy dark outline.
+Each figure fully inside its own cell.
+AVOID: the cutter in the left (near) hand; a big knife, a sword or a long blade; any trace of the
+dummy (segment colours, yellow stick, round head, flat colours, capsule limbs); blob hands; blue
+trousers; a simplified or redesigned character; a pose different from its dummy; a front or back
+view; smaller or bigger figures; finer pixels, anti-aliasing, blur, gradients; a purple or pink
+halo; slash trails, motion lines, effects, blood; text, numbers; floor; shadow; any colour on the
+magenta background (the dotted lines may stay).

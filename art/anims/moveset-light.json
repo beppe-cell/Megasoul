@@ -1,0 +1,488 @@
+{
+ "class": "armi leggere (taglierino, mano destra = braccio lontano)",
+ "size": [
+  112,
+  128
+ ],
+ "moves": {
+  "fendente": [
+   0,
+   4
+  ],
+  "rovescio": [
+   4,
+   8
+  ],
+  "affondo": [
+   8,
+   12
+  ],
+  "pugnalata": [
+   12,
+   16
+  ]
+ },
+ "poses": [
+  {
+   "name": "fendente 1 carica alta",
+   "lean": -4,
+   "twist": -1,
+   "near_leg": [
+    16,
+    12
+   ],
+   "far_leg": [
+    -14,
+    14
+   ],
+   "near_arm": [
+    30,
+    125
+   ],
+   "far_arm": [
+    178,
+    200
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   },
+   "far_front": true
+  },
+  {
+   "name": "fendente 2 colpo",
+   "lean": 10,
+   "dx": 3,
+   "twist": 6,
+   "near_leg": [
+    22,
+    12
+   ],
+   "far_leg": [
+    -20,
+    6,
+    10
+   ],
+   "near_arm": [
+    5,
+    70
+   ],
+   "far_arm": [
+    100,
+    65
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "fendente 3 slancio",
+   "lean": 14,
+   "dx": 4,
+   "twist": 7,
+   "near_leg": [
+    24,
+    14
+   ],
+   "far_leg": [
+    -22,
+    6,
+    12
+   ],
+   "near_arm": [
+    -5,
+    60
+   ],
+   "far_arm": [
+    35,
+    -15
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "fendente 4 ritorno",
+   "lean": 6,
+   "dx": 2,
+   "twist": 3,
+   "near_leg": [
+    17,
+    10
+   ],
+   "far_leg": [
+    -15,
+    12
+   ],
+   "near_arm": [
+    25,
+    115
+   ],
+   "far_arm": [
+    40,
+    115
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "rovescio 1 carica bassa",
+   "lean": 8,
+   "dx": 2,
+   "twist": 6,
+   "near_leg": [
+    20,
+    14
+   ],
+   "far_leg": [
+    -18,
+    14
+   ],
+   "near_arm": [
+    20,
+    120
+   ],
+   "far_arm": [
+    20,
+    -25
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "rovescio 2 colpo",
+   "lean": 4,
+   "dx": 4,
+   "twist": 4,
+   "near_leg": [
+    22,
+    10
+   ],
+   "far_leg": [
+    -20,
+    6,
+    8
+   ],
+   "near_arm": [
+    0,
+    80
+   ],
+   "far_arm": [
+    95,
+    140
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "rovescio 3 slancio alto",
+   "lean": -2,
+   "dx": 4,
+   "twist": 2,
+   "near_leg": [
+    20,
+    8
+   ],
+   "far_leg": [
+    -18,
+    6,
+    8
+   ],
+   "near_arm": [
+    -5,
+    70
+   ],
+   "far_arm": [
+    172,
+    192
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   },
+   "far_front": true
+  },
+  {
+   "name": "rovescio 4 ritorno",
+   "lean": 6,
+   "dx": 2,
+   "twist": 3,
+   "near_leg": [
+    17,
+    10
+   ],
+   "far_leg": [
+    -15,
+    12
+   ],
+   "near_arm": [
+    25,
+    115
+   ],
+   "far_arm": [
+    40,
+    115
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "affondo 1 arretra",
+   "lean": -6,
+   "twist": -3,
+   "near_leg": [
+    10,
+    18
+   ],
+   "far_leg": [
+    -20,
+    20
+   ],
+   "near_arm": [
+    35,
+    110
+   ],
+   "far_arm": [
+    5,
+    95
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6,
+    "angle": 90
+   }
+  },
+  {
+   "name": "affondo 2 colpo",
+   "lean": 18,
+   "dx": 8,
+   "twist": 8,
+   "near_leg": [
+    36,
+    12
+   ],
+   "far_leg": [
+    -36,
+    4,
+    22
+   ],
+   "near_arm": [
+    -35,
+    -15
+   ],
+   "far_arm": [
+    90,
+    90
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "affondo 3 tenuta",
+   "lean": 20,
+   "dx": 9,
+   "twist": 8,
+   "near_leg": [
+    37,
+    14
+   ],
+   "far_leg": [
+    -37,
+    4,
+    24
+   ],
+   "near_arm": [
+    -38,
+    -18
+   ],
+   "far_arm": [
+    88,
+    88
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "affondo 4 ritorno",
+   "lean": 8,
+   "dx": 5,
+   "twist": 3,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -16,
+    12
+   ],
+   "near_arm": [
+    25,
+    115
+   ],
+   "far_arm": [
+    40,
+    115
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  },
+  {
+   "name": "pugnalata 1 carica",
+   "lean": -4,
+   "twist": 2,
+   "near_leg": [
+    14,
+    20
+   ],
+   "far_leg": [
+    -14,
+    22
+   ],
+   "near_arm": [
+    40,
+    120
+   ],
+   "far_arm": [
+    182,
+    182
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6,
+    "angle": 200
+   },
+   "far_front": true
+  },
+  {
+   "name": "pugnalata 2 salto",
+   "lean": 6,
+   "dx": 3,
+   "air": 7,
+   "twist": 3,
+   "near_leg": [
+    30,
+    50
+   ],
+   "far_leg": [
+    -10,
+    40
+   ],
+   "near_arm": [
+    50,
+    110
+   ],
+   "far_arm": [
+    178,
+    178
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6,
+    "angle": 170
+   },
+   "far_front": true
+  },
+  {
+   "name": "pugnalata 3 colpo",
+   "lean": 24,
+   "dx": 7,
+   "twist": 6,
+   "near_leg": [
+    30,
+    40
+   ],
+   "far_leg": [
+    -24,
+    30,
+    10
+   ],
+   "near_arm": [
+    -20,
+    40
+   ],
+   "far_arm": [
+    80,
+    30
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6,
+    "angle": 0
+   }
+  },
+  {
+   "name": "pugnalata 4 ritorno",
+   "lean": 8,
+   "dx": 5,
+   "twist": 3,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -16,
+    12
+   ],
+   "near_arm": [
+    25,
+    115
+   ],
+   "far_arm": [
+    40,
+    115
+   ],
+   "prop": {
+    "hand": "far",
+    "len": 11,
+    "back": 3,
+    "w": 1.6
+   }
+  }
+ ]
+}
