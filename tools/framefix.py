@@ -108,7 +108,7 @@ def pairs(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--headlock", type=int); ap.add_argument("--headrows", type=int, default=34)
+    ap.add_argument("--headlock", type=int); ap.add_argument("--bodylock", type=int, help="frame whose shirt replaces every shirt"); ap.add_argument("--headrows", type=int, default=34)
     ap.add_argument("--lift"); ap.add_argument("--body")
     ap.add_argument("--seams", action="store_true", help="remove dark lines across wrists/elbows (copied dummy borders)")
     ap.add_argument("--unbrown", action="store_true", help="brownish trouser/shoe pixels below the shirt hem back to the trouser ramp")
@@ -133,6 +133,37 @@ def main():
             tx = xs + dx
             ok = (tx >= 0) & (tx < f.shape[1])
             f[y0 + ys[ok], tx[ok]] = head[ys[ok], xs[ok]]
+    if a.bodylock:
+        # the shirt of one frame on every frame (stains and folds redrawn differently in every
+        # cell make the torso vibrate): rows collar..hem, inside each frame's own torso outline,
+        # aligned on the collar; skin (arms, hands) is never overwritten
+        def torso(f):
+            op = f[..., 3] > 0
+            r, g, b = (f[..., k].astype(int) for k in range(3))
+            sh = op & (r > 70) & (r - g > 40)
+            c, h = collar(f), shirt_hem(f)
+            inside = np.zeros_like(op)
+            for y in range(c, h + 1):
+                xs = np.nonzero(sh[y])[0]
+                if len(xs):
+                    inside[y, xs.min():xs.max() + 1] = True
+            return inside, c, h
+        src = fr[a.bodylock - 1]
+        s_in, sc, sh_ = torso(src); sx = collar_x(src)
+        for f in fr:
+            f_in, c, h = torso(f)
+            dx = int(round(collar_x(f) - sx))
+            r, g, b = (f[..., k].astype(int) for k in range(3))
+            lum = r * .3 + g * .59 + b * .11
+            skin = (f[..., 3] > 0) & (lum > 45) & (r > b + 3) & (r - g < 70) & (b > .55 * r)
+            for y in range(c, h + 1):
+                sy = sc + (y - c)
+                if sy > sh_:
+                    break
+                for x in np.nonzero(f_in[y] & ~skin[y])[0]:
+                    sx_ = x - dx
+                    if 0 <= sx_ < f.shape[1] and s_in[sy, sx_]:
+                        f[y, x] = src[sy, sx_]
     if a.unbrown:
         for f in fr:
             fix_brown(f)

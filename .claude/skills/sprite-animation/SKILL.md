@@ -323,3 +323,6 @@ busto"): the forward arm is foreshortened at the side of the waist, not hidden i
 `tools/assemble16.py gemini.jpg guide.json dummy16.png --out ... --gif ... [--no-stripe]` runs
 the whole cut-and-fix pipeline for a 16-cell dummy sheet; body corrections are clamped to +-2 px
 (a bigger one means a mis-measured frame and tears the waist).
+Still vibrating ("vibra troppo"): `--bodylock N` (framefix / assemble16) also locks the shirt:
+frame N's shirt rows collar..hem pasted inside every frame's own torso outline, aligned on the
+collar, skin never overwritten. Works when the forearms stay outside the torso (back run).

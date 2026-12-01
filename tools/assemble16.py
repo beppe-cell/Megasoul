@@ -31,6 +31,7 @@ def main():
     ap.add_argument("img"); ap.add_argument("layout"); ap.add_argument("dummy")
     ap.add_argument("--out", required=True); ap.add_argument("--gif", required=True)
     ap.add_argument("--no-stripe", action="store_true"); ap.add_argument("--headlock", type=int, default=1)
+    ap.add_argument("--bodylock", type=int, help="also lock the shirt of this frame (back views: stains boil)")
     ap.add_argument("--ms", type=int, default=40); ap.add_argument("--dfw", type=int, default=96)
     ap.add_argument("--fw", type=int, default=80)
     a = ap.parse_args()
@@ -65,7 +66,7 @@ def main():
     al = os.path.join(T, "al.png")
     run(os.path.join(HERE, "headalign.py"), strip, "--fw", str(a.fw), "--out", al)
     args = [os.path.join(HERE, "framefix.py"), al, "--fw", str(a.fw), "--out", a.out,
-            "--headlock", str(a.headlock), "--unbrown", "--seams"]
+            "--headlock", str(a.headlock), "--unbrown", "--seams"] + (["--bodylock", str(a.bodylock)] if a.bodylock else [])
     if body:
         args += ["--body", body]
     if lifts:
