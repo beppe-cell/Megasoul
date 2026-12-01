@@ -88,7 +88,7 @@ def paste(canvas, piece, at):
     canvas[ys:ye, xs:xe][m] = sub[m]
 
 
-MARK_JOINTS = False  # set by the "soft" command: white joint dots on the pose guide
+MARK_JOINTS = False  # set by the "soft" command: each limb segment gets its own dark border
 JOINTS = []          # every joint point of the current frame (pose-guide markers)
 
 
@@ -164,9 +164,6 @@ def render_walk(parts, R, n, size=(96, 128)):
         paste(canvas, body, (bx, by))          # untucked shirt over the top of the near thigh
         for img, at in near_arm:
             paste(canvas, img, at)
-        if MARK_JOINTS:
-            for q in JOINTS:
-                joint(canvas, q, 2.2)
         op = canvas[..., 3] > 0
         ground = np.nonzero(op.any(1))[0].max()
         out = np.zeros((size[1], size[0], 4), np.uint8)
@@ -248,9 +245,6 @@ def render_run(parts, R, n, size=(96, 128)):
         paste(canvas, body, bpos)
         for img, at in near_arm:
             paste(canvas, img, at)
-        if MARK_JOINTS:
-            for q in JOINTS:
-                joint(canvas, q, 2.2)
         op = canvas[..., 3] > 0
         ground = np.nonzero(op.any(1))[0].max()
         lift = round(7 * math.sin(math.pi * (tt - .7) / .3)) if tt >= .7 else 0     # flight
@@ -304,9 +298,6 @@ def render_idle(parts, R, n, size=(96, 128)):
         paste(canvas, body, bpos)
         for img, at in near_arm:
             paste(canvas, img, at)
-        if MARK_JOINTS:
-            for q in JOINTS:
-                joint(canvas, q, 2.2)
         op = canvas[..., 3] > 0
         ground = np.nonzero(op.any(1))[0].max()
         out = np.zeros((size[1], size[0], 4), np.uint8)
@@ -326,6 +317,25 @@ def joint(canvas, p, r=2.6):
     d2 = (xx - p[0]) ** 2 + (yy - p[1]) ** 2
     canvas[d2 <= (r + 1) ** 2] = (11, 13, 18, 255)
     canvas[d2 <= r * r] = (245, 245, 240, 255)
+
+
+def ring(a):
+    """Dark 1-px border around every opaque piece of the layer (inside its silhouette edge)."""
+    op = a[..., 3] > 0
+    p = np.pad(op, 1)
+    inner = op & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+    a[inner] = (11, 13, 18, 255)
+    return a
+
+
+def piece(canvas, draw):
+    """Draw one limb segment on its own layer, give it a border, paste it over the canvas: the
+    borders show where each segment ends, i.e. where the limb bends."""
+    layer = np.zeros_like(canvas)
+    draw(layer)
+    ring(layer)
+    m = layer[..., 3] > 0
+    canvas[m] = layer[m]
 
 
 def seg(canvas, p0, p1, r, col):
@@ -377,30 +387,27 @@ def render_front_walk(n, size=(96, 128), back=False):
         def shade(col, k):
             return tuple(int(min(255, v * k)) for v in col)
         for f, hip, knee, ank, col, side in legs:
-            seg(c, hip, knee, 6, col); seg(c, knee, ank, 5, shade(col, .78 if col == TR_L else 1.6))
-            ellipse(c, (ank[0], ank[1] + 3), 6.5 + .5 * f, 3.5 + .5 * max(f, 0), SHOE)
-            for q in (hip, knee, ank):
-                joints.append(q)
-        c[48 + bob:88 + bob, int(cx - 17):int(cx + 17)] = (*RED, 255)       # torso
+            piece(c, lambda L: seg(L, hip, knee, 6, col))
+            piece(c, lambda L: seg(L, knee, ank, 5, shade(col, .78 if col == TR_L else 1.6)))
+            piece(c, lambda L: ellipse(L, (ank[0], ank[1] + 3), 6.5 + .5 * f, 3.5 + .5 * max(f, 0), SHOE))
+        def torso(L):
+            L[48 + bob:88 + bob, int(cx - 17):int(cx + 17)] = (*RED, 255)
+        piece(c, torso)
         for side, ph, col in ((-1, t + .5, SK_L), (1, t, SK_D)):            # arm opposite its leg
             fa = math.cos(2 * math.pi * ph)
             sh = (cx + side * 16, 54 + bob)
             el = (cx + side * 18.5, 74 + bob + 1.5 * fa)
             hd = (cx + side * (18 - 1.5 * fa), 92 + bob + 3 * fa)
-            seg(c, sh, el, 4, (185, 60, 70)); seg(c, el, hd, 3.5, col)
-            ellipse(c, hd, 4 + .5 * max(fa, 0), 4.5 + .5 * max(fa, 0), shade(col, .85))
-            joints += [sh, el, (hd[0], hd[1] - 4)]
+            piece(c, lambda L: seg(L, sh, el, 4, (185, 60, 70)))
+            piece(c, lambda L: seg(L, el, hd, 3.5, col))
+            piece(c, lambda L: ellipse(L, hd, 4 + .5 * max(fa, 0), 4.5 + .5 * max(fa, 0), shade(col, .85)))
         ellipse(c, (cx, 31 + bob), 19, 20, HAIR)
         if not back:
             H, W = c.shape[:2]
             yy, xx = np.mgrid[0:H, 0:W] + .5
             ellipse(c, (cx, 37 + bob), 13, 12.5, FACE, mask=yy > 27 + bob)
         frames.append((c, joints))
-    out = outline_frames([f for f, _ in frames])
-    for f, (_, js) in zip(out, frames):
-        for q in js:
-            joint(f, q, 2.2)
-    return out
+    return outline_frames([f for f, _ in frames])
 
 
 def fist():
@@ -437,7 +444,7 @@ def soft_mannequin_parts():
         cy = np.clip(yy, r, h - r)
         m = (xx - r) ** 2 + (yy - cy) ** 2 <= r * r
         a = np.zeros((h, w, 4), np.uint8); a[m] = (*col, 255)
-        return a
+        return ring(a) if MARK_JOINTS else a
     body = np.zeros((72, 34, 4), np.uint8)
     yy, xx = np.mgrid[0:40, 0:34]
     head = ((xx - 17) / 15.5) ** 2 + ((yy - 19) / 19) ** 2 <= 1

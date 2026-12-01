@@ -283,7 +283,7 @@ Front/back walk: `rig.py soft --gait front-walk|back-walk --frames 16` draws the
 (capsule legs side by side, lifted foot higher and shorter leg, leg in front lower on screen,
 hands lower when forward, 1 px bob). Labels by IMAGE side: left-of-image leg/arm light.
 Identity image = `idle-front-1.png`. Prompt `guide-walk-front-16soft.txt`.
-Joint markers ("fai ben distinguere le articolazioni"): the soft dummy draws white dots with a
-dark ring on every joint (`joint()`, MARK_JOINTS in `soft`) and gives thigh/shin and
-upper/forearm different shades. Every prompt adds a JOINTS paragraph (dots are markers, never
-drawn) and lists "white joint dots" under AVOID; cutsheet snaps any stray white dot anyway.
+Joint markers ("fai ben distinguere le articolazioni", "senza puntini, piuttosto bordi"): in
+`soft` every limb segment is its own piece with a dark border (`piece()`/`ring()`, MARK_JOINTS)
+and its own shade; no dots. Every prompt adds a JOINTS paragraph (borders are guide marks, never
+lines across the character's knees or elbows) and lists them under AVOID.
