@@ -307,3 +307,6 @@ clearing the old head down to the collar: with a fixed row count, frames whose h
 longer kept a second chin/mouth under the pasted one ("la bocca fa un effetto strano").
 The locked head also follows each frame's collar in x (`collar_x`): a head pinned in place while
 the body sways reads as "la testa è disconnessa dal corpo".
+`collar()` = first row with >= 12 red shirt pixels: the red lips/open mouth also pass the shirt
+colour test, and a collar found at the mouth left the frame's own mouth under the locked head
+("sbavatura nella parte inferiore della bocca"). Pick a head source with a clean mouth and chin.

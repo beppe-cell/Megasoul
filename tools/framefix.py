@@ -25,10 +25,12 @@ def shirt_hem(f):
 
 
 def collar(f):
+    """First row of the shirt: a WIDE band of red (>= 12 px). Red lips and mouth must not count,
+    or the head lock stops at the mouth and keeps the frame's own mouth under the pasted head."""
     op = f[..., 3] > 0
     r, g, b = (f[..., k].astype(int) for k in range(3))
     sh = op & (r > 70) & (r - g > 40)
-    return np.nonzero(sh.any(1))[0].min()
+    return np.nonzero(sh.sum(1) >= 12)[0].min()
 
 
 def collar_x(f):
@@ -36,7 +38,7 @@ def collar_x(f):
     op = f[..., 3] > 0
     r, g, b = (f[..., k].astype(int) for k in range(3))
     sh = op & (r > 70) & (r - g > 40)
-    c = np.nonzero(sh.any(1))[0].min()
+    c = collar(f)
     return np.nonzero(sh[c:c + 6])[1].mean()
 
 
