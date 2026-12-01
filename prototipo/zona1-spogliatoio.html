@@ -37,6 +37,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #tf{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #tq{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #ta{right:calc(84px + env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:64px;height:64px;color:#e2312d;border-color:#c8262a}
+#tr{right:calc(160px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 #te{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #jbase,#jknob{position:fixed;z-index:5;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #jbase{width:120px;height:120px;border:1px solid rgba(217,180,90,.45);background:rgba(20,22,28,.35)}
@@ -49,7 +50,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <canvas id="view"></canvas>
 <div class="hud" id="zone"><small>Punto Vendita n.999 · Periferia Est</small><span id="zname">Spogliatoio</span></div>
-<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/<b>Spazio</b>/clic attacca (premi di nuovo per la combo) · <b>X</b> taglierino / mani nude</div>
+<div class="hud" id="help"><b>WASD</b>/frecce muovi · <b>Shift</b> corri · <b>Q E</b> ruota · <b>F</b> interagisci · <b>J</b>/clic attacca (premi di nuovo per la combo) · <b>Spazio</b>/<b>K</b> capriola · <b>X</b> taglierino / mani nude</div>
 <div id="prompt" hidden></div>
 <div id="msg" hidden></div>
 <div id="bars"><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
@@ -58,7 +59,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="fade"></div>
 <div id="touch" hidden></div>
 <div class="tb" id="tf" hidden>F</div><div id="jbase" hidden></div><div id="jknob" hidden></div>
-<div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div><div class="tb" id="ta" hidden>✊</div>
+<div class="tb" id="tq" hidden>⟲</div><div class="tb" id="te" hidden>⟳</div><div class="tb" id="ta" hidden>✊</div><div class="tb" id="tr" hidden>⤼</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const BASE = window.MEGA_BASE ?? '../';
@@ -295,6 +296,8 @@ function viewOf(dx, dz) {              // world direction -> sprite view for the
 }
 function hurtPlayer(dmg) {
   if (player.dead || player.hurtT > 0) return;
+  if (player.iframe) { say('Schivata', 'Il colpo ti passa addosso senza toccarti.'); return; }
+  player.rolling = false;
   player.hp = Math.max(0, player.hp - dmg); player.hurtT = .5;
   $('hurt').style.opacity = .35; setTimeout(() => { $('hurt').style.opacity = 0; }, 120);
   player.attacking = false; combo.queued = false; combo.grace = 0; player.locked = true;
@@ -319,7 +322,9 @@ function respawn() {
 
 /* ---------- the Collega in Pausa Perpetua (art/sprites/collega, see animations.json) ---------- */
 const CA = {"sleep": [192, [1100, 1300], "sleep"], "standup": [192, [130, 60, 250, 150, 60, 290], "standup"], "walk_right": [192, [150, 150, 150, 150, 150, 150, 150, 150], "walk-right"], "attack": [256, [260, 60, 740, 60, 600, 900], "attack"], "hit": [192, [70, 60, 260], "hit"], "death": [192, [260, 60, 2200], "death"], "attack_left": [256, [260, 60, 740, 60, 540, 60, 900], "attack-left"], "death_left": [192, [260, 60, 2200], "death-left"], "hit_left": [192, [70, 60, 260], "hit-left"], "sleep_left": [192, [1100, 1300], "sleep-left"], "standup_left": [192, [130, 60, 190, 60, 150, 60, 290], "standup-left"], "walk_left": [192, [150, 150, 150, 150, 150, 150, 150, 150], "walk-left"], "attack_front": [256, [200, 60, 120, 620, 60, 30, 30, 540, 60, 900], "attack-front"], "death_front": [192, [260, 60, 2200], "death-front"], "hit_front": [192, [70, 60, 260], "hit-front"], "sleep_front": [192, [1100, 1300], "sleep-front"], "standup_front": [192, [130, 60, 250, 150, 60, 290], "standup-front"], "walk_front": [192, [300, 150, 150, 150, 150, 150, 150], "walk-front"], "walk_back": [192, [180, 170, 170, 170, 180, 165, 165], "walk-back"], "attack_back": [256, [260, 60, 60, 680, 60, 400, 60, 140, 900], "attack-back"], "death_back": [192, [260, 60, 2200], "death-back"], "hit_back": [192, [130, 260], "hit-back"], "sleep_back": [192, [1100, 1300], "sleep-back"], "standup_back": [192, [130, 60, 190, 60, 150, 60, 290], "standup-back"]};
-for (const a of Object.values(CA)) { a.tex = null; a.n = a[1].length; }
+for (const a of Object.values(CA)) {     // preload every strip: a lazy load showed an empty frame
+  a.n = a[1].length; a.tex = T('art/sprites/collega/' + a[2] + '.png'); a.tex.repeat.set(1 / a.n, 1);
+}
 const cKey = (anim, v) => CA[anim + '_' + v] ? anim + '_' + v : anim;   // right view has no suffix
 const csprite = new THREE.Mesh(spriteGeo, new THREE.MeshBasicMaterial({alphaTest: .5, side: THREE.DoubleSide}));
 const cshadow = shadow.clone(); scene.add(csprite, cshadow);
@@ -333,7 +338,6 @@ function cPlay(anim) {
   const k = cKey(anim, col.view);
   if (col.key === k) return;
   const a = CA[k];
-  if (!a.tex) { a.tex = T('art/sprites/collega/' + a[2] + '.png'); a.tex.repeat.set(1 / a.n, 1); }
   col.key = k; col.anim = anim; col.f = 0; col.t = 0;
   csprite.material.map = a.tex; csprite.material.needsUpdate = true;
 }
@@ -452,7 +456,8 @@ addEventListener('keydown', e => {
   if (k === 'q' && !e.repeat) targetYaw += Math.PI / 2;
   if (k === 'e' && !e.repeat) targetYaw -= Math.PI / 2;
   if ((k === 'f' || k === 'enter') && !e.repeat && nearest && !player.locked) { nearest.act(); return; }
-  if ((k === 'j' || k === ' ') && !e.repeat) { attack(); e.preventDefault(); return; }
+  if (k === 'j' && !e.repeat) { attack(); e.preventDefault(); return; }
+  if ((k === ' ' || k === 'k') && !e.repeat) { roll(); e.preventDefault(); return; }
   if (k === 'x' && !e.repeat && !player.attacking) {
     weapon = weapon === 'bare' ? 'taglierino' : 'bare'; combo.grace = 0;
     say(weapon === 'bare' ? 'Mani nude' : 'Taglierino', weapon === 'bare' ? 'Combo a due mani: destro, sinistro, destro, sinistro, colpo pesante.' : 'Attacchi solo con la mano che impugna il taglierino.');
@@ -477,6 +482,35 @@ function startMove(i) {
   if (!ANIM[nm]) nm = nm.replace('t_', '_');                          // armed strip missing: bare
   play(nm); player.f = 0; player.t = 0;
 }
+function cancelMove() {
+  player.attacking = false; player.locked = false; combo.queued = false; combo.grace = 0;
+  play('idle_' + player.face);
+}
+/* roll (dodge): ROLL_MS long, ROLL_DIST units, immune to damage between IFRAMES[0] and [1] ms.
+   No roll sprites yet: the run strip plays fast and squashed as a placeholder. */
+const ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [60, 400];
+function roll() {
+  if (player.dead || player.rolling || player.hurtT > 0 || (player.locked && !player.attacking)) return;
+  if (player.attacking) cancelMove();
+  let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) || joy.x;
+  let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) || joy.y;
+  if (ix || iy) player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
+  if (player.face === 'left' || player.face === 'right') player.side = player.face;
+  const [vx, vz] = faceVec(player.face);
+  Object.assign(player, {rolling: true, rollT: 0, rollV: [vx, vz], locked: true});
+  player.anim = ''; play('run_' + player.face);
+}
+function updateRoll(dt) {
+  player.rollT += dt * 1000;
+  const t = player.rollT / ROLL_MS, sp = ROLL_DIST / (ROLL_MS / 1000) * (1.35 - .7 * t);   // fast start, slows down
+  const nx = player.x + player.rollV[0] * sp * dt, nz = player.z + player.rollV[1] * sp * dt;
+  if (free(nx, player.z)) player.x = nx;
+  if (free(player.x, nz)) player.z = nz;
+  player.iframe = player.rollT >= IFRAMES[0] && player.rollT <= IFRAMES[1];
+  if (player.rollT >= ROLL_MS) {
+    player.rolling = false; player.iframe = false; player.locked = false; play('idle_' + player.face);
+  }
+}
 function endMove() {
   player.attacking = false; player.locked = false;
   if (combo.queued) return startMove((combo.i + 1) % chain().length);
@@ -487,7 +521,8 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 /* touch: drag anywhere on the left/centre as a stick; buttons for interact, run, rotate */
 const joy = {x: 0, y: 0, run: false};
 if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
-  for (const id of ['touch', 'tf', 'tq', 'te', 'ta']) $(id).hidden = false;
+  for (const id of ['touch', 'tf', 'tq', 'te', 'ta', 'tr']) $(id).hidden = false;
+  $('tr').addEventListener('pointerdown', e => { e.preventDefault(); roll(); });
   $('ta').addEventListener('pointerdown', e => { e.preventDefault(); attack(); });
   // floating stick: appears where the thumb lands; inner ring = walk, out toward the edge = run
   let pid = null, ox = 0, oy = 0;
@@ -540,6 +575,8 @@ function frame(now) {
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
   const run = keys.shift || joy.run;
   if (!ix && !iy) { ix = joy.x; iy = joy.y; }
+  if (player.attacking && (ix || iy) && !player.dead) cancelMove();   // movement beats the attack
+  if (player.rolling) updateRoll(dt);
   if (player.locked) ix = iy = 0;
   if (ix || iy) {
     const l = Math.hypot(ix, iy); ix /= l; iy /= l;
@@ -567,7 +604,7 @@ function frame(now) {
   if (intro <= 0) updateCollega(dt);
   // animation frames
   const a = ANIM[player.anim];
-  player.t += intro > 0 ? 0 : dt * 1000;
+  player.t += intro > 0 ? 0 : dt * 1000 * (player.rolling ? 1.8 : 1);
   while (!player.hold && player.t >= a.ms[player.f]) {
     player.t -= a.ms[player.f];
     if (player.f + 1 >= a.n) {
@@ -581,7 +618,8 @@ function frame(now) {
   }
   const cur = ANIM[player.anim];
   cur.tex.offset.set(player.f / cur.n, 0);
-  sprite.scale.set(cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
+  const squash = player.rolling ? 1 - .3 * Math.sin(Math.PI * Math.min(1, player.rollT / ROLL_MS)) : 1;
+  sprite.scale.set(cur.w * PX, squash * 128 * PX / Math.cos(PITCH), 1);
   sprite.position.set(player.x, 0, player.z);
   sprite.rotation.y = yaw;
   shadow.position.set(player.x, .012, player.z);

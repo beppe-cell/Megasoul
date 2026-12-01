@@ -435,3 +435,9 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   (destra), braccio a sinistra dell'immagine (fronte), a destra dell'immagine (retro). Mani
   nascoste dal corpo o personaggio a terra: ancora null (niente arma). Lama verso chi guarda
   ("toward"/"away") sparisce dietro il pugno: meglio una diagonale (dl/dr).
+- Collega: attacco da dietro (6 pose) e da sinistra (carica e alzata) erano più piccoli del
+  resto (larghezza giacca / testa): ingranditi 1,10-1,15 sui sorgenti (originali in
+  frames/src/orig-small/). Controllare SEMPRE la scala di ogni posa contro la camminata.
+- Prototipo: texture del Collega precaricate (caricate al primo uso il frame restava vuoto =
+  Collega invisibile). Il movimento interrompe l'attacco. Capriola: Spazio/K, 560 ms, 2,1 unità,
+  invulnerabile 60-400 ms; per ora usa la corsa schiacciata, prompt in player-roll-bare.txt.

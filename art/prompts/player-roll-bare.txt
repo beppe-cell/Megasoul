@@ -1,0 +1,100 @@
+# Capriola (schivata), senza arma. Un foglio per vista; la sinistra è la destra specchiata.
+
+=== roll-right -> art/raw/bare/player-roll-right.jpg  (allega art/raw/bare/idle-right.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 4 frames of the character in the attached image doing a
+fast FORWARD ROLL (a dodge), in STRICT SIDE PROFILE facing RIGHT, exactly like the reference (nose pointing right). He rolls to the RIGHT of the image: every frame is a little further right; the NEAR arm and leg are the ones drawn over the body.
+Same identity, pixel size and size as the reference (about 115 pixels tall when standing; the head
+stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; hands open or closed, never holding anything.
+Frame 1 (DIVE): leaning far forward toward the right, knees deeply bent, both arms tucked in front of the chest, chin down; body 25 pixels lower than standing.
+Frame 2 (TUCK): curled into a tight ball on the floor, the NEAR shoulder touching the floor at the right, back rounded toward the left, knees pulled to the chest, head tucked; about 55 pixels tall.
+Frame 3 (OVER): the ball rolled over: back on the floor, hips and knees on top, the shoes pointing up and to the right, arms hugging the knees; about 50 pixels tall.
+Frame 4 (RISE): coming up out of the roll: crouched on the NEAR foot with the FAR knee on the floor, torso leaning forward to the right, one hand touching the floor; body 30 pixels lower than standing.
+COMPOSITION: the 4 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a different view or turning around; standing poses; the frames alike; a jump in the air;
+any weapon or object; a different size; smaller pixels or finer detail than the reference; motion
+lines, speed lines, dust; text; labels; floor; shadow.
+
+=== roll-front -> art/raw/bare/player-roll-front.jpg  (allega art/raw/bare/idle-front.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 4 frames of the character in the attached image doing a
+fast FORWARD ROLL (a dodge), seen STRAIGHT FROM THE FRONT exactly like the reference: chest and face toward the viewer, both shoulders equally wide. He rolls TOWARD THE VIEWER (down the screen): every frame is a little LOWER in the image and the body comes closer.
+Same identity, pixel size and size as the reference (about 115 pixels tall when standing; the head
+stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; hands open or closed, never holding anything.
+Frame 1 (DIVE): leaning forward toward the viewer, knees deeply bent, both arms tucked in front of the chest, the top of the head showing; body 25 pixels lower than standing.
+Frame 2 (TUCK): curled into a tight ball, seen from the front and above: the top of the head and the rounded back of the shoulders toward the viewer, knees under the chest; about 55 pixels tall.
+Frame 3 (OVER): the ball rolled over toward the viewer: the soles of both shoes and the knees on top, the back of the shirt underneath; about 50 pixels tall.
+Frame 4 (RISE): coming up: crouched, the image-left foot flat on the floor, the image-right knee on the floor, torso leaning forward, face toward the viewer; body 30 pixels lower than standing.
+COMPOSITION: the 4 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a different view or turning around; standing poses; the frames alike; a jump in the air;
+any weapon or object; a different size; smaller pixels or finer detail than the reference; motion
+lines, speed lines, dust; text; labels; floor; shadow.
+
+=== roll-back -> art/raw/bare/player-roll-back.jpg  (allega art/raw/bare/idle-back-a.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw a NEW sprite sheet with exactly 4 frames of the character in the attached image doing a
+fast FORWARD ROLL (a dodge), seen STRAIGHT FROM BEHIND exactly like the reference: back of the head, no face, both shoulders equally wide. He rolls AWAY FROM THE VIEWER (up the screen): every frame is a little HIGHER in the image and the body goes farther away.
+Same identity, pixel size and size as the reference (about 115 pixels tall when standing; the head
+stays exactly as big in every frame). Do not zoom in or out.
+HANDS: no weapon, no object; hands open or closed, never holding anything.
+Frame 1 (DIVE): leaning forward away from the viewer, knees deeply bent, arms tucked in front (hidden), the back of the neck showing; body 25 pixels lower than standing.
+Frame 2 (TUCK): curled into a tight ball, seen from behind: the rounded back toward the viewer, the head tucked out of sight, the soles of the shoes at the bottom; about 55 pixels tall.
+Frame 3 (OVER): the ball rolled over away from the viewer: the knees and shins on top, the soles of the shoes toward the sky, the top of the head at the bottom; about 50 pixels tall.
+Frame 4 (RISE): coming up: crouched, the image-right foot flat on the floor, the image-left knee on the floor, torso leaning forward, the back of the head toward the viewer; body 30 pixels lower than standing.
+COMPOSITION: the 4 figures in one row, wide empty magenta gaps, nothing touching or cropped, same
+ground line, flat solid pure magenta background (#FF00FF).
+AVOID: a different view or turning around; standing poses; the frames alike; a jump in the air;
+any weapon or object; a different size; smaller pixels or finer detail than the reference; motion
+lines, speed lines, dust; text; labels; floor; shadow.
