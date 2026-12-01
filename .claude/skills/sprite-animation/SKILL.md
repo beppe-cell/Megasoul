@@ -240,3 +240,8 @@ the step twice for 16 frames.
 Gemini copies the mannequin too literally (lines across the knees, rectangular legs, box shoes,
 tube arms: "sembra un manichino"). Always run a second REFINE pass: the cut frames between two
 real frames, prompt `art/prompts/guide-walk-right-refine.txt` (keep the pose, fix the anatomy).
+One step repeated twice is fine for the LEGS (same trouser colour), never for the ARMS: they
+swing at stride frequency, so step B needs the opposite arm poses or they snap at the seam.
+Arms pass: legs locked, two sheets (`guide-walk-right-arms-a/-b.txt`) with the near-hand offset
+per cell (-5..+5 game px, cosine) and the far arm opposite. Gemini turns black shoes brown on
+refine passes: recolour browns below the hands to the shoe/trouser ramp after cutting.

@@ -1,0 +1,44 @@
+=== walk-right-arms-b -> art/raw/guide/walk-right-arms-b-gemini.png
+    (allega 1) art/raw/guide/walk-right-arms-b.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 10 cells in 2 rows of 5 (cells 1-5 top row, 6-10
+bottom row, left to right). Cell 1 and cell 10 are the FINISHED character: a tired supermarket
+employee in a MEGA-red polo, dark trousers, black shoes, walking to the RIGHT in strict side
+profile. Cells 2 to 9 are frames of his walk: the HEAD, TORSO, LEGS and SHOES are already
+correct, keep them EXACTLY as they are, pixel for pixel. Only the ARMS are wrong: stiff straight
+sticks, hands lost against the hip, the far arm missing.
+Redraw ONLY the two arms and hands in cells 2 to 9, drawn like the arms of cell 1: short red
+sleeve with a fold, skin-coloured forearm, a soft elbow bend (about 15 degrees), a real loosely
+closed hand with visible fingers, dark outline.
+NEAR ARM (in front of the torso, the lighter one): hangs from the shoulder and swings gently.
+The near hand position, in game pixels measured from the side seam of the trousers
+(+ = towards the right, in front of the hip; - = behind the hip, towards the left):
+ cell 2: +5   cell 3: +5   cell 4: +4   cell 5: +2
+ cell 6: 0   cell 7: -2   cell 8: -4   cell 9: -5
+FAR ARM (behind the torso, one shade darker, in shadow): always on the opposite side of the
+near hand by the same amount; when the near hand is in front, the far hand peeks out behind the
+back; when the near hand is behind, the far hand peeks out in front of the belly; at 0 it is
+hidden behind the body.
+The hands stay at hip height, never higher; the swing is calm and small. The arm moves smoothly
+from cell to cell, never jumps.
+SIZE: same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours, same dark outline as
+cell 1. Keep cells 1 and 10 exactly as they are. No weapon, no object.
+AVOID: any change to the head, torso, legs or shoes; straight stick arms; hands lost in the hip;
+big arm swings; finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; text,
+numbers; floor; shadow; any colour on the magenta background (the dotted lines may stay).
