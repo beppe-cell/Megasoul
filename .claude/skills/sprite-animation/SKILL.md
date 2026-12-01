@@ -384,3 +384,9 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
   now keeps the chest square (twist x0.35, torso >= 30 px) and drops a forward fist low and big
   (arms projected with K 0.85, fist drawn over the torso); the prompt says STRICTLY FRONTAL, the
   fist BIG and LOW in front of chest/belly, foreshortened, never stretched sideways.
+- pose3d dummy is now a human mannequin (neck, chest trapezoid, waist, belt, polo collar V in front,
+  ears, face with brows/eyes/nose/mouth, fists with thumb) so Gemini cannot misread facing or arms.
+- Front/back attack frames: place with `tools/placefeet.py ... --head` (head centre fixed at the
+  cell centre): placing on the feet made the figure slide left and right.
+- A Gemini row drawn bigger: rescale its cells in the precolored source (LANCZOS, bottom-centre)
+  before cutsheet, never the cut pixel frames.

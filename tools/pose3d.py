@@ -25,12 +25,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig import seg, ellipse, piece, outline_frames  # noqa: E402
 
 L = {"torso": 24, "neck": 4, "thigh": 22, "shin": 22, "upper": 14, "fore": 15}
-SH_Z, HIP_Z = 15, 7
+SH_Z, HIP_Z = 15, 9
 COL = {"leg_l": (70, 80, 110), "shin_l": (52, 60, 88), "leg_r": (25, 25, 32), "shin_r": (50, 50, 64),
        "upper_l": (215, 95, 105), "fore_l": (190, 155, 140), "hand_l": (150, 115, 105),
        "upper_r": (110, 50, 55), "fore_r": (95, 78, 70), "hand_r": (70, 55, 50),
        "sh_l": (235, 140, 75), "sh_r": (110, 62, 34), "torso": (150, 30, 40), "hair": (95, 75, 60),
-       "face": (150, 120, 110), "shoe": (30, 30, 36)}
+       "face": (150, 120, 110), "shoe": (30, 30, 36), "pelvis": (38, 40, 50), "belt": (18, 18, 22),
+       "collar": (110, 20, 28), "brow": (70, 52, 42), "eye": (30, 22, 22), "nose": (125, 96, 88)}
 
 
 def vec(a):                       # forward-positive angle -> (forward, down)
@@ -99,21 +100,45 @@ def render(P, view, size=(112, 128)):
     # torso: quad between shoulders and hips
     shl, shr, hl, hr = S(J["sh_l"]), S(J["sh_r"]), S(J["hip_l"]), S(J["hip_r"])
 
-    def torso(c):          # a box between the shoulders and the hips (a twist narrows it a little)
-        cx = (shl[0] + shr[0] + hl[0] + hr[0]) / 4
-        w = max(30, abs(shl[0] - shr[0]) + 4)
-        top = min(shl[1], shr[1]) - 2; bot = max(hl[1], hr[1]) + 3
-        c[int(top):int(bot), int(cx - w / 2):int(cx + w / 2)] = (*COL["torso"], 255)
-    add(0, torso)
-    neck = S(J["neck"])
-    hc = (neck[0], neck[1] - 16)
+    def quad(c, tl, tr, bl, br, col):      # filled trapezoid, rows interpolated between top and bottom
+        y0, y1 = int(min(tl[1], tr[1])), int(max(bl[1], br[1]))
+        for y in range(max(0, y0), min(c.shape[0], y1 + 1)):
+            t = 0 if y1 == y0 else (y - y0) / (y1 - y0)
+            xl = tl[0] + (bl[0] - tl[0]) * t; xr = tr[0] + (br[0] - tr[0]) * t
+            c[y, max(0, int(round(xl))):int(round(xr)) + 1] = (*col, 255)
 
-    def head(c):
-        ellipse(c, hc, 17, 18, COL["hair"])
-        if not back:
-            H_, W_ = c.shape[:2]
-            yy = np.mgrid[0:H_, 0:W_][0] + .5
-            ellipse(c, (hc[0], hc[1] + 5), 12, 11.5, COL["face"], mask=yy > hc[1] - 4)
+    def torso(c):          # a human chest: shoulders wide, waist narrower, trousers' waistband and seat
+        cx = (shl[0] + shr[0]) / 2; hx = (hl[0] + hr[0]) / 2
+        sw = max(30, abs(shl[0] - shr[0]) + 6) / 2
+        top = min(shl[1], shr[1]) - 3; waist = max(hl[1], hr[1]) - 1
+        quad(c, (cx - sw, top), (cx + sw, top), (hx - 11, waist), (hx + 11, waist), COL["torso"])
+        quad(c, (hx - 11, waist), (hx + 11, waist), (hx - 12, waist + 7), (hx + 12, waist + 7), COL["pelvis"])
+        c[int(waist):int(waist) + 2, int(hx - 11):int(hx + 12)] = (*COL["belt"], 255)
+        if not back:                      # polo collar: a V that shows the chest faces the viewer
+            for i in range(6):
+                c[int(top) + i, int(neck[0] - 4 + i * .6):int(neck[0] + 5 - i * .6)] = (*COL["collar"], 255)
+        else:
+            c[int(top):int(top) + 2, int(neck[0] - 5):int(neck[0] + 6)] = (*COL["collar"], 255)
+    neck = S(J["neck"])
+    add(0, torso)
+    hc = (neck[0], neck[1] - 15)
+    add(.2, lambda c, a=S(J["neck"]): seg(c, (a[0], a[1] - 6), (a[0], a[1] + 4), 4, COL["face"]))
+
+    def head(c):           # oval skull, ears, hair; from the front a face (eyes, brows, nose, mouth)
+        ellipse(c, (hc[0] - 12, hc[1] + 2), 3, 4.5, COL["face"]); ellipse(c, (hc[0] + 12, hc[1] + 2), 3, 4.5, COL["face"])
+        ellipse(c, hc, 12.5, 15.5, COL["face"])
+        if back:
+            ellipse(c, (hc[0], hc[1] - 1), 13.5, 15, COL["hair"])
+            return
+        H_, W_ = c.shape[:2]
+        yy = np.mgrid[0:H_, 0:W_][0] + .5
+        ellipse(c, (hc[0], hc[1] - 4), 14, 12, COL["hair"], mask=yy < hc[1] - 4)   # fringe
+        x, y = int(hc[0]), int(hc[1])
+        for ex in (x - 6, x + 3):
+            c[y - 2:y - 1, ex:ex + 4] = (*COL["brow"], 255)          # brows
+            c[y:y + 2, ex + 1:ex + 3] = (*COL["eye"], 255)           # eyes
+        c[y + 2:y + 6, x - 1:x + 1] = (*COL["nose"], 255)            # nose
+        c[y + 8:y + 9, x - 3:x + 3] = (*COL["eye"], 255)             # mouth
     add(dep(J["neck"]) + .5, head)
     for sd in "lr":
         s0, e, h = J["sh_" + sd], J["elb_" + sd], J["hand_" + sd]
@@ -122,7 +147,12 @@ def render(P, view, size=(112, 128)):
         add((dep(s0) + dep(e)) / 2 + .4 + fwd, lambda c, a=S(s0), b=SA(e), k="upper_" + sd: seg(c, a, b, 4.5, COL[k]))
         add((dep(e) + dep(h)) / 2 + .4 + fwd, lambda c, a=SA(e), b=SA(h), k="fore_" + sd: seg(c, a, b, 4, COL[k]))
         r = 4 + (.16 if not back else .08) * max(0, dep(h))
-        add(dep(h) + .5 + fwd, lambda c, a=SA(h), r=r, k="hand_" + sd: ellipse(c, a, r, r, COL[k]))
+        ins = 1 if (sd == "l") != back else -1          # thumb on the inner side, towards the body centre
+        add(dep(h) + .5 + fwd, lambda c, a=SA(h), r=r, k="hand_" + sd, i=ins: (
+            ellipse(c, a, r * 1.1, r * .9, COL[k]),
+            ellipse(c, (a[0] + sgn * i * r * .8, a[1] + r * .2), r * .45, r * .55, COL["fore_" + k[-1]]),
+            c.__setitem__((slice(int(a[1] - r * .2), int(a[1] - r * .2) + 1), slice(int(a[0] - r * .7), int(a[0] + r * .7))),
+                          (*[max(0, v - 35) for v in COL[k]], 255))))
     pr = P.get("prop")
     if pr:
         hand = J["hand_l"] if pr["hand"] in ("near", "both") else J["hand_r"]

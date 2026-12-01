@@ -2,7 +2,7 @@
 """Place cut frames on the feet of their pose3d dummy (median x of the lowest 10 rows, same ground).
 Drops specks under 30 px.
   python tools/placefeet.py dummy16.png cut.png 0,1,2,3,4,5,5,7 0 out.png
-(cut.png = cutsheet --out prefix; order = source frame per slot; 0 = first dummy slot)"""
+(--head: head kept centred instead of the feet, no left-right drift; cut.png = cutsheet --out prefix; order = source frame per slot; 0 = first dummy slot)"""
 import sys, numpy as np
 from PIL import Image
 def clean(a, mn=30):
@@ -18,6 +18,8 @@ def clean(a, mn=30):
         if len(comp)>=mn:
             for y,x in comp: keep[y,x]=1
     a=a.copy(); a[~keep]=0; return a
+def headx(a):          # centre of the hair: median x of the top 12 rows of the figure
+    ys,xs=np.nonzero(a[...,3]); t=ys.min(); return int(np.median(xs[ys<t+12]))
 def feet(a):
     ys,xs=np.nonzero(a[...,3]); b=ys.max(); sel=ys>=b-9
     return int(np.median(xs[sel])), b
@@ -28,6 +30,7 @@ for k,src in enumerate(order):
     f=clean(np.array(Image.open(f"{pre}-{src:02d}.png").convert("RGBA")))
     d=dummy[:, (off+k)*fw:(off+k+1)*fw]
     dx,db=feet(d); fx,fb=feet(f)
+    if "--head" in sys.argv: dx,fx=fw//2,headx(f)      # no left-right drift: the head stays centred
     c=np.zeros((128,fw,4),np.uint8); H,W=f.shape[:2]
     for y in range(H):
         ty=y+db-fb

@@ -24,7 +24,7 @@ dark charcoal trousers, black work shoes. Copy his head, hair, clothes, colours,
 pixel style exactly from the second image (same view). A clumsy, desperate street fighter, every
 blow committed with his whole weight.
 The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top row,
-5-8 bottom row, left to right), each with a faceless round-headed dummy seen from the same side.
+5-8 bottom row, left to right), each with a simple flat-coloured human mannequin (face, ears, collar, fists with thumbs) seen from the same side.
 Replace every dummy with the real character in EXACTLY the dummy's pose: same position of every
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the dummy's light leg, light skin arm, orange shoulder and pink upper arm), his RIGHT side is on the RIGHT of the image (dark leg, dark arm). Follow the dummy cell by cell; never swap the arms.
@@ -54,7 +54,7 @@ SIZE: every figure exactly as tall as the dummy in its cell: the head top level 
 the feet on the lower dotted line. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the dummy (segment colours,
+AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (segment colours,
 round head, flat colours, capsule limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its dummy; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects; text, numbers;
