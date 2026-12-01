@@ -446,3 +446,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   della combo si gira verso la direzione premuta.
 - Colpo sul nemico: hit-stop 60 ms, vibrazione laterale 0,18 s, lampo rosso; ogni colpo lo fa
   barcollare (anche a metà attacco) e lo stordisce 0,75 s, poi 0,5 s senza attaccare.
+- Capriola: 3 fogli (destra, fronte, retro), sinistra specchiata. Gemini li ha disegnati più
+  piccoli: importati a --grid 4.56 / 5.17 / 4.34 per avere la testa come l'idle. 100/130/130/200
+  ms = 560 ms; frame centrati sul corpo (lo spostamento lo fa il gioco).

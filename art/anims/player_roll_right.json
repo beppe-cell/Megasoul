@@ -1,0 +1,81 @@
+{
+  "anim": "roll_right",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "right-0": "art/sprites/player/frames/src/bare/crl-right-0.png",
+    "right-1": "art/sprites/player/frames/src/bare/crl-right-1.png",
+    "right-2": "art/sprites/player/frames/src/bare/crl-right-2.png",
+    "right-3": "art/sprites/player/frames/src/bare/crl-right-3.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "right-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -11,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "right-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "right-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 2,
+          "dy": 0
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "right-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": -4,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    100,
+    130,
+    130,
+    200
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-roll-right-{}.png",
+    "strip": "art/sprites/player/bare/roll-right.png",
+    "preview": "art/preview-player-roll-right.gif"
+  },
+  "notes": "Roll (dodge), weapon-free. Body centre at x=96."
+}

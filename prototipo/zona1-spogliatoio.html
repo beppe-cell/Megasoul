@@ -233,6 +233,9 @@ for (const [m, ms] of [['atk1', [200, 170, 150]], ['off1', [170, 150, 100]], ['a
     ANIM[m + '_' + v] = {w: 192, n: 3, ms, loop: false, src: 'bare/' + m + '-' + v};
     if (!m.startsWith('off')) ANIM[m + 't_' + v] = {w: 192, n: 3, ms, loop: false, src: 'armed/taglierino/' + m + '-' + v};
   }
+/* roll (dodge), 560 ms in every view (tools/player_roll.py; left = right mirrored) */
+for (const v of ['right', 'left', 'front', 'back'])
+  ANIM['roll_' + v] = {w: 192, n: 4, ms: [100, 130, 130, 200], loop: false, src: 'bare/roll-' + v};
 /* left view = right view mirrored (tools/mirroranims.py); the weapon is redrawn in the same hand */
 for (const k of Object.keys(ANIM)) if (ANIM[k].src && k.endsWith('_right'))
   ANIM[k.replace('_right', '_left')] = {...ANIM[k], src: ANIM[k].src.replace('-right', '-left')};
@@ -297,7 +300,7 @@ function viewOf(dx, dz) {              // world direction -> sprite view for the
 function hurtPlayer(dmg) {
   if (player.dead || player.hurtT > 0) return;
   if (player.iframe) { say('Schivata', 'Il colpo ti passa addosso senza toccarti.'); return; }
-  player.rolling = false;
+  player.rolling = false; player.hold = false;
   player.hp = Math.max(0, player.hp - dmg); player.hurtT = .5;
   $('hurt').style.opacity = .35; setTimeout(() => { $('hurt').style.opacity = 0; }, 120);
   player.attacking = false; combo.queued = false; combo.grace = 0; player.locked = true;
@@ -502,7 +505,7 @@ function cancelMove() {
   play('idle_' + player.face);
 }
 /* roll (dodge): ROLL_MS long, ROLL_DIST units, immune to damage between IFRAMES[0] and [1] ms.
-   No roll sprites yet: the run strip plays fast and squashed as a placeholder. */
+   Animation: roll_<view> (weapon-free frames; the box cutter is not drawn during the roll yet). */
 const ROLL_MS = 560, ROLL_DIST = 2.1, IFRAMES = [60, 400];
 function roll() {
   if (player.dead || player.rolling || player.hurtT > 0 || (player.locked && !player.attacking)) return;
@@ -513,7 +516,8 @@ function roll() {
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
   const [vx, vz] = faceVec(player.face);
   Object.assign(player, {rolling: true, rollT: 0, rollV: [vx, vz], locked: true});
-  player.anim = ''; play('run_' + player.face);
+  player.anim = ''; play('roll_' + (player.face === 'front' || player.face === 'back' ? player.face : player.side));
+  player.onEnd = () => { player.hold = true; };          // last frame until updateRoll ends the roll
 }
 function updateRoll(dt) {
   player.rollT += dt * 1000;
@@ -523,7 +527,8 @@ function updateRoll(dt) {
   if (free(player.x, nz)) player.z = nz;
   player.iframe = player.rollT >= IFRAMES[0] && player.rollT <= IFRAMES[1];
   if (player.rollT >= ROLL_MS) {
-    player.rolling = false; player.iframe = false; player.locked = false; play('idle_' + player.face);
+    player.rolling = false; player.iframe = false; player.locked = false; player.hold = false; player.onEnd = null;
+    play('idle_' + player.face);
   }
 }
 function endMove() {
@@ -627,7 +632,7 @@ function frame(now) {
   if (intro <= 0) updateCollega(dt);
   // animation frames
   const a = ANIM[player.anim];
-  player.t += intro > 0 ? 0 : dt * 1000 * (player.rolling ? 1.8 : 1);
+  player.t += intro > 0 ? 0 : dt * 1000;
   while (!player.hold && player.t >= a.ms[player.f]) {
     player.t -= a.ms[player.f];
     if (player.f + 1 >= a.n) {
@@ -641,8 +646,7 @@ function frame(now) {
   }
   const cur = ANIM[player.anim];
   cur.tex.offset.set(player.f / cur.n, 0);
-  const squash = player.rolling ? 1 - .3 * Math.sin(Math.PI * Math.min(1, player.rollT / ROLL_MS)) : 1;
-  sprite.scale.set(cur.w * PX, squash * 128 * PX / Math.cos(PITCH), 1);
+  sprite.scale.set(cur.w * PX, 128 * PX / Math.cos(PITCH), 1);
   sprite.position.set(player.x, 0, player.z);
   sprite.rotation.y = yaw;
   shadow.position.set(player.x, .012, player.z);

@@ -1,0 +1,81 @@
+{
+  "anim": "roll_back",
+  "frame_size": [
+    192,
+    128
+  ],
+  "prop_hand": "near",
+  "max_colors": 66,
+  "sources": {
+    "back-0": "art/sprites/player/frames/src/bare/crl-back-0.png",
+    "back-1": "art/sprites/player/frames/src/bare/crl-back-1.png",
+    "back-2": "art/sprites/player/frames/src/bare/crl-back-2.png",
+    "back-3": "art/sprites/player/frames/src/bare/crl-back-3.png"
+  },
+  "derived": [
+    {
+      "name": "k0",
+      "from": "back-0",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 2
+        }
+      ]
+    },
+    {
+      "name": "k1",
+      "from": "back-1",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 15
+        }
+      ]
+    },
+    {
+      "name": "k2",
+      "from": "back-2",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 0,
+          "dy": 8
+        }
+      ]
+    },
+    {
+      "name": "k3",
+      "from": "back-3",
+      "ops": [
+        {
+          "op": "shift",
+          "dx": 4,
+          "dy": 0
+        }
+      ]
+    }
+  ],
+  "keys": [
+    "k0",
+    "k1",
+    "k2",
+    "k3"
+  ],
+  "inbetweens": "none",
+  "durations_ms": [
+    100,
+    130,
+    130,
+    200
+  ],
+  "loop": false,
+  "out": {
+    "frames": "art/sprites/player/frames/bare-roll-back-{}.png",
+    "strip": "art/sprites/player/bare/roll-back.png",
+    "preview": "art/preview-player-roll-back.gif"
+  },
+  "notes": "Roll (dodge), weapon-free. Body centre at x=96."
+}
