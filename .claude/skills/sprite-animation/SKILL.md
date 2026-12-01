@@ -249,3 +249,6 @@ Best single-pass walk: `rig.py soft --frames 16` (capsule dummy, no inner lines,
 shirt over the near thigh, near arm opposite the near leg) on one 8x2 sheet, plus the real frame
 as a separate identity image. Prompt `art/prompts/guide-walk-right-16soft.txt`. All 16 frames
 are distinct, so legs and arms stay right across both steps; no repetition, no arm sheets.
+Every pose-guide prompt must say explicitly: the dummy is ONLY for position and angle, never
+copy-paste its limbs; draw the REAL legs and arms of the identity reference with the same
+details, shading, colours and style (describe them: highlight edge, shadow edge, folds, shoes).
