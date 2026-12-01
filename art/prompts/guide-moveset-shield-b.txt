@@ -1,0 +1,71 @@
+=== moveset-shield-b -> art/raw/guide/moveset-shield-b-gemini.png
+    (allega 1) art/raw/guide/moveset-shield-b.png  2) art/raw/guide/moveset-side-ref.png
+     3) art/raw/guide/hands-front-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 6 KEY POSES of the character in the SECOND image FIGHTING WITH A MAKESHIFT SHIELD:
+a PARRY (cells 1-3) and a GUARD BREAK when his guard is smashed (cells 4-6). He is a tired supermarket employee with messy brown hair, hollow dark-ringed eyes and a
+bruised face, short-sleeved MEGA-red polo with a small yellow name badge, dark charcoal
+trousers, black work shoes, facing RIGHT in strict side profile. Copy his head, face, hair,
+clothes, colours, proportions and pixel style exactly from the second image. Scared, defensive,
+hiding behind a piece of junk.
+THE SHIELD: the LID of a supermarket produce crate: a dented, scratched, rectangular slab of
+dirty grey-blue plastic with moulded ribs and grimy corners, about as tall as his torso, with a
+loop of brown packing tape on the back as a handle. He holds it in his LEFT hand (the arm nearer
+to the viewer), in front of his body. Facing right it is seen almost edge-on, turned a little
+towards the viewer so its ribbed face shows as a narrow tall slab. His RIGHT hand (far arm) has
+NO weapon: a fist kept up by the chin behind the shield.
+The FIRST image is the layout and the POSE GUIDE: 6 large cells in 2 rows of 3 (cells 1-3 top
+row, 4-6 bottom row, left to right), each with a faceless round-headed dummy. Replace every
+dummy with the real character in EXACTLY the dummy's pose: same lean, same angle of each upper
+arm and forearm, same hand position, same legs and feet, same head height, and the shield
+exactly where and at the angle of the dummy's CYAN slab (its centre in the left hand).
+THE POSES, cell by cell:
+ 1 PARRY, wind-up: the shield pulled back across his body, behind the hip.
+ 2 PARRY, the hit: the shield swept sharply forward and outward, tilted, to knock the enemy's blow
+   aside.
+ 3 PARRY, opening: the shield flung high and wide in front, his body open, ready to punish.
+ 4 GUARD BROKEN, hit: the shield knocked up and back over his head by a heavy blow, his left arm
+   thrown up, the right arm flailing behind, staggering back.
+ 5 GUARD BROKEN, stagger: stumbling backwards, knees bent, the shield arm still high and wide,
+   torso bent back, off balance.
+ 6 GUARD BROKEN, recovery: catching his balance, the shield coming back down in front.
+JOINTS: every limb segment of the dummy has its own colour: the ORANGE disc is the near (left)
+shoulder, the PINK segment the near upper arm, then forearm and fist; the dark brown arm is the
+far (right) arm; the CYAN slab is the shield. These colours are only guide marks: never copy
+them; the shield is dirty grey-blue plastic, not cyan.
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, bruises,
+stains, folds, trouser highlights, outline thickness. Only the pose changes.
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers with a thin blue-grey
+highlight along the front edge, darker shadow on the back edge, small folds; near-black worn work
+shoes, never red or brown.
+HANDS (third image): fists drawn exactly like those, solid and readable; the left hand grips the
+tape handle behind the shield (fingers may show at its edge). Never a blob or a mitten.
+CONSISTENCY: head, hair, face, shirt, shield and outline the same in all 6 cells; only the pose
+and the shield's angle change. The shield keeps the same size in every cell.
+SIZE: every figure exactly as tall as the dummy in its cell: the head top level with the dummy's,
+the feet on the lower dotted line. Same size in all 6 cells, same 3x3 pixel blocks (one game
+pixel = one 3x3 block), same colours, heavy dark outline. Each figure and its shield fully inside
+its own cell.
+AVOID: a medieval, round, wooden or metal shield; a weapon in the right hand; the shield in the
+right hand; a cyan shield; any trace of the dummy (segment colours, cyan slab, round head, flat
+colours, capsule limbs); blob hands; blue trousers; red shoes; a simplified or redesigned
+character; a pose different from its dummy; a front or back view; smaller or bigger figures;
+finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; sparks, impact effects,
+motion lines; text, logos, numbers; floor; shadow; any colour on the magenta background (the
+dotted lines may stay).

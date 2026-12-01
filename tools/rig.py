@@ -572,7 +572,7 @@ def render_pose(parts, R, P, size=(96, 128)):
     far_arm, far_end = limb(parts, R, (sh[0] + 2 + tw, sh[1] - 1), arm(P.get("far_arm", [5, 10])), True)
     near_arm, near_end = limb(parts, R, sh, arm(P.get("near_arm", [5, 10])), False)
     prop = P.get("prop")
-    PROP = (225, 200, 40)
+    PROP = tuple(prop.get("color", (225, 200, 40))) if prop else (225, 200, 40)
 
     def draw_prop(L):
         hand_pt = {"near": near_end, "far": far_end}

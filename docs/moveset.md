@@ -56,6 +56,7 @@ Lo scudo nella sinistra (mano vicina nella vista a destra), arma o pugno nella d
 | Impatto parato | colpo in guardia | scudo spinto indietro, piedi strisciano, recupero | 400 ms | in base al colpo | |
 | Colpo di scudo | L1 + R1 | carica, colpo frontale con lo scudo, slancio, ritorno | 600 ms | 16 | 8 danno, sbilancia |
 | Parata (parry) | L2 | scudo indietro, colpo laterale secco, apertura, ritorno | 500 ms | 18 | finestra 160 ms, poi critico x2,5 |
+| Guardia rotta | stamina a 0 in guardia | scudo sbalzato in alto, barcolla indietro, recupero | 1200 ms | - | vulnerabile, critico subito x2 |
 
 Nota: "spazzata di ritorno" e "leva" sono state tolte (finivano con l'arma dietro la testa e
 sembravano andare all'indietro); al loro posto "ariete" e "colpo dalla spalla".

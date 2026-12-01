@@ -1,0 +1,432 @@
+{
+ "class": "scudo (coperchio di cassetta, mano sinistra = braccio vicino)",
+ "size": [
+  150,
+  128
+ ],
+ "moves": {
+  "guardia": [
+   0,
+   2
+  ],
+  "impatto parato": [
+   2,
+   3
+  ],
+  "colpo di scudo": [
+   3,
+   6
+  ],
+  "parata": [
+   6,
+   9
+  ],
+  "guardia rotta": [
+   9,
+   12
+  ]
+ },
+ "poses": [
+  {
+   "name": "guardia 1 alza",
+   "lean": 2,
+   "near_leg": [
+    16,
+    10
+   ],
+   "far_leg": [
+    -14,
+    12
+   ],
+   "near_arm": [
+    20,
+    60
+   ],
+   "far_arm": [
+    15,
+    120
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 150
+   }
+  },
+  {
+   "name": "guardia 2 tiene",
+   "lean": 8,
+   "near_leg": [
+    18,
+    14
+   ],
+   "far_leg": [
+    -18,
+    16
+   ],
+   "near_arm": [
+    58,
+    122
+   ],
+   "far_arm": [
+    10,
+    130
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 180
+   }
+  },
+  {
+   "name": "impatto parato",
+   "lean": -6,
+   "near_leg": [
+    8,
+    22
+   ],
+   "far_leg": [
+    -30,
+    8,
+    12
+   ],
+   "near_arm": [
+    42,
+    138
+   ],
+   "far_arm": [
+    5,
+    125
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 198
+   },
+   "dx": -5
+  },
+  {
+   "name": "colpo 1 carica",
+   "lean": -4,
+   "near_leg": [
+    14,
+    16
+   ],
+   "far_leg": [
+    -20,
+    16
+   ],
+   "near_arm": [
+    15,
+    110
+   ],
+   "far_arm": [
+    10,
+    125
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 175
+   },
+   "twist": -2
+  },
+  {
+   "name": "colpo 2 colpo",
+   "lean": 18,
+   "near_leg": [
+    30,
+    12
+   ],
+   "far_leg": [
+    -28,
+    4,
+    16
+   ],
+   "near_arm": [
+    85,
+    108
+   ],
+   "far_arm": [
+    20,
+    130
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 180
+   },
+   "dx": 6,
+   "twist": 3
+  },
+  {
+   "name": "colpo 3 slancio",
+   "lean": 14,
+   "near_leg": [
+    28,
+    14
+   ],
+   "far_leg": [
+    -24,
+    4,
+    12
+   ],
+   "near_arm": [
+    72,
+    115
+   ],
+   "far_arm": [
+    15,
+    128
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 180
+   },
+   "dx": 5,
+   "twist": 2
+  },
+  {
+   "name": "parata 1 carica",
+   "lean": 0,
+   "near_leg": [
+    18,
+    14
+   ],
+   "far_leg": [
+    -18,
+    16
+   ],
+   "near_arm": [
+    -5,
+    100
+   ],
+   "far_arm": [
+    15,
+    125
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 170
+   },
+   "twist": 3
+  },
+  {
+   "name": "parata 2 colpo",
+   "lean": 10,
+   "near_leg": [
+    22,
+    12
+   ],
+   "far_leg": [
+    -20,
+    12
+   ],
+   "near_arm": [
+    78,
+    58
+   ],
+   "far_arm": [
+    15,
+    125
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 135
+   },
+   "dx": 3
+  },
+  {
+   "name": "parata 3 apertura",
+   "lean": -4,
+   "near_leg": [
+    18,
+    10
+   ],
+   "far_leg": [
+    -18,
+    12
+   ],
+   "near_arm": [
+    105,
+    150
+   ],
+   "far_arm": [
+    25,
+    110
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 215
+   },
+   "dx": 3
+  },
+  {
+   "name": "guardia rotta 1 colpita",
+   "lean": -10,
+   "near_leg": [
+    10,
+    12
+   ],
+   "far_leg": [
+    -24,
+    10,
+    10
+   ],
+   "near_arm": [
+    120,
+    170
+   ],
+   "far_arm": [
+    -20,
+    40
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 230
+   },
+   "dx": -4
+  },
+  {
+   "name": "guardia rotta 2 barcolla",
+   "lean": -14,
+   "near_leg": [
+    4,
+    24
+   ],
+   "far_leg": [
+    -30,
+    16,
+    12
+   ],
+   "near_arm": [
+    80,
+    140
+   ],
+   "far_arm": [
+    -35,
+    20
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 210
+   },
+   "dx": -8
+  },
+  {
+   "name": "guardia rotta 3 recupero",
+   "lean": 2,
+   "near_leg": [
+    14,
+    18
+   ],
+   "far_leg": [
+    -18,
+    18
+   ],
+   "near_arm": [
+    30,
+    80
+   ],
+   "far_arm": [
+    10,
+    110
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 16,
+    "back": 16,
+    "w": 4.6,
+    "color": [
+     60,
+     190,
+     200
+    ],
+    "angle": 160
+   },
+   "dx": -6
+  }
+ ]
+}
