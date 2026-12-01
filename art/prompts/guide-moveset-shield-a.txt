@@ -1,6 +1,6 @@
 === moveset-shield-a -> art/raw/guide/moveset-shield-a-gemini.png
     (allega 1) art/raw/guide/moveset-shield-a.png  2) art/raw/guide/moveset-side-ref.png
-     3) art/raw/guide/hands-front-ref.png; 16:9) ===
+     3) art/raw/guide/hands-shield-ref.png; 16:9) ===
 MEGASOUL ART DIRECTION (applies to every image):
 Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
 never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
@@ -24,7 +24,9 @@ bruised face, short-sleeved MEGA-red polo with a small yellow name badge, dark c
 trousers, black work shoes, facing RIGHT in strict side profile. Copy his head, face, hair,
 clothes, colours, proportions and pixel style exactly from the second image. Scared, defensive,
 hiding behind a piece of junk.
-THE SHIELD: the LID of a supermarket produce crate: a dented, scratched, rectangular slab of
+THE SHIELD (THIRD image, right: the SAME shield seen front, three-quarter, edge-on and from the
+back; copy it exactly, same size, same ribs, same cracked corner, same faded label patch, same
+colours): the LID of a supermarket produce crate: a dented, scratched, rectangular slab of
 dirty grey-blue plastic with moulded ribs and grimy corners, about as tall as his torso, with a
 loop of brown packing tape on the back as a handle. He holds it in his LEFT hand (the arm nearer
 to the viewer), in front of his body. Facing right it is seen almost edge-on, turned a little
@@ -54,10 +56,12 @@ stains, folds, trouser highlights, outline thickness. Only the pose changes.
 LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers with a thin blue-grey
 highlight along the front edge, darker shadow on the back edge, small folds; near-black worn work
 shoes, never red or brown.
-HANDS (third image): fists drawn exactly like those, solid and readable; the left hand grips the
+HANDS (third image, left): fists drawn exactly like those, solid and readable; the left hand grips the
 tape handle behind the shield (fingers may show at its edge). Never a blob or a mitten.
 CONSISTENCY: head, hair, face, shirt, shield and outline the same in all 6 cells; only the pose
-and the shield's angle change. The shield keeps the same size in every cell.
+and the shield's angle change. The shield is ALWAYS the one of the third image, same size in
+every cell; pick the view of the third image closest to the dummy's slab (edge-on when it is a
+thin upright slab, three-quarter when it is wider or tilted).
 SIZE: every figure exactly as tall as the dummy in its cell: the head top level with the dummy's,
 the feet on the lower dotted line. Same size in all 6 cells, same 3x3 pixel blocks (one game
 pixel = one 3x3 block), same colours, heavy dark outline. Each figure and its shield fully inside
