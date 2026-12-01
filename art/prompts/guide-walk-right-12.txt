@@ -1,0 +1,48 @@
+=== walk-right-12 -> art/raw/guide/walk-right-12-gemini.png  (allega SOLO art/raw/guide/walk-right-12.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The attached image is a sprite sheet of 12 cells in 2 rows of 6 (cells 1-6 top row, 7-12
+bottom row, left to right): ONE walk cycle of the character walking to the RIGHT in strict side
+profile, 6 frames for each leg. Cells 1, 2, 5, 6, 7, 8, 11, 12 are already drawn. Cells 3, 4, 9
+and 10 are EMPTY: draw them. The six frames of each step are:
+1 CONTACT: the front leg touches the ground (cells 1 and 7, drawn).
+2 DOWN: the impact pushes torso and head down (cells 2 and 8, drawn).
+3 DOWN+ (EMPTY cells 3 and 9): the LOWEST frame of the cycle: head and torso 1-2 game pixels
+  lower than in the DOWN frame beside it; the arms at their WIDEST: the arm opposite the front
+  leg swung furthest forward, the other furthest back (still a small swing, as in the drawn
+  frames); the front leg now flat on the ground and slightly bent, carrying the weight; the back
+  leg behind on its toes; feet about 30 game pixels apart.
+4 PREPARE PASSING (EMPTY cells 4 and 10): the body starts to rise; the HEAD LAGS one frame (still
+  as low as in DOWN+, the torso already 1 pixel higher); the back foot lifts off the ground, toes
+  2 pixels up, knee bending; the leg on the ground straightens and moves back under the body;
+  feet about 26 game pixels apart; arms coming back toward the body.
+5 PASSING: the free leg passes the leg on the ground (cells 5 and 11, drawn).
+6 UP: the highest point of the cycle (cells 6 and 12, drawn).
+RULES: arms ALWAYS move opposite to the legs; the leg on the ground ALWAYS moves backwards. Each
+new frame must sit between the drawn frames beside it: cell 3 between cells 2 and 5, cell 4
+between cell 3 and cell 5; cell 9 between cells 8 and 11, cell 10 between cell 9 and cell 11.
+Same legs as the neighbours: the leg that is in front in cells 1-2 is in front in cells 3-4, the
+leg in front in cells 7-8 is in front in cells 9-10.
+SIZE: exactly as big as the drawn frames: same head size, same height, same 3x3 pixel blocks (one
+game pixel = one 3x3 block), feet on the same ground line as the other frames of that row, each
+figure fully inside its own cell. KEEP the drawn cells exactly as they are, pixel for pixel.
+No weapon, no object in the hands.
+AVOID: changing the drawn frames; a pose that is not between its neighbours; a full-stride pose;
+big or raised arm swings; smaller or bigger figures; finer pixels, anti-aliasing, blur,
+gradients; a purple or pink halo; a different view; text, numbers, grid lines; floor; shadow;
+any colour on the magenta background.

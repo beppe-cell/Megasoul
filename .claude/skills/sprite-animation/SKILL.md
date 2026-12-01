@@ -201,3 +201,10 @@ character's left/right only; send an animation without running sheetcheck.
 - Gemini's in-betweens often repeat the contact pose. Measure the stride (ground span of the
   feet) of every frame and ORDER by it: contact (max) -> down -> passing (min) -> up -> contact;
   drop or reuse duplicates. Place in-betweens by the head x (average of the neighbours).
+
+## Walk standard: 12 frames (6 per leg), reference art/reference/walk-cycle-12-saint11.gif
+1 CONTACT (front leg touches) - 2 DOWN (impact, torso and head down) - 3 DOWN+ (lowest frame,
+arms at their widest) - 4 PREPARE PASSING (head one frame late, back foot lifts) - 5 PASSING
+(rising, free leg passes) - 6 UP (highest point). Arms always opposite to the legs; the leg on
+the ground always moves backwards. Our old 8-frame walks = frames 1, 2, 5, 6 of each leg: add 3
+and 4 with a 12-cell guide sheet (2 x 6, tools/guidesheet.py --cols 6 --rows 2).
