@@ -488,6 +488,9 @@ function attack() {
 function startMove(i) {
   combo.i = i; combo.queued = false; combo.grace = 0;
   player.attacking = true; player.locked = true; player.atkT = 0; player.hitDone = false;
+  const ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) || joy.x;
+  const iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) || joy.y;
+  if (ix || iy) player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');   // each strike turns toward the stick
   if (player.face === 'left' || player.face === 'right') player.side = player.face;
   const view = player.face === 'front' || player.face === 'back' ? player.face : player.side;
   let nm = chain()[i] + '_' + view;
@@ -588,24 +591,31 @@ function frame(now) {
   let iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
   const run = keys.shift || joy.run;
   if (!ix && !iy) { ix = joy.x; iy = joy.y; }
-  if (player.attacking && (ix || iy) && !player.dead) cancelMove();   // movement beats the attack
   if (player.rolling) updateRoll(dt);
-  if (player.locked) ix = iy = 0;
+  if (player.locked && !player.attacking) ix = iy = 0;   // attacking: he keeps moving, never rooted
+  if (player.attacking) {                                 // a short step forward with every strike
+    const [vx, vz] = faceVec(player.face === 'front' || player.face === 'back' ? player.face : player.side);
+    const lunge = player.atkT < 260 ? .9 * dt : 0;
+    if (free(player.x + vx * lunge, player.z)) player.x += vx * lunge;
+    if (free(player.x, player.z + vz * lunge)) player.z += vz * lunge;
+  }
   if (ix || iy) {
     const l = Math.hypot(ix, iy); ix /= l; iy /= l;
-    const sp = run ? 4.6 : 1.35;
+    const sp = player.attacking ? 1.1 : run ? 4.6 : 1.35;   // moving while striking: a bit slower than walking
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const vx = (rx * ix + fx * iy) * sp * dt, vz = (rz * ix + fz * iy) * sp * dt;
     if (free(player.x + vx, player.z)) player.x += vx;
     if (free(player.x, player.z + vz)) player.z += vz;
-    player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
-    play((run ? 'run_' : 'walk_') + player.face);
+    if (!player.attacking) {                              // the strike keeps its facing and animation
+      player.face = Math.abs(ix) >= Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'back' : 'front');
+      play((run ? 'run_' : 'walk_') + player.face);
+    }
   } else if (!player.locked) play('idle_' + player.face);
 
   if (combo.grace > 0) combo.grace -= dt * 1000;
   if (player.hurtT > 0) player.hurtT -= dt;
+  if (player.attacking) player.atkT += dt * 1000;
   if (player.attacking && !player.hitDone) {            // the strike lands at the move's impact time
-    player.atkT += dt * 1000;
     const move = chain()[combo.i].replace(/t$/, '');
     if (player.atkT >= IMPACT[move]) {
       player.hitDone = true;

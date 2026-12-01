@@ -441,5 +441,8 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Prototipo: texture del Collega precaricate (caricate al primo uso il frame restava vuoto =
   Collega invisibile). Il movimento interrompe l'attacco. Capriola: Spazio/K, 560 ms, 2,1 unità,
   invulnerabile 60-400 ms; per ora usa la corsa schiacciata, prompt in player-roll-bare.txt.
+- Attacco in movimento: mentre colpisce si muove (1,1 u/s in ogni direzione, l'animazione
+  del colpo resta), passo in avanti di ~0,23 unità nei primi 260 ms di ogni colpo; ogni colpo
+  della combo si gira verso la direzione premuta.
 - Colpo sul nemico: hit-stop 60 ms, vibrazione laterale 0,18 s, lampo rosso; ogni colpo lo fa
   barcollare (anche a metà attacco) e lo stordisce 0,75 s, poi 0,5 s senza attaccare.
