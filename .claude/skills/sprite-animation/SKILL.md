@@ -290,3 +290,7 @@ DO NOT SIMPLIFY THE CONCEPT paragraph: keep every detail of the reference, only 
 With the bordered dummy Gemini may still copy the forearm/hand border as a dark line across the
 wrist: `framefix.py --seams` (dark pixel, lum < 40, with skin on two opposite sides within 3 px
 -> skin). Run it on every cut that used the bordered dummy.
+Front run follows `art/reference/run-front-cycle-16.png` for legs and body (feet converging
+under the body, contact leg reaching to the viewer, kick up behind, knee forward, body sway,
+low at passing, airborne before contact) but NOT its caricatural arms: normal swing, forward
+fist in front of the lower chest, back fist by the hip (`render_front_run`).

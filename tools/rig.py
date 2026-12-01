@@ -424,6 +424,81 @@ def render_front_walk(n, size=(96, 128), back=False, run=False):
     return outline_frames([f for f, _ in frames])
 
 
+def render_front_run(n, size=(96, 128)):
+    """Front-view run dummy after art/reference/run-front-cycle-16.png: the feet converge under the
+    body, the contact leg reaches towards the viewer (foot low and big), the other leg first kicks
+    up behind, then its knee comes forward and up;
+    the back arm's fist crosses low in front of the belly, at passing both elbows are out with the
+    fists at chest height; the body sways towards the stance leg, the raised arm's shoulder goes
+    up; lowest at passing, airborne before each contact.
+    Labels: leg and arm on the LEFT of the image light, on the right dark."""
+    TR_L, TR_D, SK_L, SK_D = (70, 80, 110), (25, 25, 32), (190, 155, 140), (95, 78, 70)
+    SHOE, RED, RED2, HAIR, FACE = (30, 30, 36), (150, 30, 40), (185, 60, 70), (95, 75, 60), (150, 120, 110)
+
+    def shade(col, k):
+        return tuple(int(min(255, v * k)) for v in col)
+
+    frames = []
+    for i in range(n):
+        t = i / n
+        c = np.zeros((size[1], size[0], 4), np.uint8)
+        tt = (t % .5) / .5                                     # one step
+        bob = 2 * math.sin(math.pi * min(tt, .7) / .7) if tt < .7 else -5 * math.sin(math.pi * (tt - .7) / .3)
+        bob = round(bob)
+        sway = 1.5 * math.cos(2 * math.pi * t)                 # towards the image-left leg at t=0
+        cx = size[0] / 2 - sway
+        hy = 84 + bob
+        legs = []
+        for side, ph, col in ((-1, t, TR_L), (1, t + .5, TR_D)):
+            ph %= 1
+            z = math.cos(2 * math.pi * ph)                     # +1 towards the viewer
+            if ph < .5:                                        # stance: foot from front (low) to back
+                u = ph / .5
+                ay, ax = 124 - 8 * u + (bob if u > 0 else 0), side * (3 + 1 * u)
+                ky, kx = hy + 20, side * 5
+                fs = 1 - u
+            else:                                              # swing: kick up behind, knee forward, reach
+                u = (ph - .5) / .5
+                ay = 116 - 12 * (u / .35) if u < .35 else (104 + 6 * (u - .35) / .4 if u < .75 else 110 + 14 * (u - .75) / .25)
+                ay += bob * (u < .75)
+                ax = side * (5 - 2 * math.sin(math.pi * u))
+                ky, kx = hy + 20 - 10 * math.sin(math.pi * u), side * (5 - 2 * math.sin(math.pi * u))
+                fs = max(0, (u - .6) / .4)
+            legs.append((z, side, col, (cx + side * 7, hy), (cx + kx, ky), (cx + ax, ay), fs))
+        legs.sort(key=lambda l: l[0])
+        for z, side, col, hip, knee, ank, fs in legs:
+            piece(c, lambda L: seg(L, hip, knee, 6, col))
+            piece(c, lambda L: seg(L, knee, ank, 5, shade(col, .7 if col == TR_L else 2.0)))
+            piece(c, lambda L: ellipse(L, (ank[0], ank[1] + 3), 5 + 2.5 * fs, 3 + 1.2 * fs, SHOE))
+        def torso(L):
+            L[48 + bob:88 + bob, int(cx - 17):int(cx + 17)] = (*RED, 255)
+        piece(c, torso)
+        arms = []
+        for side, ph, col in ((-1, t + .5, SK_L), (1, t, SK_D)):           # arm opposite its leg
+            fa = math.cos(2 * math.pi * ph)                    # +1 forward (towards the viewer)
+            s_ = (1 + fa) / 2
+            def mix(a, b):
+                return a + (b - a) * s_
+            # normal run swing (the reference's arms are caricatural): elbows bent ~90, the forward
+            # fist comes in front of the lower chest, the back fist goes beside the hip
+            sh = (cx + side * 16, 54 + bob)
+            el = (cx + side * mix(20, 19), mix(70, 73) + bob)
+            hd = (cx + side * mix(19, 11), mix(84, 72) + bob)
+            arms.append((fa, sh, el, hd, col))
+        arms.sort(key=lambda a: -a[0])                         # the low crossing fist drawn over the torso last
+        for fa, sh, el, hd, col in arms:
+            piece(c, lambda L: seg(L, sh, el, 4, RED2))
+            piece(c, lambda L: seg(L, el, hd, 3.5, col))
+            piece(c, lambda L: ellipse(L, hd, 4 + .8 * max(fa, 0), 4 + .8 * max(fa, 0), shade(col, .7)))
+        hb = bob + 2
+        ellipse(c, (cx, 31 + hb), 19, 20, HAIR)
+        H, W = c.shape[:2]
+        yy, xx = np.mgrid[0:H, 0:W] + .5
+        ellipse(c, (cx, 37 + hb), 13, 12.5, FACE, mask=yy > 27 + hb)
+        frames.append(c)
+    return outline_frames(frames)
+
+
 def fist():
     """Loosely closed fist seen from the side, pointing down from the wrist (top centre): palm
     block, four knuckle bumps on the front edge, darker finger creases, thumb on the near side."""
@@ -525,6 +600,10 @@ def main():
         R = json.load(open(os.path.join(a.parts, "rig.json")))
         parts = {k: np.array(Image.open(os.path.join(a.parts, k + ".png")).convert("RGBA"))
                  for k in ("body", "thigh", "shin", "foot", "upperarm", "forearm")}
+    if a.gait == "front-run":
+        frames = render_front_run(a.frames)
+        out = a.out or "rig-walk.png"
+        Image.fromarray(np.concatenate(frames, 1)).save(out); print(out, len(frames), "frames"); return
     if a.gait in ("front-walk", "back-walk", "front-run", "back-run"):
         frames = render_front_walk(a.frames, back=a.gait.startswith("back"), run=a.gait.endswith("run"))
         out = a.out or "rig-walk.png"
