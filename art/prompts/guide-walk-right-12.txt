@@ -18,22 +18,31 @@ Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
 
 TASK: The attached image is a sprite sheet of 12 cells in 2 rows of 6 (cells 1-6 top row, 7-12
 bottom row, left to right): ONE walk cycle of the character walking to the RIGHT in strict side
-profile, 6 frames for each leg. Cells 1, 4, 5, 6, 7, 10, 11, 12 are already drawn. Cells 2, 3, 8
-and 9 are EMPTY: draw them. The six frames of each step are:
-1 CONTACT: the front heel touches the ground, legs wide apart (cells 1 and 7, drawn).
-2 DOWN (EMPTY cells 2 and 8): the impact: the front foot now flat, front knee bending, torso and
-  head 2 game pixels lower than in CONTACT; legs still wide, feet about 46 game pixels apart; the
-  back leg behind, heel lifting; arms as in CONTACT, a little wider.
-3 DOWN+ (EMPTY cells 3 and 9): the LOWEST frame of the cycle: torso and head 3 game pixels lower
-  than in CONTACT; the front leg under the body, bent, carrying the weight; the back leg behind
-  on its toes; feet about 38 game pixels apart; the arms at their WIDEST (still a small swing).
-4 PREPARE PASSING: the back foot lifts off, head one frame late (cells 4 and 10, drawn).
-5 PASSING: the free leg passes the leg on the ground (cells 5 and 11, drawn).
-6 UP: the highest point of the cycle (cells 6 and 12, drawn).
-RULES: arms ALWAYS move opposite to the legs; the leg on the ground ALWAYS moves backwards. Cell 2
-goes between cells 1 and 4 (closer to 1), cell 3 between cells 2 and 4; cell 8 between cells 7
-and 10 (closer to 7), cell 9 between cells 8 and 10. Same legs as the neighbours: the leg in
-front in cell 1 stays in front in cells 2-3; the leg in front in cell 7 stays in front in 8-9.
+profile. Row 1 is the step of LEG A, row 2 is the step of LEG B. LEG A = the leg in FRONT in cell 1
+(heel on the ground); LEG B = the other leg (behind in cell 1, in front in cell 7).
+Drawn cells: 1, 4, 5, 6 (row 1) and 7, 12 (row 2). EMPTY cells to draw: 2, 3, 8, 9, 10, 11.
+ROW 1 (LEG A planted, LEG B swings through):
+1 CONTACT (drawn): LEG A in front, heel down; LEG B behind on its toes.
+2 DOWN (EMPTY): LEG A foot flat, knee bending; LEG B behind, heel lifting; torso and head 2 game
+  pixels lower than cell 1; feet about 46 game pixels apart.
+3 DOWN+ (EMPTY): the LOWEST frame: LEG A under the body, bent, carrying the weight; LEG B behind
+  on its toes; torso and head 3 pixels lower than cell 1; feet about 38 apart; arms at their widest.
+4 PREPARE PASSING (drawn): LEG B lifts off behind. 5 PASSING (drawn): LEG B passes LEG A.
+6 UP (drawn): LEG B forward in the air, LEG A behind on its toes: the highest point.
+ROW 2 (the SAME six phases with the legs SWAPPED: LEG B planted, LEG A swings through):
+7 CONTACT (drawn): LEG B in front, heel down; LEG A behind on its toes.
+8 DOWN (EMPTY): as cell 2 with the legs swapped: LEG B foot flat, knee bending; LEG A behind,
+  heel lifting; 2 pixels lower than cell 7; feet about 46 apart.
+9 DOWN+ (EMPTY): as cell 3 with the legs swapped: LEG B under the body, bent, carrying the
+  weight; LEG A behind on its toes; 3 pixels lower than cell 7; feet about 38 apart.
+10 PREPARE PASSING (EMPTY): as cell 4 with the legs swapped: LEG A lifts off behind, toes 2 pixels
+  up; LEG B straight moving back under the body; head still low (one frame late).
+11 PASSING (EMPTY): as cell 5 with the legs swapped: LEG A passes beside LEG B, foot off the
+  ground; LEG B straight under the body.
+12 UP (drawn): LEG A forward in the air, LEG B behind on its toes.
+The leg drawn IN FRONT of the other (nearest to the viewer) must stay the same physical leg in
+every cell; when the legs swap roles only their positions change, not which one is nearer.
+RULES: arms ALWAYS opposite to the legs, small swing; the leg on the ground ALWAYS moves backwards.
 SIZE: exactly as big as the drawn frames: same head size, same height, same 3x3 pixel blocks (one
 game pixel = one 3x3 block), feet on the same ground line as the other frames of that row, each
 figure fully inside its own cell. KEEP the drawn cells exactly as they are, pixel for pixel.

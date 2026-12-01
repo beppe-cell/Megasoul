@@ -461,3 +461,7 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
   ritardo di un frame), passaggio, su (il più alto). Braccia sempre opposte alle gambe; la gamba a
   terra va sempre indietro. Le vecchie camminate a 8 = frame 1, 4, 5, 6 di ogni gamba
   (contatto, preparazione, passaggio, su): mancano giù e giù+.
+- ERRORE nelle vecchie camminate laterali a 8: i frame di passaggio (K1, K2) erano IDENTICI nei
+  due passi (K5, K6), quindi in un passo la gamba cambiava identità dal contatto al passaggio.
+  Nel foglio a 12 il secondo passo usa solo contatto e su veri; passaggi e giù li ridisegna Gemini
+  con le gambe scambiate (gamba A / gamba B definite nel prompt).
