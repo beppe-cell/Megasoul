@@ -1,0 +1,52 @@
+=== walk-right-keys8 -> art/raw/guide/walk-right-keys8-gemini.png
+    (allega 1) art/raw/guide/walk-right-keys8.png  2) art/reference/walk-williams-keys.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The FIRST attached image is a sprite sheet of 8 cells in 2 rows of 4 (cells 1-4 top row,
+5-8 bottom row, left to right). Only cell 1 is drawn: the character walking to the RIGHT in
+strict side profile. Draw the 8 KEY POSES of one walk cycle, exactly like the SECOND attached
+image (Richard Williams' walk chart: CONTACT, DOWN, PASSING, UP, CONTACT...), in this order:
+LEG A = the leg in front in cell 1; LEG B = the other leg.
+Row 1 (step of LEG A):
+ 1 CONTACT: LEG A in front, heel just touching; LEG B behind, toes on the ground; legs at their
+   widest; arms at their widest, opposite to the legs (arm on the LEG A side back). Redraw cell 1
+   with the same pose but apply the shading rule below.
+ 2 DOWN: the LOWEST pose, head 4 game pixels lower than CONTACT: LEG A flat and bent, taking the
+   weight; LEG B behind, foot peeling off the ground (heel up); arms still wide.
+ 3 PASSING: head back at CONTACT height: LEG A straight and vertical under the body; LEG B bent,
+   its foot passing beside LEG A's ankle, off the ground; arms close to the body.
+ 4 UP: the HIGHEST pose, head 2 game pixels higher than CONTACT: LEG A behind, pushing on its
+   toes; LEG B forward, knee bent, foot in the air about to land; arms swinging the other way.
+Row 2 (step of LEG B): the same four poses with the legs SWAPPED:
+ 5 CONTACT: LEG B in front, heel touching; LEG A behind on its toes; arm on the LEG B side back.
+ 6 DOWN: LEG B flat and bent taking the weight; LEG A heel up behind; 4 pixels lower.
+ 7 PASSING: LEG B straight under the body; LEG A passing beside it, foot off the ground.
+ 8 UP: LEG B behind on its toes; LEG A forward in the air about to land (then cell 1 again).
+The leg that peels off in DOWN is the SAME leg that passes, goes forward in UP and lands in the
+next CONTACT. The leg on the ground ALWAYS moves backwards. Arms ALWAYS opposite to the legs.
+SHADING RULE (every cell, cell 1 included): LEG B's trousers and the far arm are clearly DARKER
+(almost black-blue / two shades darker skin) than LEG A and the near arm, so the two legs are
+always told apart; LEG A is always the leg drawn nearest to the viewer.
+SIZE: every figure exactly as big as cell 1: the top of the head on the upper dotted line of its
+row (except the 2-4 pixel bob listed above), feet on the lower dotted line. Same head size, same
+body, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours and dark outline.
+Each figure inside its own cell. No weapon, no object in the hands. Do not copy the chart's
+stick figures, colours or text: only the poses and the up-and-down of the head.
+AVOID: a leg changing role; two cells alike; smaller or bigger figures; big raised arms; finer
+pixels, anti-aliasing, blur, gradients; a purple or pink halo; a different view; text, numbers;
+floor; shadow; any colour on the magenta background (the dotted lines may stay).

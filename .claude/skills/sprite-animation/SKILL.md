@@ -208,3 +208,8 @@ arms at their widest) - 4 PREPARE PASSING (head one frame late, back foot lifts)
 (rising, free leg passes) - 6 UP (highest point). Arms always opposite to the legs; the leg on
 the ground always moves backwards. Our old 8-frame walks = frames 1, 2, 5, 6 of each leg: add 3
 and 3 (down, down+) with a 12-cell guide sheet (2 x 6, tools/guidesheet.py --cols 6 --rows 2).
+
+## Walk keys first (Richard Williams, art/reference/walk-williams-keys.jpg)
+CONTACT (legs and arms widest) -> DOWN (lowest, front leg takes the weight) -> PASSING (planted
+leg straight, free leg passes) -> UP (highest, push off the toes) -> CONTACT with the other leg.
+Make the 8 keys first (guide sheet 2 x 4, far leg darker), check the leg order, THEN in-betweens.
