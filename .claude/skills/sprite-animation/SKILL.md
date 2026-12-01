@@ -352,3 +352,6 @@ near-arm frames as reference, prompt stating the far arm starts hidden behind th
 Armed side poses: weapon = yellow `prop` stick in the RIGHT (far) hand; `far_front: true` draws a
 raised far arm over the head with an outline and a blue tint so it does not melt into the hair.
 Third image for weapons = fists + the weapon sprite enlarged (`hands-cutter-ref.png`).
+Side sheets: run `precolor.py --no-stripe` too (the side polo has only a small badge; the stripe
+fix turned orange stains into a yellow blob). Armed cuts are anchored on the FEET (not the bbox),
+so a weapon far from the body does not shift the figure.
