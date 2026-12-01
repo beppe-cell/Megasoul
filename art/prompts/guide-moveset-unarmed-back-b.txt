@@ -28,6 +28,7 @@ The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (
 Replace every dummy with the real character in EXACTLY the dummy's pose: same position of every
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the dummy's light leg, light skin arm, orange shoulder and pink upper arm), his RIGHT side is on the RIGHT of the image (dark leg, dark arm). Follow the dummy cell by cell; never swap the arms.
+STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
 How to read the dummy: A fist that strikes forward, away from the viewer, goes UP and outward beside the head, the arm stretched and seen from behind with the elbow showing; the other arm stays bent by the side. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip.
@@ -53,7 +54,7 @@ SIZE: every figure exactly as tall as the dummy in its cell: the head top level 
 the feet on the lower dotted line. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: a side view or a turned body; the arms swapped; any trace of the dummy (segment colours,
+AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the dummy (segment colours,
 round head, flat colours, capsule limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its dummy; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects; text, numbers;

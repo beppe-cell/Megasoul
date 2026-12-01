@@ -379,3 +379,8 @@ key poses through a 3D skeleton (x forward, z sideways), with the game camera's 
 lower on screen, K=0.45) and arm drift (front: reaching fists to the centre line; back: outward,
 beside the head, or they hide behind it). His LEFT = light side: image right in front view,
 image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
+
+- Front views of attacks: Gemini turns the figure three-quarter to show a punch sideways. pose3d
+  now keeps the chest square (twist x0.35, torso >= 30 px) and drops a forward fist low and big
+  (arms projected with K 0.85, fist drawn over the torso); the prompt says STRICTLY FRONTAL, the
+  fist BIG and LOW in front of chest/belly, foreshortened, never stretched sideways.

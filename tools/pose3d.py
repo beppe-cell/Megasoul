@@ -46,7 +46,7 @@ def skeleton(P, drift=.75):
     sh = (fx * L["torso"], fy * L["torso"])
     J["neck"] = (sh[0] + vec(180 + lean)[0] * L["neck"], sh[1] + vec(180 + lean)[1] * L["neck"], 0)
     # twist: the right shoulder comes forward, the left goes back (px -> radians on a 15 px radius)
-    tw_a = max(-1.2, min(1.2, tw / 8.0))
+    tw_a = max(-1.2, min(1.2, tw / 8.0)) * P.get("_twk", 1)
     for side, s in (("l", -1), ("r", 1)):
         dz = s * SH_Z * math.cos(tw_a); dx = s * SH_Z * math.sin(tw_a)
         J["sh_" + side] = (sh[0] + dx, sh[1], dz)
@@ -72,18 +72,21 @@ def render(P, view, size=(112, 128)):
     W, H = size
     back = view == "back"
     # from behind, a reaching arm is drawn beside the head (it would hide behind it otherwise)
-    J = skeleton(P, drift=-.8 if back else .75)
+    J = skeleton(dict(P, _twk=.35), drift=-.8 if back else .35)   # chest kept square to the camera
     sgn = 1 if back else -1                       # screen x = sgn * z
     dep = (lambda p: -p[0]) if back else (lambda p: p[0])
 
     K = .45      # camera looking down (~55 deg): nearer points lower on screen, farther ones higher
 
-    def scr(p):
-        return (W / 2 + sgn * p[2] + P.get("dx", 0) * .2, p[1] + K * dep(p))
+    KA = .85     # arms: a fist thrown at the viewer drops well below the chest (readable from the top camera)
+
+    def scr(p, k=K):
+        return (W / 2 + sgn * p[2] + P.get("dx", 0) * .2, p[1] + k * dep(p))
     # vertical placement: lowest ankle on the ground (+ air)
     low = max(J["ank_l"][1] + K * dep(J["ank_l"]), J["ank_r"][1] + K * dep(J["ank_r"])) + 5
     oy = H - 1 - low - P.get("air", 0)
     S = lambda p: (scr(p)[0], scr(p)[1] + oy)     # noqa: E731
+    SA = lambda p: (scr(p, KA if not back else K)[0], scr(p, KA if not back else K)[1] + oy)  # noqa: E731
     items = []                                    # (depth, draw)
 
     def add(d, f):
@@ -98,7 +101,7 @@ def render(P, view, size=(112, 128)):
 
     def torso(c):          # a box between the shoulders and the hips (a twist narrows it a little)
         cx = (shl[0] + shr[0] + hl[0] + hr[0]) / 4
-        w = max(24, abs(shl[0] - shr[0]) + 4)
+        w = max(30, abs(shl[0] - shr[0]) + 4)
         top = min(shl[1], shr[1]) - 2; bot = max(hl[1], hr[1]) + 3
         c[int(top):int(bot), int(cx - w / 2):int(cx + w / 2)] = (*COL["torso"], 255)
     add(0, torso)
@@ -115,10 +118,11 @@ def render(P, view, size=(112, 128)):
     for sd in "lr":
         s0, e, h = J["sh_" + sd], J["elb_" + sd], J["hand_" + sd]
         add(dep(s0) + .3, lambda c, a=S(s0), k="sh_" + sd: ellipse(c, a, 5, 5.5, COL[k]))
-        add((dep(s0) + dep(e)) / 2 + .4, lambda c, a=S(s0), b=S(e), k="upper_" + sd: seg(c, a, b, 4, COL[k]))
-        add((dep(e) + dep(h)) / 2 + .4, lambda c, a=S(e), b=S(h), k="fore_" + sd: seg(c, a, b, 3.5, COL[k]))
-        r = 4 + .08 * max(0, dep(h))
-        add(dep(h) + .5, lambda c, a=S(h), r=r, k="hand_" + sd: ellipse(c, a, r, r, COL[k]))
+        fwd = 0 if back else 2 * max(0, dep(h))      # a punch at the viewer is drawn over the torso
+        add((dep(s0) + dep(e)) / 2 + .4 + fwd, lambda c, a=S(s0), b=SA(e), k="upper_" + sd: seg(c, a, b, 4.5, COL[k]))
+        add((dep(e) + dep(h)) / 2 + .4 + fwd, lambda c, a=SA(e), b=SA(h), k="fore_" + sd: seg(c, a, b, 4, COL[k]))
+        r = 4 + (.16 if not back else .08) * max(0, dep(h))
+        add(dep(h) + .5 + fwd, lambda c, a=SA(h), r=r, k="hand_" + sd: ellipse(c, a, r, r, COL[k]))
     pr = P.get("prop")
     if pr:
         hand = J["hand_l"] if pr["hand"] in ("near", "both") else J["hand_r"]
