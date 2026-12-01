@@ -380,27 +380,31 @@ def render_front_walk(n, size=(96, 128), back=False):
             f = math.cos(2 * math.pi * ph)                      # +1 forward (contact), -1 back
             lift = math.sin(math.pi * (ph - .5) / .5) if ph > .5 else 0
             hip = (cx + side * 7, hy)
-            ank = (cx + side * 7.5, 121 + 2.5 * f - 7 * lift)
-            knee = (cx + side * 8, hy + 18 + 1.5 * f - 4 * lift)
+            dz = -1 if back else 1                               # seen from behind, forward = away = higher
+            ank = (cx + side * 7.5, 121 + dz * 2.5 * f - 7 * lift)
+            knee = (cx + side * 8, hy + 18 + dz * 1.5 * f - 4 * lift)
             legs.append((f, hip, knee, ank, col, side))
-        legs.sort(key=lambda l: l[0])                          # the leg in front drawn last
+        legs.sort(key=lambda l: -l[0] if back else l[0])       # the leg nearer the camera drawn last
         def shade(col, k):
             return tuple(int(min(255, v * k)) for v in col)
         for f, hip, knee, ank, col, side in legs:
             piece(c, lambda L: seg(L, hip, knee, 6, col))
             piece(c, lambda L: seg(L, knee, ank, 5, shade(col, .78 if col == TR_L else 1.6)))
-            piece(c, lambda L: ellipse(L, (ank[0], ank[1] + 3), 6.5 + .5 * f, 3.5 + .5 * max(f, 0), SHOE))
+            near = -f if back else f
+            piece(c, lambda L: ellipse(L, (ank[0], ank[1] + 3), 6.5 + .5 * near, 3.5 + .5 * max(near, 0), SHOE))
         def torso(L):
             L[48 + bob:88 + bob, int(cx - 17):int(cx + 17)] = (*RED, 255)
         piece(c, torso)
         for side, ph, col in ((-1, t + .5, SK_L), (1, t, SK_D)):            # arm opposite its leg
             fa = math.cos(2 * math.pi * ph)
             sh = (cx + side * 16, 54 + bob)
-            el = (cx + side * 18.5, 74 + bob + 1.5 * fa)
-            hd = (cx + side * (18 - 1.5 * fa), 92 + bob + 3 * fa)
+            dz = -1 if back else 1
+            el = (cx + side * 18.5, 74 + bob + dz * 1.5 * fa)
+            hd = (cx + side * (18 - 1.5 * fa), 92 + bob + dz * 3 * fa)
             piece(c, lambda L: seg(L, sh, el, 4, (185, 60, 70)))
             piece(c, lambda L: seg(L, el, hd, 3.5, col))
-            piece(c, lambda L: ellipse(L, hd, 4 + .5 * max(fa, 0), 4.5 + .5 * max(fa, 0), shade(col, .85)))
+            grow = max(-fa, 0) if back else max(fa, 0)            # the hand nearer the camera is bigger
+            piece(c, lambda L: ellipse(L, hd, 4 + .5 * grow, 4.5 + .5 * grow, shade(col, .85)))
         ellipse(c, (cx, 31 + bob), 19, 20, HAIR)
         if not back:
             H, W = c.shape[:2]
