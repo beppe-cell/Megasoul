@@ -56,7 +56,7 @@ def parts(a):
     arms_far = skin & (lum <= 95)
     low = op.copy(); low[:waist - 2] = False
     outline = (r == OUTLINE[0]) & (g == OUTLINE[1]) & (b == OUTLINE[2])
-    cloth = low & ~outline & ~skin & ~shirt & (lum < 50)
+    cloth = low & ~outline & ~skin & ~shirt & ((lum < 50) | (((b - r) >= 10) & (lum < 120)))   # marker grey-blue too
     shoe = cloth & (lum < 14)
     trous = cloth & ~shoe
     near = trous & ((b - r) >= 7)
