@@ -12,12 +12,15 @@ from PIL import Image
 
 ap = argparse.ArgumentParser()
 ap.add_argument("img"); ap.add_argument("--out", required=True)
+ap.add_argument("--no-stripe", action="store_true", help="back views: no yellow stripe, leave orange stains alone")
 a = ap.parse_args()
 px = np.array(Image.open(a.img).convert("RGB")).astype(int)
 r, g, b = px[..., 0], px[..., 1], px[..., 2]
 lum = r * .3 + g * .59 + b * .11
 mag = (r > 150) & (b > 150) & (g < 110)
 orange = ~mag & (r > 100) & (g > 40) & (g < 120) & (b < 60) & (r - g > 30) & (g - b > 15)
+if a.no_stripe:
+    orange[:] = False
 px[orange] = (221, 191, 93)
 blue = ~mag & (b > r + 8) & (lum < 110) & (b < 140)
 for sel, c in ((blue & (lum < 35), (21, 19, 26)), (blue & (lum >= 35) & (lum < 55), (28, 29, 36)),

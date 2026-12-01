@@ -310,3 +310,5 @@ the body sways reads as "la testa è disconnessa dal corpo".
 `collar()` = first row with >= 12 red shirt pixels: the red lips/open mouth also pass the shirt
 colour test, and a collar found at the mouth left the frame's own mouth under the locked head
 ("sbavatura nella parte inferiore della bocca"). Pick a head source with a clean mouth and chin.
+Back views have no yellow stripe: run `precolor.py --no-stripe`, or orange stains on the back
+turn into yellow specks.
