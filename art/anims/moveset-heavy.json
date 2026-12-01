@@ -398,9 +398,9 @@
    260
   ],
   "return": [
-   200,
-   240,
-   320
+   260,
+   160,
+   300
   ],
   "slam": [
    400,
@@ -409,33 +409,12 @@
   ],
   "lever": [
    300,
-   380
+   200,
+   300
   ]
  },
  "frame_size": [
   224,
   160
- ],
- "sequences": {
-  "sweep": [
-   0,
-   1,
-   2
-  ],
-  "return": [
-   2,
-   3,
-   4
-  ],
-  "slam": [
-   6,
-   7,
-   8
-  ],
-  "lever": [
-   9,
-   10
-  ]
- },
- "note": "return and lever end on the high FRONT pose: the over-the-head-back poses (5, 11) read as swinging backwards; 6 is the slam lift"
+ ]
 }
