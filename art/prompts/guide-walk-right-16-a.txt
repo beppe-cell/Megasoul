@@ -1,0 +1,40 @@
+=== walk-right-16-a -> art/raw/guide/walk-right-16-a-gemini.png
+    (allega 1) art/raw/guide/walk-right-16-a.png  2) art/reference/walk-williams-keys.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: The FIRST attached image is a sprite sheet of 10 cells in 2 rows of 5 (cells 1-5 top row,
+6-10 bottom row, left to right) of the character walking to the RIGHT in strict side profile.
+Cells 1, 3, 5, 7 and 9 already hold KEY POSES from the walk chart of the SECOND image:
+cell 1 CONTACT (light leg in front), cell 3 DOWN, cell 5 PASSING, cell 7 UP (dark leg forward in the air), cell 9 CONTACT (dark leg in front).
+Cells 2, 4, 6 and 8 are EMPTY: draw in each the IN-BETWEEN exactly halfway between the key just
+before it and the key just after it (cell 2 between 1 and 3, cell 4 between 3 and 5, cell 6
+between 5 and 7, cell 8 between 7 and 9). Cell 10 stays EMPTY.
+An in-between is the two neighbours AVERAGED, not a new pose: copy body, head and clothes and put
+every leg, foot, arm and the head exactly halfway between their two positions.
+LEG COLOURS (keep them exactly): the LIGHT GREY-BLUE leg is in the FOREGROUND, the ALMOST BLACK
+leg is in the BACKGROUND, in every cell; each leg keeps its own colour while it moves. In this sheet the LIGHT leg carries the weight and the DARK leg swings from behind to the front.
+The leg on the ground always moves backwards; arms always opposite to the legs, small swing.
+SIZE: every new figure exactly as big as the keys: the top of the head on the upper dotted line
+(the head bobs 1-4 pixels as in the keys), the feet on the lower dotted line. Same head size,
+same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours, same dark outline, each
+figure inside its own cell. KEEP the key cells exactly as they are, pixel for pixel.
+No weapon, no object in the hands. Do not copy the chart's stick figures, colours or text.
+AVOID: a pose that is not between its two neighbours; the same pose as a neighbour; swapped leg
+colours; smaller or bigger figures; finer pixels, anti-aliasing, blur, gradients; a purple or
+pink halo; a different view; anything in cell 10; text, numbers; floor; shadow; any colour on
+the magenta background (the dotted lines may stay).
