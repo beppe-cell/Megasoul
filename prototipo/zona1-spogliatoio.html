@@ -334,7 +334,7 @@ const cshadow = shadow.clone(); scene.add(csprite, cshadow);
 const col = window.collega = {};
 function resetCollega() {
   Object.assign(col, {stun: 0, atkCd: 0, shake: 0, x: 15.5, z: 5.5, hp: 70, maxHp: 70, st: 'sleep', view: 'left', key: '', f: 0, t: 0,
-                      atkT: 0, hitDone: false, dir: [-1, 0], dead: false});
+                      atkT: 0, hitDone: false, dir: [-1, 0], fd: [-1, 0], dead: false});   // asleep facing west, into the room
   cPlay('sleep'); $('boss').hidden = true;
 }
 function cPlay(anim) {
@@ -365,8 +365,9 @@ function updateCollega(dt) {
   }
   if (col.atkCd > 0) col.atkCd -= dt;
   const dx = player.x - col.x, dz = player.z - col.z, dist = Math.hypot(dx, dz);
-  if (col.st === 'sleep' && dist < 2 && !player.dead) { col.st = 'standup'; col.view = viewOf(dx, dz); cPlay('standup'); $('boss').hidden = false; }
+  if (col.st === 'sleep' && dist < 2 && !player.dead) { col.st = 'standup'; col.fd = [dx / dist, dz / dist]; col.view = viewOf(dx, dz); cPlay('standup'); $('boss').hidden = false; }
   else if (col.st === 'chase') {
+    if (dist > 0) col.fd = [dx / dist, dz / dist];
     col.view = viewOf(dx, dz);
     if (player.dead) cPlay('walk');
     else if (dist > 1.1 || col.atkCd > 0) {
@@ -376,7 +377,7 @@ function updateCollega(dt) {
       if (dist <= 1.1) { col.x -= dx / dist * sp; col.z -= dz / dist * sp; }   // too close while recovering: hold ground
       cPlay('walk');
     } else {
-      col.st = 'attack'; col.atkT = 0; col.hitDone = false; col.dir = [dx / dist, dz / dist]; cPlay('attack');
+      col.st = 'attack'; col.atkT = 0; col.hitDone = false; col.dir = [dx / dist, dz / dist]; col.fd = col.dir; cPlay('attack');
     }
   } else if (col.st === 'attack') {
     col.atkT += dt;
@@ -385,6 +386,17 @@ function updateCollega(dt) {
       const hx = player.x - col.x, hz = player.z - col.z, hd = Math.hypot(hx, hz) || 1;
       if (hd < 1.5 && (hx * col.dir[0] + hz * col.dir[1]) / hd > .3) hurtPlayer(34);
     }
+  }
+  // the camera can turn at any time: the view follows his facing in the world, the animation keeps
+  // its progress (asleep, stunned or dead he no longer shows the same side from every angle)
+  const v = viewOf(col.fd[0], col.fd[1]);
+  if (v !== col.view) {
+    const old = CA[col.key], k = cKey(col.anim, v), nw = CA[k];
+    let el = col.t; for (let i = 0; i < col.f; i++) el += old[1][i];
+    const done = col.f >= old.n - 1 && (col.anim === 'death' || col.anim === 'hit');
+    let f = 0; while (f < nw.n - 1 && el >= nw[1][f]) { el -= nw[1][f]; f++; }
+    col.view = v; col.key = k; col.f = done ? nw.n - 1 : f; col.t = done ? 0 : el;
+    csprite.material.map = nw.tex; csprite.material.needsUpdate = true;
   }
   // frames
   const a = CA[col.key];

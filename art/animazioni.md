@@ -449,3 +449,6 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Capriola: 3 fogli (destra, fronte, retro), sinistra specchiata. Gemini li ha disegnati più
   piccoli: importati a --grid 4.56 / 5.17 / 4.34 per avere la testa come l'idle. 100/130/130/200
   ms = 560 ms; frame centrati sul corpo (lo spostamento lo fa il gioco).
+- Nemici nel prototipo: la vista si calcola ogni frame dalla direzione in cui guardano NEL MONDO
+  (col.fd) e dall'angolo della camera, anche da addormentati, storditi o morti; cambiando vista
+  l'animazione mantiene il punto in cui era (tempo trascorso), la morte resta sull'ultima posa.
