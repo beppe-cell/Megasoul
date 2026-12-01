@@ -368,3 +368,7 @@ the prompt describes it (pallet-jack tiller: red tube, rubber loop grip, steel h
 it, so a red weapon (pallet-jack tube) or red shoes are never taken for the shirt. Heavy weapon
 frames: 224x160 canvas, feet anchored, components far from the figure dropped. Gemini drew red
 shoes on sheet A: recoloured below the legs only.
+Weapons and shields: generate the OBJECT first (`art/prompts/weapon-<id>.txt`, 8 views on
+magenta, player seed attached for scale), cut it into `art/weapons/<id>/`, and attach its views
+to every moveset sheet; otherwise Gemini redesigns the object from sheet to sheet (the
+pallet-jack handle changed length between runs).

@@ -1,0 +1,44 @@
+=== coperchio-views -> art/raw/weapons/coperchio-views.jpg  (allega art/raw/player-seed.jpg; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: a sprite sheet of the SAME makeshift shield seen from 8 angles, as an object reference for
+animations. In every cell the object is IDENTICAL (same size, shape, colours, dents, stains),
+only turned:
+1. FRONT, face-on: the whole outer face seen flat.
+2. BACK, face-on: the inner side with the handle.
+3. THREE-QUARTER turned to the right: the face foreshortened, the left long edge showing.
+4. THREE-QUARTER turned to the left: the same, mirrored.
+5. EDGE-ON, upright: seen from the side, a tall thin slab with the ribs sticking out.
+6. TILTED 45 degrees forward, three-quarter view.
+7. TILTED 45 degrees back, three-quarter view.
+8. FLAT, lying horizontal, seen from slightly above.
+SUBJECT: ONLY the shield that the character in the attached image would carry: the LID of a
+supermarket plastic produce crate. A rectangular slab of dirty grey-blue plastic (desaturated,
+dark, never cyan), with moulded raised ribs in a grid, rounded corners, a cracked corner, a
+dent, grimy scuffs and a faded square where a price label was torn off. On the back a loop of
+brown packing tape wrapped several times makes the handle. Same chunky pixel size and same heavy
+dark outline as the attached character.
+SIZE: the face-on lid is about 30 pixels tall and 22 pixels wide, the edge about 4 pixels thick,
+pixels as big as the character's pixels in the reference (it is about as tall as his torso).
+Do not draw it bigger or with finer detail.
+COMPOSITION: 8 objects in a 4 x 2 grid, each one alone in its own cell, wide empty magenta gaps,
+nothing touching or cropped, flat solid pure magenta background (#FF00FF).
+AVOID: a hand, an arm or a person; a medieval, round, wooden or metal shield; a different object
+in any cell; a crate (only its lid); cyan or bright blue; shadows; reflections or shine
+gradients; smaller pixels or finer detail than the reference; text, letters, numbers, logos;
+floor.
