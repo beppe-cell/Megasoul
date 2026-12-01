@@ -70,6 +70,35 @@ DARK_R = (95, 75, 70)          # his right: dark wood
 MID = (150, 130, 115)
 
 
+# every body part its own colour (his left side light/warm, right side dark/cold)
+PART = {"head": (175, 165, 150), "neck": (160, 140, 125), "torso": (170, 45, 50), "pelvis": (60, 60, 72),
+        "Lshoulder": (240, 145, 70), "Rshoulder": (130, 70, 30),
+        "Lupper": (220, 100, 115), "Rupper": (110, 40, 55),
+        "Lfore": (225, 185, 150), "Rfore": (115, 85, 70),
+        "Lhand": (250, 220, 120), "Rhand": (120, 100, 30),
+        "Lthigh": (95, 120, 185), "Rthigh": (35, 45, 85),
+        "Lshin": (140, 170, 220), "Rshin": (55, 70, 115),
+        "Lfoot": (90, 190, 170), "Rfoot": (25, 85, 75)}
+
+
+def part(name):
+    """Colour of the bone that ends at joint `name` (CMU naming: the bone is named by its child)."""
+    sd = "L" if name.startswith("L") else "R" if name.startswith("R") else ""
+    base = name.replace("_end", "")
+    for key, prt in (("HandIndex", "hand"), ("Thumb", "hand"), ("FingerBase", "hand"), ("ToeBase", "foot"),
+                     ("ForeArm", "upper"), ("Hand", "fore"), ("Arm", "shoulder"), ("UpLeg", "pelvis"),
+                     ("HipJoint", "pelvis"), ("Leg", "thigh"), ("Foot", "shin")):
+        if key in base:
+            if name.endswith("_end") and prt == "fore":
+                return PART[sd + "hand"]
+            return PART[prt] if prt == "pelvis" else PART[sd + prt]
+    if "Head" in base:
+        return PART["head"]
+    if "Neck" in base:
+        return PART["neck"]
+    return PART["torso"]
+
+
 def side(name):
     return LIGHT_L if name.startswith("L") else DARK_R if name.startswith("R") else MID
 
@@ -139,7 +168,7 @@ def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, 
         if r == 0:
             continue
         a3, b3 = P[par], P[name]
-        col = side(name if not name.endswith("_end") else par)
+        col = part(name)
         n = max(2, int(np.linalg.norm(b3 - a3) / (r * .15)) + 1)
         for t in np.linspace(0, 1, n):
             sphere(a3 + (b3 - a3) * t, r, col)
@@ -151,16 +180,19 @@ def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, 
         a3 = a3 + (b3 - a3) * .22; b3 = b3 + (a3 - b3) * .22      # a little inside the joints
         rr = (1.15 - .2 * math.sin(v * math.pi)) * THICK          # chest and seat wider than the waist
         for t in np.linspace(0, 1, 8):
-            sphere(a3 + (b3 - a3) * t, rr, MID)
+            sphere(a3 + (b3 - a3) * t, rr, PART["torso"] if v < .62 else PART["pelvis"])
     # head egg and nose (facing), shoulders' cap
     hd, he = P["Head"], P.get("Head_end", P["Head"])
     hc = hd + (he - hd) * .6
-    sphere(hc, 2.2 * THICK * .8, MID)
+    sphere(hc, 2.2 * THICK * .8, PART["head"])
+    for sd in ("Left", "Right"):              # a fist at every wrist
+        sphere(P[sd + "Hand"] + (P.get(sd + "Hand_end", P[sd + "Hand"]) - P[sd + "Hand"]) * .3, 1.0 * THICK * .75,
+               PART[sd[0] + "hand"])
     fwd = cam(pos["Head"] + (pos["Head_end"] - pos["Head"]) * .6 + np.array([0, 0, 1.0]) * 0) - hc
     # nose: 2.2 units along the character's facing (from hips' left->right cross up)
     lr = pos["RightUpLeg"] - pos["LeftUpLeg"]; face = np.cross(np.array([0, 1, 0]), lr)
     face = face / (np.linalg.norm(face) + 1e-9)
-    sphere(cam(pos["Head"] + (pos["Head_end"] - pos["Head"]) * .5 + face * 3.4), .9, MID)
+    sphere(cam(pos["Head"] + (pos["Head_end"] - pos["Head"]) * .5 + face * 3.4), .9, PART["head"])
     out = np.zeros((H, W, 4), np.uint8); out[..., :3] = np.clip(img, 0, 255); out[..., 3] = alpha * 255
     return out, s, cx
 
