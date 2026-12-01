@@ -374,3 +374,8 @@ to every moveset sheet; otherwise Gemini redesigns the object from sheet to shee
 pallet-jack handle changed length between runs).
 Cutting sheets with a held object: snap to the player palette PLUS the object's palette
 (`art/palette/player-shield.hex` = player + coperchio), or the object turns pink/black.
+Front/back attacks: `tools/pose3d.py <moveset.json> --view front|back` projects the approved side
+key poses through a 3D skeleton (x forward, z sideways), with the game camera's pitch (nearer =
+lower on screen, K=0.45) and arm drift (front: reaching fists to the centre line; back: outward,
+beside the head, or they hide behind it). His LEFT = light side: image right in front view,
+image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.

@@ -1,0 +1,60 @@
+=== moveset-unarmed-back-a -> art/raw/guide/moveset-unarmed-back-a-gemini.png
+    (allega 1) art/raw/guide/moveset-unarmed-back-a.png  2) art/raw/guide/walk-back-ref.png
+     3) art/raw/guide/hands-back-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 8 KEY POSES of the character in the SECOND image FIGHTING BARE-HANDED, seen from BEHIND: every blow goes AWAY from the viewer, into the picture:
+a JAB with the left fist (cells 1-4) and a CROSS with the right fist (cells 5-8). He is a tired supermarket employee with messy brown hair, short-sleeved MEGA-red polo,
+dark charcoal trousers, black work shoes. Copy his head, hair, clothes, colours, proportions and
+pixel style exactly from the second image (same view). A clumsy, desperate street fighter, every
+blow committed with his whole weight.
+The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top row,
+5-8 bottom row, left to right), each with a faceless round-headed dummy seen from the same side.
+Replace every dummy with the real character in EXACTLY the dummy's pose: same position of every
+shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
+WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the dummy's light leg, light skin arm, orange shoulder and pink upper arm), his RIGHT side is on the RIGHT of the image (dark leg, dark arm). Follow the dummy cell by cell; never swap the arms.
+How to read the dummy: A fist that strikes forward, away from the viewer, goes UP and outward beside the head, the arm stretched and seen from behind with the elbow showing; the other arm stays bent by the side. A leg stepping forward sits higher in the cell.
+THE POSES, cell by cell:
+ 1 JAB, guard: knees bent, both fists up by the chin.
+ 2 JAB, wind-up: a small dip, the LEFT fist pulled back to the cheek.
+ 3 JAB, the hit: the LEFT fist shoots straight forward at shoulder height, fully extended.
+ 4 JAB, recovery: back towards the guard.
+ 5 CROSS, wind-up: the torso turns, the RIGHT fist pulled back.
+ 6 CROSS, the hit: hips and shoulders turned into the punch, the RIGHT fist driven straight forward at shoulder height, the left fist back at the chin.
+ 7 CROSS, follow-through: leaning further in, the right arm still extended.
+ 8 CROSS, recovery: back towards the guard.
+JOINTS: every limb segment of the dummy has its own colour (orange shoulder, pink upper arm, skin
+forearm, fist; light leg blue-grey, dark leg near-black). These colours are only guide marks:
+never copy them onto the character.
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, stains, folds,
+trouser highlights, outline thickness. Only the pose changes.
+LEGS: NOT blue jeans: near-black charcoal trousers with thin blue-grey highlights and small folds;
+near-black worn work shoes, never brown or red.
+HANDS (third image): every fist drawn exactly like those, solid and readable, knuckles and curled
+fingers, the greyish skin and the heavy dark outline. Never a blob, a stump or a mitten.
+FACE AND HEAD: no face: the back of the head, the same messy hair and ears in every cell.
+CONSISTENCY: head, hair, shirt and outline the same in all 8 cells; only the pose changes.
+SIZE: every figure exactly as tall as the dummy in its cell: the head top level with the dummy's,
+the feet on the lower dotted line. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
+= one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
+weapon, no object.
+AVOID: a side view or a turned body; the arms swapped; any trace of the dummy (segment colours,
+round head, flat colours, capsule limbs); blob hands; blue trousers; a simplified or redesigned
+character; a pose different from its dummy; smaller or bigger figures; finer pixels,
+anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects; text, numbers;
+floor; shadow; any colour on the magenta background (the dotted lines may stay).
