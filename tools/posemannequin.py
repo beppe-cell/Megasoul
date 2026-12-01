@@ -39,12 +39,18 @@ def to_world(v):
     return np.array([-v[2], -v[1], v[0]]) * K
 
 
-def pose_points(P):
-    J = {k: to_world(v) for k, v in skeleton(P, drift=0).items()}
+def pose_points(P, back=False):
+    J = {k: to_world(v) for k, v in skeleton(dict(P, _twk=.35), drift=0).items()}   # chest kept square
     for sd in "lr":            # CMU shoulders are narrower: slide each arm chain in towards the spine
         c = (J["sh_l"] + J["sh_r"]) / 2; d = (J["sh_" + sd] - c) * (1 - 3.6 / (15 * K))
         for j in ("sh_", "elb_", "hand_"):
             J[j + sd] = J[j + sd] - d
+    if back:                   # a fully stretched arm, seen from behind, swings out beside the head
+        for sd, sg in (("l", 1), ("r", -1)):
+            ext = np.linalg.norm(J["hand_" + sd] - J["sh_" + sd]) / ((14 + 15) * K)
+            push = max(0.0, (ext - .8) / .2) * 3.0
+            J["hand_" + sd] = J["hand_" + sd] + np.array([sg * push, .6 * push, 0])
+            J["elb_" + sd] = J["elb_" + sd] + np.array([sg * push * .5, .3 * push, 0])
     hip = (J["hip_l"] + J["hip_r"]) / 2; sh = (J["sh_l"] + J["sh_r"]) / 2
     up = (J["neck"] - sh); up = up / (np.linalg.norm(up) + 1e-9)
     fwd = np.array([0, 0, 1.0])
@@ -75,7 +81,7 @@ def main():
     _, s, _ = mocap.render(stand, JOINTS, az, a.pitch, (w, 128))
     tiles = []
     for P in poses:
-        t, _, _ = mocap.render(pose_points(P), JOINTS, az, a.pitch, (w, 128), ground=s)
+        t, _, _ = mocap.render(pose_points(P, a.view == "back"), JOINTS, az, a.pitch, (w, 128), ground=s)
         tiles.append(t[:, ::-1] if a.view == "side" else t)      # side: mirrored to face right
     Image.fromarray(np.concatenate(tiles, 1)).save(a.out); print(a.out, len(tiles), "poses")
 
