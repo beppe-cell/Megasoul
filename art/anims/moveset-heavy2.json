@@ -1,0 +1,203 @@
+{
+ "class": "armi pesanti, attacchi nuovi (ariete, colpo dalla spalla)",
+ "size": [
+  150,
+  128
+ ],
+ "moves": {
+  "ariete": [
+   0,
+   3
+  ],
+  "colpo dalla spalla": [
+   3,
+   6
+  ]
+ },
+ "poses": [
+  {
+   "name": "ariete 1 carica",
+   "lean": -10,
+   "near_leg": [
+    12,
+    16
+   ],
+   "far_leg": [
+    -26,
+    20
+   ],
+   "near_arm": [
+    -15,
+    80
+   ],
+   "far_arm": [
+    -8,
+    85
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 90
+   },
+   "dx": -6,
+   "twist": -2
+  },
+  {
+   "name": "ariete 2 colpo",
+   "lean": 20,
+   "near_leg": [
+    34,
+    12
+   ],
+   "far_leg": [
+    -34,
+    4,
+    22
+   ],
+   "near_arm": [
+    68,
+    88
+   ],
+   "far_arm": [
+    72,
+    90
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 92
+   },
+   "dx": -1,
+   "twist": 6
+  },
+  {
+   "name": "ariete 3 slancio",
+   "lean": 24,
+   "near_leg": [
+    36,
+    14
+   ],
+   "far_leg": [
+    -36,
+    4,
+    24
+   ],
+   "near_arm": [
+    72,
+    92
+   ],
+   "far_arm": [
+    76,
+    94
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 96
+   },
+   "dx": -2,
+   "twist": 7
+  },
+  {
+   "name": "spalla 1 carica sulla spalla",
+   "lean": -4,
+   "near_leg": [
+    20,
+    14
+   ],
+   "far_leg": [
+    -22,
+    14
+   ],
+   "near_arm": [
+    25,
+    165
+   ],
+   "far_arm": [
+    30,
+    168
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 232
+   },
+   "twist": 1,
+   "far_front": true
+  },
+  {
+   "name": "spalla 2 colpo",
+   "lean": 18,
+   "near_leg": [
+    28,
+    14
+   ],
+   "far_leg": [
+    -26,
+    4,
+    12
+   ],
+   "near_arm": [
+    85,
+    70
+   ],
+   "far_arm": [
+    88,
+    72
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 62
+   },
+   "dx": 4,
+   "twist": 6
+  },
+  {
+   "name": "spalla 3 slancio",
+   "lean": 24,
+   "near_leg": [
+    30,
+    24
+   ],
+   "far_leg": [
+    -26,
+    18,
+    10
+   ],
+   "near_arm": [
+    42,
+    18
+   ],
+   "far_arm": [
+    46,
+    22
+   ],
+   "prop": {
+    "hand": "near",
+    "len": 42,
+    "back": 6,
+    "w": 1.8,
+    "head": 4.5,
+    "angle": 20
+   },
+   "dx": 5,
+   "twist": 7
+  }
+ ]
+}

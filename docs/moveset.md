@@ -42,9 +42,9 @@ peso sulle gambe, busto che ruota, recupero lungo (punibile).
 | Mossa | Tasto | Pose | Durata | Stamina | Danno | Note |
 |---|---|---|---|---|---|---|
 | Spazzata | R1 (1) | carica sul fianco, spazzata orizzontale, slancio oltre, ritorno | 1000 ms | 26 | 30 | arco largo davanti |
-| Spazzata di ritorno | R1 (2) | da slancio, spazzata inversa, slancio, ritorno | 1000 ms | 26 | 30 | |
+| Ariete | R1 (2) | carica indietro, affondo con l'arma orizzontale, slancio | 900 ms | 24 | 28 | spinge indietro il bersaglio |
 | Schianto | R2 | sollevamento sopra la testa, caduta, schianto a terra, estrazione | 1500 ms | 38 | 52 | onda d'urto corta, rompe la poise |
-| Leva | R1 dopo la capriola | puntata bassa, sollevamento, ribaltamento, ritorno | 1100 ms | 28 | 34 | spinge in alto (lancia i piccoli) |
+| Colpo dalla spalla | R1 dopo la capriola | arma sulla spalla, colpo diagonale in basso, slancio | 1100 ms | 28 | 34 | rompe la guardia |
 
 ## Scudi (coperchio di cassetta)
 
@@ -56,3 +56,6 @@ Lo scudo nella sinistra (mano vicina nella vista a destra), arma o pugno nella d
 | Impatto parato | colpo in guardia | scudo spinto indietro, piedi strisciano, recupero | 400 ms | in base al colpo | |
 | Colpo di scudo | L1 + R1 | carica, colpo frontale con lo scudo, slancio, ritorno | 600 ms | 16 | 8 danno, sbilancia |
 | Parata (parry) | L2 | scudo indietro, colpo laterale secco, apertura, ritorno | 500 ms | 18 | finestra 160 ms, poi critico x2,5 |
+
+Nota: "spazzata di ritorno" e "leva" sono state tolte (finivano con l'arma dietro la testa e
+sembravano andare all'indietro); al loro posto "ariete" e "colpo dalla spalla".

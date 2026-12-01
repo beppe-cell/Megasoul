@@ -1,0 +1,78 @@
+=== moveset-heavy-c -> art/raw/guide/moveset-heavy-c-gemini.png
+    (allega 1) art/raw/guide/moveset-heavy-c.png  2) art/raw/guide/moveset-side-ref.png
+     3) art/raw/guide/hands-front-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 6 KEY POSES of the character in the SECOND image FIGHTING WITH A HEAVY TWO-HANDED
+WEAPON: a forward RAM thrust (cells 1-3) and a SHOULDER CHOP from the shoulder down in front (cells 4-6). He is a tired supermarket employee with messy brown hair, hollow dark-ringed
+eyes and a bruised face, short-sleeved MEGA-red polo with a small yellow name badge, dark
+charcoal trousers, black work shoes, facing RIGHT in strict side profile. Copy his head, face,
+hair, clothes, colours, proportions and pixel style exactly from the second image. The weapon is
+far too heavy for him: every swing drags his whole body, his knees bend under the weight, his
+back strains; slow, brutal, exhausted.
+THE WEAPON: the steel HANDLE (tiller) torn off a manual pallet jack, used as a giant club. A long
+steel tube painted chipped MEGA red, about as long as his leg; at the end he holds, a black
+rubber LOOP grip with a small release lever; at the other end, the striking end, the heavy
+greasy dark-steel HINGE BLOCK with bolts and a snapped chain hanging from it. He grips it with
+BOTH HANDS near the loop end, one hand just above the other. Draw it like a real worn industrial
+object, with highlights, scratches and rust, at the same pixel scale as the character.
+The FIRST image is the layout and the POSE GUIDE: 6 large cells in 2 rows of 3 (cells 1-3 top
+row, 4-6 bottom row, left to right), each with a faceless round-headed dummy. Replace every
+dummy with the real character in EXACTLY the dummy's pose: same lean, same angle of each upper
+arm and forearm, same hand position, same legs and feet, same head height, and the weapon in
+EXACTLY the position and direction of the dummy's YELLOW bar: the grip where the dummy's hands
+are, the heavy hinge block where the ORANGE ball is.
+THE POSES, cell by cell:
+ 1 RAM, wind-up: he pulls the weapon back, holding it HORIZONTAL at waist height with both hands
+   by his hip, the heavy end pointing forward, torso leaning back, weight on the back leg.
+ 2 RAM, the hit: a long lunge forward, both arms pushing the weapon straight ahead like a
+   battering ram, still horizontal, the heavy end far in front at chest height, torso leaning
+   far in, back leg extended with the heel lifted.
+ 3 RAM, follow-through: the same, pushed a little further, the heavy end dipping slightly.
+ 4 SHOULDER CHOP, wind-up: the weapon resting on his shoulder, the heavy end up and BEHIND his
+   head, both hands at the shoulder, knees bent.
+ 5 SHOULDER CHOP, the hit: the weapon brought down diagonally IN FRONT of him, the heavy end
+   forward and down at knee height, arms extended, torso leaning in, a step forward.
+ 6 SHOULDER CHOP, follow-through: the heavy end low near the ground in front, torso bent forward,
+   knees bent under the weight.
+JOINTS: every limb segment of the dummy has its own colour: the ORANGE disc is the near (left)
+shoulder, the PINK segment the near upper arm, then forearm and fist; the dark brown (or
+dark-blue outlined) arm is the far (right) arm; the YELLOW bar with the ORANGE ball is the
+weapon. These colours are only guide marks: never copy them onto the character or the weapon.
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, bruises,
+stains, folds, trouser highlights, outline thickness. Only the pose changes.
+LEGS AS IN THE SECOND IMAGE: NOT blue jeans: near-black charcoal trousers with a thin blue-grey
+highlight along the front edge, darker shadow on the back edge, small folds; near-black worn work
+shoes.
+HANDS (third image): both fists drawn exactly like those, solid and readable, wrapped around the
+weapon's grip, knuckles visible. Never a blob, a stump or a mitten.
+CONSISTENCY: head, hair, face, shirt, weapon and outline the same in all 6 cells; only the pose
+and the weapon's angle change. The weapon keeps the same length in every cell.
+SIZE: every figure exactly as tall as the dummy in its cell: the head top level with the dummy's,
+the feet on the lower dotted line except where the dummy is in the air. Same size in all 6
+cells, same 3x3 pixel blocks (one game pixel = one 3x3 block), same colours, heavy dark outline.
+Each figure and its weapon fully inside its own cell.
+AVOID: a sword, an axe, a hammer, a baseball bat or any other weapon; a weapon held in one hand;
+a weapon that changes length; any trace of the dummy (segment colours, yellow bar, orange ball,
+round head, flat colours, capsule limbs); blob hands; blue trousers; a simplified or redesigned
+character; a pose different from its dummy; a front or back view; smaller or bigger figures;
+finer pixels, anti-aliasing, blur, gradients; a purple or pink halo; swing trails, motion lines,
+dust, effects; text, numbers; floor; shadow; any colour on the magenta background (the dotted
+lines may stay).
+ALWAYS FORWARD: every blow goes towards the RIGHT, in front of him; the weapon never ends behind
+his head or behind his back except in the shoulder wind-up of cell 4.
