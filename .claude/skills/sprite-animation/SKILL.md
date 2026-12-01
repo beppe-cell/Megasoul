@@ -207,4 +207,4 @@ character's left/right only; send an animation without running sheetcheck.
 arms at their widest) - 4 PREPARE PASSING (head one frame late, back foot lifts) - 5 PASSING
 (rising, free leg passes) - 6 UP (highest point). Arms always opposite to the legs; the leg on
 the ground always moves backwards. Our old 8-frame walks = frames 1, 2, 5, 6 of each leg: add 3
-and 4 with a 12-cell guide sheet (2 x 6, tools/guidesheet.py --cols 6 --rows 2).
+and 3 (down, down+) with a 12-cell guide sheet (2 x 6, tools/guidesheet.py --cols 6 --rows 2).

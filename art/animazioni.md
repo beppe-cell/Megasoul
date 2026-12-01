@@ -459,4 +459,5 @@ punto della mano di ogni frame (`art/anims/weapon_anchors.json`, `tools/weaponri
 - Camminata standard = 12 frame, 6 per gamba (riferimento art/reference/walk-cycle-12-saint11.gif):
   contatto, giù, giù+ (il più basso, braccia più larghe), preparazione al passaggio (testa in
   ritardo di un frame), passaggio, su (il più alto). Braccia sempre opposte alle gambe; la gamba a
-  terra va sempre indietro. Le vecchie camminate a 8 = frame 1, 2, 5, 6 di ogni gamba.
+  terra va sempre indietro. Le vecchie camminate a 8 = frame 1, 4, 5, 6 di ogni gamba
+  (contatto, preparazione, passaggio, su): mancano giù e giù+.
