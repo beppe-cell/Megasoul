@@ -35,7 +35,7 @@ shoulder, elbow, hand, hip, knee and foot, same lean and height of the head, sam
 and the weapon in exactly the mannequin's weapon position and direction.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side is on the RIGHT of the image (DARK arm and leg). Follow the mannequin cell by cell; never swap the arms.
 STRICTLY FROM BEHIND: back, hips and both heels square to the viewer, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the mannequin: seen from behind with the camera above, the weapon pointing away from the viewer goes UP on the image beside his head; swings sweep ACROSS from one side to the other. Where the weapon is in front of his body it is HIDDEN by his back: draw only the part the mannequin shows, never a weapon behind or across his back. A leg stepping forward sits higher in the cell.
+How to read the mannequin: seen from behind with the camera above, the weapon pointing away from the viewer goes UP on the image beside his head; swings sweep ACROSS from one side to the other. Where the weapon is in front of his body it is HIDDEN by his back: draw only the part the mannequin shows, never a hand behind his back. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 SWEEP, wind-up: both hands at his RIGHT hip (image right), the weapon swung far out to his right side and back, knees bent, torso turned.
  2 SWEEP, the hit: the weapon swung round in front of him into the picture, the hinge block showing above his head.
@@ -58,7 +58,7 @@ CONSISTENCY: head, hair, shirt, weapon and outline the same in all 6 cells; only
 SIZE: every figure exactly as tall as the mannequin in its cell: the head top level with the mannequin's,
 the feet on the lower dotted line. Same size in all 6 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure and weapon fully inside its own cell.
-AVOID: the weapon held in one hand; a weapon behind or across his back; a sword, an axe, a hammer or any other weapon; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+AVOID: the weapon held in one hand; a hand behind his back; a sword, an axe, a hammer or any other weapon; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
 bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its mannequin; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects, dust; text, numbers;

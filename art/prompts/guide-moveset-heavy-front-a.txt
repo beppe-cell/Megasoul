@@ -58,7 +58,7 @@ CONSISTENCY: head, hair, shirt, weapon and outline the same in all 6 cells; only
 SIZE: every figure exactly as tall as the mannequin in its cell: the head top level with the mannequin's,
 the feet on the lower dotted line. Same size in all 6 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure and weapon fully inside its own cell.
-AVOID: the weapon held in one hand; a weapon behind or across his back; a sword, an axe, a hammer or any other weapon; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+AVOID: the weapon held in one hand; a hand behind his back; a sword, an axe, a hammer or any other weapon; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
 bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its mannequin; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects, dust; text, numbers;
