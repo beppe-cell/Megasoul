@@ -53,7 +53,7 @@ def draw_cutter_fwd(f, x0, y0, slope=-.35, handle=5, blade=5, sign=1):
             put(x, y, BLADE); put(x, y + 1, BLADE_D if t < n - 1 else OUT)
 
 
-def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78):
+def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78, min_visible=0.0):
     """Side view (facing right): the right hand is the FAR hand and is never drawn. Its fist is the
     near fist half a cycle later, darker, `shift` px ahead; the cutter leaves its thumb side forward
     and slightly up. Fist and cutter go on a layer BEHIND the character."""
@@ -77,7 +77,12 @@ def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78):
                 if 0 <= x + shift < fw:
                     back[y, x + shift] = list((src[y, x, :3] * darken).astype(np.uint8)) + [255]
             front_x = xs.max() + shift if len(xs) else bx + 6
-            draw_cutter_fwd(back, front_x, by - 5, slope)
+            body = f[..., 3] > 0
+            vis = np.mean([not body[y, x + shift] for y, x in zip(ys, xs) if 0 <= x + shift < fw]) if len(xs) else 0
+            if vis >= min_visible:          # a hidden fist would leave the blade poking out of his belly
+                draw_cutter_fwd(back, front_x, by - 5, slope)
+            else:
+                back[:] = 0
         c = back.copy()
         m = f[..., 3] > 0; c[m] = f[m]                                # the character over it
         out.append(c)
@@ -89,14 +94,14 @@ def arm_strip(strip, fw, arm, lean, y0=62):
     the arm found per frame beside the polo's centre; the hand itself is left untouched."""
     import sys, os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from fistbottom import fist_bottom
+    from fistbottom import fist_tip
     im = np.array(Image.open(strip).convert("RGBA")); n = im.shape[1] // fw; out = []
     for i in range(n):
         f = im[:, i * fw:(i + 1) * fw].copy()
         r, g, b, a = [f[..., k].astype(int) for k in range(4)]
         cx = int(np.median(np.nonzero((a > 0) & (r > 110) & (g < 70) & (b < 80))[1]))
         x0, x1 = (0, cx - 8) if arm == "left" else (cx + 8, fw)
-        fb = fist_bottom(f, x0, x1, y0=y0, outer=arm)
+        fb = fist_tip(f, x0, x1, outer=arm)
         if fb:
             draw_cutter(f, fb[0], fb[1], lean)
         out.append(f)
@@ -108,11 +113,13 @@ def main():
     ap.add_argument("--keys"); ap.add_argument("--out", required=True)
     ap.add_argument("--side-far", action="store_true", help="side view: far right hand behind the body, blade forward")
     ap.add_argument("--arm", choices=["left", "right"], help="front/back: the image side of the right hand")
+    ap.add_argument("--min-visible", type=float, default=0.0,
+                    help="side: draw the cutter only when this share of the far fist is outside the body")
     a = ap.parse_args()
     if a.arm:
         Image.fromarray(arm_strip(a.strip, a.fw, a.arm, -.15 if a.arm == "left" else .15)).save(a.out); print(a.out); return
     if a.side_far:
-        Image.fromarray(far_hand_strip(a.strip, a.fw)).save(a.out); print(a.out); return
+        Image.fromarray(far_hand_strip(a.strip, a.fw, min_visible=a.min_visible)).save(a.out); print(a.out); return
     im = np.array(Image.open(a.strip).convert("RGBA")); out = []
     for k in a.keys.split():
         i, v = k.split(":"); bx, by, lean = v.split(",")

@@ -23,6 +23,41 @@ def fist_bottom(f, x0, x1, y0=60, outer="left", y1=104):
     return (int(row.min()) if outer == "left" else int(row.max()) - 1), int(yb + 1)
 
 
+def _comps(m):
+    H, W = m.shape; seen = np.zeros_like(m); out = []
+    for y0_, x0_ in zip(*np.nonzero(m)):
+        if seen[y0_, x0_]:
+            continue
+        st = [(y0_, x0_)]; seen[y0_, x0_] = 1; c = []
+        while st:
+            y, x = st.pop(); c.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H and 0 <= xx < W and m[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = 1; st.append((yy, xx))
+        out.append(np.array(c))
+    return out
+
+
+def fist_tip(f, x0, x1, outer="left", y_top=52, y1=104):
+    """Bottom of the fist at the END of the arm, also when the arm is bent (running): the arm is
+    the biggest bare-skin component on that side; its hand is the point farthest from the arm's top
+    (the shoulder); the fist is the skin within 5 px of it; returns its outer-edge x and the row
+    under it."""
+    r, g, b, a = [f[..., i].astype(int) for i in range(4)]
+    lum = .3 * r + .59 * g + .11 * b
+    skin = (a > 0) & (lum >= 55) & (r > b + 12) & (r < 235) & ~((r > 110) & (g < 70))
+    skin[:y_top] = False; skin[y1:] = False; skin[:, :x0] = False; skin[:, x1:] = False
+    cs = [c for c in _comps(skin) if len(c) >= 15]
+    if not cs:
+        return None
+    arm = max(cs, key=len)
+    top = arm[arm[:, 0].argmin()]
+    tip = arm[((arm - top) ** 2).sum(1).argmax()]
+    fist = arm[((arm - tip) ** 2).sum(1) <= 25]
+    yb = fist[:, 0].max(); row = fist[fist[:, 0] == yb][:, 1]
+    return (int(row.min()) if outer == "left" else int(row.max()) - 1), int(yb + 1)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True)
     ap.add_argument("--x0", type=int, required=True); ap.add_argument("--x1", type=int, required=True)
