@@ -33,10 +33,64 @@ def draw_cutter(f, bx, by, lean=-.15, handle=5, blade=4):
             put(x0, y, OUT)
 
 
+def draw_cutter_fwd(f, x0, y0, slope=-.35, handle=5, blade=5, sign=1):
+    """Cutter held forward: from the thumb side of the fist (x0, y0) towards +x (sign=1) or -x,
+    rising `slope` px per column; handle red (slider grey), blade light, dark outline above and below."""
+    H, W = f.shape[:2]
+
+    def put(x, y, col):
+        if 0 <= y < H and 0 <= x < W:
+            f[y, x] = list(col) + [255]
+    n = handle + blade
+    for t in range(n + 1):
+        x = x0 + sign * t; y = y0 + int(round(slope * t))
+        if t == n:
+            put(x, y, OUT); put(x, y + 1, OUT); continue
+        put(x, y - 1, OUT); put(x, y + 2, OUT)
+        if t < handle:
+            put(x, y, GREY if t == 2 else RED); put(x, y + 1, RED_D)
+        else:
+            put(x, y, BLADE); put(x, y + 1, BLADE_D if t < n - 1 else OUT)
+
+
+def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78):
+    """Side view (facing right): the right hand is the FAR hand and is never drawn. Its fist is the
+    near fist half a cycle later, darker, `shift` px ahead; the cutter leaves its thumb side forward
+    and slightly up. Fist and cutter go on a layer BEHIND the character."""
+    import sys, os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from fistbottom import fist_bottom
+    im = np.array(Image.open(strip).convert("RGBA")); n = im.shape[1] // fw
+    frames = [im[:, i * fw:(i + 1) * fw] for i in range(n)]
+    out = []
+    for i in range(n):
+        src = frames[(i + n // 2) % n]
+        fb = fist_bottom(src, 0, fw, y0=62, outer="left")
+        f = frames[i]; back = np.zeros_like(f)
+        if fb is not None:
+            bx, by = fb
+            r, g, b, a = [src[..., k].astype(int) for k in range(4)]
+            box = np.zeros(a.shape, bool); box[by - 8:by + 1, max(0, bx - 4):bx + 9] = True
+            fist = box & (a > 0) & ~((r > 110) & (g < 70))          # the fist with its outline
+            ys, xs = np.nonzero(fist)
+            for y, x in zip(ys, xs):
+                if 0 <= x + shift < fw:
+                    back[y, x + shift] = list((src[y, x, :3] * darken).astype(np.uint8)) + [255]
+            front_x = xs.max() + shift if len(xs) else bx + 6
+            draw_cutter_fwd(back, front_x, by - 5, slope)
+        c = back.copy()
+        m = f[..., 3] > 0; c[m] = f[m]                                # the character over it
+        out.append(c)
+    return np.concatenate(out, 1)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True)
-    ap.add_argument("--keys", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--keys"); ap.add_argument("--out", required=True)
+    ap.add_argument("--side-far", action="store_true", help="side view: far right hand behind the body, blade forward")
     a = ap.parse_args()
+    if a.side_far:
+        Image.fromarray(far_hand_strip(a.strip, a.fw)).save(a.out); print(a.out); return
     im = np.array(Image.open(a.strip).convert("RGBA")); out = []
     for k in a.keys.split():
         i, v = k.split(":"); bx, by, lean = v.split(",")
