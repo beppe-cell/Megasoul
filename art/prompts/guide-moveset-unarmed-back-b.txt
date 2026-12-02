@@ -29,7 +29,11 @@ Replace every dummy with the real character in EXACTLY the dummy's pose: same po
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side is on the RIGHT of the image (DARK arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: A fist that strikes forward, away from the viewer, is mostly hidden by his own head and back: only the elbow and the upper arm show beside the head, a little raised; the other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
+How to read the dummy: seen from behind, a punch goes straight AWAY from the viewer, INTO the picture, NEVER sideways.
+The punching arm is foreshortened: the shoulder lifts and rolls forward, the upper arm points up and forward next to the
+head, the forearm and the fist disappear behind the head; the arm never sticks out past the shoulder line. Like a
+boxer filmed from behind: the punch is read from the raised shoulder, the elbow by the ear and the twisting back.
+The other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip.
  2 UPPERCUT, rising: legs pushing up, the LEFT fist coming up.
@@ -55,7 +59,7 @@ SIZE: every figure exactly as tall as the dummy in its cell: the head top level 
 the feet on the lower dotted line. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell. No
 weapon, no object.
-AVOID: a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+AVOID: an arm stretched out sideways or horizontally, a fist sticking out past the shoulders; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
 bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its dummy; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects; text, numbers;
