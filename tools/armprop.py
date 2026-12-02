@@ -92,18 +92,26 @@ def forearm_dir(hand, arm):
     return v[0] / n, v[1] / n
 
 
-def grip_cutter(c, hand, arm, cols, darken=1.0):
-    """Cutter through the fist: sprite chosen by the forearm direction, handle centred in the fist,
-    fist pasted back over it."""
+VIEW_CUT = {"front": "dl", "back": "dr", "right": "r"}     # blade out of the fist, pointing outward and down
+
+
+def grip_cutter(c, frame, hand, arm, cols, view, darken=1.0):
+    """Cutter held in the fist, blade forward: the handle's centre sits in the fist and the WHOLE
+    fist (its pixels and outline, from the frame) is drawn back over the handle, so the handle
+    shows only above and below the fingers."""
     pts, cl, (fx, fy) = fist(hand, arm, cols)
-    dx, dy = forearm_dir(hand, arm)
-    key = max(CUT, key=lambda k: CUT[k][0] * dx + CUT[k][1] * dy)
-    spr = Image.open(W8 + "taglierino/" + key + ".png").convert("RGBA")
+    spr = Image.open(W8 + "taglierino/" + VIEW_CUT[view] + ".png").convert("RGBA")
     gx, gy = sprite_grip(spr, "red")
-    paste(c, np.array(spr), int(round(fx - gx + dx * 1.5)), int(round(fy - gy + dy * 1.5)))
-    for (y, x), col in zip(pts, cl):
-        if 0 <= y < c.shape[0] and 0 <= x < c.shape[1]:
-            c[y, x] = (col[:3] * darken).astype(np.uint8).tolist() + [255]
+    under = c.copy()
+    paste(c, np.array(spr), int(round(fx - gx)), int(round(fy - gy)))
+    H, W = c.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    m = ((yy - fy) ** 2 + (xx - fx) ** 2 <= 3.6 ** 2) & (frame[..., 3] > 0)   # fingers + outline
+    if darken != 1.0:
+        src = frame.copy(); src[..., :3] = (src[..., :3] * darken).astype(np.uint8)
+    else:
+        src = under
+    c[m] = src[m]
 
 
 def paste(canvas, spr, x, y):
@@ -154,7 +162,11 @@ def main():
                 (hx, hy), farm, fcols = far
                 off = np.array([0, 7])                      # the far arm hangs a little ahead
                 c[:] = f
-                grip_cutter(c, (hx + 7, hy), farm + off, fcols, darken=.88)
+                f_far = np.zeros_like(f)                    # the far fist: the near fist's pixels, moved
+                for (y, x), col in zip(farm + off, fcols):
+                    if 0 <= y < f.shape[0] and 0 <= x < f.shape[1]:
+                        f_far[y, x] = col
+                grip_cutter(c, f_far, (hx + 7, hy), farm + off, fcols, "right", darken=.88)
                 for (y, x), col in zip(narm, ncols):       # the near arm stays in front of it
                     c[y, x] = col
                 out.append(c); continue
@@ -172,7 +184,7 @@ def main():
         left_hand = img_right if a.view == "front" else img_left
         if a.weapon == "cutter":
             c[:] = f
-            grip_cutter(c, right_hand[0], right_hand[1], right_hand[2])
+            grip_cutter(c, f, right_hand[0], right_hand[1], right_hand[2], a.view)
         else:
             (hx, hy), arm, cols = left_hand
             # carried at the side, face turned outward: seen three-quarter from the front and the back
