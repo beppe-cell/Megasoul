@@ -109,7 +109,7 @@ def draw_cutter(c, x0, y0, ang, handle, blade):
     L = handle + blade
 
     def put(x, y, col):
-        x, y = int(round(x)), int(round(y))
+        x, y = math.floor(x + .5), math.floor(y + .5)     # same rounding as the grip editor (JS)
         if 0 <= y < H and 0 <= x < W:
             c[y, x] = list(col) + [255]
     ts = np.arange(0, L + .01, .5)
@@ -131,6 +131,7 @@ def main():
     ap.add_argument("--view", choices=["front", "back", "side"], required=True)
     ap.add_argument("--blade-only", action="store_true", help="side: the hidden far fist is not drawn")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--dump", help="write the per-frame grips (x, y, angle, handle, blade, behind, cover) as JSON")
     a = ap.parse_args()
     im = np.array(Image.open(a.strip).convert("RGBA")); fw = a.fw; n = im.shape[1] // fw
     frames = [im[:, i * fw:(i + 1) * fw] for i in range(n)]
@@ -159,7 +160,7 @@ def main():
         print("repaired frames:", [i for i in range(n) if bad[i]])
     xs = smooth([e[0] for e in ends]); ys = smooth([e[1] for e in ends]); angs = smooth([e[2] for e in ends], True)
     rot, handle, blade = GRIP[a.view]
-    out = []
+    out = []; grips = []
     for i, f in enumerate(frames):
         tx, ty, fa = xs[i], ys[i], angs[i]
         back_in = {"front": -.5, "back": 2.5, "side": 2.5}[a.view]   # front: from the fist's bottom edge
@@ -168,6 +169,10 @@ def main():
         # front/side: the fist closes over the handle; back: the cutter points away, behind the whole arm
         fist = hand_mask(src, ends[i][3], (ends[i][0], ends[i][1]), ends[i][2],
                          length=99 if a.view == "back" else 6.5)
+        r0 = rot if a.view in ("front", "side") else -rot
+        grips.append({"x": round(fx, 2), "y": round(fy, 2), "angle": round(fa + r0, 1), "handle": handle,
+                      "blade": blade, "behind": a.view == "side",
+                      "cover": [] if a.view == "side" else [[int(x_), int(y_)] for y_, x_ in zip(*np.nonzero(fist))]})
         if a.view == "side":                           # far hand: own layer BEHIND the character
             layer = np.zeros_like(f)
             if not a.blade_only:
@@ -185,6 +190,9 @@ def main():
     jumps = [math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]) for i in range(n)]
     print(a.out, n, "frames; max fist move between frames %.1f px" % max(jumps))
     Image.fromarray(np.concatenate(out, 1)).save(a.out)
+    if a.dump:
+        import json
+        json.dump({"fw": fw, "view": a.view, "frames": grips}, open(a.dump, "w"))
 
 
 if __name__ == "__main__":
