@@ -62,7 +62,8 @@ def pose_points(P, back=False):
                 h = J["hand_" + sd]
                 if h[2] > 0 and abs(h[0]) < 6.5:
                     J["hand_" + sd] = np.array([h[0], max(h[1], hip_y + 3.5), h[2]])
-    if back:   # from behind, reach into the picture reads as going UP beside the head (top camera)
+    if back and not P.get("prop", {}).get("color"):   # (not for the shield: it would leave the cell)
+        # from behind, reach into the picture reads as going UP beside the head (top camera)
         for sd in "lr":           # only a stretched (punching) arm; a guard stays at the chin
             ext = np.linalg.norm(J["hand_" + sd] - J["sh_" + sd]) / ((14 + 15) * K)
             w = min(1.0, max(0.0, (ext - .75) / .2))
@@ -111,9 +112,20 @@ def prop_segments(P, pos, back=False):
     From behind, a hand held in front of the body is hidden, and so is its weapon: no blade tip may
     peek out (Gemini reads it as a hand behind the back)."""
     pr = P.get("prop")
-    if not pr or pr.get("color"):
+    if not pr:
         return []
     hand = pos["LeftHand" if pr["hand"] in ("near", "both") else "RightHand"]
+    if pr.get("color"):        # shield: a flat slab, long side along the forearm, face across his body
+        d = prop_dir(P)
+        side = np.array([1.0, 0, 0]) - d * d[0]; side /= np.linalg.norm(side) + 1e-9
+        nrm = np.cross(d, side); nrm = nrm if nrm[2] >= 0 else -nrm      # face points at the enemy
+        hand = hand + nrm * 2.4                                         # the fist grips its back
+        col = tuple(pr["color"]); segs = []
+        half_l, half_w = 15 * K, 11 * K
+        for v in np.linspace(-half_w, half_w, 7):
+            c = hand + side * v
+            segs.append((c - d * half_l, c + d * half_l, 2.0 * K, col))
+        return segs
     if back and not pr.get("two_hands") and hand[2] > pos["Spine1"][2] and abs(hand[0] - pos["Spine1"][0]) < 4.5 \
             and hand[1] < pos["Neck1"][1]:
         return []
