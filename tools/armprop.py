@@ -92,21 +92,44 @@ def forearm_dir(hand, arm):
     return v[0] / n, v[1] / n
 
 
-VIEW_CUT = {"front": "dl", "back": "dr", "right": "r"}     # blade out of the fist, pointing outward and down
+VIEW_CUT = {"front": "d", "back": "d", "right": "dr"}    # blade out of the pinky side of the fist
+
+
+def handle_anchor(spr):
+    """Point of the cutter that sits in the middle of the fist: on the handle, 40% of the way from
+    its butt (the end away from the blade) towards the blade."""
+    a = np.array(spr).astype(int); r, g, b, al = [a[..., i] for i in range(4)]
+    red = (al > 0) & (r > 100) & (r > g + 40) & (r > b + 40)
+    light = (al > 0) & (r > 150) & (g > 130) & (b > 100)
+    ry, rx = np.nonzero(red); ly, lx = np.nonzero(light)
+    c = np.array([rx.mean(), ry.mean()]); d = np.array([lx.mean(), ly.mean()]) - c
+    d /= np.linalg.norm(d) + 1e-9
+    t = (np.stack([rx, ry], 1) - c) @ d                    # handle extent along the blade axis
+    butt = c + d * t.min()
+    return butt + d * (t.max() - t.min()) * .4
 
 
 def grip_cutter(c, frame, hand, arm, cols, view, darken=1.0):
-    """Cutter held in the fist, blade forward: the handle's centre sits in the fist and the WHOLE
-    fist (its pixels and outline, from the frame) is drawn back over the handle, so the handle
-    shows only above and below the fingers."""
-    pts, cl, (fx, fy) = fist(hand, arm, cols)
+    """The cutter IN the fist: its handle's upper part inside the closed hand, the rest of the
+    handle and the blade coming out of the pinky side along the forearm; the whole fist (pixels
+    and outline, from the frame) drawn back over it."""
+    hx, hy = hand
+    dx, dy = forearm_dir(hand, arm)
+    fx, fy = hx - dx * 3.0, hy - dy * 3.0                  # fist centre: a little back from the tip
     spr = Image.open(W8 + "taglierino/" + VIEW_CUT[view] + ".png").convert("RGBA")
-    gx, gy = sprite_grip(spr, "red")
+    ax, ay = handle_anchor(spr)
+    sa = np.array(spr)
+    al = sa[..., 3] > 0; r_, g_, b_ = [sa[..., i].astype(int) for i in range(3)]
+    red = al & (r_ > 100) & (r_ > g_ + 40) & (r_ > b_ + 40); light = al & (r_ > 150) & (g_ > 130) & (b_ > 100)
+    bd = np.array([np.nonzero(light)[1].mean() - np.nonzero(red)[1].mean(),
+                   np.nonzero(light)[0].mean() - np.nonzero(red)[0].mean()]); bd /= np.linalg.norm(bd) + 1e-9
+    yy_, xx_ = np.mgrid[0:sa.shape[0], 0:sa.shape[1]]
+    sa[((xx_ - ax) * bd[0] + (yy_ - ay) * bd[1]) < -1.0] = 0     # nothing sticks out on the thumb side
     under = c.copy()
-    paste(c, np.array(spr), int(round(fx - gx)), int(round(fy - gy)))
+    paste(c, sa, int(round(fx - ax)), int(round(fy - ay)))
     H, W = c.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
-    m = ((yy - fy) ** 2 + (xx - fx) ** 2 <= 3.6 ** 2) & (frame[..., 3] > 0)   # fingers + outline
+    m = ((yy - fy) ** 2 + (xx - fx) ** 2 <= 3.8 ** 2) & (frame[..., 3] > 0)   # fingers + outline
     if darken != 1.0:
         src = frame.copy(); src[..., :3] = (src[..., :3] * darken).astype(np.uint8)
     else:
@@ -155,20 +178,17 @@ def main():
         c = np.zeros_like(f)
         if a.view == "right":
             near = hands[i]; far = hands[(i + n // 2) % n]
-            if a.weapon == "cutter":       # right hand = far hand: a darker fist gripping it, near arm in front
-                if far is None or near is None:
+            if a.weapon == "cutter":       # right hand = far arm, BEHIND the body, cutter in its fist
+                if far is None:
                     out.append(f); continue
-                (nhx, nhy), narm, ncols = near
                 (hx, hy), farm, fcols = far
-                off = np.array([0, 7])                      # the far arm hangs a little ahead
-                c[:] = f
-                f_far = np.zeros_like(f)                    # the far fist: the near fist's pixels, moved
+                off = np.array([0, 3])                      # far shoulder a little ahead of the near one
+                back = np.zeros_like(f)                     # the far arm, darker, on its own layer
                 for (y, x), col in zip(farm + off, fcols):
                     if 0 <= y < f.shape[0] and 0 <= x < f.shape[1]:
-                        f_far[y, x] = col
-                grip_cutter(c, f_far, (hx + 7, hy), farm + off, fcols, "right", darken=.88)
-                for (y, x), col in zip(narm, ncols):       # the near arm stays in front of it
-                    c[y, x] = col
+                        back[y, x] = list((col[:3] * .8).astype(np.uint8)) + [255]
+                grip_cutter(back, back.copy(), (hx + 3, hy), farm + off, fcols, "right")
+                c[:] = back; paste(c, f, 0, 0)              # the character over it
                 out.append(c); continue
             else:                          # shield in the near (left) hand, on top, nearly edge-on
                 if near is None:
