@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 
-def fist_bottom(f, x0, x1, y0=60, outer="left", y1=108):
+def fist_bottom(f, x0, x1, y0=60, outer="left", y1=104):
     r, g, b, a = [f[..., i].astype(int) for i in range(4)]
     lum = .3 * r + .59 * g + .11 * b
     hand = (a > 0) & (lum >= 40) & ~((r > 110) & (g < 70)) & (r > b)   # skin, not trousers/polo

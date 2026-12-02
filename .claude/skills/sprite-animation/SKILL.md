@@ -416,3 +416,8 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
 - Holding an object convincingly: an open relaxed hand never grips. `tools/gripkit.py` stamps a
   closed pixel-art fist with the object through it (ASCII map, wrist at the top, recoloured with the
   frame's skin/outline, turned in 90-degree steps along the forearm) over the hand; armprop uses it.
+- Approved armed method (cutter): the hand is NEVER redrawn. `tools/handcut.py --arm left|right`
+  (front/back) draws the cutter out of the bottom of the fist found by `tools/fistbottom.py`
+  (lowest hand pixel, outer edge, polo-centred arm side, above y 104 so shoes are never taken);
+  `--side-far` (side) puts the far right fist (near fist half a cycle later, darker) BEHIND the body
+  with the blade forward and slightly up.

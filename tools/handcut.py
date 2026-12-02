@@ -84,11 +84,33 @@ def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78):
     return np.concatenate(out, 1)
 
 
+def arm_strip(strip, fw, arm, lean, y0=62):
+    """Front/back views: cutter out of the bottom of the fist on one arm (image 'left' or 'right'),
+    the arm found per frame beside the polo's centre; the hand itself is left untouched."""
+    import sys, os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from fistbottom import fist_bottom
+    im = np.array(Image.open(strip).convert("RGBA")); n = im.shape[1] // fw; out = []
+    for i in range(n):
+        f = im[:, i * fw:(i + 1) * fw].copy()
+        r, g, b, a = [f[..., k].astype(int) for k in range(4)]
+        cx = int(np.median(np.nonzero((a > 0) & (r > 110) & (g < 70) & (b < 80))[1]))
+        x0, x1 = (0, cx - 8) if arm == "left" else (cx + 8, fw)
+        fb = fist_bottom(f, x0, x1, y0=y0, outer=arm)
+        if fb:
+            draw_cutter(f, fb[0], fb[1], lean)
+        out.append(f)
+    return np.concatenate(out, 1)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True)
     ap.add_argument("--keys"); ap.add_argument("--out", required=True)
     ap.add_argument("--side-far", action="store_true", help="side view: far right hand behind the body, blade forward")
+    ap.add_argument("--arm", choices=["left", "right"], help="front/back: the image side of the right hand")
     a = ap.parse_args()
+    if a.arm:
+        Image.fromarray(arm_strip(a.strip, a.fw, a.arm, -.15 if a.arm == "left" else .15)).save(a.out); print(a.out); return
     if a.side_far:
         Image.fromarray(far_hand_strip(a.strip, a.fw)).save(a.out); print(a.out); return
     im = np.array(Image.open(a.strip).convert("RGBA")); out = []
