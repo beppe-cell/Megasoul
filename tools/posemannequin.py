@@ -49,6 +49,10 @@ def pose_points(P, back=False):
         raise_ = max(0.0, (J["sh_" + sd][1] - J["elb_" + sd][1]) * -1 / (14 * K) + .5)
         out = np.array([sg * 1.3 * min(1.0, raise_), 0, 0])
         J["elb_" + sd] = J["elb_" + sd] + out; J["hand_" + sd] = J["hand_" + sd] + out * .5
+    if P.get("cross"):     # slashes sweep across the body: hand (and half the elbow) moves sideways
+        sd = "r" if P.get("prop", {}).get("hand", "far") == "far" else "l"
+        off = np.array([P["cross"] * K, 0, 0])        # + = towards his left
+        J["hand_" + sd] = J["hand_" + sd] + off; J["elb_" + sd] = J["elb_" + sd] + off * .5
     if back:   # from behind, reach into the picture reads as going UP beside the head (top camera)
         for sd in "lr":           # only a stretched (punching) arm; a guard stays at the chin
             ext = np.linalg.norm(J["hand_" + sd] - J["sh_" + sd]) / ((14 + 15) * K)
@@ -73,6 +77,24 @@ def pose_points(P, back=False):
     return pos
 
 
+PROP_HANDLE = (255, 220, 0)       # cutter: bright yellow handle, cyan-white blade (guide colours)
+PROP_BLADE = (120, 255, 255)
+
+
+def prop_segments(P, pos):
+    """The weapon in the hand as world segments (side-pose angle, forward-positive, 0 = down)."""
+    pr = P.get("prop")
+    if not pr or pr.get("color"):
+        return []
+    hand = pos["LeftHand" if pr["hand"] in ("near", "both") else "RightHand"]
+    ang = pr.get("angle", P["near_arm" if pr["hand"] != "far" else "far_arm"][1])
+    a = np.radians(ang)
+    d = to_world((np.sin(a), np.cos(a), 0)) / K           # unit direction in world
+    back, ln = pr.get("back", 0) * K, pr["len"] * K
+    mid = hand + d * min(ln, 5 * K)
+    return [(hand - d * back, mid, .9, PROP_HANDLE), (mid, hand + d * ln, .6, PROP_BLADE)]
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("spec")
     ap.add_argument("--view", choices=["side", "front", "back"], required=True)
@@ -86,7 +108,8 @@ def main():
     _, s, _ = mocap.render(stand, JOINTS, az, a.pitch, (w, 128))
     tiles = []
     for P in poses:
-        t, _, _ = mocap.render(pose_points(P, a.view == "back"), JOINTS, az, a.pitch, (w, 128), ground=s)
+        pp = pose_points(P, a.view == "back")
+        t, _, _ = mocap.render(pp, JOINTS, az, a.pitch, (w, 128), ground=s, extra=prop_segments(P, pp))
         tiles.append(t[:, ::-1] if a.view == "side" else t)      # side: mirrored to face right
     Image.fromarray(np.concatenate(tiles, 1)).save(a.out); print(a.out, len(tiles), "poses")
 

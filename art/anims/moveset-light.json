@@ -49,7 +49,8 @@
     "back": 3,
     "w": 1.6
    },
-   "far_front": true
+   "far_front": true,
+   "cross": -8
   },
   {
    "name": "fendente 2 colpo",
@@ -78,7 +79,8 @@
     "len": 11,
     "back": 3,
     "w": 1.6
-   }
+   },
+   "cross": 6
   },
   {
    "name": "fendente 3 slancio",
@@ -107,7 +109,8 @@
     "len": 11,
     "back": 3,
     "w": 1.6
-   }
+   },
+   "cross": 14
   },
   {
    "name": "fendente 4 ritorno",
@@ -163,7 +166,8 @@
     "len": 11,
     "back": 3,
     "w": 1.6
-   }
+   },
+   "cross": 14
   },
   {
    "name": "rovescio 2 colpo",
@@ -192,7 +196,8 @@
     "len": 11,
     "back": 3,
     "w": 1.6
-   }
+   },
+   "cross": 4
   },
   {
    "name": "rovescio 3 slancio alto",
@@ -222,7 +227,8 @@
     "back": 3,
     "w": 1.6
    },
-   "far_front": true
+   "far_front": true,
+   "cross": -10
   },
   {
    "name": "rovescio 4 ritorno",

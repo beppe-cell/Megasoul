@@ -125,7 +125,8 @@ def facing(pos):
     return math.degrees(math.atan2(f[0], f[2]))
 
 
-def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, center=None):
+def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, center=None, extra=()):
+    """extra: props as (p0, p1, radius, colour) world segments, z-buffered with the body."""
     W, H = size
     a, p = math.radians(az), math.radians(pitch)
     # world: y up, character faces +z in CMU. Camera at azimuth a around y, looking down by p.
@@ -193,6 +194,11 @@ def render(pos, joints, az, pitch, size=(112, 128), height_px=115, ground=None, 
     lr = pos["RightUpLeg"] - pos["LeftUpLeg"]; face = np.cross(np.array([0, 1, 0]), lr)
     face = face / (np.linalg.norm(face) + 1e-9)
     sphere(cam(pos["Head"] + (pos["Head_end"] - pos["Head"]) * .5 + face * 3.4), .9, PART["head"])
+    for a3, b3, r, col in extra:
+        a3, b3 = cam(np.asarray(a3, float)), cam(np.asarray(b3, float))
+        n = max(2, int(np.linalg.norm(b3 - a3) / (r * .3)) + 1)
+        for t in np.linspace(0, 1, n):
+            sphere(a3 + (b3 - a3) * t, r, col)
     out = np.zeros((H, W, 4), np.uint8); out[..., :3] = np.clip(img, 0, 255); out[..., 3] = alpha * 255
     return out, s, cx
 

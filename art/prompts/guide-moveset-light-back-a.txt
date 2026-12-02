@@ -1,0 +1,65 @@
+=== moveset-light-back-a -> art/raw/guide/moveset-light-back-a-gemini.png
+    (allega 1) art/raw/guide/moveset-light-back-a.png  2) art/raw/guide/walk-back-ref.png
+     3) art/raw/guide/hands-cutter-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 8 KEY POSES of the character in the SECOND image FIGHTING WITH A BOX CUTTER, seen from BEHIND: every blow goes AWAY from the viewer, into the picture:
+a diagonal SLASH (cells 1-4) and a rising BACKHAND slash (cells 5-8), always with the RIGHT hand. He is a tired supermarket employee with messy brown hair, short-sleeved MEGA-red polo,
+dark charcoal trousers, black work shoes. Copy his head, hair, clothes, colours, proportions and
+pixel style exactly from the second image (same view). Quick, nervous, vicious cuts of a desperate man.
+THE WEAPON: a red plastic box cutter (third image, right), held in his RIGHT hand, blade out. It is
+small: about as long as his hand and a half. Draw it exactly like the third image (red handle,
+grey slider, short silver blade), only turned as the mannequin's YELLOW handle and CYAN blade show.
+NEVER put the cutter in the left hand.
+The FIRST image is the layout and the POSE GUIDE: 8 large cells in 2 rows of 4 (cells 1-4 top row,
+5-8 bottom row, left to right), each with a smooth shaded 3D ARTIST'S MANNEQUIN with every body part in its own colour (no face, a small nose bump shows where it looks).
+Replace every mannequin with the real character in EXACTLY its pose: same position of every
+shoulder, elbow, hand, cutter, hip, knee and foot, same lean and height of the head, same feet positions.
+WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side - the one with the cutter - is on the RIGHT of the image (DARK arm and leg). Follow the mannequin cell by cell; never swap the arms.
+STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
+How to read the dummy: seen from behind with the camera above, a hand driven away from the viewer goes UP on the image: the arm stands almost VERTICAL right next to the head, the cutter above the shoulder. Slashes sweep ACROSS the back, from one side to the other. Nothing is ever stretched out sideways or horizontal past the shoulder line. A leg stepping forward sits higher in the cell.
+THE POSES, cell by cell:
+ 1 SLASH, wind-up: the RIGHT arm (image right) raised high beside the head, the cutter pointing up and back; the left fist in front of the chest.
+ 2 SLASH, the hit: the right hand cuts diagonally DOWN ACROSS the body to the centre, the cutter in front of the chest, the shoulders turned into the cut.
+ 3 SLASH, follow-through: the right hand swept down across to his LEFT hip (image left), the cutter low, the torso leaning in.
+ 4 SLASH, recovery: back to the guard, the right fist with the cutter in front of the chest.
+ 5 BACKHAND, wind-up: the right hand low by his LEFT hip (image left), the cutter low.
+ 6 BACKHAND, the hit: the right hand sweeps UP ACROSS the body, the cutter rising in front of the head.
+ 7 BACKHAND, follow-through: the right arm ends high on his RIGHT (image right) above the shoulder, the cutter pointing back.
+ 8 BACKHAND, recovery: back to the guard.
+MANNEQUIN COLOURS (only a guide to tell the parts apart, never copy them onto the character):
+grey head, red chest, charcoal hips; HIS LEFT: orange shoulder, pink upper arm, light skin forearm,
+yellow fist, blue thigh, light blue shin, aqua shoe; HIS RIGHT: the same parts in dark tones (brown
+shoulder, dark red upper arm, dark brown forearm, olive fist, navy thigh, dark blue shin, dark teal shoe).
+The cutter: bright YELLOW handle, CYAN blade.
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, stains, folds,
+trouser highlights, outline thickness. Only the pose changes.
+LEGS: NOT blue jeans: near-black charcoal trousers with thin blue-grey highlights and small folds;
+near-black worn work shoes, never brown or red.
+HANDS (third image, left): every hand drawn exactly like those fists, solid and readable; the right
+hand closed tight around the cutter's red handle. Never a blob, a stump or a mitten.
+FACE AND HEAD: no face: the back of the head, the same messy hair and ears in every cell.
+CONSISTENCY: head, hair, shirt, cutter and outline the same in all 8 cells; only the pose changes.
+SIZE: every figure exactly as tall as the mannequin in its cell: the head top level with the mannequin's,
+the feet on the lower dotted line except where it is in the air. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
+= one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell.
+AVOID: an arm stretched out sideways or horizontally; a fist or cutter sticking out past the shoulders; the cutter in the left hand; a big knife, a sword or a long blade; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
+character; a pose different from its mannequin; smaller or bigger figures; finer pixels,
+anti-aliasing, blur, gradients; a purple or pink halo; slash trails, motion lines, effects, blood; text, numbers;
+floor; shadow; any colour on the magenta background (the dotted lines may stay).
