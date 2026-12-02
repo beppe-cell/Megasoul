@@ -26,7 +26,7 @@ def shirtx(a):         # centre of the red polo: steady even when an arm or a we
 def feet(a):
     ys,xs=np.nonzero(a[...,3]); b=ys.max(); sel=ys>=b-9
     return int(np.median(xs[sel])), b
-dummy=np.array(Image.open(sys.argv[1]).convert("RGBA")); fw=112
+dummy=np.array(Image.open(sys.argv[1]).convert("RGBA")); fw=int(sys.argv[sys.argv.index("--fw")+1]) if "--fw" in sys.argv else 112
 pre=sys.argv[2]; order=[int(x) for x in sys.argv[3].split(",")]; off=int(sys.argv[4]); out=sys.argv[5]
 frames=[]
 for k,src in enumerate(order):
