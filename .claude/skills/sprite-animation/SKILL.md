@@ -408,3 +408,8 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
 - Shield sheets: precolor's blue-jeans fix blackens the grey-blue lid. Run `precolor.py --max-lum 58`
   (only dark navy is trousers) and cut with `art/palette/player-shield.hex`. Measure the scale on the
   polo (shirt rows/width), not on the head, when an arm or the shield is near the head.
+- Armed walk/run/idle without Gemini: `tools/armprop.py strip --fw W --view right|front|back
+  --weapon cutter|shield` finds the bare-skin hands per frame (arm end farthest from the shoulder;
+  missing shadowed arm mirrored about the polo; side far hand = near hand half a cycle later) and
+  pastes the object sprite from art/weapons/ (cutter in his right hand, shield in his left), fist
+  pasted back over the handle. Output in art/sprites/player/frames/src/armed/.
