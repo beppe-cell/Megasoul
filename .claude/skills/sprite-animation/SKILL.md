@@ -405,3 +405,6 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
 - Heavy weapon front/back: art/anims/moveset-heavy-views.json (approved side sequence + prop yaw and
   cross for sideways swings, two_hands: the right hand set on the handle next to the left).
   Weapon reference for Gemini: art/raw/guide/heavy-weapon-ref.png (approved side frame + fists).
+- Shield sheets: precolor's blue-jeans fix blackens the grey-blue lid. Run `precolor.py --max-lum 58`
+  (only dark navy is trousers) and cut with `art/palette/player-shield.hex`. Measure the scale on the
+  polo (shirt rows/width), not on the head, when an arm or the shield is near the head.
