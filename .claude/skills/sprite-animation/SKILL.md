@@ -421,3 +421,8 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
   (lowest hand pixel, outer edge, polo-centred arm side, above y 104 so shoes are never taken);
   `--side-far` (side) puts the far right fist (near fist half a cycle later, darker) BEHIND the body
   with the blade forward and slightly up.
+- Held cutter, final rule (user): right hand in EVERY frame, fixed in the hand's own frame (same grip
+  point and same angle from the forearm), turning with wrist and forearm, smoothed so it never jumps;
+  the hand redrawn over the handle is the hand's real silhouette (arm end + its outline, rows filled),
+  never a circle. `tools/holdcut.py --view front|back|side [--blade-only]` does all of it and asserts
+  the side of the fist per frame.

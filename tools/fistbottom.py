@@ -58,6 +58,26 @@ def fist_tip(f, x0, x1, outer="left", y_top=52, y1=104):
     return (int(row.min()) if outer == "left" else int(row.max()) - 1), int(yb + 1)
 
 
+def fist_axis(f, x0, x1, y_top=52, y1=104):
+    """(tip x, tip y, dx, dy): the arm's end point and the forearm direction elbow -> fist."""
+    r, g, b, a = [f[..., i].astype(int) for i in range(4)]
+    lum = .3 * r + .59 * g + .11 * b
+    skin = (a > 0) & (lum >= 55) & (r > b + 12) & (r < 235) & ~((r > 110) & (g < 70))
+    skin[:y_top] = False; skin[y1:] = False; skin[:, :x0] = False; skin[:, x1:] = False
+    cs = [c for c in _comps(skin) if len(c) >= 15]
+    if not cs:
+        return None
+    arm = max(cs, key=len)
+    top = arm[arm[:, 0].argmin()]
+    tip = arm[((arm - top) ** 2).sum(1).argmax()]
+    d2 = ((arm - tip) ** 2).sum(1)
+    fore = arm[(d2 > 25) & (d2 < 160)]
+    if not len(fore):
+        return int(tip[1]), int(tip[0]), 0.0, 1.0
+    v = tip - fore.mean(0); v = v / (np.linalg.norm(v) + 1e-9)
+    return int(tip[1]), int(tip[0]), float(v[1]), float(v[0])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("strip"); ap.add_argument("--fw", type=int, required=True)
     ap.add_argument("--x0", type=int, required=True); ap.add_argument("--x1", type=int, required=True)
