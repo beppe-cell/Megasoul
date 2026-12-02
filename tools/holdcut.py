@@ -26,7 +26,7 @@ OUT = (11, 13, 18); RED = (178, 34, 38); RED_D = (112, 20, 26); GREY = (120, 118
 BLADE = (214, 204, 186); BLADE_D = (140, 132, 122)
 # angle of the cutter from the forearm (degrees, + = counter-clockwise on screen), and its length
 GRIP = {"front": (20, 4, 4),       # at the viewer: out of the bottom of the fist, a little outward
-        "back": (180 - 40, 4, 6),   # away from the viewer = up the screen, peeking past the forearm's outside
+        "back": (180 - 50, 4, 6),   # away from the viewer = up the screen, peeking past the forearm's outside
         "side": (-115, 5, 5)}       # forward and slightly up
 
 
@@ -45,10 +45,20 @@ def arm_end(f, x0, x1, y_top=52, y1=104):
     if not cs:
         return None
     arm = max(cs, key=len)
+    # distance measured ALONG the arm from the shoulder (its top): with the arm bent the hand, not
+    # the elbow, is the farthest point; the forearm is the stretch just before it
+    idx = {(int(y), int(x)): k for k, (y, x) in enumerate(arm)}
     top = arm[arm[:, 0].argmin()]
-    tip = arm[((arm - top) ** 2).sum(1).argmax()]
-    d2 = ((arm - tip) ** 2).sum(1)
-    fore = arm[(d2 > 20) & (d2 < 170)]
+    dist = np.full(len(arm), -1); start = idx[(int(top[0]), int(top[1]))]; dist[start] = 0
+    q = [start]; h = 0
+    while h < len(q):
+        k = q[h]; h += 1; y, x = arm[k]
+        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            j = idx.get((int(yy), int(xx)))
+            if j is not None and dist[j] < 0:
+                dist[j] = dist[k] + 1; q.append(j)
+    tip = arm[dist.argmax()]; dmax = dist.max()
+    fore = arm[(dist >= dmax - 12) & (dist <= dmax - 4)]
     v = (tip - fore.mean(0)) if len(fore) else np.array([1.0, 0.0])
     ang = math.degrees(math.atan2(v[0], v[1]))          # screen angle of (dx, dy): atan2(dy, dx)
     return float(tip[1]), float(tip[0]), ang, arm
@@ -124,18 +134,29 @@ def main():
     a = ap.parse_args()
     im = np.array(Image.open(a.strip).convert("RGBA")); fw = a.fw; n = im.shape[1] // fw
     frames = [im[:, i * fw:(i + 1) * fw] for i in range(n)]
-    ends = []
+    ends = []; bad = []
     for i, f in enumerate(frames):
         if a.view == "side":                           # far arm = near arm half a cycle later
             src = frames[(i + n // 2) % n]; e = arm_end(src, 0, fw)
+            ok = e is not None
         else:
             cx = polo_cx(f)
-            e = arm_end(f, 0, cx - 6) if a.view == "front" else arm_end(f, cx + 6, fw)
-            if e is not None:                           # right hand side check
-                ok = e[0] < cx if a.view == "front" else e[0] > cx
-                assert ok, f"frame {i}: fist on the wrong side ({e[0]:.0f} vs polo {cx})"
-        assert e is not None, f"frame {i}: no right arm found"
-        ends.append(e)
+            e = arm_end(f, 0, cx + 14) if a.view == "front" else arm_end(f, cx - 14, fw)
+            # a right fist is on its own side of the polo and its forearm points downward-ish;
+            # anything else is a misread (forearm foreshortened at the viewer, arms crossing)
+            ok = e is not None and (e[0] < cx - 2 if a.view == "front" else e[0] > cx + 2) \
+                and -10 <= e[2] <= 170 and e[1] >= 70
+        ends.append(e); bad.append(not ok)
+    good = [i for i in range(n) if not bad[i]]
+    assert len(good) >= n // 2, "too few frames with a readable right arm"
+    for i in range(n):                                  # misread frames: interpolate the grip between
+        if bad[i]:                                      # the nearest good frames (cyclic)
+            p = max([g for g in good if g < i], default=good[-1] - n); q = min([g for g in good if g > i], default=good[0] + n)
+            e0, e1 = ends[p % n], ends[q % n]; t = (i - p) / (q - p)
+            da = (e1[2] - e0[2] + 180) % 360 - 180
+            ends[i] = (e0[0] + (e1[0] - e0[0]) * t, e0[1] + (e1[1] - e0[1]) * t, e0[2] + da * t, e0[3] if t < .5 else e1[3])
+    if any(bad):
+        print("repaired frames:", [i for i in range(n) if bad[i]])
     xs = smooth([e[0] for e in ends]); ys = smooth([e[1] for e in ends]); angs = smooth([e[2] for e in ends], True)
     rot, handle, blade = GRIP[a.view]
     out = []
