@@ -53,7 +53,7 @@ def draw_cutter_fwd(f, x0, y0, slope=-.35, handle=5, blade=5, sign=1):
             put(x, y, BLADE); put(x, y + 1, BLADE_D if t < n - 1 else OUT)
 
 
-def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78, min_visible=0.0):
+def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78, min_visible=0.0, blade_only=False):
     """Side view (facing right): the right hand is the FAR hand and is never drawn. Its fist is the
     near fist half a cycle later, darker, `shift` px ahead; the cutter leaves its thumb side forward
     and slightly up. Fist and cutter go on a layer BEHIND the character."""
@@ -77,6 +77,8 @@ def far_hand_strip(strip, fw, slope=-.35, shift=2, darken=.78, min_visible=0.0):
                 if 0 <= x + shift < fw:
                     back[y, x + shift] = list((src[y, x, :3] * darken).astype(np.uint8)) + [255]
             front_x = xs.max() + shift if len(xs) else bx + 6
+            if blade_only:              # the hidden right fist is not drawn: only the cutter pokes out
+                back[:] = 0
             body = f[..., 3] > 0
             vis = np.mean([not body[y, x + shift] for y, x in zip(ys, xs) if 0 <= x + shift < fw]) if len(xs) else 0
             if vis >= min_visible:          # a hidden fist would leave the blade poking out of his belly
@@ -113,13 +115,14 @@ def main():
     ap.add_argument("--keys"); ap.add_argument("--out", required=True)
     ap.add_argument("--side-far", action="store_true", help="side view: far right hand behind the body, blade forward")
     ap.add_argument("--arm", choices=["left", "right"], help="front/back: the image side of the right hand")
+    ap.add_argument("--blade-only", action="store_true", help="side: draw only the cutter poking out, not the far fist")
     ap.add_argument("--min-visible", type=float, default=0.0,
                     help="side: draw the cutter only when this share of the far fist is outside the body")
     a = ap.parse_args()
     if a.arm:
         Image.fromarray(arm_strip(a.strip, a.fw, a.arm, -.15 if a.arm == "left" else .15)).save(a.out); print(a.out); return
     if a.side_far:
-        Image.fromarray(far_hand_strip(a.strip, a.fw, min_visible=a.min_visible)).save(a.out); print(a.out); return
+        Image.fromarray(far_hand_strip(a.strip, a.fw, min_visible=a.min_visible, blade_only=a.blade_only)).save(a.out); print(a.out); return
     im = np.array(Image.open(a.strip).convert("RGBA")); out = []
     for k in a.keys.split():
         i, v = k.split(":"); bx, by, lean = v.split(",")
