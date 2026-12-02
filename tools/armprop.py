@@ -14,8 +14,14 @@ top, and then the fist is pasted back over the handle so the hand grips it.
 """
 import argparse
 
+import os
+import sys
+
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gripkit import stamp_grip  # noqa: E402
 
 W8 = "art/weapons/"
 
@@ -110,31 +116,15 @@ def handle_anchor(spr):
 
 
 def grip_cutter(c, frame, hand, arm, cols, view, darken=1.0):
-    """The cutter IN the fist: its handle's upper part inside the closed hand, the rest of the
-    handle and the blade coming out of the pinky side along the forearm; the whole fist (pixels
-    and outline, from the frame) drawn back over it."""
+    """The open hand is replaced by a closed fist gripping the cutter (tools/gripkit.py), wrist on
+    the forearm, turned along it, coloured with this frame's own skin and outline."""
     hx, hy = hand
     dx, dy = forearm_dir(hand, arm)
-    fx, fy = hx - dx * 3.0, hy - dy * 3.0                  # fist centre: a little back from the tip
-    spr = Image.open(W8 + "taglierino/" + VIEW_CUT[view] + ".png").convert("RGBA")
-    ax, ay = handle_anchor(spr)
-    sa = np.array(spr)
-    al = sa[..., 3] > 0; r_, g_, b_ = [sa[..., i].astype(int) for i in range(3)]
-    red = al & (r_ > 100) & (r_ > g_ + 40) & (r_ > b_ + 40); light = al & (r_ > 150) & (g_ > 130) & (b_ > 100)
-    bd = np.array([np.nonzero(light)[1].mean() - np.nonzero(red)[1].mean(),
-                   np.nonzero(light)[0].mean() - np.nonzero(red)[0].mean()]); bd /= np.linalg.norm(bd) + 1e-9
-    yy_, xx_ = np.mgrid[0:sa.shape[0], 0:sa.shape[1]]
-    sa[((xx_ - ax) * bd[0] + (yy_ - ay) * bd[1]) < -1.0] = 0     # nothing sticks out on the thumb side
-    under = c.copy()
-    paste(c, sa, int(round(fx - ax)), int(round(fy - ay)))
-    H, W = c.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W]
-    m = ((yy - fy) ** 2 + (xx - fx) ** 2 <= 3.8 ** 2) & (frame[..., 3] > 0)   # fingers + outline
+    wrist = (hx - dx * 5.0, hy - dy * 5.0)
+    cl = np.asarray(cols).astype(float)
     if darken != 1.0:
-        src = frame.copy(); src[..., :3] = (src[..., :3] * darken).astype(np.uint8)
-    else:
-        src = under
-    c[m] = src[m]
+        cl[:, :3] *= darken
+    stamp_grip(c, frame, wrist, (dx, dy), cl.astype(np.uint8))
 
 
 def paste(canvas, spr, x, y):

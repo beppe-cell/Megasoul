@@ -413,3 +413,6 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
   missing shadowed arm mirrored about the polo; side far hand = near hand half a cycle later) and
   pastes the object sprite from art/weapons/ (cutter in his right hand, shield in his left), fist
   pasted back over the handle. Output in art/sprites/player/frames/src/armed/.
+- Holding an object convincingly: an open relaxed hand never grips. `tools/gripkit.py` stamps a
+  closed pixel-art fist with the object through it (ASCII map, wrist at the top, recoloured with the
+  frame's skin/outline, turned in 90-degree steps along the forearm) over the hand; armprop uses it.
