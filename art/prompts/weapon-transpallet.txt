@@ -1,0 +1,47 @@
+=== transpallet-views -> art/raw/weapons/transpallet-views.jpg  (allega art/raw/guide/heavy-weapon-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: a sprite sheet of the SAME heavy weapon seen from 8 angles, as an object reference for
+animations. In every cell the object is IDENTICAL (same length, thickness, colours, chips, rust,
+bolts, chain), only turned:
+1. SIDE, horizontal: grip loop on the LEFT, hinge block on the RIGHT, seen flat from the side.
+2. VERTICAL, hinge block UP, grip loop at the bottom.
+3. VERTICAL, hinge block DOWN, grip loop at the top (as when it hits the floor).
+4. DIAGONAL 45 degrees, hinge block up and to the right.
+5. DIAGONAL 45 degrees, hinge block down and to the right.
+6. POINTING AT THE VIEWER, seen from slightly above: the hinge block big and close at the bottom of
+   the cell, the red tube very short and foreshortened, the grip loop small behind it.
+7. POINTING AWAY FROM THE VIEWER, seen from slightly above and behind: the grip loop big and close
+   at the bottom, the tube foreshortened going up, the hinge block small and far at the top.
+8. LYING FLAT on its side, horizontal, seen from slightly above (the loop flat, the block resting).
+SUBJECT: ONLY the weapon held by the character in the attached image (left), copied exactly: the
+steel HANDLE (tiller) torn off a manual pallet jack. A long steel tube painted chipped MEGA red,
+scratched and rusty; at one end a black rubber LOOP grip (an open rectangular loop) with a small
+release lever; at the other end the heavy greasy dark-steel HINGE BLOCK with bolts and a short
+snapped chain hanging from it. Same chunky pixel size, same colours and same heavy dark outline as
+the attached image.
+SIZE: exactly as long as in the attached image: from the end of the loop to the end of the hinge
+block about as long as the character is tall; tube about 4 pixels thick, hinge block about 20
+pixels across, loop about 20 pixels wide. Pixels as big as the character's pixels. Do not draw it
+bigger, thinner or with finer detail.
+COMPOSITION: 8 objects in a 4 x 2 grid, each one alone in its own cell, wide empty magenta gaps,
+nothing touching or cropped, flat solid pure magenta background (#FF00FF).
+AVOID: a hand, an arm or a person; a whole pallet jack, forks or wheels; a hammer, an axe, a mace,
+a sword or a different object in any cell; a different length or colour from cell to cell;
+shadows; reflections or shine gradients; smaller pixels or finer detail than the reference;
+text, letters, numbers, logos; floor.
