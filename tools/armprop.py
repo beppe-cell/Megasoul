@@ -52,7 +52,7 @@ def arm_hands(f):
         t = c[c[:, 0].argmin()]; h = c[((c - t) ** 2).sum(1).argmax()]
         if h[0] < top + .45 * (bot - top):      # a hand is never as high as the face
             continue
-        out.append(((int(h[1]), int(h[0])), c))
+        out.append(((int(h[1]), int(h[0])), c, f[c[:, 0], c[:, 1]].copy()))
     return out
 
 
@@ -66,6 +66,44 @@ def sprite_grip(img, grip_col):
         m = al > 0
     ys, xs = np.nonzero(m)
     return float(xs.mean()), float(ys.mean())
+
+
+CUT = {"d": (0, 1), "dl": (-.7, .7), "dr": (.7, .7), "l": (-1, 0), "r": (1, 0),
+       "u": (0, -1), "ul": (-.7, -.7), "ur": (.7, -.7)}
+
+
+def fist(hand, arm, cols, r=4.6):
+    """The fist: arm pixels near the hand tip, with their own colours; and its centre."""
+    hx, hy = hand
+    sel = ((arm[:, 0] - hy) ** 2 + (arm[:, 1] - hx) ** 2) <= r * r
+    pts, cl = arm[sel], cols[sel]
+    cy, cx = pts.mean(0) if len(pts) else (hy, hx)
+    return pts, cl, (float(cx), float(cy))
+
+
+def forearm_dir(hand, arm):
+    """Unit direction elbow -> hand from the lower part of the arm."""
+    hx, hy = hand
+    d2 = (arm[:, 0] - hy) ** 2 + (arm[:, 1] - hx) ** 2
+    near = arm[(d2 > 16) & (d2 < 144)]
+    if not len(near):
+        return 0.0, 1.0
+    my, mx = near.mean(0); v = np.array([hx - mx, hy - my]); n = np.linalg.norm(v) + 1e-9
+    return v[0] / n, v[1] / n
+
+
+def grip_cutter(c, hand, arm, cols, darken=1.0):
+    """Cutter through the fist: sprite chosen by the forearm direction, handle centred in the fist,
+    fist pasted back over it."""
+    pts, cl, (fx, fy) = fist(hand, arm, cols)
+    dx, dy = forearm_dir(hand, arm)
+    key = max(CUT, key=lambda k: CUT[k][0] * dx + CUT[k][1] * dy)
+    spr = Image.open(W8 + "taglierino/" + key + ".png").convert("RGBA")
+    gx, gy = sprite_grip(spr, "red")
+    paste(c, np.array(spr), int(round(fx - gx + dx * 1.5)), int(round(fy - gy + dy * 1.5)))
+    for (y, x), col in zip(pts, cl):
+        if 0 <= y < c.shape[0] and 0 <= x < c.shape[1]:
+            c[y, x] = (col[:3] * darken).astype(np.uint8).tolist() + [255]
 
 
 def paste(canvas, spr, x, y):
@@ -99,28 +137,31 @@ def main():
             if len(hs) == 1:          # the arm in shadow is often missed: mirror the other one about the polo
                 r_, g_, b_, a_ = [f[..., k].astype(int) for k in range(4)]
                 cx = int(np.median(np.nonzero((a_ > 0) & (r_ > 110) & (g_ < 70) & (b_ < 80))[1]))
-                (hx, hy), arm = hs[0]
+                (hx, hy), arm, cols = hs[0]
                 mirror = arm.copy(); mirror[:, 1] = 2 * cx - mirror[:, 1]
-                hs.append(((2 * cx - hx, hy), mirror[(mirror[:, 1] >= 0) & (mirror[:, 1] < fw)]))
+                ok = (mirror[:, 1] >= 0) & (mirror[:, 1] < fw)
+                hs.append(((2 * cx - hx, hy), mirror[ok], cols[ok]))
             hands.append((min(hs, key=lambda h: h[0][0]), max(hs, key=lambda h: h[0][0])) if len(hs) >= 2 else None)
     out = []
     for i, f in enumerate(frames):
         c = np.zeros_like(f)
         if a.view == "right":
             near = hands[i]; far = hands[(i + n // 2) % n]
-            if a.weapon == "cutter":       # right hand = far hand, behind the body
-                if far is None:
+            if a.weapon == "cutter":       # right hand = far hand: a darker fist gripping it, near arm in front
+                if far is None or near is None:
                     out.append(f); continue
-                hx, hy = far[0]; hx += 5; hy -= 1
-                # the far arm hangs a little ahead; blade pointing forward so it shows past the body
-                spr = Image.open(W8 + "taglierino/r.png").convert("RGBA")
-                gx, gy = sprite_grip(spr, "red"); s = np.array(spr)
-                paste(c, s, int(round(hx - gx)), int(round(hy - gy)))
-                paste(c, f, 0, 0); out.append(c); continue
+                (nhx, nhy), narm, ncols = near
+                (hx, hy), farm, fcols = far
+                off = np.array([0, 7])                      # the far arm hangs a little ahead
+                c[:] = f
+                grip_cutter(c, (hx + 7, hy), farm + off, fcols, darken=.88)
+                for (y, x), col in zip(narm, ncols):       # the near arm stays in front of it
+                    c[y, x] = col
+                out.append(c); continue
             else:                          # shield in the near (left) hand, on top, nearly edge-on
                 if near is None:
                     out.append(f); continue
-                (hx, hy), arm = near
+                (hx, hy), arm, _ = near
                 s = np.array(Image.open(W8 + "coperchio/tq-right.png").convert("RGBA"))
                 paste(c, f, 0, 0); paste(c, s, hx - s.shape[1] // 2 + 3, hy - s.shape[0] // 2 - 2)
                 out.append(c); continue
@@ -130,17 +171,10 @@ def main():
         right_hand = img_left if a.view == "front" else img_right     # his right
         left_hand = img_right if a.view == "front" else img_left
         if a.weapon == "cutter":
-            (hx, hy), arm = right_hand
-            spr = Image.open(W8 + "taglierino/d.png").convert("RGBA"); s = np.array(spr)
-            gx, gy = sprite_grip(spr, "red")
-            paste(c, f, 0, 0); paste(c, s, int(round(hx - gx)), int(round(hy - gy + 3)))
-            fist = np.zeros_like(f)                         # the fist back over the handle
-            for y, x in arm:
-                if (y - hy) ** 2 + (x - hx) ** 2 <= 9:
-                    fist[y, x] = f[y, x]
-            paste(c, fist, 0, 0)
+            c[:] = f
+            grip_cutter(c, right_hand[0], right_hand[1], right_hand[2])
         else:
-            (hx, hy), arm = left_hand
+            (hx, hy), arm, cols = left_hand
             # carried at the side, face turned outward: seen three-quarter from the front and the back
             name = "tq-right.png" if a.view == "front" else "tq-left.png"
             s = np.array(Image.open(W8 + "coperchio/" + name).convert("RGBA"))
@@ -149,11 +183,9 @@ def main():
                 paste(c, f, 0, 0); paste(c, s, ox, oy)
             else:                           # inner side with the tape handle, hand on it
                 paste(c, f, 0, 0); paste(c, s, ox, oy)
-                fist = np.zeros_like(f)
-                for y, x in arm:
-                    if (y - hy) ** 2 + (x - hx) ** 2 <= 9:
-                        fist[y, x] = f[y, x]
-                paste(c, fist, 0, 0)
+                pts, cl, _ = fist((hx, hy), arm, cols)        # the fist on the tape handle
+                for (y, x), col in zip(pts, cl):
+                    c[y, x] = col
         out.append(c)
     Image.fromarray(np.concatenate(out, 1)).save(a.out); print(a.out, n, "frames")
 
