@@ -52,7 +52,14 @@ def pose_points(P, back=False):
     if P.get("cross"):     # slashes sweep across the body: hand (and half the elbow) moves sideways
         sd = "r" if P.get("prop", {}).get("hand", "far") == "far" else "l"
         off = np.array([P["cross"] * K, 0, 0])        # + = towards his left
-        J["hand_" + sd] = J["hand_" + sd] + off; J["elb_" + sd] = J["elb_" + sd] + off * .5
+        J["hand_" + sd] = J["hand_" + sd] + off
+        if not back:            # from behind the elbow stays on its own side, the hand crosses hidden in front
+            J["elb_" + sd] = J["elb_" + sd] + off * .5
+        else:                   # ...and a low crossing hand is kept above the hip line, hidden by the body
+            hip_y = (J["hip_l"][1] + J["hip_r"][1]) / 2
+            h = J["hand_" + sd]
+            if h[2] > 0 and abs(h[0]) < 6.5:
+                J["hand_" + sd] = np.array([h[0], max(h[1], hip_y + 3.5), h[2]])
     if back:   # from behind, reach into the picture reads as going UP beside the head (top camera)
         for sd in "lr":           # only a stretched (punching) arm; a guard stays at the chin
             ext = np.linalg.norm(J["hand_" + sd] - J["sh_" + sd]) / ((14 + 15) * K)
@@ -81,12 +88,16 @@ PROP_HANDLE = (255, 220, 0)       # cutter: bright yellow handle, cyan-white bla
 PROP_BLADE = (120, 255, 255)
 
 
-def prop_segments(P, pos):
-    """The weapon in the hand as world segments (side-pose angle, forward-positive, 0 = down)."""
+def prop_segments(P, pos, back=False):
+    """The weapon in the hand as world segments (side-pose angle, forward-positive, 0 = down).
+    From behind, a hand held in front of the body is hidden, and so is its weapon: no blade tip may
+    peek out (Gemini reads it as a hand behind the back)."""
     pr = P.get("prop")
     if not pr or pr.get("color"):
         return []
     hand = pos["LeftHand" if pr["hand"] in ("near", "both") else "RightHand"]
+    if back and hand[2] > pos["Spine1"][2] and abs(hand[0] - pos["Spine1"][0]) < 4.5 and hand[1] < pos["Neck1"][1]:
+        return []
     ang = pr.get("angle", P["near_arm" if pr["hand"] != "far" else "far_arm"][1])
     a = np.radians(ang)
     d = to_world((np.sin(a), np.cos(a), 0)) / K           # unit direction in world
@@ -109,7 +120,7 @@ def main():
     tiles = []
     for P in poses:
         pp = pose_points(P, a.view == "back")
-        t, _, _ = mocap.render(pp, JOINTS, az, a.pitch, (w, 128), ground=s, extra=prop_segments(P, pp))
+        t, _, _ = mocap.render(pp, JOINTS, az, a.pitch, (w, 128), ground=s, extra=prop_segments(P, pp, a.view == "back"))
         tiles.append(t[:, ::-1] if a.view == "side" else t)      # side: mirrored to face right
     Image.fromarray(np.concatenate(tiles, 1)).save(a.out); print(a.out, len(tiles), "poses")
 

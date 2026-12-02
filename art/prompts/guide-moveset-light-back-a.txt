@@ -32,16 +32,19 @@ Replace every mannequin with the real character in EXACTLY its pose: same positi
 shoulder, elbow, hand, cutter, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side - the one with the cutter - is on the RIGHT of the image (DARK arm and leg). Follow the mannequin cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: seen from behind with the camera above, a hand driven away from the viewer goes UP on the image: the arm stands almost VERTICAL right next to the head, the cutter above the shoulder. Slashes sweep ACROSS the back, from one side to the other. Nothing is ever stretched out sideways or horizontal past the shoulder line. A leg stepping forward sits higher in the cell.
+How to read the dummy: seen from behind with the camera above, a hand driven away from the viewer goes UP on the image: the arm stands almost VERTICAL right next to the head, the cutter above the shoulder. Slashes sweep ACROSS the back, from one side to the other. Nothing is ever stretched out sideways or horizontal past the shoulder line. HIDDEN HAND: when the right hand cuts across the front of his body, from behind it is HIDDEN by his
+back and so is the cutter: draw NO hand and NO cutter there, only the right shoulder rolled forward and
+the back turned a little. NEVER draw a hand or the cutter behind his back or across his back.
+A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 SLASH, wind-up: the RIGHT arm (image right) raised high beside the head, the cutter pointing up and back; the left fist in front of the chest.
- 2 SLASH, the hit: the right hand cuts diagonally DOWN ACROSS the body to the centre, the cutter in front of the chest, the shoulders turned into the cut.
- 3 SLASH, follow-through: the right hand swept down across to his LEFT hip (image left), the cutter low, the torso leaning in.
- 4 SLASH, recovery: back to the guard, the right fist with the cutter in front of the chest.
- 5 BACKHAND, wind-up: the right hand low by his LEFT hip (image left), the cutter low.
- 6 BACKHAND, the hit: the right hand sweeps UP ACROSS the body, the cutter rising in front of the head.
+ 2 SLASH, the hit: the right arm (image right) comes down in front of him: only the upper arm shows by the right shoulder, the hand and cutter hidden in front of the chest.
+ 3 SLASH, follow-through: the right arm swept across the front of his body: right shoulder rolled forward, the whole right arm and the cutter hidden; back still square to the viewer.
+ 4 SLASH, recovery: back to the guard, the right elbow by his side, the cutter just showing above the right shoulder.
+ 5 BACKHAND, wind-up: the right hand low in front of his LEFT hip, hidden by his body: right shoulder rolled forward, no hand and no cutter visible.
+ 6 BACKHAND, the hit: the right arm (image right) sweeps up, now almost vertical next to the head, the cutter above the shoulder.
  7 BACKHAND, follow-through: the right arm ends high on his RIGHT (image right) above the shoulder, the cutter pointing back.
- 8 BACKHAND, recovery: back to the guard.
+ 8 BACKHAND, recovery: back to the guard, the cutter still in the RIGHT hand (image right), never in the left.
 MANNEQUIN COLOURS (only a guide to tell the parts apart, never copy them onto the character):
 grey head, red chest, charcoal hips; HIS LEFT: orange shoulder, pink upper arm, light skin forearm,
 yellow fist, blue thigh, light blue shin, aqua shoe; HIS RIGHT: the same parts in dark tones (brown
@@ -58,7 +61,7 @@ CONSISTENCY: head, hair, shirt, cutter and outline the same in all 8 cells; only
 SIZE: every figure exactly as tall as the mannequin in its cell: the head top level with the mannequin's,
 the feet on the lower dotted line except where it is in the air. Same size in all 8 cells, same 3x3 pixel blocks (one game pixel
 = one 3x3 block), same colours, heavy dark outline. Each figure fully inside its own cell.
-AVOID: an arm stretched out sideways or horizontally; a fist or cutter sticking out past the shoulders; the cutter in the left hand; a big knife, a sword or a long blade; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+AVOID: a hand or the cutter behind his back or across his back; a twisted or turned body; an arm stretched out sideways or horizontally; a fist or cutter sticking out past the shoulders; the cutter in the left hand; a big knife, a sword or a long blade; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
 bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
 character; a pose different from its mannequin; smaller or bigger figures; finer pixels,
 anti-aliasing, blur, gradients; a purple or pink halo; slash trails, motion lines, effects, blood; text, numbers;

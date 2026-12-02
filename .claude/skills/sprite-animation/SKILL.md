@@ -399,3 +399,6 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
 - Back-view punches: Gemini draws them sideways whenever the guide hides the fist. posemannequin
   back view (pitch 15) lifts a stretched arm so it stands almost vertical beside the head, fist at
   head-top level (top camera: away from the viewer = up on screen); the prompt says the same.
+- Back view, hand crossing in front of the body (slashes): Gemini draws it BEHIND the back if any
+  piece peeks out. posemannequin keeps such a hand above the hip line and hides its prop; the prompt
+  says "hidden by his back: no hand, no cutter, only the shoulder rolled forward".
