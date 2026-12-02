@@ -29,19 +29,19 @@ Replace every dummy with the real character in EXACTLY the dummy's pose: same po
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side is on the RIGHT of the image (DARK arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: seen from behind, a punch goes straight AWAY from the viewer, INTO the picture, NEVER sideways.
-The punching arm is foreshortened: the shoulder lifts and rolls forward, the upper arm points up and forward next to the
-head, the forearm and the fist disappear behind the head; the arm never sticks out past the shoulder line. Like a
-boxer filmed from behind: the punch is read from the raised shoulder, the elbow by the ear and the twisting back.
-The other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
+How to read the dummy: seen from behind with the camera above, a punch thrown away from the viewer
+goes UP on the image: the punching arm stands almost VERTICAL right next to the head, the elbow by the
+ear, the fist level with the top of the head, the shoulder raised. It NEVER goes sideways or horizontal
+and never sticks out past the shoulder line. The other arm stays bent by the side, elbow slightly out.
+A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 JAB, guard: knees bent, both fists up by the chin.
  2 JAB, wind-up: a small dip, the LEFT fist pulled back to the cheek.
- 3 JAB, the hit: the LEFT arm (image left) drives straight into the picture: left shoulder raised, elbow next to the left ear, fist hidden behind the head.
+ 3 JAB, the hit: the LEFT arm (image left) almost vertical next to the head, left shoulder raised, fist level with the top of the head.
  4 JAB, recovery: back towards the guard.
  5 CROSS, wind-up: back still square to the viewer, the RIGHT fist (image right) pulled back by the hip.
- 6 CROSS, the hit: the RIGHT arm (image right) drives straight into the picture: right shoulder raised and rolled forward, elbow next to the right ear, fist hidden behind the head; the left fist back at the chin.
- 7 CROSS, follow-through: leaning into the picture, the RIGHT shoulder (image right) still raised, elbow by the right ear, fist hidden.
+ 6 CROSS, the hit: the RIGHT arm (image right) almost vertical next to the head, right shoulder raised, fist level with the top of the head; the left fist back at the chin.
+ 7 CROSS, follow-through: leaning into the picture, the RIGHT arm (image right) still up next to the head.
  8 CROSS, recovery: back towards the guard.
 MANNEQUIN COLOURS (only a guide to tell the parts apart, never copy them onto the character):
 grey head, red chest, charcoal hips; HIS LEFT: orange shoulder, pink upper arm, light skin forearm,

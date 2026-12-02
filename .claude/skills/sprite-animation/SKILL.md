@@ -396,3 +396,6 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
   own key poses (pose3d skeleton -> CMU names). Every body part its own colour (mocap.PART), his left side light/warm, right side dark.
   CMU has boxing (13_17, 13_18, 14_01-03), swordplay 02_07-09, baseball swing 124_07, chopping wood
   79_01, lunges 144_11/17, blocks 144_07/26; no uppercut or shoulder charge.
+- Back-view punches: Gemini draws them sideways whenever the guide hides the fist. posemannequin
+  back view (pitch 15) lifts a stretched arm so it stands almost vertical beside the head, fist at
+  head-top level (top camera: away from the viewer = up on screen); the prompt says the same.

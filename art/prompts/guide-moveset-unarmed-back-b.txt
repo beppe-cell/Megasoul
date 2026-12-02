@@ -29,15 +29,15 @@ Replace every dummy with the real character in EXACTLY the dummy's pose: same po
 shoulder, elbow, fist, hip, knee and foot, same lean and height of the head, same feet positions.
 WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side is on the RIGHT of the image (DARK arm and leg). Follow the dummy cell by cell; never swap the arms.
 STRICTLY FROM BEHIND, like the second image: back, hips and both heels square to the viewer, both shoulders the same width in every cell, only the back of the head visible. NEVER a three-quarter or side view.
-How to read the dummy: seen from behind, a punch goes straight AWAY from the viewer, INTO the picture, NEVER sideways.
-The punching arm is foreshortened: the shoulder lifts and rolls forward, the upper arm points up and forward next to the
-head, the forearm and the fist disappear behind the head; the arm never sticks out past the shoulder line. Like a
-boxer filmed from behind: the punch is read from the raised shoulder, the elbow by the ear and the twisting back.
-The other arm stays bent by the side, elbow slightly out. A leg stepping forward sits higher in the cell.
+How to read the dummy: seen from behind with the camera above, a punch thrown away from the viewer
+goes UP on the image: the punching arm stands almost VERTICAL right next to the head, the elbow by the
+ear, the fist level with the top of the head, the shoulder raised. It NEVER goes sideways or horizontal
+and never sticks out past the shoulder line. The other arm stays bent by the side, elbow slightly out.
+A leg stepping forward sits higher in the cell.
 THE POSES, cell by cell:
  1 UPPERCUT, dip: knees deeply bent, the LEFT fist dropped low by the hip.
  2 UPPERCUT, rising: legs pushing up, the LEFT fist coming up.
- 3 UPPERCUT, the hit: body stretched up, the LEFT fist driven high, elbow bent.
+ 3 UPPERCUT, the hit: body stretched up, the LEFT arm (image left) up next to the head, elbow bent, fist at the top of the head.
  4 UPPERCUT, recovery: back towards the guard.
  5 SHOULDER CHARGE, gather: crouched, both fists tucked to the chest.
  6 SHOULDER CHARGE, lunge: a long step forward, the body leaning forward, the LEFT shoulder leading.
