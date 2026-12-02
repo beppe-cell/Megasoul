@@ -402,3 +402,6 @@ image left in back view. Prompts `guide-moveset-<class>-<view>-<a|b>.txt`.
 - Back view, hand crossing in front of the body (slashes): Gemini draws it BEHIND the back if any
   piece peeks out. posemannequin keeps such a hand above the hip line and hides its prop; the prompt
   says "hidden by his back: no hand, no cutter, only the shoulder rolled forward".
+- Heavy weapon front/back: art/anims/moveset-heavy-views.json (approved side sequence + prop yaw and
+  cross for sideways swings, two_hands: the right hand set on the handle next to the left).
+  Weapon reference for Gemini: art/raw/guide/heavy-weapon-ref.png (approved side frame + fists).

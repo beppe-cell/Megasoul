@@ -1,0 +1,65 @@
+=== moveset-heavy-back-a -> art/raw/guide/moveset-heavy-back-a-gemini.png
+    (allega 1) art/raw/guide/moveset-heavy-back-a.png  2) art/raw/guide/walk-back-ref.png
+     3) art/raw/guide/heavy-weapon-ref.png; 16:9) ===
+MEGASOUL ART DIRECTION (applies to every image):
+Retro pixel art for a dark-fantasy souls-like set inside a decaying Italian hypermarket that
+never closes. Chunky, clearly visible square pixels on a strict grid, as if drawn at very low
+resolution and scaled up with nearest neighbour. No anti-aliasing, no gradients, no blur.
+MOOD: bleak, oppressive, hostile, exhausting. The place wants you to fail. Nothing is welcoming,
+cute or heroic. Low-key lighting: most of the image sits in deep shadow, lit only by dim,
+failing fluorescent tubes with a sickly greenish cast; dark pools between the lights swallow
+the edges. Shelves and walls tower and crowd the frame, ceilings feel low and heavy, aisles
+repeat endlessly. Surfaces are grimy, stained, worn, cracked; price labels faded.
+PALETTE: desaturated and dark, about 24 colours. Near-black blue-greys, dirty concrete greys,
+sickly fluorescent green-grey light, bruised purple-browns in the shadows. Corporate MEGA red
+(#C8262A) is the only strong colour and appears sparingly, like a warning. Shelf-label yellow
+(#E8C547) only as small, dirty accents.
+FIGURES: heavy dark outline (#0B0D12), hunched, exhausted postures, hollow eyes; enemies and
+bosses loom over the player and feel too big to beat.
+Never add text, letters, logos, watermarks, UI, frames, captions or signatures.
+
+TASK: Draw 6 KEY POSES of the character in the SECOND image FIGHTING WITH A HEAVY TWO-HANDED WEAPON, seen from BEHIND: every blow goes AWAY from the viewer, into the picture:
+a horizontal SWEEP (cells 1-3) and a forward RAM thrust (cells 4-6). He is a tired supermarket employee with messy brown hair, short-sleeved MEGA-red polo,
+dark charcoal trousers, black work shoes. Copy his head, hair, clothes, colours, proportions and
+pixel style exactly from the second image (same view). The weapon is far too heavy for him: every
+swing drags his whole body, his knees bend under the weight; slow, brutal, exhausted.
+THE WEAPON (third image, left, the exact same object): the steel HANDLE torn off a manual pallet jack:
+a long chipped MEGA-red steel tube, a black rubber LOOP grip at the end he holds, a heavy greasy
+dark-steel HINGE BLOCK with bolts and a snapped chain at the striking end. He grips it with BOTH
+HANDS at the loop end, one hand just above the other. Draw it exactly like the third image, only
+turned as the mannequin's weapon shows (black grip, red tube, dark-grey block).
+The FIRST image is the layout and the POSE GUIDE: 6 large cells in 2 rows of 3 (cells 1-3 top row,
+4-6 bottom row, left to right), each with a smooth shaded 3D ARTIST'S MANNEQUIN with every body part in its own colour (no face, a small nose bump shows where it looks).
+Replace every mannequin with the real character in EXACTLY its pose: same position of every
+shoulder, elbow, hand, hip, knee and foot, same lean and height of the head, same feet positions,
+and the weapon in exactly the mannequin's weapon position and direction.
+WHICH SIDE IS WHICH: his LEFT side is on the LEFT of the image (the mannequin's LIGHT, warm-coloured arm and leg), his RIGHT side is on the RIGHT of the image (DARK arm and leg). Follow the mannequin cell by cell; never swap the arms.
+STRICTLY FROM BEHIND: back, hips and both heels square to the viewer, only the back of the head visible. NEVER a three-quarter or side view.
+How to read the mannequin: seen from behind with the camera above, the weapon pointing away from the viewer goes UP on the image beside his head; swings sweep ACROSS from one side to the other. Where the weapon is in front of his body it is HIDDEN by his back: draw only the part the mannequin shows, never a weapon behind or across his back. A leg stepping forward sits higher in the cell.
+THE POSES, cell by cell:
+ 1 SWEEP, wind-up: both hands at his RIGHT hip (image right), the weapon swung far out to his right side and back, knees bent, torso turned.
+ 2 SWEEP, the hit: the weapon swung round in front of him into the picture, the hinge block showing above his head.
+ 3 SWEEP, follow-through: the weapon carried on across to his LEFT side (image left), dragging the body round, hinge block low.
+ 4 RAM, wind-up: the weapon level at the hips, both hands at the grip, pulled back against the body, weight on the back leg.
+ 5 RAM, the hit: a lunge into the picture, the weapon driven straight forward: only the hinge block shows above his head.
+ 6 RAM, follow-through: the same lunge, leaning further in, arms fully extended.
+MANNEQUIN COLOURS (only a guide to tell the parts apart, never copy them onto the character):
+grey head, red chest, charcoal hips; HIS LEFT: orange shoulder, pink upper arm, light skin forearm,
+yellow fist, blue thigh, light blue shin, aqua shoe; HIS RIGHT: the same parts in dark tones (brown
+shoulder, dark red upper arm, dark brown forearm, olive fist, navy thigh, dark blue shin, dark teal shoe).
+DO NOT SIMPLIFY THE CONCEPT: keep every detail of the second image: hair strands, stains, folds,
+trouser highlights, outline thickness. Only the pose changes.
+LEGS: NOT blue jeans: near-black charcoal trousers with thin blue-grey highlights and small folds;
+near-black worn work shoes, never brown or red.
+HANDS (third image, right): every hand drawn exactly like those fists, solid and readable, both closed
+tight around the grip. Never a blob, a stump or a mitten.
+FACE AND HEAD: no face: the back of the head, the same messy hair and ears in every cell.
+CONSISTENCY: head, hair, shirt, weapon and outline the same in all 6 cells; only the pose changes.
+SIZE: every figure exactly as tall as the mannequin in its cell: the head top level with the mannequin's,
+the feet on the lower dotted line. Same size in all 6 cells, same 3x3 pixel blocks (one game pixel
+= one 3x3 block), same colours, heavy dark outline. Each figure and weapon fully inside its own cell.
+AVOID: the weapon held in one hand; a weapon behind or across his back; a sword, an axe, a hammer or any other weapon; a three-quarter view, a side view, a turned body; the arms swapped; any trace of the mannequin (its part colours,
+bald round head, ball joints, tube limbs); blob hands; blue trousers; a simplified or redesigned
+character; a pose different from its mannequin; smaller or bigger figures; finer pixels,
+anti-aliasing, blur, gradients; a purple or pink halo; motion lines, effects, dust; text, numbers;
+floor; shadow; any colour on the magenta background (the dotted lines may stay).

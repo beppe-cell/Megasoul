@@ -50,16 +50,18 @@ def pose_points(P, back=False):
         out = np.array([sg * 1.3 * min(1.0, raise_), 0, 0])
         J["elb_" + sd] = J["elb_" + sd] + out; J["hand_" + sd] = J["hand_" + sd] + out * .5
     if P.get("cross"):     # slashes sweep across the body: hand (and half the elbow) moves sideways
-        sd = "r" if P.get("prop", {}).get("hand", "far") == "far" else "l"
+        pr0 = P.get("prop", {})
+        sides = "lr" if pr0.get("two_hands") else ("r" if pr0.get("hand", "far") == "far" else "l")
         off = np.array([P["cross"] * K, 0, 0])        # + = towards his left
-        J["hand_" + sd] = J["hand_" + sd] + off
-        if not back:            # from behind the elbow stays on its own side, the hand crosses hidden in front
-            J["elb_" + sd] = J["elb_" + sd] + off * .5
-        else:                   # ...and a low crossing hand is kept above the hip line, hidden by the body
-            hip_y = (J["hip_l"][1] + J["hip_r"][1]) / 2
-            h = J["hand_" + sd]
-            if h[2] > 0 and abs(h[0]) < 6.5:
-                J["hand_" + sd] = np.array([h[0], max(h[1], hip_y + 3.5), h[2]])
+        for sd in sides:
+            J["hand_" + sd] = J["hand_" + sd] + off
+            if not back:        # from behind the elbow stays on its own side, the hand crosses hidden in front
+                J["elb_" + sd] = J["elb_" + sd] + off * .5
+            elif not pr0.get("two_hands"):   # ...and a low crossing hand stays above the hips, hidden
+                hip_y = (J["hip_l"][1] + J["hip_r"][1]) / 2
+                h = J["hand_" + sd]
+                if h[2] > 0 and abs(h[0]) < 6.5:
+                    J["hand_" + sd] = np.array([h[0], max(h[1], hip_y + 3.5), h[2]])
     if back:   # from behind, reach into the picture reads as going UP beside the head (top camera)
         for sd in "lr":           # only a stretched (punching) arm; a guard stays at the chin
             ext = np.linalg.norm(J["hand_" + sd] - J["sh_" + sd]) / ((14 + 15) * K)
@@ -81,11 +83,27 @@ def pose_points(P, back=False):
         pos[n + "ForeArm"] = J["elb_" + s]; pos[n + "Hand"] = J["hand_" + s]
         d = J["hand_" + s] - J["elb_" + s]
         pos[n + "Hand_end"] = J["hand_" + s] + d / (np.linalg.norm(d) + 1e-9) * 1.0
+    pr = P.get("prop", {})
+    if pr.get("two_hands") and not pr.get("color"):   # both hands on the handle, the right just above the left
+        dd = prop_dir(P)
+        pos["RightHand"] = pos["LeftHand"] + dd * 1.8
+        pos["RightForeArm"] = (pos["RightArm"] + pos["RightHand"]) / 2 + np.array([-1.3, -1.0, 0])
+        pos["RightHand_end"] = pos["RightHand"] + dd * 1.0
     return pos
 
 
 PROP_HANDLE = (255, 220, 0)       # cutter: bright yellow handle, cyan-white blade (guide colours)
 PROP_BLADE = (120, 255, 255)
+
+
+def prop_dir(P):
+    """Unit world direction of the held weapon (side-pose angle plus yaw about the vertical)."""
+    pr = P["prop"]
+    ang = pr.get("angle", P["near_arm" if pr["hand"] != "far" else "far_arm"][1])
+    a = np.radians(ang)
+    d = to_world((np.sin(a), np.cos(a), 0)) / K
+    yw = np.radians(pr.get("yaw", 0))
+    return np.array([d[0] * np.cos(yw) + d[2] * np.sin(yw), d[1], -d[0] * np.sin(yw) + d[2] * np.cos(yw)])
 
 
 def prop_segments(P, pos, back=False):
@@ -96,11 +114,19 @@ def prop_segments(P, pos, back=False):
     if not pr or pr.get("color"):
         return []
     hand = pos["LeftHand" if pr["hand"] in ("near", "both") else "RightHand"]
-    if back and hand[2] > pos["Spine1"][2] and abs(hand[0] - pos["Spine1"][0]) < 4.5 and hand[1] < pos["Neck1"][1]:
+    if back and not pr.get("two_hands") and hand[2] > pos["Spine1"][2] and abs(hand[0] - pos["Spine1"][0]) < 4.5 \
+            and hand[1] < pos["Neck1"][1]:
         return []
     ang = pr.get("angle", P["near_arm" if pr["hand"] != "far" else "far_arm"][1])
     a = np.radians(ang)
     d = to_world((np.sin(a), np.cos(a), 0)) / K           # unit direction in world
+    yw = np.radians(pr.get("yaw", 0))                     # turn about the vertical: + towards his left
+    d = np.array([d[0] * np.cos(yw) + d[2] * np.sin(yw), d[1], -d[0] * np.sin(yw) + d[2] * np.cos(yw)])
+    if pr.get("head"):          # heavy weapon: red steel tube, black grip, dark hinge block at the end
+        back, ln = pr.get("back", 0) * K, pr["len"] * K
+        tip = hand + d * ln
+        return [(hand - d * back, hand + d * 2 * K, .8, (20, 20, 20)), (hand, tip, .6, (220, 30, 30)),
+                (tip, tip + d * 1.5, pr["head"] * K * .7, (70, 70, 90))]
     back, ln = pr.get("back", 0) * K, pr["len"] * K
     mid = hand + d * min(ln, 5 * K)
     return [(hand - d * back, mid, .9, PROP_HANDLE), (mid, hand + d * ln, .6, PROP_BLADE)]
