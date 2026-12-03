@@ -191,7 +191,7 @@ function buildPicker(){const p=$("#picker");p.appendChild(document.createElement
 
 function setMode(m){mode=m;["move","cover","uncover"].forEach(k=>$("#m-"+k).classList.toggle("on",k===m));
   $("#modehint").textContent=m==="move"?"Trascina sul frame: il punto bianco è dove il manico entra nel pugno.":
-    m==="cover"?"Dipingi i pixel della mano destra che stanno sopra il manico (le dita che lo stringono). Di profilo la mano destra è quella lontana e si sposta con la presa.":"Togli i pixel di mano dove il taglierino deve vedersi.";render()}
+    m==="cover"?"Dipingi i pixel della mano che stanno sopra il manico (le dita che lo stringono). Di profilo è la mano in primo piano.":"Togli i pixel di mano dove il taglierino deve vedersi.";render()}
 function pixelAt(e){const big=$("#big"),r=big.getBoundingClientRect();
   return [view.x+Math.floor((e.clientX-r.left)/r.width*VW),view.y+Math.floor((e.clientY-r.top)/r.height*VH)]}
 let dragging=false;
