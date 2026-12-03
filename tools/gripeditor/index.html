@@ -116,8 +116,17 @@ function drawCutter(buf,fw,x0,y0,ang,handle,blade){
 }
 function framePx(s,i){const out=new Uint8ClampedArray(s.fw*H*4);
   for(let y=0;y<H;y++){const src=(y*s.w+i*s.fw)*4;out.set(s.px.subarray(src,src+s.fw*4),y*s.fw*4)}return out}
+const gx0=g=>Math.floor(g.x+.5), gy0=g=>Math.floor(g.y+.5);
 function compose(s,i){
   const f=framePx(s,i),g=s.frames[i],fw=s.fw;
+  if(g.hand){   // side view: the RIGHT (far) hand, moved with the grip, the cutter in it
+    const layer=new Uint8ClampedArray(fw*H*4),hp=new Map(g.hand.map(h=>[h[0]+","+h[1],h]));
+    const put=(dx,dy)=>{const h=hp.get(dx+","+dy);if(!h)return;const x=gx0(g)+dx,y=gy0(g)+dy;if(x<0||y<0||x>=fw||y>=H)return;const k=(y*fw+x)*4;layer[k]=h[2];layer[k+1]=h[3];layer[k+2]=h[4];layer[k+3]=255};
+    for(const h of g.hand)put(h[0],h[1]);
+    drawCutter(layer,fw,g.x,g.y,g.angle,g.handle,g.blade);
+    for(const [dx,dy] of g.cover)put(dx,dy);
+    if(g.behind){for(let k=0;k<fw*H;k++)if(f[k*4+3]>0)layer.set(f.subarray(k*4,k*4+4),k*4);return layer}
+    const c=f.slice();for(let k=0;k<fw*H;k++)if(layer[k*4+3]>0)c.set(layer.subarray(k*4,k*4+4),k*4);return c}
   if(g.behind){const layer=new Uint8ClampedArray(fw*H*4);drawCutter(layer,fw,g.x,g.y,g.angle,g.handle,g.blade);
     for(let k=0;k<fw*H;k++){if(f[k*4+3]>0){layer.set(f.subarray(k*4,k*4+4),k*4)}}return layer}
   const c=f.slice();drawCutter(c,fw,g.x,g.y,g.angle,g.handle,g.blade);
@@ -134,7 +143,8 @@ async function loadStrip(id){
   const cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;const cx=cv.getContext("2d");cx.drawImage(img,0,0);
   const s={fw:init.fw,n:Math.floor(img.width/init.fw),w:img.width,px:cx.getImageData(0,0,img.width,img.height).data,
     init:init.frames,frames:JSON.parse(JSON.stringify(init.frames)),saved:false};
-  if(db){try{const snap=await db.doc("grips/"+id).get();if(snap.exists&&Array.isArray(snap.data().frames)&&snap.data().frames.length===s.n){s.frames=JSON.parse(JSON.stringify(snap.data().frames));s.saved=true}}catch(e){}}
+  if(db){try{const snap=await db.doc("grips/"+id).get();if(snap.exists&&Array.isArray(snap.data().frames)&&snap.data().frames.length===s.n){s.frames=JSON.parse(JSON.stringify(snap.data().frames));s.saved=true;
+    s.frames.forEach((g,k)=>{const ini=s.init[k];if(ini.hand&&!g.hand){g.hand=JSON.parse(JSON.stringify(ini.hand));g.cover=JSON.parse(JSON.stringify(ini.cover))}})}}catch(e){}}
   strips[id]=s;return s;
 }
 
@@ -160,7 +170,8 @@ function render(){
   if(onion&&cur.i>0||onion&&s.n>1){const p=s.frames[(cur.i-1+s.n)%s.n];const ghost=new Uint8ClampedArray(fw*H*4);drawCutter(ghost,fw,p.x,p.y,p.angle,p.handle,p.blade);
     cx.globalAlpha=.45;cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ghost");
     for(let k=0;k<fw*H;k++)if(ghost[k*4+3])cx.fillRect((k%fw)*Z+Z*.3,Math.floor(k/fw)*Z+Z*.3,Z*.4,Z*.4);cx.globalAlpha=1}
-  if(mode!=="move"&&!g.behind){cx.strokeStyle="rgba(95,211,230,.9)";cx.lineWidth=1;for(const [x,y] of g.cover)cx.strokeRect(x*Z+.5,y*Z+.5,Z-1,Z-1)}
+  if(mode!=="move"&&(g.hand||!g.behind)){cx.strokeStyle="rgba(95,211,230,.9)";cx.lineWidth=1;
+    for(const [x,y] of g.cover){const px=g.hand?gx0(g)+x:x,py=g.hand?gy0(g)+y:y;cx.strokeRect(px*Z+.5,py*Z+.5,Z-1,Z-1)}}
   cx.strokeStyle="#fff";cx.lineWidth=2;const gx=g.x*Z+Z/2,gy=g.y*Z+Z/2;cx.beginPath();cx.moveTo(gx-6,gy);cx.lineTo(gx+6,gy);cx.moveTo(gx,gy-6);cx.lineTo(gx,gy+6);cx.stroke();
   cx.restore();
   $("#ang").value=Math.round(((g.angle+540)%360)-180);$("#angv").textContent=Math.round(g.angle);
@@ -180,13 +191,15 @@ function buildPicker(){const p=$("#picker");p.appendChild(document.createElement
 
 function setMode(m){mode=m;["move","cover","uncover"].forEach(k=>$("#m-"+k).classList.toggle("on",k===m));
   $("#modehint").textContent=m==="move"?"Trascina sul frame: il punto bianco è dove il manico entra nel pugno.":
-    m==="cover"?"Dipingi i pixel della mano che stanno sopra il manico (le dita che lo stringono).":"Togli i pixel di mano dove il taglierino deve vedersi.";render()}
+    m==="cover"?"Dipingi i pixel della mano destra che stanno sopra il manico (le dita che lo stringono). Di profilo la mano destra è quella lontana e si sposta con la presa.":"Togli i pixel di mano dove il taglierino deve vedersi.";render()}
 function pixelAt(e){const big=$("#big"),r=big.getBoundingClientRect();
   return [view.x+Math.floor((e.clientX-r.left)/r.width*VW),view.y+Math.floor((e.clientY-r.top)/r.height*VH)]}
 let dragging=false;
 function act(e){const s=strips[cur.id],g=s.frames[cur.i];const [x,y]=pixelAt(e);if(x<0||y<0||x>=s.fw||y>=H)return;
   if(mode==="move"){g.x=x;g.y=y}
-  else{const k=g.cover.findIndex(p=>p[0]===x&&p[1]===y);if(mode==="cover"&&k<0)g.cover.push([x,y]);if(mode==="uncover"&&k>=0)g.cover.splice(k,1)}
+  else{const cx_=g.hand?x-gx0(g):x,cy_=g.hand?y-gy0(g):y;
+    if(g.hand&&!g.hand.some(h=>h[0]===cx_&&h[1]===cy_))return;      // side: only the right hand's own pixels
+    const k=g.cover.findIndex(p=>p[0]===cx_&&p[1]===cy_);if(mode==="cover"&&k<0)g.cover.push([cx_,cy_]);if(mode==="uncover"&&k>=0)g.cover.splice(k,1)}
   changed()}
 $("#big").addEventListener("pointerdown",e=>{dragging=true;$("#big").setPointerCapture(e.pointerId);act(e)});
 $("#big").addEventListener("pointermove",e=>{if(dragging)act(e)});
@@ -197,7 +210,7 @@ document.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-len]").forEach(b=>b.addEventListener("click",()=>{const [k,d]=b.dataset.len.split(":");const g=strips[cur.id].frames[cur.i];g[k]=Math.max(1,Math.min(10,g[k]+ +d));changed()}));
 $("#behind").addEventListener("change",e=>{strips[cur.id].frames[cur.i].behind=e.target.checked;changed()});
 $("#copyGrip").addEventListener("click",()=>{const s=strips[cur.id],p=s.frames[(cur.i-1+s.n)%s.n],g=s.frames[cur.i];Object.assign(g,{x:p.x,y:p.y,angle:p.angle,handle:p.handle,blade:p.blade,behind:p.behind});changed()});
-$("#copyHand").addEventListener("click",()=>{const s=strips[cur.id],p=s.frames[(cur.i-1+s.n)%s.n];s.frames[cur.i].cover=p.cover.map(q=>q.slice());changed()});
+$("#copyHand").addEventListener("click",()=>{const s=strips[cur.id],p=s.frames[(cur.i-1+s.n)%s.n],g=s.frames[cur.i];g.cover=p.cover.map(q=>q.slice());if(p.hand)g.hand=p.hand.map(q=>q.slice());changed()});
 $("#reset").addEventListener("click",()=>{const s=strips[cur.id];s.frames[cur.i]=JSON.parse(JSON.stringify(s.init[cur.i]));changed()});
 $("#onion").addEventListener("click",()=>{onion=!onion;$("#onion").classList.toggle("on",onion);render()});
 $("#copyJson").addEventListener("click",()=>{const s=strips[cur.id];const txt=JSON.stringify({id:cur.id,fw:s.fw,frames:s.frames});

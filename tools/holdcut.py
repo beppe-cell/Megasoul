@@ -170,9 +170,15 @@ def main():
         fist = hand_mask(src, ends[i][3], (ends[i][0], ends[i][1]), ends[i][2],
                          length=99 if a.view == "back" else 6.5)
         r0 = rot if a.view in ("front", "side") else -rot
-        grips.append({"x": round(fx, 2), "y": round(fy, 2), "angle": round(fa + r0, 1), "handle": handle,
-                      "blade": blade, "behind": a.view == "side",
-                      "cover": [] if a.view == "side" else [[int(x_), int(y_)] for y_, x_ in zip(*np.nonzero(fist))]})
+        gr = {"x": round(fx, 2), "y": round(fy, 2), "angle": round(fa + r0, 1), "handle": handle,
+              "blade": blade, "behind": a.view == "side",
+              "cover": [] if a.view == "side" else [[int(x_), int(y_)] for y_, x_ in zip(*np.nonzero(fist))]}
+        if a.view == "side":   # the RIGHT (far) hand: its own pixels, darker, relative to the grip point
+            gx0, gy0 = math.floor(fx + .5), math.floor(fy + .5)
+            gr["hand"] = [[int(x_) - gx0, int(y_) - gy0] + [int(v * .78) for v in src[y_, x_, :3]]
+                          for y_, x_ in zip(*np.nonzero(fist))]
+            gr["cover"] = [h[:2] for h in gr["hand"]]          # by default the whole fist closes over the handle
+        grips.append(gr)
         if a.view == "side":                           # far hand: own layer BEHIND the character
             layer = np.zeros_like(f)
             if not a.blade_only:

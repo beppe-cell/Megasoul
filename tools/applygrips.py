@@ -23,6 +23,27 @@ g = json.load(open(a.grips)); fw = g["fw"]
 im = np.array(Image.open(a.strip).convert("RGBA")); out = []
 for i, fr in enumerate(g["frames"]):
     f = im[:, i * fw:(i + 1) * fw]
+    if fr.get("hand") is not None:          # side view: the right (far) hand with the cutter in it
+        import math
+        gx0, gy0 = math.floor(fr["x"] + .5), math.floor(fr["y"] + .5)
+        layer = np.zeros_like(f); hp = {(h[0], h[1]): h[2:5] for h in fr["hand"]}
+        H_, W_ = f.shape[:2]
+
+        def put(dx, dy):
+            x, y = gx0 + dx, gy0 + dy
+            if 0 <= x < W_ and 0 <= y < H_:
+                layer[y, x] = list(hp[(dx, dy)]) + [255]
+        for k in hp:
+            put(*k)
+        draw_cutter(layer, fr["x"], fr["y"], fr["angle"], fr["handle"], fr["blade"])
+        for dx, dy in fr["cover"]:
+            if (dx, dy) in hp:
+                put(dx, dy)
+        if fr.get("behind"):
+            c = layer.copy(); m = f[..., 3] > 0; c[m] = f[m]
+        else:
+            c = f.copy(); m = layer[..., 3] > 0; c[m] = layer[m]
+        out.append(c); continue
     if fr.get("behind"):
         c = np.zeros_like(f); draw_cutter(c, fr["x"], fr["y"], fr["angle"], fr["handle"], fr["blade"])
         m = f[..., 3] > 0; c[m] = f[m]
