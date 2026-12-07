@@ -1,0 +1,10 @@
+{
+ "frame": [
+  256,
+  184
+ ],
+ "source_frame_height": 128,
+ "pad_top": 8,
+ "centred": true,
+ "note": "bare frame (fw x 128) pasted centred horizontally, 8 px from the top: feet anchor = bare anchor + (CW-fw)/2, +8"
+}
