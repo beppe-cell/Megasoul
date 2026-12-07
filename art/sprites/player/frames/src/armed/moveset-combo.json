@@ -1,0 +1,1018 @@
+{
+ "moveset-light-a-cutter-shield": {
+  "size": [
+   128,
+   112
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 77,
+    "y": 62,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 81,
+    "y": 84,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 71,
+    "y": 81,
+    "behind": false
+   },
+   {
+    "view": "back",
+    "angle": 17,
+    "x": 66,
+    "y": 91,
+    "behind": true
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 78,
+    "y": 77,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 72,
+    "y": 79,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 72,
+    "y": 70,
+    "behind": false
+   },
+   {
+    "view": "back",
+    "angle": 17,
+    "x": 66,
+    "y": 91,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-light-b-cutter-shield": {
+  "size": [
+   128,
+   128
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 61,
+    "y": 64,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 32,
+    "y": 84,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 49,
+    "y": 73,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 75,
+    "y": 81,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 60,
+    "y": 77,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 74,
+    "y": 67,
+    "behind": false
+   },
+   {
+    "view": "tq-right",
+    "angle": 0,
+    "x": 26,
+    "y": 75,
+    "behind": false
+   },
+   {
+    "view": "back",
+    "angle": 17,
+    "x": 57,
+    "y": 91,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-light-front-a-cutter-shield": {
+  "size": [
+   128,
+   112
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 83,
+    "y": 68,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 84,
+    "y": 74,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 73,
+    "y": 91,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 87,
+    "y": 69,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 77,
+    "y": 88,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 84,
+    "y": 73,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 77,
+    "y": 98,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 88,
+    "y": 70,
+    "behind": false,
+    "nocover": true
+   }
+  ]
+ },
+ "moveset-light-front-b-cutter-shield": {
+  "size": [
+   128,
+   112
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 88,
+    "y": 84,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 85,
+    "y": 77,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 79,
+    "y": 83,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 78,
+    "y": 81,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 78,
+    "y": 79,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 80,
+    "y": 89,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 89,
+    "y": 78,
+    "behind": false,
+    "nocover": true
+   },
+   {
+    "view": "front",
+    "angle": 0,
+    "x": 43,
+    "y": 99,
+    "behind": false,
+    "nocover": true
+   }
+  ]
+ },
+ "moveset-light-back-a-cutter-shield": {
+  "size": [
+   128,
+   112
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 31,
+    "y": 56,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 37,
+    "y": 79,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 37,
+    "y": 78,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 33,
+    "y": 56,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 34,
+    "y": 54,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 33,
+    "y": 76,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 34,
+    "y": 75,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 36,
+    "y": 79,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-light-back-b-cutter-shield": {
+  "size": [
+   128,
+   112
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 24,
+    "y": 94,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 30,
+    "y": 70,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 34,
+    "y": 76,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 32,
+    "y": 58,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 33,
+    "y": 55,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 33,
+    "y": 76,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 36,
+    "y": 86,
+    "behind": true
+   },
+   {
+    "view": "back",
+    "angle": 0,
+    "x": 33,
+    "y": 55,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-shield-cutter-shield": {
+  "size": [
+   160,
+   176
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 79,
+    "y": 90,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 87,
+    "y": 86,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 56,
+    "y": 86,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 87,
+    "y": 92,
+    "behind": false
+   },
+   null,
+   null,
+   null,
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 105,
+    "y": 93,
+    "behind": true
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 94,
+    "y": 99,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 87,
+    "y": 84,
+    "behind": true
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 101,
+    "y": 76,
+    "behind": true
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 97,
+    "y": 105,
+    "behind": false
+   }
+  ]
+ },
+ "moveset-shield-transpallet-shield": {
+  "size": [
+   160,
+   208
+  ],
+  "pad": [
+   16,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 79,
+    "y": 90,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 87,
+    "y": 86,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 56,
+    "y": 86,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 87,
+    "y": 92,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 73,
+    "y": 99,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 81,
+    "y": 100,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 75,
+    "y": 100,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 105,
+    "y": 93,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 94,
+    "y": 99,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 87,
+    "y": 84,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 101,
+    "y": 76,
+    "behind": true
+   },
+   {
+    "view": "d-head-upright",
+    "angle": 30,
+    "x": 97,
+    "y": 105,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-shield-front-a-cutter-shield": {
+  "size": [
+   128,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 74,
+    "y": 69,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 80,
+    "y": 60,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 81,
+    "y": 75,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 46,
+    "y": 74,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 87,
+    "y": 60,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 87,
+    "y": 60,
+    "behind": false
+   }
+  ]
+ },
+ "moveset-shield-front-a-transpallet-shield": {
+  "size": [
+   158,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   30
+  ],
+  "grips": [
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 74,
+    "y": 69,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 80,
+    "y": 60,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 81,
+    "y": 75,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 46,
+    "y": 74,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 87,
+    "y": 60,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 87,
+    "y": 60,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-shield-front-b-cutter-shield": {
+  "size": [
+   128,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 75,
+    "y": 60,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 89,
+    "y": 61,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 44,
+    "y": 60,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 32,
+    "y": 30,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 36,
+    "y": 75,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -120,
+    "x": 80,
+    "y": 59,
+    "behind": false
+   }
+  ]
+ },
+ "moveset-shield-front-b-transpallet-shield": {
+  "size": [
+   158,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   30
+  ],
+  "grips": [
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 75,
+    "y": 60,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 89,
+    "y": 61,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 44,
+    "y": 60,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 32,
+    "y": 30,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 36,
+    "y": 75,
+    "behind": true
+   },
+   {
+    "view": "v-head-up",
+    "angle": 179,
+    "x": 80,
+    "y": 59,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-shield-back-a-cutter-shield": {
+  "size": [
+   128,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 101,
+    "y": 46,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 104,
+    "y": 40,
+    "behind": false
+   },
+   null,
+   null,
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 101,
+    "y": 21,
+    "behind": false
+   },
+   null
+  ]
+ },
+ "moveset-shield-back-a-transpallet-shield": {
+  "size": [
+   154,
+   150
+  ],
+  "pad": [
+   0,
+   11,
+   15
+  ],
+  "grips": [
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 101,
+    "y": 46,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 104,
+    "y": 40,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 90,
+    "y": 75,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 90,
+    "y": 75,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 101,
+    "y": 21,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 95,
+    "y": 75,
+    "behind": true
+   }
+  ]
+ },
+ "moveset-shield-back-b-cutter-shield": {
+  "size": [
+   128,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   0
+  ],
+  "grips": [
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 101,
+    "y": 47,
+    "behind": false
+   },
+   null,
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 101,
+    "y": 51,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 102,
+    "y": 49,
+    "behind": false
+   },
+   {
+    "cutter": true,
+    "angle": -60,
+    "x": 119,
+    "y": 46,
+    "behind": false
+   },
+   null
+  ]
+ },
+ "moveset-shield-back-b-transpallet-shield": {
+  "size": [
+   140,
+   150
+  ],
+  "pad": [
+   0,
+   0,
+   12
+  ],
+  "grips": [
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 101,
+    "y": 47,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 80,
+    "y": 72,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 101,
+    "y": 51,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 102,
+    "y": 49,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 119,
+    "y": 46,
+    "behind": true
+   },
+   {
+    "view": "v-head-up-tilt",
+    "angle": 180,
+    "x": 95,
+    "y": 72,
+    "behind": true
+   }
+  ]
+ }
+}
