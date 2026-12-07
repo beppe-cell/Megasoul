@@ -1,8 +1,11 @@
 import sys,math,numpy as np
-sys.path.insert(0,'/home/user/Megasoul/tools')
+import os as _os
+ROOT=_os.path.abspath(_os.path.join(_os.path.dirname(__file__),'..','..'))+'/'
+HERE=_os.path.dirname(_os.path.abspath(__file__))+'/'
+sys.path.insert(0,ROOT+'tools')
 from holdcut import _comps
 from PIL import Image, ImageDraw
-B='/home/user/Megasoul/art/sprites/player/frames/src/bare/'
+B=ROOT+'art/sprites/player/frames/src/bare/'
 STR={'light-a':(B+'moveset-light-a.png',8),'light-b':(B+'moveset-light-b.png',8),'light-front-a':(B+'moveset-light-front-a.png',8),'light-front-b':(B+'moveset-light-front-b.png',8),'light-back-a':(B+'moveset-light-back-a.png',8),'light-back-b':(B+'moveset-light-back-b.png',8),
 'shield':(B+'moveset-shield.png',12),'shield-front-a':(B+'moveset-shield-front-a.png',6),'shield-front-b':(B+'moveset-shield-front-b.png',6),'shield-back-a':(B+'moveset-shield-back-a.png',6),'shield-back-b':(B+'moveset-shield-back-b.png',6)}
 def frames(k):
