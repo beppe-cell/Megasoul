@@ -113,7 +113,13 @@ const status=t=>{$("#status").textContent=t};
 // same maths and rounding as tools/applyweapon.py
 function drawSprite(buf,fw,g){
   const sp=SPR[g.view];if(!sp)return;const a=g.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  for(let py=0;py<H;py++)for(let px=0;px<fw;px++){
+  // only the box the turned sprite can cover (its corners around the grip, +2 px)
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const [u,v] of [[-sp.gx,-sp.gy],[sp.w-sp.gx,-sp.gy],[-sp.gx,sp.h-sp.gy],[sp.w-sp.gx,sp.h-sp.gy]]){
+    const ux=(g.flipX?-u:u)*g.scale,vy=(g.flipY?-v:v)*g.scale,X=g.x+ux*c-vy*s,Y=g.y+ux*s+vy*c;
+    x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+  const ya=Math.max(0,Math.floor(y0)-2),yb=Math.min(H-1,Math.ceil(y1)+2),xa=Math.max(0,Math.floor(x0)-2),xb=Math.min(fw-1,Math.ceil(x1)+2);
+  for(let py=ya;py<=yb;py++)for(let px=xa;px<=xb;px++){
     const dx=px-g.x,dy=py-g.y;let rx=(dx*c+dy*s)/g.scale,ry=(-dx*s+dy*c)/g.scale;
     if(g.flipX)rx=-rx;if(g.flipY)ry=-ry;
     const u=Math.floor(rx+sp.gx+.5),v=Math.floor(ry+sp.gy+.5);
@@ -140,12 +146,18 @@ async function loadStrip(id){
   const cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;const cx=cv.getContext("2d");cx.drawImage(img,0,0);
   const s={fw:init.fw,n:Math.floor(img.width/init.fw),w:img.width,px:cx.getImageData(0,0,img.width,img.height).data,
     init:init.frames,frames:JSON.parse(JSON.stringify(init.frames)),saved:false};
-  if(db){try{const snap=await db.doc("grips/"+id).get();if(snap.exists&&Array.isArray(snap.data().frames)&&snap.data().frames.length===s.n){s.frames=JSON.parse(JSON.stringify(snap.data().frames));s.saved=true}}catch(e){}}
-  strips[id]=s;return s;
+  strips[id]=s;
+  // saved grips arrive in the background (at most 4 s): the strip shows at once with the start data
+  if(db){const t=new Promise(r=>setTimeout(()=>r(null),4000));
+    Promise.race([db.doc("grips/"+id).get(),t]).then(snap=>{
+      if(snap&&snap.exists&&!s.touched&&Array.isArray(snap.data().frames)&&snap.data().frames.length===s.n){
+        s.frames=JSON.parse(JSON.stringify(snap.data().frames));s.saved=true;
+        if(cur.id===id){render();status("Salvato")}}}).catch(()=>{})}
+  return s;
 }
 
 let saveTimer=null;
-function changed(){const s=strips[cur.id];render();clearTimeout(saveTimer);
+function changed(){const s=strips[cur.id];s.touched=true;render();clearTimeout(saveTimer);
   if(!db){status("Non salvato: usa «Copia dati» e incollalo in chat");return}
   status("Modifiche in corso…");
   saveTimer=setTimeout(async()=>{try{await db.doc("grips/"+cur.id).set({frames:s.frames,fw:s.fw,updated:Date.now()});s.saved=true;status("Salvato")}
