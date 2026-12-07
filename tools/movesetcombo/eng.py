@@ -9,7 +9,8 @@ from applyweapon import load_views, draw_sprite
 from holdcut import draw_cutter, _comps
 SV=load_views(ROOT+'art/weapons/coperchio')
 TV=load_views(ROOT+'art/weapons/transpallet/views')
-TV['v-head-up']=(TV['v-head-up'][0],18,101)          # hand on the loop's end bar
+# hand on the loop's end bar: the loop hangs under the fist, the shaft runs on to the floor
+TV['bar']=(TV['v-head-up'][0],18,102); TV['bar-tilt']=(TV['v-head-up-tilt'][0],22,95)
 P=120
 def lid(f):
     r,g,b,a=[f[...,i].astype(int) for i in range(4)]; lum=.3*r+.59*g+.11*b

@@ -661,171 +661,159 @@
  },
  "moveset-shield-transpallet-shield": {
   "size": [
-   171,
-   206
+   167,
+   208
   ],
   "pad": [
-   15,
+   16,
    0,
-   11
+   7
   ],
   "frames": 12,
   "mirrored": [],
   "specs": [
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 223,
+    "view": "bar",
+    "a": 130,
+    "scale": 1,
     "x": 79,
     "y": 90,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 220,
+    "view": "bar",
+    "a": 133,
+    "scale": 1,
     "x": 87,
     "y": 86,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 219,
+    "view": "bar",
+    "a": 133,
+    "scale": 1,
     "x": 56,
     "y": 86,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 225,
+    "view": "bar",
+    "a": 129,
+    "scale": 1,
     "x": 87,
     "y": 92,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 231,
+    "view": "bar",
+    "a": 124,
+    "scale": 1,
     "x": 73,
     "y": 99,
     "layer": "behind",
-    "near": 9,
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 230,
+    "view": "bar",
+    "a": 125,
+    "scale": 1,
     "x": 81,
     "y": 100,
     "layer": "behind",
-    "near": 9,
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 232,
+    "view": "bar",
+    "a": 124,
+    "scale": 1,
     "x": 75,
     "y": 100,
     "layer": "behind",
-    "near": 9,
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 227,
+    "view": "bar",
+    "a": 127,
+    "scale": 1,
     "x": 105,
     "y": 93,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 232,
+    "view": "bar",
+    "a": 123,
+    "scale": 1,
     "x": 94,
     "y": 99,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 217,
+    "view": "bar",
+    "a": 135,
+    "scale": 1,
     "x": 87,
     "y": 84,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 207,
+    "view": "bar",
+    "a": 142,
+    "scale": 1,
     "x": 101,
     "y": 76,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 236,
+    "view": "bar",
+    "a": 120,
+    "scale": 1,
     "x": 97,
     "y": 105,
-    "layer": "behind",
-    "near": 9,
+    "layer": "front",
     "masks": [
-     "fist",
-     "lid"
+     "fist"
     ]
    }
   ]
@@ -913,25 +901,25 @@
  },
  "moveset-shield-front-a-transpallet-shield": {
   "size": [
-   139,
-   238
+   153,
+   150
   ],
   "pad": [
-   44,
    0,
-   11
+   0,
+   25
   ],
   "frames": 6,
   "mirrored": [],
   "specs": [
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 233,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 74,
     "y": 69,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -939,12 +927,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 226,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 80,
     "y": 60,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -952,12 +940,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 238,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 81,
     "y": 75,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -965,12 +953,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 237,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 46,
     "y": 74,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -978,12 +966,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 226,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 87,
     "y": 60,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -991,12 +979,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 226,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 87,
     "y": 60,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1087,25 +1075,25 @@
  },
  "moveset-shield-front-b-transpallet-shield": {
   "size": [
-   137,
-   260
+   152,
+   150
   ],
   "pad": [
-   55,
    0,
-   9
+   0,
+   24
   ],
   "frames": 6,
   "mirrored": [],
   "specs": [
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 226,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 75,
     "y": 60,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1113,12 +1101,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 227,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 89,
     "y": 61,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1126,12 +1114,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 226,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 44,
     "y": 60,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1139,12 +1127,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 180,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 32,
     "y": 30,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1152,12 +1140,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 238,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 36,
     "y": 75,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1165,12 +1153,12 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 225,
+    "view": "bar",
+    "a": 179,
+    "scale": 0.75,
     "x": 80,
     "y": 59,
     "layer": "front",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1231,25 +1219,26 @@
  },
  "moveset-shield-back-a-transpallet-shield": {
   "size": [
-   139,
-   220
+   153,
+   150
   ],
   "pad": [
-   35,
    0,
-   11
+   0,
+   25
   ],
   "frames": 6,
   "mirrored": [],
   "specs": [
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 149,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 101,
     "y": 46,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1257,12 +1246,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 157,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 104,
     "y": 40,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1270,38 +1260,41 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 123,
-    "x": 90,
-    "y": 75,
-    "layer": "behind",
-    "near": 9,
-    "masks": [
-     "fist",
-     "lid"
-    ]
-   },
-   {
-    "w": "tp",
-    "view": "v-head-up",
-    "a": 124,
-    "x": 90,
-    "y": 75,
-    "layer": "behind",
-    "near": 9,
-    "masks": [
-     "fist",
-     "lid"
-    ]
-   },
-   {
-    "w": "tp",
-    "view": "v-head-up",
+    "view": "bar-tilt",
     "a": 180,
+    "scale": 0.75,
+    "x": 91,
+    "y": 81,
+    "snap": false,
+    "layer": "behind",
+    "masks": [
+     "fist",
+     "lid"
+    ]
+   },
+   {
+    "w": "tp",
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
+    "x": 93,
+    "y": 81,
+    "snap": false,
+    "layer": "behind",
+    "masks": [
+     "fist",
+     "lid"
+    ]
+   },
+   {
+    "w": "tp",
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 101,
     "y": 21,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1309,12 +1302,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 122,
-    "x": 95,
-    "y": 75,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
+    "x": 93,
+    "y": 81,
+    "snap": false,
     "layer": "behind",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1333,7 +1327,9 @@
    0
   ],
   "frames": 6,
-  "mirrored": [],
+  "mirrored": [
+   1
+  ],
   "specs": [
    {
     "w": "cutter",
@@ -1385,25 +1381,28 @@
  },
  "moveset-shield-back-b-transpallet-shield": {
   "size": [
-   139,
-   216
+   150,
+   150
   ],
   "pad": [
-   33,
    0,
-   11
+   0,
+   22
   ],
   "frames": 6,
-  "mirrored": [],
+  "mirrored": [
+   1
+  ],
   "specs": [
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 147,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 101,
     "y": 47,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1411,12 +1410,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 123,
-    "x": 80,
-    "y": 72,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
+    "x": 85,
+    "y": 78,
+    "snap": false,
     "layer": "behind",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
@@ -1424,12 +1424,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 143,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 101,
     "y": 51,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1437,12 +1438,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 145,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 102,
     "y": 49,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1450,12 +1452,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 148,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
     "x": 119,
     "y": 46,
     "layer": "behind",
-    "near": 9,
+    "near": 5,
     "masks": [
      "fist",
      "lid"
@@ -1463,12 +1466,13 @@
    },
    {
     "w": "tp",
-    "view": "v-head-up",
-    "a": 124,
-    "x": 95,
-    "y": 72,
+    "view": "bar-tilt",
+    "a": 180,
+    "scale": 0.75,
+    "x": 90,
+    "y": 78,
+    "snap": false,
     "layer": "behind",
-    "near": 9,
     "masks": [
      "fist",
      "lid"
