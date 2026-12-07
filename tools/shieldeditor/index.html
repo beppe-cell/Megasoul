@@ -1,0 +1,232 @@
+<title>Impugnatura scudo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: workbench — a big pixel canvas on the left, frame strip on top, controls on the right; stacks on phones */
+:root{
+  --bg:#e9e6e2; --panel:#f6f4f1; --ink:#1b1a1c; --muted:#6b6670; --line:#cfc9c3;
+  --accent:#c8262a; --accent-ink:#ffffff; --sel:#2f6fb0; --stage:#3c3c46; --ghost:#5fd3e6;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15141a; --panel:#1e1d24; --ink:#ebe8ef; --muted:#9a95a2; --line:#34323c;
+  --accent:#e0464a; --accent-ink:#ffffff; --sel:#6aa6e8; --stage:#2a2a33; --ghost:#5fd3e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15141a; --panel:#1e1d24; --ink:#ebe8ef; --muted:#9a95a2; --line:#34323c;
+  --accent:#e0464a; --accent-ink:#ffffff; --sel:#6aa6e8; --stage:#2a2a33; --ghost:#5fd3e6; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+h1{font-size:18px;margin:0;font-weight:600;text-wrap:balance}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.status{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.picker{display:grid;grid-template-columns:auto repeat(3,auto);gap:6px;align-items:center;margin-bottom:12px;overflow-x:auto}
+.picker .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.frames{display:flex;gap:4px;overflow-x:auto;padding:6px;background:var(--stage);border-radius:8px;margin-bottom:12px}
+.frames canvas{image-rendering:pixelated;border:2px solid transparent;border-radius:4px;cursor:pointer;flex:0 0 auto}
+.frames canvas.cur{border-color:var(--ghost)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--stage);border-radius:8px;padding:8px;overflow:auto;min-width:0}
+#big{image-rendering:pixelated;display:block;margin:auto;touch-action:none;cursor:crosshair;max-width:100%}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.box h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+input[type=range]{width:100%}
+.hint{font-size:12px;color:var(--muted);line-height:1.45}
+#prev{image-rendering:pixelated;background:var(--stage);border-radius:6px;align-self:center}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+</style>
+
+<div class="top">
+  <h1>Impugnatura scudo</h1>
+  <span class="status" id="status">Caricamento…</span>
+</div>
+
+<div class="picker" id="picker"></div>
+<div class="frames" id="frames"></div>
+
+<div class="work">
+  <div class="stage"><canvas id="big"></canvas></div>
+  <div class="side">
+    <div class="box">
+      <h2>Strumento</h2>
+      <div class="row">
+        <button id="m-move" class="on">Sposta presa</button>
+        <button id="m-cover">Mano sopra</button>
+        <button id="m-uncover">Togli mano</button>
+      </div>
+      <p class="hint" id="modehint"></p>
+    </div>
+    <div class="box">
+      <h2>Scudo</h2>
+      <div class="row"><span>Vista</span><select id="view"></select></div>
+      <div class="row"><span>Rotazione</span><span class="num" id="angv"></span><span>°</span></div>
+      <input type="range" id="ang" min="-180" max="180" step="1">
+      <div class="row">
+        <button data-rot="-5">−5°</button><button data-rot="-1">−1°</button>
+        <button data-rot="1">+1°</button><button data-rot="5">+5°</button>
+      </div>
+      <div class="row"><span>Scala</span><button data-sc="-0.05">−</button><span class="num" id="scv"></span><button data-sc="0.05">+</button></div>
+      <label class="row"><input type="checkbox" id="flipX"> Specchia orizzontale</label>
+      <label class="row"><input type="checkbox" id="flipY"> Specchia verticale</label>
+      <label class="row"><input type="checkbox" id="behind"> Dietro il corpo</label>
+    </div>
+    <div class="box">
+      <h2>Frame <span id="fi"></span></h2>
+      <div class="row">
+        <button id="copyGrip">Presa dal precedente</button>
+        <button id="copyHand">Copertura dal precedente</button>
+      </div>
+      <div class="row">
+        <button id="onion" class="on">Fantasma precedente</button>
+        <button id="reset">Ripristina automatico</button>
+      </div>
+      <p class="hint">Frecce: sposta di 1 pixel · <kbd>Q</kbd>/<kbd>E</kbd> ruota 5° (con Maiuscolo 1°) · <kbd>A</kbd>/<kbd>D</kbd> frame precedente / successivo</p>
+    </div>
+    <div class="box">
+      <h2>Anteprima a 12 fps</h2>
+      <canvas id="prev"></canvas>
+      <div class="row"><button id="copyJson">Copia dati</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ANIMS=[["walk","Camminata"],["run","Corsa"],["idle","Idle"]];
+const VIEWS=[["right","Profilo"],["front","Fronte"],["back","Spalle"]];
+
+const H=128;
+let db=null, cur={id:"walk-right",i:0}, mode="move", onion=true;
+const strips={};   // id -> {fw, n, px, w, frames:[grip], init:[grip]}
+const SPR={};      // view name -> {w,h,px,gx,gy}
+const $=s=>document.querySelector(s);
+const status=t=>{$("#status").textContent=t};
+
+// the handle sprite turned around its grip pixel: each frame pixel samples the sprite (nearest),
+// same maths and rounding as tools/applyweapon.py
+function drawSprite(buf,fw,g){
+  const sp=SPR[g.view];if(!sp)return;const a=g.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  for(let py=0;py<H;py++)for(let px=0;px<fw;px++){
+    const dx=px-g.x,dy=py-g.y;let rx=(dx*c+dy*s)/g.scale,ry=(-dx*s+dy*c)/g.scale;
+    if(g.flipX)rx=-rx;if(g.flipY)ry=-ry;
+    const u=Math.floor(rx+sp.gx+.5),v=Math.floor(ry+sp.gy+.5);
+    if(u<0||v<0||u>=sp.w||v>=sp.h)continue;const q=(v*sp.w+u)*4;if(sp.px[q+3]<128)continue;
+    const k=(py*fw+px)*4;buf[k]=sp.px[q];buf[k+1]=sp.px[q+1];buf[k+2]=sp.px[q+2];buf[k+3]=255}
+}
+function framePx(s,i){const out=new Uint8ClampedArray(s.fw*H*4);
+  for(let y=0;y<H;y++){const src=(y*s.w+i*s.fw)*4;out.set(s.px.subarray(src,src+s.fw*4),y*s.fw*4)}return out}
+function compose(s,i){
+  const f=framePx(s,i),g=s.frames[i],fw=s.fw;
+  if(g.behind){const layer=new Uint8ClampedArray(fw*H*4);drawSprite(layer,fw,g);
+    for(let k=0;k<fw*H;k++){if(f[k*4+3]>0){layer.set(f.subarray(k*4,k*4+4),k*4)}}return layer}
+  const c=f.slice();drawSprite(c,fw,g);
+  for(const [x,y] of g.cover){const k=(y*fw+x)*4;c.set(f.subarray(k,k+4),k)}
+  return c;
+}
+function toCanvas(cv,buf,fw,scale){cv.width=fw;cv.height=H;cv.style.width=fw*scale+"px";cv.style.height=H*scale+"px";
+  cv.getContext("2d").putImageData(new ImageData(buf,fw,H),0,0)}
+
+async function loadStrip(id){
+  if(strips[id])return strips[id];
+  const init=await (await fetch("init/"+id+".json")).json();
+  const img=new Image();img.src="strips/"+id+".png";await img.decode();
+  const cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;const cx=cv.getContext("2d");cx.drawImage(img,0,0);
+  const s={fw:init.fw,n:Math.floor(img.width/init.fw),w:img.width,px:cx.getImageData(0,0,img.width,img.height).data,
+    init:init.frames,frames:JSON.parse(JSON.stringify(init.frames)),saved:false};
+  if(db){try{const snap=await db.doc("grips/"+id).get();if(snap.exists&&Array.isArray(snap.data().frames)&&snap.data().frames.length===s.n){s.frames=JSON.parse(JSON.stringify(snap.data().frames));s.saved=true}}catch(e){}}
+  strips[id]=s;return s;
+}
+
+let saveTimer=null;
+function changed(){const s=strips[cur.id];render();clearTimeout(saveTimer);
+  if(!db){status("Non salvato: usa «Copia dati» e incollalo in chat");return}
+  status("Modifiche in corso…");
+  saveTimer=setTimeout(async()=>{try{await db.doc("grips/"+cur.id).set({frames:s.frames,fw:s.fw,updated:Date.now()});s.saved=true;status("Salvato")}
+    catch(e){status("Salvataggio non riuscito ("+(e&&e.code||"errore")+"): usa «Copia dati»")}},700);
+}
+
+let VW=96,VH=H;   // the whole frame
+let view={x:0,y:0};
+function zoom(){const st=$(".stage");const avail=Math.max(220,st.clientWidth-16);return Math.max(2,Math.min(7,Math.floor(avail/VW)))}
+function frameView(s,g){VW=s.fw;view.x=0;view.y=0}
+function render(){
+  const s=strips[cur.id];if(!s)return;const g=s.frames[cur.i],fw=s.fw,Z=zoom();
+  if(!dragging)frameView(s,g);
+  const big=$("#big");big.width=VW*Z;big.height=VH*Z;const cx=big.getContext("2d");cx.imageSmoothingEnabled=false;
+  const tmp=document.createElement("canvas");toCanvas(tmp,compose(s,cur.i),fw,1);
+  cx.drawImage(tmp,view.x,view.y,VW,VH,0,0,VW*Z,VH*Z);
+  cx.save();cx.translate(-view.x*Z,-view.y*Z);
+  if(onion&&cur.i>0||onion&&s.n>1){const p=s.frames[(cur.i-1+s.n)%s.n];const ghost=new Uint8ClampedArray(fw*H*4);drawSprite(ghost,fw,p);
+    cx.globalAlpha=.45;cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ghost");
+    for(let k=0;k<fw*H;k++)if(ghost[k*4+3])cx.fillRect((k%fw)*Z+Z*.3,Math.floor(k/fw)*Z+Z*.3,Z*.4,Z*.4);cx.globalAlpha=1}
+  if(mode!=="move"&&!g.behind){cx.strokeStyle="rgba(95,211,230,.9)";cx.lineWidth=1;
+    for(const [x,y] of g.cover)cx.strokeRect(x*Z+.5,y*Z+.5,Z-1,Z-1)}
+  cx.strokeStyle="#fff";cx.lineWidth=2;const gx=g.x*Z+Z/2,gy=g.y*Z+Z/2;cx.beginPath();cx.moveTo(gx-6,gy);cx.lineTo(gx+6,gy);cx.moveTo(gx,gy-6);cx.lineTo(gx,gy+6);cx.stroke();
+  cx.restore();
+  $("#ang").value=Math.round(((g.angle+540)%360)-180);$("#angv").textContent=Math.round(g.angle);
+  $("#scv").textContent=g.scale.toFixed(2);$("#view").value=g.view;$("#flipX").checked=!!g.flipX;$("#flipY").checked=!!g.flipY;$("#behind").checked=!!g.behind;$("#fi").textContent=(cur.i+1)+" / "+s.n;
+  const fr=$("#frames");[...fr.children].forEach((c,k)=>{toCanvas(c,compose(s,k),fw,2);c.classList.toggle("cur",k===cur.i)});
+}
+function buildFrames(){const s=strips[cur.id];const fr=$("#frames");fr.textContent="";
+  for(let k=0;k<s.n;k++){const c=document.createElement("canvas");c.title="Frame "+(k+1);c.tabIndex=0;c.addEventListener("click",()=>{cur.i=k;render()});fr.appendChild(c)}}
+async function select(id){status("Caricamento…");cur.id=id;cur.i=0;await loadStrip(id);buildFrames();render();
+  document.querySelectorAll("#picker button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  status(db?(strips[id].saved?"Salvato":"Posizioni automatiche: correggi e si salva da solo"):"Modalità locale: usa «Copia dati»")}
+
+function buildPicker(){const p=$("#picker");p.appendChild(document.createElement("span"));
+  for(const [,vl] of VIEWS){const l=document.createElement("span");l.className="lab";l.textContent=vl;p.appendChild(l)}
+  for(const [a,al] of ANIMS){const l=document.createElement("span");l.className="lab";l.textContent=al;p.appendChild(l);
+    for(const [v,vl] of VIEWS){const b=document.createElement("button");b.dataset.id=a+"-"+v;b.textContent=al+" · "+vl;b.addEventListener("click",()=>select(b.dataset.id));p.appendChild(b)}}}
+
+function setMode(m){mode=m;["move","cover","uncover"].forEach(k=>$("#m-"+k).classList.toggle("on",k===m));
+  $("#modehint").textContent=m==="move"?"Trascina sul frame: il punto bianco è la mano sinistra sulla maniglia, al centro dello scudo.":
+    m==="cover"?"Dipingi i pixel del corpo che stanno sopra lo scudo: le dita, il braccio o il corpo dove lo scudo passa dietro.":"Togli i pixel dove lo scudo deve vedersi.";render()}
+function pixelAt(e){const big=$("#big"),r=big.getBoundingClientRect();
+  return [view.x+Math.floor((e.clientX-r.left)/r.width*VW),view.y+Math.floor((e.clientY-r.top)/r.height*VH)]}
+let dragging=false;
+function act(e){const s=strips[cur.id],g=s.frames[cur.i];const [x,y]=pixelAt(e);if(x<0||y<0||x>=s.fw||y>=H)return;
+  if(mode==="move"){g.x=x;g.y=y}
+  else{const k=g.cover.findIndex(p=>p[0]===x&&p[1]===y);if(mode==="cover"&&k<0)g.cover.push([x,y]);if(mode==="uncover"&&k>=0)g.cover.splice(k,1)}
+  changed()}
+$("#big").addEventListener("pointerdown",e=>{dragging=true;$("#big").setPointerCapture(e.pointerId);act(e)});
+$("#big").addEventListener("pointermove",e=>{if(dragging)act(e)});
+$("#big").addEventListener("pointerup",()=>{dragging=false;render()});
+["move","cover","uncover"].forEach(k=>$("#m-"+k).addEventListener("click",()=>setMode(k)));
+$("#ang").addEventListener("input",e=>{strips[cur.id].frames[cur.i].angle=+e.target.value;changed()});
+document.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{strips[cur.id].frames[cur.i].angle+=+b.dataset.rot;changed()}));
+document.querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=>{const g=strips[cur.id].frames[cur.i];g.scale=Math.round(Math.max(.2,Math.min(1.5,g.scale+ +b.dataset.sc))*100)/100;changed()}));
+$("#view").addEventListener("change",e=>{strips[cur.id].frames[cur.i].view=e.target.value;changed()});
+["flipX","flipY"].forEach(k=>$("#"+k).addEventListener("change",e=>{strips[cur.id].frames[cur.i][k]=e.target.checked;changed()}));
+$("#behind").addEventListener("change",e=>{strips[cur.id].frames[cur.i].behind=e.target.checked;changed()});
+$("#copyGrip").addEventListener("click",()=>{const s=strips[cur.id],p=s.frames[(cur.i-1+s.n)%s.n],g=s.frames[cur.i];Object.assign(g,{x:p.x,y:p.y,angle:p.angle,view:p.view,scale:p.scale,flipX:p.flipX,flipY:p.flipY,behind:p.behind});changed()});
+$("#copyHand").addEventListener("click",()=>{const s=strips[cur.id],p=s.frames[(cur.i-1+s.n)%s.n],g=s.frames[cur.i];g.cover=p.cover.map(q=>q.slice());changed()});
+$("#reset").addEventListener("click",()=>{const s=strips[cur.id];s.frames[cur.i]=JSON.parse(JSON.stringify(s.init[cur.i]));changed()});
+$("#onion").addEventListener("click",()=>{onion=!onion;$("#onion").classList.toggle("on",onion);render()});
+$("#copyJson").addEventListener("click",()=>{const s=strips[cur.id];const txt=JSON.stringify({id:cur.id,fw:s.fw,frames:s.frames});
+  navigator.clipboard.writeText(txt).then(()=>status("Dati copiati: incollali in chat"),()=>status("Copia non riuscita"))});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const s=strips[cur.id];if(!s)return;const g=s.frames[cur.i];
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(mv){g.x+=mv[0];g.y+=mv[1];changed();e.preventDefault();return}
+  if(e.key==="q"||e.key==="Q"){g.angle-=e.shiftKey?1:5;changed()}
+  if(e.key==="e"||e.key==="E"){g.angle+=e.shiftKey?1:5;changed()}
+  if(e.key==="a"||e.key==="A"){cur.i=(cur.i-1+s.n)%s.n;render()}
+  if(e.key==="d"||e.key==="D"){cur.i=(cur.i+1)%s.n;render()}});
+let pf=0;setInterval(()=>{const s=strips[cur.id];if(!s)return;pf=(pf+1)%s.n;toCanvas($("#prev"),compose(s,pf),s.fw,3)},83);
+window.addEventListener("resize",render);
+
+async function loadViews(){const meta=await (await fetch("views/views.json")).json();const sel=$("#view");
+  for(const [n,m] of Object.entries(meta)){const img=new Image();img.src="views/"+n+".png";await img.decode();
+    const cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;const cx=cv.getContext("2d");cx.drawImage(img,0,0);
+    SPR[n]={w:img.width,h:img.height,px:cx.getImageData(0,0,img.width,img.height).data,gx:m.grip[0],gy:m.grip[1]};
+    const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o)}}
+buildPicker();setMode("move");
+(async()=>{try{const use=window.claude&&window.claude.use;db=use?await window.claude.use("db"):null}catch(e){db=null}
+  await loadViews();await select("walk-right")})();
+</script>
