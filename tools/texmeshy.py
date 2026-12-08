@@ -43,6 +43,8 @@ ARMS = {                                   # shoulder, elbow, wrist, hand (x, y,
     'R': ((-0.13, 0.03, 0.09), (-0.165, 0.01, -0.07), (-0.16, -0.05, -0.17), (-0.15, -0.08, -0.22)),
     'L': ((0.13, 0.04, 0.09), (0.155, 0.09, -0.07), (0.155, 0.11, -0.17), (0.155, 0.12, -0.22)),
 }
+JL = dict(hip_R=(-0.055, 0.037, -0.17), knee_R=(-0.060, -0.017, -0.33), hip_L=(0.055, 0.037, -0.17), knee_L=(0.095, 0.046, -0.33))
+HAND_R, HAND_L = (-0.138, -0.050, -0.222), (0.155, 0.115, -0.228)   # fist centres
 CUT_A, CUT_B = np.array([-0.200, 0.030, -0.165]), np.array([-0.035, -0.170, -0.312])   # butt, tip
 FIST_T = (0.27, 0.50)                      # part of the cutter inside the fist
 BLADE_T = 0.84
@@ -93,7 +95,14 @@ def design(pos, nor):
     dR, dL = arm_dist(pos, 'R'), arm_dist(pos, 'L')
     arm = ((dR < 0.045) & (x < -0.10)) | ((dL < 0.045) & (x > 0.10))
     arm &= z < 0.11
+    ell = ((x - 0.003) / 0.12) ** 2 + ((y - 0.028) / 0.104) ** 2                             # torso cross-section
+    arm |= (z < SLEEVE_Z) & (z > -0.17) & (ell > 1.08) & (np.abs(x) > 0.105)                   # forearms beside the flanks
+    for h, sd in ((HAND_R, 'R'), (HAND_L, 'L')):                                              # fists, not the thigh they touch
+        leg = _seg3(pos, JL[f'hip_{sd}'], JL[f'knee_{sd}'])[0]
+        dh = np.linalg.norm(pos - np.array(h), axis=1)
+        arm |= (dh < 0.085) & (dh / 0.052 < leg / 0.065)
     cut, ct = cutter_mask(pos)
+    arm &= ~cut
     head = (z > COLLAR_Z) & ~arm
     legs = (z < HEM_Z) & ~arm & ~cut
 
@@ -133,7 +142,7 @@ def design(pos, nor):
         lab[torso & front & (np.abs(x - NOSE_X) < 0.6 * U) & (np.abs(z - bz) < 0.6 * U)] = LOGO   # buttons
     # collar: the sculpted flaps; a dark line under their edge and the throat skin in the V
     neck_r = np.hypot(x - 0.0, y - 0.02)
-    throat = torso & (z > 0.12) & (neck_r < 0.068) & front
+    throat = torso & (z > 0.115) & (neck_r < 0.075)                                          # neck inside the collar
     lab[throat] = SKIN
     sh = (lab == SHIRT) & ~(z > 0.12)
     blot = _noise(pos + 3.1, 18) * 0.7 + _noise(pos + 7.7, 45) * 0.3
@@ -153,11 +162,17 @@ def design(pos, nor):
     for ex, ez in EARS:
         ear |= head & (np.hypot(x - ex, z - ez) < 0.028) & (np.abs(x) > 0.112) & (y > -0.10) & (y < 0.0)
     # cheeks and jaw seen from the side: skin from the face back to the ear, under the temple locks (as the side sprite)
-    side = head & ~face & (np.abs(nx) > 0.35) & (y < 0.012 - 0.35 * (z - 0.20)) & (z < 0.282)
-    nape = head & (z < NAPE_Z) & ~face
+    side = head & ~face & (np.abs(nx) > 0.35) & (y < 0.012 - 0.35 * (z - 0.20)) & (z < 0.282) & (np.hypot(x, y - 0.009) < 0.138)   # not the locks over it
+    nape = head & (z < NAPE_Z) & ~face & (np.hypot(x, y - 0.02) < 0.085)                      # neck, not the lock tips
     lab[face | ear | side | nape] = SKIN
-    lab[head & (z < 0.178) & (y > -0.02) & ~face] = SHIRT                                   # collar round the back
-    lab[head & (np.abs(z - 0.178) < 0.5 * U) & (y > -0.02) & ~face] = LINE
+    # neck band (measured: neck r < 0.07 round (0, 0.02), polo collar 0.075..0.10, jaw > 0.10 in front)
+    rn = np.hypot(x, y - 0.02); an = np.degrees(np.arctan2(x, -(y - 0.02)))
+    zone = (z > 0.115) & (z < 0.20) & ~face & ~arm & ~cut & ~ear
+    keep = (lab == HAIR) & (rn > 0.093) & (z > 0.185)                                         # lock tips at the nape
+    neck = zone & (rn < 0.072)
+    jaw = zone & (((np.abs(an) < 75) & (rn > 0.10) & (z > 0.14) & (nz < 0.3)) | ((nz < -0.3) & (z > 0.13) & (np.abs(an) < 110)))   # jaw and its underside, not the shoulders
+    lab[zone & ~keep] = SHIRT
+    lab[neck | jaw] = SKIN
     lab[ear & (np.hypot(x - np.where(x < 0, EARS[0][0], EARS[1][0]), z - np.where(x < 0, EARS[0][1], EARS[1][1]))
                < 0.010) & (np.abs(nx) > 0.5)] = SHADOW                                     # concha
     # hair sheen streaks from the crown
