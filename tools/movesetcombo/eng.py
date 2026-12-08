@@ -64,6 +64,9 @@ def render(f,s):
         elif m=='fist': fp|=fistmask(f,x,y)
         elif m=='lid': fp|=lid(f)
         elif m=='body': fp|=f[...,3]>0
+    for x0,y0,x1,y1,w in s.get('keep',[]):   # body pixels along a segment (a weapon shaft) stay on top
+        im=Image.new('L',(f.shape[1],f.shape[0])); ImageDraw.Draw(im).line([x0,y0,x1,y1],fill=1,width=w)
+        fp|=(np.array(im)>0)&(f[...,3]>0)
     front[P:P+H,P:P+W]=fp
     show&=~front
     out=base.copy(); out[show]=wl[show]
