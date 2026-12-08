@@ -1,0 +1,9 @@
+{
+ "source": "TRELLIS image-to-3D (Hugging Face Space trellis-community/TRELLIS, MIT)",
+ "input": "art/sprites/player/frames/src/bare/idle-front-1.png, nearest x4, transparent background",
+ "params": {"seed": 0, "ss_guidance_strength": 7.5, "ss_sampling_steps": 12, "slat_guidance_strength": 3.0,
+            "slat_sampling_steps": 12, "mesh_simplify": 0.95, "texture_size": 1024},
+ "triangles": 8952,
+ "bounds": "x -0.18..0.18, y -0.5..0.5, z -0.16..0.18 (height 1.0, scale x1.5 in game)",
+ "note": "raw draft: to be retopologised to ~2000 triangles, rigged, texture repainted from the sprites"
+}

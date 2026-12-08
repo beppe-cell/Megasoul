@@ -1,0 +1,12 @@
+{
+ "source": "art/3d/player/trellis-raw.glb",
+ "front": "art/sprites/player/frames/src/bare/idle-front-1.png",
+ "back": "art/sprites/player/frames/src/bare/idle-back-a-1.png",
+ "side": "art/sprites/player/frames/src/bare/idle-right-1.png",
+ "linear_in": true,
+ "keep_front": true,
+ "tex": 1024,
+ "texels": 708935,
+ "painted": 0.8623272937575377,
+ "tool": "tools/projpaint.py"
+}
