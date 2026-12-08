@@ -26,7 +26,12 @@ OV = json.load(open(HERE + 'heavy.json')) if os.path.exists(HERE + 'heavy.json')
 def shirt(f):
     r, g, b = [f[..., i].astype(int) for i in range(3)]
     m = (f[..., 3] > 0) & (r > 70) & (r > 2.2 * g) & (r > 2 * b)
-    c = max(_comps(m), key=len) if m.any() else []
+    # the shirt is the compact red blob; the transpallet shaft is red too but thin or sparse
+    def score(c):
+        c = np.array(c); h = np.ptp(c[:, 0]) + 1; w = np.ptp(c[:, 1]) + 1
+        return len(c) if min(h, w) >= 12 and len(c) / (h * w) >= .4 else 0
+    cs = _comps(m) if m.any() else []
+    c = max(cs, key=lambda c: (score(c), len(c))) if cs else []
     out = np.zeros(m.shape, bool)
     for y, x in c: out[y, x] = True
     return out
