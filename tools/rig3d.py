@@ -2,7 +2,9 @@
 
     /opt/bpyenv/bin/python tools/rig3d.py IN.glb OUT.glb [--tris 2000]
 
-Input: glTF y-up, 1 unit tall, feet at y=-0.5, front +z (TRELLIS output, repainted by projpaint.py).
+Input: glTF y-up, 1 unit tall, feet at y=-0.5, front +z (TRELLIS output).
+Texture: new UVs and a material-ID map from the sprites (tools/matpaint.py), written as OUT-id.png,
+OUT-albedo.png (preview) and OUT-ramps.json (id -> 3-tone colour ramp, read by prototipo/player3d.html).
 Blender works z-up with front -y: blender (x, y, z) = gltf (x, -z, y). The character's right side is x < 0.
 
 Arms are split from the torso below the armpit (rip_arms). Weights are computed here, not by bone heat: the TRELLIS mesh is not manifold and its arms are fused to the
@@ -12,7 +14,7 @@ between the bones of that region by inverse distance to the bone segments.
 Actions (12 fps, loop): walk (12 frames, one stride per leg), idle (12 frames breathing).
 Rules from the 2D pipeline: arms oppose legs, one leg drives each step, the head never jumps.
 """
-import argparse, math, sys
+import argparse, math, os, sys
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Quaternion, Matrix
@@ -109,12 +111,13 @@ def rip_arms(ob):
            and min(f.calc_center_median().z for f in e.link_faces) < ARMPIT - 0.01
            and all(f.calc_center_median().z < ARMPIT for f in e.link_faces if not f[tag])]
     bmesh.ops.split_edges(bm, edges=cut)
+    bm.faces.ensure_lookup_table(); face_arm = np.array([f[tag] > 0 for f in bm.faces])
     share = np.zeros((len(bm.verts), 2))
     for v in bm.verts:
         t = [f[tag] for f in v.link_faces]
         if t: share[v.index] = [t.count(1) / len(t), t.count(2) / len(t)]
     bm.to_mesh(ob.data); bm.free(); ob.data.update()
-    return share, len(cut)
+    return share, face_arm, len(cut)
 
 
 def weights(ob, ao, P, share):
@@ -193,15 +196,53 @@ def walk(ao, n=12):
     return act
 
 
+def retexture(ob, face_arm, a):
+    """New UVs (smart project, big islands) and a material-ID texture from the sprites (tools/matpaint.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import matpaint
+    from PIL import Image
+    me = ob.data
+    for uv in list(me.uv_layers): me.uv_layers.remove(uv)
+    me.uv_layers.new(name='UVMap')
+    bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.01)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uvl = me.uv_layers.active.data
+    cpos = np.array([[me.vertices[v].co for v in p.vertices] for p in me.polygons])
+    cnor = np.array([[me.vertices[v].normal for v in p.vertices] for p in me.polygons])
+    cuv = np.array([[uvl[li].uv for li in p.loop_indices] for p in me.polygons])
+    V = np.array([v.co for v in me.vertices]); bounds = (V.min(0), V.max(0)); hp = V[V[:, 2] > matpaint.HEAD_Z]
+    views = [matpaint.View(a.front, (1, 0, 0), (0, -1, 0), False, V, hp), matpaint.View(a.back, (-1, 0, 0), (0, 1, 0), False, V, hp),
+             matpaint.View(a.side, (0, -1, 0), (-1, 0, 0), False, V, hp), matpaint.View(a.side, (0, 1, 0), (1, 0, 0), True, V, hp)]
+    ids, detail, info = matpaint.paint(cpos, cnor, cuv, face_arm, views, T=a.tex)
+    base = a.out.rsplit('.', 1)[0]
+    matpaint.id_png(ids).save(base + '-id.png'); matpaint.albedo_png(ids, detail).save(base + '-albedo.png')
+    Image.fromarray(detail).save(base + '-detail.png')
+    matpaint.ramps_json(base + '-ramps.json')
+    img = bpy.data.images.load(os.path.abspath(base + '-id.png')); img.colorspace_settings.name = 'Non-Color'
+    mat = bpy.data.materials.new('player-id'); mat.use_nodes = True
+    nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']; tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
+    tex.interpolation = 'Closest'; nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    dimg = bpy.data.images.load(os.path.abspath(base + '-detail.png')); dtex = nt.nodes.new('ShaderNodeTexImage'); dtex.image = dimg
+    dtex.interpolation = 'Closest'; nt.links.new(dtex.outputs['Color'], bsdf.inputs['Emission Color'])   # face colours ride in the emissive slot
+    bsdf.inputs['Emission Strength'].default_value = 1.0
+    me.materials.clear(); me.materials.append(mat)
+    return info
+
+
 def main():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser(); ap.add_argument('inp'); ap.add_argument('out'); ap.add_argument('--tris', type=int, default=2000)
+    S = 'art/sprites/player/frames/src/bare/'
+    ap.add_argument('--front', default=S + 'idle-front-1.png'); ap.add_argument('--back', default=S + 'idle-back-a-1.png')
+    ap.add_argument('--side', default=S + 'idle-right-1.png'); ap.add_argument('--tex', type=int, default=512)
     a = ap.parse_args(a)
     ob = load(a.inp)
     n0, n1 = decimate(ob, a.tris)
     V = np.array([v.co for v in ob.data.vertices])
     P = joints3d(V)
-    share, ncut = rip_arms(ob); print('arm seam edges split', ncut)
+    share, face_arm, ncut = rip_arms(ob); print('arm seam edges split', ncut)
+    print('materials', retexture(ob, face_arm, a))
     ao = armature(P)
     counts = weights(ob, ao, P, share)
     walk(ao)

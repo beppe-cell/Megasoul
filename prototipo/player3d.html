@@ -43,13 +43,19 @@ const ref = document.getElementById('ref'); const fit = () => { ref.style.width 
 if (ref.complete) fit(); else ref.onload = fit;
 
 const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+rt.depthTexture = new THREE.DepthTexture(W, H);       // inner lines where depth jumps (arm over torso)
 const scene = new THREE.Scene();
 const cam = new THREE.OrthographicCamera(-W / PX / 2, W / PX / 2, H / PX / 2, -H / PX / 2, 0.1, 20);
 const LV = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();   // light in camera space: above, front-left, so every view is lit like its sprite
 const L = new THREE.Vector3();
+// Material-ID mode (tools/matpaint.py): the texture holds id*16+8, each id is shaded with a 3-tone sprite ramp
+// from MODEL-ramps.json; the face (id 14) takes the sprite colours from the emissive texture. The id also goes to the alpha channel (0.5 + id/64) so the post pass can draw
+// lines between materials.
+const RAMP = Array.from({ length: 48 }, () => new THREE.Color(1, 0, 1));
+let useId = 0;
 
-const toon = (map, skinning) => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, L: { value: L } }, skinning, side: THREE.DoubleSide,   // double-sided: the arm/torso cut is open
+const toon = (map, skinning, detail) => new THREE.ShaderMaterial({
+  uniforms: { map: { value: map }, detail: { value: detail }, L: { value: L }, ramp: { value: RAMP }, useId: { value: useId } }, skinning, side: THREE.DoubleSide,   // double-sided: the arm/torso cut is open
   vertexShader: `#include <common>
     #include <skinning_pars_vertex>
     varying vec2 vUv; varying vec3 vN;
@@ -60,39 +66,62 @@ const toon = (map, skinning) => new THREE.ShaderMaterial({
       #include <begin_vertex>
       #include <skinning_vertex>
       vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed,1.); }`,
-  fragmentShader: `uniform sampler2D map; uniform vec3 L; varying vec2 vUv; varying vec3 vN;
+  fragmentShader: `uniform sampler2D map; uniform sampler2D detail; uniform vec3 L; uniform vec3 ramp[48]; uniform float useId; varying vec2 vUv; varying vec3 vN;
     void main(){ vec3 c = texture2D(map, vUv).rgb; float d = dot(normalize(vN) * (gl_FrontFacing ? 1. : -1.), L);
-      float k = d > .45 ? 1.0 : d > .05 ? .86 : .72;          // 3 bands, soft: the sprites already carry shading
+      if (useId > .5) {
+        int id = int(floor(c.r * 255. / 16.)); int band = d > .72 ? 0 : d > .02 ? 1 : 2;   // mid tone dominates, as in the sprites
+        vec3 o = vec3(1., 0., 1.);
+        for (int i = 0; i < 48; i++) if (i == id * 3 + band) o = ramp[i];
+        if (id == 14) o *= texture2D(detail, vUv).rgb;                    // face: the sprite's colours, lightly shaded
+        gl_FragColor = vec4(o, .5 + (float(id) + .5) / 64.); return; }
+      float k = d > .45 ? 1.0 : d > .05 ? .86 : .72;          // plain texture: 3 soft bands
       gl_FragColor = vec4(c * k, 1.); }`
 });
 
 let model = null, mixer = null, clips = {}, act = null, frame = 0;
 const FPS = 12;                                   // sprite animation rate; the clip is sampled on whole frames
 const MODEL = new URLSearchParams(location.search).get('m') || '../art/3d/player/player-rig.glb';   // ?m=other.glb to test
-new THREE.GLTFLoader().load(MODEL, g => {
-  model = g.scene;
-  model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; } o.material = toon(m, !!o.isSkinnedMesh); } });
-  mixer = new THREE.AnimationMixer(model);
-  for (const c of g.animations) { clips[c.name] = c; $('anim').add(new Option(c.name, c.name)); }
-  if (clips.walk) { $('anim').value = 'walk'; setAnim('walk'); }
-  const box = new THREE.Box3().setFromObject(model); const h = box.max.y - box.min.y, s = 1.5 / h;
-  model.scale.setScalar(s); model.position.y = -box.min.y * s;
-  const pivot = new THREE.Group(); pivot.add(model); scene.add(pivot); model = pivot;
-  window.ready = true;
+fetch(MODEL.replace(/\.glb$/, '-ramps.json')).then(r => r.ok ? r.json() : null).catch(() => null).then(R => {
+  if (R) { useId = 1; for (const [k, v] of Object.entries(R)) v.ramp.forEach((c, b) => RAMP[k * 3 + b].setRGB(c[0] / 255, c[1] / 255, c[2] / 255)); }
+  new THREE.GLTFLoader().load(MODEL, g => {
+    model = g.scene;
+    model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; if (useId) m.encoding = THREE.LinearEncoding; } const e = o.material.emissiveMap; if (e) { e.minFilter = e.magFilter = THREE.NearestFilter; e.generateMipmaps = false; e.encoding = THREE.LinearEncoding; } o.material = toon(m, !!o.isSkinnedMesh, e); } });
+    mixer = new THREE.AnimationMixer(model);
+    for (const c of g.animations) { clips[c.name] = c; $('anim').add(new Option(c.name, c.name)); }
+    if (clips.walk) { $('anim').value = 'walk'; setAnim('walk'); }
+    const box = new THREE.Box3().setFromObject(model); const h = box.max.y - box.min.y, s = 1.5 / h;
+    model.scale.setScalar(s); model.position.y = -box.min.y * s;
+    const pivot = new THREE.Group(); pivot.add(model); scene.add(pivot); model = pivot;
+    if (useId) { $('pal').checked = false; post.uniforms.usePal.value = 0; }   // ramps are already sprite colours
+    window.ready = true;
+  });
 });
 
-// post: palette snap + outline from alpha
+// post: outline (silhouette, depth jumps, material borders), optional palette snap, transparent background
 const post = new THREE.ShaderMaterial({
-  uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, pal: { value: PAL.map(h => new THREE.Color(h)) },
+  uniforms: { t: { value: rt.texture }, dt: { value: rt.depthTexture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, pal: { value: PAL.map(h => new THREE.Color(h)) },
               usePal: { value: 1 }, useLine: { value: 1 }, bg: { value: new THREE.Color('#28282c') } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform vec3 pal[${PAL.length}]; uniform float usePal, useLine; uniform vec3 bg; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D t; uniform sampler2D dt; uniform vec2 px; uniform vec3 pal[${PAL.length}]; uniform float usePal, useLine; uniform vec3 bg; varying vec2 vUv;
+    const vec3 INK = vec3(.043,.051,.07);
+    float idOf(vec4 c) { return floor((c.a - .5) * 64.); }
     void main(){ vec4 c = texture2D(t, vUv);
+      vec2 o4[4]; o4[0] = vec2(px.x,0.); o4[1] = vec2(-px.x,0.); o4[2] = vec2(0.,px.y); o4[3] = vec2(0.,-px.y);
       if (c.a < .5) {
-        float n = texture2D(t, vUv + vec2(px.x,0.)).a + texture2D(t, vUv - vec2(px.x,0.)).a + texture2D(t, vUv + vec2(0.,px.y)).a + texture2D(t, vUv - vec2(0.,px.y)).a;
-        gl_FragColor = useLine > .5 && n > .5 ? vec4(.043,.051,.07,1.) : vec4(bg, 0.); return; }   // background transparent
+        float n = 0.; for (int i = 0; i < 4; i++) n += texture2D(t, vUv + o4[i]).a;
+        gl_FragColor = useLine > .5 && n > .5 ? vec4(INK,1.) : vec4(bg, 0.); return; }   // background transparent
       vec3 o = c.rgb;
-      if (usePal > .5) { float best = 1e9; for (int i = 0; i < ${PAL.length}; i++) { vec3 d = c.rgb - pal[i]; float e = dot(d*vec3(.3,.59,.11), d) ; if (e < best) { best = e; o = pal[i]; } } }
+      if (useLine > .5) {
+        float z = texture2D(dt, vUv).r, id = idOf(c); bool ink = false, mat = false;
+        for (int i = 0; i < 4; i++) {
+          vec4 n = texture2D(t, vUv + o4[i]); if (n.a < .5) continue;
+          if (texture2D(dt, vUv + o4[i]).r < z - .0025) ink = true;                       // a nearer surface next to me: I am the line
+          float nid = idOf(n);
+          if (id < 7.5 && nid < 7.5 && nid != id && dot(o, vec3(.3,.59,.11)) < dot(n.rgb, vec3(.3,.59,.11))) mat = true;   // darker side of a material border
+        }
+        if (ink) o = INK; else if (mat) o *= .62;
+      }
+      if (usePal > .5) { vec3 s = o; float best = 1e9; for (int i = 0; i < ${PAL.length}; i++) { vec3 d = s - pal[i]; float e = dot(d*vec3(.3,.59,.11), d) ; if (e < best) { best = e; o = pal[i]; } } }
       gl_FragColor = vec4(o, 1.); }`
 });
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
