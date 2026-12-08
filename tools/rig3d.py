@@ -133,6 +133,17 @@ def symmetrize_head(ob, c=0.009):
     return float(np.max(np.abs(wl - wr)))
 
 
+def round_face(ob, k=5.0):
+    """The TRELLIS face is a flat plate (y -0.10..-0.12 for |x| < 0.12) with a hard corner to the sides, so the eyes
+    vanish edge-on in profile. Push the front of the head back by k * x^2: a rounder face, eyes that turn with it."""
+    n = 0
+    for v in ob.data.vertices:
+        x, y, z = v.co
+        w = smooth(z, 0.19, 0.23) * smooth(-y, 0.03, 0.08)
+        if w > 0: v.co.y = y + w * k * x * x; n += 1
+    ob.data.update(); return n
+
+
 def cut_arms(ob):
     """The TRELLIS arms are fused to the flanks and their hands are blobs. Cut them off (boolean with a box
     |x| > ARM_X, HAND_Z < z < ARMPIT): the flank and the underside of the shoulder close as flat walls."""
@@ -167,12 +178,12 @@ def _smin(a, b, k):
 
 def arm_sdf(p):
     S, E, W = ARM['shoulder'], ARM['elbow'], ARM['wrist']
-    upper = _cone(p, (S[0], S[1], 0.13), E, 0.036, 0.030)
-    fore = _cone(p, E, W, 0.029, 0.024)
-    fist = _ell(p, (-0.157, 0.004, -0.190), (0.031, 0.035, 0.040))
-    thumb = _cone(p, (-0.137, -0.022, -0.163), (-0.135, -0.030, -0.192), 0.012, 0.010)
+    upper = _cone(p, (S[0], S[1], 0.13), E, 0.040, 0.034)
+    fore = _cone(p, E, W, 0.033, 0.028)
+    fist = _ell(p, (-0.158, 0.002, -0.195), (0.036, 0.040, 0.044))                  # big fists, as the sprite
+    thumb = _cone(p, (-0.133, -0.027, -0.166), (-0.131, -0.035, -0.198), 0.013, 0.011)
     d = _smin(_smin(upper, fore, 0.012), fist, 0.012); d = _smin(d, thumb, 0.004)
-    sleeve = np.maximum(_cone(p, (-0.142, 0.032, 0.100), (-0.150, 0.030, 0.0), 0.044, 0.045), SLEEVE_Z - p[:, 2])
+    sleeve = np.maximum(_cone(p, (-0.142, 0.032, 0.100), (-0.150, 0.030, 0.0), 0.048, 0.049), SLEEVE_Z - p[:, 2])
     return np.minimum(d, sleeve)
 
 
@@ -218,6 +229,23 @@ def build_ears(ob):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
         decimate(o, 90); obs.append(o)
     return obs
+
+
+def build_nose(ob):
+    """A small nose on the flat TRELLIS face: the profile gets the bump the side sprite has."""
+    from skimage import measure
+    V = np.array([v.co for v in ob.data.vertices])
+    z0 = 0.285; near = V[(np.abs(V[:, 0]) < 0.02) & (np.abs(V[:, 2] - z0) < 0.012)]
+    c = np.array([0.0, near[:, 1].min() + 0.003, z0]); r = np.array([0.011, 0.012, 0.017])
+    h = 0.002; lo = c - r - 2 * h; n = np.ceil((2 * r + 4 * h) / h).astype(int)
+    g = np.stack(np.meshgrid(*[lo[i] + h * np.arange(n[i]) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+    verts, faces, _, _ = measure.marching_cubes(_ell(g, c, r).reshape(n), 0.0, spacing=(h, h, h)); verts += lo
+    me = bpy.data.meshes.new('nose'); me.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
+    o = bpy.data.objects.new('nose', me); bpy.context.scene.collection.objects.link(o)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    decimate(o, 60)
+    return o
 
 
 def join_parts(ob, parts):
@@ -300,13 +328,14 @@ def walk(ao, n=12):
             pose[f'foot.{s}'] = [(X, F * (knee - th) + toe)]
             arm = -0.7 * th                                        # arms oppose legs
             late = -0.7 * 24 * math.cos(q - 0.5)                   # forearm follows the upper arm
-            pose[f'upper_arm.{s}'] = [(X, F * arm), (Y, 4 if s == 'L' else -4)]
+            pose[f'upper_arm.{s}'] = [(X, F * arm + 9), (Y, 4 if s == 'L' else -4)]   # +9: hang plumb under the slouch
             pose[f'forearm.{s}'] = [(X, F * (8 + 0.5 * max(0, late)))]
         bob = -0.010 * math.cos(2 * p)                             # low just after contact, high at passing
         pose['hips'] = [(Z, 5 * math.cos(p)), (Y, 2.5 * math.sin(p))]
-        pose['spine'] = [(Z, -3 * math.cos(p)), (X, F * 3)]
-        pose['chest'] = [(Z, -2.5 * math.cos(p)), (Y, -2 * math.sin(p))]
-        pose['head'] = [(Y, -0.5 * math.sin(p)), (Z, 0.5 * math.cos(p))]   # head stays steady
+        # slouch, as the sprite: back rounded, head pushed forward and a little down, arms left hanging
+        pose['spine'] = [(Z, -3 * math.cos(p)), (X, 4)]
+        pose['chest'] = [(Z, -2.5 * math.cos(p)), (Y, -2 * math.sin(p)), (X, 6)]
+        pose['head'] = [(Y, -0.5 * math.sin(p)), (Z, 0.5 * math.cos(p)), (X, -10)]   # head level again: the slouch is in the back, the face stays readable
         key(ao, f, pose, (0, bob, 0))                              # hips bone local y = world up
     return act
 
@@ -326,6 +355,28 @@ def smooth_normals(ob, it=6):
     return N
 
 
+HEAD_S, NECK_Z, NECK_SINK = 1.15, 0.19, 0.018          # chibi head, as the sprite (head ~40% of the height)
+
+
+def body_g(s):
+    """Scale that brings the model back to 1 unit tall after the head grows by s about NECK_Z."""
+    return 1 / (1 + (0.5 - NECK_Z) * (s - 1) - NECK_SINK)
+
+
+def reshape(ob, P, s=HEAD_S):
+    """Grow the head about the neck and sink it onto the collar (the sprite has no neck showing), blended over the
+    neck, then scale everything to 1 unit tall, feet on -0.5."""
+    g = body_g(s); c = np.array([0.0, P['neck'].y, NECK_Z])
+    def f(p):
+        p = np.asarray(p, float); k = smooth(p[..., 2], 0.17, 0.215)[..., None]
+        p = p + k * (c + (p - c) * s - p) - k * np.array([0, 0, NECK_SINK])
+        return np.stack([p[..., 0] * g, p[..., 1] * g, -0.5 + (p[..., 2] + 0.5) * g], -1)
+    V = f(np.array([v.co for v in ob.data.vertices]))
+    for v, q in zip(ob.data.vertices, V): v.co = Vector(q)
+    ob.data.update()
+    return {k: Vector(f(np.array(v))) for k, v in P.items()}
+
+
 def retexture(ob, face_arm, a):
     """New UVs (smart project) and the authored material-ID texture (tools/texdesign.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import matpaint, texdesign
@@ -342,12 +393,15 @@ def retexture(ob, face_arm, a):
     cnor = np.array([[N[v] for v in p.vertices] for p in me.polygons])
     cuv = np.array([[uvl[li].uv for li in p.loop_indices] for p in me.polygons])
     r, c, pos, nor, fi = matpaint.texels(cpos, cnor, cuv, a.tex)
+    texdesign.set_reshape(body_g(HEAD_S), HEAD_S)
     lab = texdesign.design(pos, nor, face_arm[fi])
+    mot, dit = texdesign.mottle(pos, lab)
     from scipy import ndimage
     ids = np.zeros((a.tex, a.tex), np.uint8); ids[r, c] = lab
-    idx = ndimage.distance_transform_edt(ids == 0, return_distances=False, return_indices=True); ids = ids[idx[0], idx[1]]
+    mm = np.full((a.tex, a.tex), 0.5); mm[r, c] = mot; dd = np.ones((a.tex, a.tex)); dd[r, c] = dit
+    idx = ndimage.distance_transform_edt(ids == 0, return_distances=False, return_indices=True); ids = ids[idx[0], idx[1]]; mm = mm[idx[0], idx[1]]; dd = dd[idx[0], idx[1]]
     base = a.out.rsplit('.', 1)[0]
-    texdesign.id_png(ids).save(base + '-id.png'); texdesign.albedo_png(ids).save(base + '-albedo.png'); texdesign.ramps_json(base + '-ramps.json')
+    texdesign.id_png(ids, mm, dd).save(base + '-id.png'); texdesign.albedo_png(ids).save(base + '-albedo.png'); texdesign.ramps_json(base + '-ramps.json')
     img = bpy.data.images.load(os.path.abspath(base + '-id.png')); img.colorspace_settings.name = 'Non-Color'
     mat = bpy.data.materials.new('player-id')
     nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']; tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
@@ -366,13 +420,15 @@ def main():
     ob = load(a.inp)
     print('fringe vertices pulled back', flatten_fringe(ob))
     print('head asymmetry fixed (m)', round(symmetrize_head(ob), 3))
+    print('face vertices rounded', round_face(ob))
     cut_arms(ob)
     n0, n1 = decimate(ob, a.tris)
     V = np.array([v.co for v in ob.data.vertices])
     P = joints3d(V)
-    (ra, la), ears = build_arms(), build_ears(ob)
-    face_arm, share = join_parts(ob, [(ra, 1), (la, 2)] + [(e, 3) for e in ears])
+    (ra, la), ears, nose = build_arms(), build_ears(ob), build_nose(ob)
+    face_arm, share = join_parts(ob, [(ra, 1), (la, 2), (nose, 4)] + [(e, 3) for e in ears])
     print('materials', retexture(ob, face_arm, a))
+    P = reshape(ob, P)
     ao = armature(P)
     counts = weights(ob, ao, P, share)
     walk(ao)

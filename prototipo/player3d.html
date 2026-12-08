@@ -48,14 +48,14 @@ const scene = new THREE.Scene();
 const cam = new THREE.OrthographicCamera(-W / PX / 2, W / PX / 2, H / PX / 2, -H / PX / 2, 0.1, 20);
 const LV = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();   // light in camera space: above, front-left, so every view is lit like its sprite
 const L = new THREE.Vector3();
-// Material-ID mode (tools/texdesign.py): the texture holds id*8+4 (id*16+8 for older matpaint files), each id is shaded with a 3-tone sprite ramp
-// from MODEL-ramps.json; the face (id 14) takes the sprite colours from the emissive texture. The id also goes to the alpha channel (0.5 + id/64) so the post pass can draw
-// lines between materials.
-const RAMP = Array.from({ length: 96 }, () => new THREE.Color(1, 0, 1));
-let useId = 0, idStep = 16;
+// Material-ID mode (tools/texdesign.py): the texture holds id*8+4 in red and a painterly mottle in green. The model pass writes
+// (id, light, mottle, dither strength) per pixel; the post pass shades: light + mottle - occlusion + 4x4 Bayer dither picks one of 4 tones from the
+// sprite ramp of that material (MODEL-ramps.json), then draws the outline, depth-jump lines and material borders.
+const RAMP = Array.from({ length: 128 }, () => new THREE.Color(1, 0, 1));
+let useId = 0, idStep = 16, hasMot = 0;
 
-const toon = (map, skinning, detail) => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, detail: { value: detail }, L: { value: L }, ramp: { value: RAMP }, useId: { value: useId } }, skinning, side: THREE.DoubleSide,   // double-sided: the arm/torso cut is open
+const toon = (map, skinning) => new THREE.ShaderMaterial({
+  uniforms: { map: { value: map }, L: { value: L }, useId: { value: useId }, hasMot: { value: hasMot } }, skinning, side: THREE.DoubleSide,
   vertexShader: `#include <common>
     #include <skinning_pars_vertex>
     varying vec2 vUv; varying vec3 vN;
@@ -66,26 +66,26 @@ const toon = (map, skinning, detail) => new THREE.ShaderMaterial({
       #include <begin_vertex>
       #include <skinning_vertex>
       vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed,1.); }`,
-  fragmentShader: `uniform sampler2D map; uniform sampler2D detail; uniform vec3 L; uniform vec3 ramp[96]; uniform float useId; varying vec2 vUv; varying vec3 vN;
-    void main(){ vec3 c = texture2D(map, vUv).rgb; float d = dot(normalize(vN) * (gl_FrontFacing ? 1. : -1.), L);
-      if (useId > .5) {
-        int id = int(floor(c.r * 255. / ${idStep}. + .001)); int band = d > .72 ? 0 : d > .02 ? 1 : 2;   // mid tone dominates, as in the sprites
-        vec3 o = vec3(1., 0., 1.);
-        for (int i = 0; i < 96; i++) if (i == id * 3 + band) o = ramp[i];
-        if (id == 14) o *= texture2D(detail, vUv).rgb;                    // face: the sprite's colours, lightly shaded
-        gl_FragColor = vec4(o, .5 + (float(id) + .5) / 64.); return; }
+  fragmentShader: `uniform sampler2D map; uniform vec3 L; uniform float useId, hasMot; varying vec2 vUv; varying vec3 vN;
+    void main(){ vec4 c = texture2D(map, vUv); float d = dot(normalize(vN) * (gl_FrontFacing ? 1. : -1.), L);
+      if (useId > .5) { float id = floor(c.r * 255. / ${idStep}. + .001);
+        gl_FragColor = vec4((id + .5) / 64., d * .5 + .5, hasMot > .5 ? c.g : .5, hasMot > .5 ? .5 + .5 * c.b : 1.); return; }   // alpha: object + dither strength
       float k = d > .45 ? 1.0 : d > .05 ? .86 : .72;          // plain texture: 3 soft bands
-      gl_FragColor = vec4(c * k, 1.); }`
+      gl_FragColor = vec4(c.rgb * k, 1.); }`
 });
 
 let model = null, mixer = null, clips = {}, act = null, frame = 0;
 const FPS = 12;                                   // sprite animation rate; the clip is sampled on whole frames
 const MODEL = new URLSearchParams(location.search).get('m') || '../art/3d/player/player-rig.glb';   // ?m=other.glb to test
 fetch(MODEL.replace(/\.glb$/, '-ramps.json')).then(r => r.ok ? r.json() : null).catch(() => null).then(R => {
-  if (R) { useId = 1; idStep = R.encoding === 'id*8+4' ? 8 : 16; for (const [k, v] of Object.entries(R)) if (v.ramp) v.ramp.forEach((c, b) => RAMP[k * 3 + b].setRGB(c[0] / 255, c[1] / 255, c[2] / 255)); }
+  if (R) {
+    useId = 1; idStep = /^id\*8\+4|^id8/.test(R.encoding || '') ? 8 : 16; hasMot = /mottle/.test(R.encoding || '') ? 1 : 0;
+    for (const [k, v] of Object.entries(R)) if (v.ramp) for (let b = 0; b < 4; b++) { const c = v.ramp[Math.min(b, v.ramp.length - 1)]; RAMP[k * 4 + b].setRGB(c[0] / 255, c[1] / 255, c[2] / 255); }
+    post.uniforms.useId.value = 1;
+  }
   new THREE.GLTFLoader().load(MODEL, g => {
     model = g.scene;
-    model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; if (useId) m.encoding = THREE.LinearEncoding; } const e = o.material.emissiveMap; if (e) { e.minFilter = e.magFilter = THREE.NearestFilter; e.generateMipmaps = false; e.encoding = THREE.LinearEncoding; } o.material = toon(m, !!o.isSkinnedMesh, e); } });
+    model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; if (useId) m.encoding = THREE.LinearEncoding; } const e = o.material.emissiveMap; if (e) { e.minFilter = e.magFilter = THREE.NearestFilter; e.generateMipmaps = false; e.encoding = THREE.LinearEncoding; } o.material = toon(m, !!o.isSkinnedMesh); } });
     mixer = new THREE.AnimationMixer(model);
     for (const c of g.animations) { clips[c.name] = c; $('anim').add(new Option(c.name, c.name)); }
     if (clips.walk) { $('anim').value = 'walk'; setAnim('walk'); }
@@ -97,29 +97,47 @@ fetch(MODEL.replace(/\.glb$/, '-ramps.json')).then(r => r.ok ? r.json() : null).
   });
 });
 
-// post: outline (silhouette, depth jumps, material borders), optional palette snap, transparent background
+// post: shading (ID mode), outline (silhouette, depth jumps, material borders), optional palette snap, transparent background
+const SH = { mot: .55, ao: 1.7, dither: .22, t0: .58, t1: .0, t2: -.42 };     // mottle, occlusion, dither strength; tone thresholds
 const post = new THREE.ShaderMaterial({
   uniforms: { t: { value: rt.texture }, dt: { value: rt.depthTexture }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, pal: { value: PAL.map(h => new THREE.Color(h)) },
-              usePal: { value: 1 }, useLine: { value: 1 }, bg: { value: new THREE.Color('#28282c') } },
+              ramp: { value: RAMP }, useId: { value: 0 }, usePal: { value: 1 }, useLine: { value: 1 }, bg: { value: new THREE.Color('#28282c') } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform sampler2D dt; uniform vec2 px; uniform vec3 pal[${PAL.length}]; uniform float usePal, useLine; uniform vec3 bg; varying vec2 vUv;
-    const vec3 INK = vec3(.043,.051,.07);
-    float idOf(vec4 c) { return floor((c.a - .5) * 64.); }
+  fragmentShader: `uniform sampler2D t; uniform sampler2D dt; uniform vec2 px; uniform vec3 pal[${PAL.length}]; uniform vec3 ramp[128];
+    uniform float useId, usePal, useLine; uniform vec3 bg; varying vec2 vUv;
+    const vec3 INK = vec3(.063,.039,.078);                   // the sprite's purple-black line
+    float idOf(vec4 c) { return floor(c.r * 64.); }
+    vec3 rampAt(float id, float band) { float k = id * 4. + band; vec3 o = vec3(1.,0.,1.); for (int i = 0; i < 128; i++) if (float(i) == k) o = ramp[i]; return o; }
+    float b2(vec2 a) { a = floor(a); return fract(a.x * .5 + a.y * a.y * .75); }
+    float bayer4(vec2 a) { return b2(.5 * a) * .25 + b2(a); }
     void main(){ vec4 c = texture2D(t, vUv);
       vec2 o4[4]; o4[0] = vec2(px.x,0.); o4[1] = vec2(-px.x,0.); o4[2] = vec2(0.,px.y); o4[3] = vec2(0.,-px.y);
       if (c.a < .5) {
         float n = 0.; for (int i = 0; i < 4; i++) n += texture2D(t, vUv + o4[i]).a;
         gl_FragColor = useLine > .5 && n > .5 ? vec4(INK,1.) : vec4(bg, 0.); return; }   // background transparent
+      float z = texture2D(dt, vUv).r, id = idOf(c), band = 0.;
       vec3 o = c.rgb;
+      if (useId > .5) {
+        float ao = 0.;                                        // occlusion: nearer surfaces around me (neck, armpits, between the legs)
+        for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 dir = vec2(cos(a), sin(a));
+          for (int r = 1; r <= 3; r++) { vec2 q = vUv + dir * px * float(r) * 1.5; vec4 n = texture2D(t, q); if (n.a < .5) continue;
+            float dz = z - texture2D(dt, q).r; ao += smoothstep(.0003, .0012, dz) * (1. - smoothstep(.008, .016, dz)); } }
+        ao /= 24.;
+        float l = (c.g * 2. - 1.) + (c.b - .5) * ${SH.mot} - ao * ${SH.ao} + (bayer4(vUv / px) - .47) * ${SH.dither} * (c.a - .5) * 2.;
+        band = l > ${SH.t0} ? 0. : l > ${SH.t1.toFixed(2)} ? 1. : l > ${SH.t2} ? 2. : 3.;
+        o = rampAt(id, band);
+      }
       if (useLine > .5) {
-        float z = texture2D(dt, vUv).r, id = idOf(c); bool ink = false, mat = false;
+        bool ink = false, mat = false;
         for (int i = 0; i < 4; i++) {
           vec4 n = texture2D(t, vUv + o4[i]); if (n.a < .5) continue;
           if (texture2D(dt, vUv + o4[i]).r < z - .0025) ink = true;                       // a nearer surface next to me: I am the line
           float nid = idOf(n);
-          if (id < 7.5 && nid < 7.5 && nid != id && dot(o, vec3(.3,.59,.11)) < dot(n.rgb, vec3(.3,.59,.11))) mat = true;   // darker side of a material border
+          if (id < 7.5 && nid < 7.5 && nid != id) {                                      // material border: the darker material takes a line
+            float me = dot(rampAt(id, 1.), vec3(.3,.59,.11)), ot = dot(rampAt(nid, 1.), vec3(.3,.59,.11));
+            if (me < ot) mat = true; }
         }
-        if (ink) o = INK; else if (mat) o *= .62;
+        if (ink) o = INK; else if (mat) o = useId > .5 ? rampAt(id, min(band + 2., 3.)) : o * .62;
       }
       if (usePal > .5) { vec3 s = o; float best = 1e9; for (int i = 0; i < ${PAL.length}; i++) { vec3 d = s - pal[i]; float e = dot(d*vec3(.3,.59,.11), d) ; if (e < best) { best = e; o = pal[i]; } } }
       gl_FragColor = vec4(o, 1.); }`

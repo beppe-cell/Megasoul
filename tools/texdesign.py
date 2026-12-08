@@ -13,59 +13,73 @@ import numpy as np
 from PIL import Image
 
 PX = 115.5                       # bake pixels per model unit (77 px per world unit, player 1.5 units tall)
-U = 1 / PX
+U0 = 1 / PX
+# rig3d reshapes the model after texturing (head scaled by HEAD_S about the neck, then everything by BODY_G to stay
+# 1 unit tall); positions here are the pre-reshape ones, so one bake pixel is U0 / BODY_G (body), / HEAD_S more (head)
+BODY_G, HEAD_S = 1.0, 1.0
+U = U0
 
-# id: (name, [light, mid, dark])
+
+def set_reshape(g, s):
+    global BODY_G, HEAD_S
+    BODY_G, HEAD_S = g, s
+
+# id: (name, [light, mid, shade, deep]) -- colours picked from the player sprites (art/palette/player.hex); the deep
+# tone is where the sprite goes almost black: crevices, the far side of a form
 RAMPS = {
-    1: ('hair', [(84, 65, 66), (63, 48, 48), (50, 37, 39)]),
-    2: ('skin', [(188, 164, 141), (153, 126, 118), (129, 89, 93)]),     # sprite face: mostly the light tone
-    3: ('shirt', [(166, 37, 38), (123, 31, 35), (80, 23, 31)]),
-    4: ('trousers', [(37, 38, 45), (31, 35, 44), (21, 19, 26)]),
-    5: ('shoes', [(32, 26, 31), (24, 20, 26), (15, 13, 18)]),
-    8: ('stripe', [(221, 191, 93), (221, 191, 93), (176, 150, 72)]),
-    9: ('logo', [(195, 170, 143), (188, 164, 141), (153, 126, 118)]),
-    10: ('eye', [(27, 10, 21)] * 3),
-    11: ('eye-bag', [(95, 71, 82), (88, 64, 72), (80, 57, 66)]),
-    12: ('shirt-line', [(80, 23, 31), (80, 23, 31), (62, 18, 26)]),
-    13: ('stain', [(110, 76, 84), (88, 64, 72), (70, 50, 58)]),
-    15: ('eye-shine', [(188, 164, 141), (153, 126, 118), (153, 126, 118)]),
-    16: ('skin-shadow', [(129, 89, 93), (110, 80, 84), (95, 71, 82)]),
-    17: ('mouth', [(95, 60, 66), (88, 52, 60), (80, 45, 52)]),
-    18: ('hair-line', [(50, 37, 39), (41, 30, 32), (33, 24, 27)]),
-    19: ('trousers-line', [(21, 19, 26), (15, 13, 18), (12, 11, 15)]),
-    20: ('sole', [(15, 13, 18), (12, 11, 15), (10, 9, 13)]),
-    21: ('hair-hi', [(112, 88, 84), (84, 65, 66), (63, 48, 48)]),        # strands catching the light
-    22: ('shirt-fold', [(123, 31, 35), (100, 27, 33), (80, 23, 31)]),    # one tone under the shirt
-    23: ('socket', [(70, 48, 60), (62, 42, 54), (55, 37, 48)]),          # sleepless eye sockets
-    24: ('trousers-hi', [(48, 50, 60), (37, 38, 45), (31, 35, 44)]),     # worn fabric on thighs and knees
+    1: ('hair', [(92, 72, 72), (62, 48, 47), (50, 37, 39), (32, 24, 30)]),
+    2: ('skin', [(195, 170, 143), (153, 126, 118), (129, 89, 93), (96, 63, 76)]),
+    3: ('shirt', [(166, 37, 38), (126, 28, 32), (80, 23, 31), (50, 18, 28)]),
+    4: ('trousers', [(40, 42, 52), (31, 35, 44), (27, 25, 30), (14, 12, 22)]),
+    5: ('shoes', [(50, 37, 39), (32, 26, 31), (19, 11, 19), (12, 10, 18)]),
+    8: ('stripe', [(221, 191, 93), (221, 191, 93), (176, 150, 72), (120, 95, 50)]),
+    9: ('logo', [(195, 170, 143), (188, 164, 141), (153, 126, 118), (129, 89, 93)]),
+    10: ('eye', [(27, 10, 21)] * 4),
+    11: ('eye-bag', [(95, 71, 82), (85, 56, 72), (70, 40, 48), (55, 37, 48)]),
+    12: ('shirt-line', [(80, 23, 31), (80, 23, 31), (62, 18, 26), (45, 15, 24)]),
+    13: ('stain', [(110, 76, 84), (88, 60, 70), (70, 45, 55), (55, 35, 45)]),
+    15: ('eye-shine', [(188, 164, 141), (153, 126, 118), (153, 126, 118), (129, 89, 93)]),
+    16: ('skin-shadow', [(129, 89, 93), (110, 80, 84), (95, 63, 76), (70, 45, 58)]),
+    17: ('mouth', [(95, 60, 66), (88, 52, 60), (70, 40, 48), (55, 32, 42)]),
+    18: ('hair-line', [(50, 37, 39), (41, 30, 32), (32, 24, 30), (27, 20, 26)]),
+    19: ('trousers-line', [(21, 19, 26), (15, 13, 18), (12, 11, 15), (10, 9, 13)]),
+    20: ('sole', [(15, 13, 18), (12, 11, 15), (10, 9, 13), (10, 9, 13)]),
+    21: ('hair-hi', [(130, 104, 96), (95, 74, 72), (70, 54, 52), (50, 37, 39)]),     # strands catching the light
+    22: ('shirt-fold', [(126, 28, 32), (100, 26, 32), (70, 21, 29), (50, 18, 28)]),  # one tone under the shirt
+    23: ('socket', [(85, 56, 72), (70, 40, 48), (55, 37, 48), (40, 26, 38)]),        # sleepless eye sockets
+    24: ('trousers-hi', [(48, 50, 60), (40, 42, 52), (31, 35, 44), (25, 25, 30)]),    # worn fabric on thighs and knees
 }
+# painterly mottle per material (0 = flat): shifts the light, so tone borders wander and the surface looks hand painted
+DITHER = {1: 1.0, 2: 0.6, 3: 1.0, 4: 1.0, 5: 0.8, 13: 0.8, 16: 0.5, 21: 1.0, 22: 1.0, 24: 1.0}   # Bayer strength per material
+MOTTLE = {1: 1.0, 2: 0.45, 3: 0.9, 4: 0.8, 5: 0.6, 13: 0.6, 16: 0.5, 21: 0.8, 22: 0.7, 24: 0.8}
 HAIR, SKIN, SHIRT, TROUSERS, SHOES = 1, 2, 3, 4, 5
 STRIPE, LOGO, EYE, BAG, LINE, STAIN, SHINE, SHADOW, MOUTH, HLINE, TLINE, SOLE = 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20
 HAIRHI, FOLD, SOCKET, THI = 21, 22, 23, 24
 
 # anatomy anchors (model units)
 FX = 0.0                         # face centre line (rig3d.symmetrize_head moves it to x = 0)
-HEAD_Z, CHIN, EYE_Z = 0.19, 0.200, 0.293
-HAIRLINE = 0.372                 # fringe base (sprite: 46% down the head); lock tips hang below it
+HEAD_Z, CHIN, EYE_Z = 0.19, 0.200, 0.320      # eyes at mid-head, as the sprite (57% down)
+HAIRLINE = 0.388                 # fringe base (sprite: 46% down the head); lock tips hang below it
 EAR_Y, EAR_Z = -0.012, 0.272     # ear centre (front-back, height)
 COLLAR_Z, STRIPE_Z, HEM_Z, SLEEVE_Z, SHOE_Z, SOLE_Z = 0.163, 0.030, -0.165, -0.010, -0.445, -0.488
 
 # pixel-art eye, rows from top (dz = +1 .. -3), columns dx = -2 .. +1 for the eye on screen right;
 # mirrored for the other eye except the shine, which stays on the light side (screen left).
-EYE_ART = [                      # tired eyes, as in the sprite: dark socket, heavy lid, dark iris, purple bags
-    '..sss..',
-    '.DDDDD.',
-    'sDSDDDs',
-    '.BDDDB.',
-    '.bBBBb.',
-    '..bbb..',
+EYE_ART = [                      # sleepless eyes, as the sprite: dark pools under a heavy lid, outer corner drooping
+    '.sssss...',                 # columns dx -4..+4 for the eye on screen right (outer corner on the right)
+    'sLLLLLLs.',
+    'sDDSDDDLs',
+    '.BDDDDBLs',
+    '.BBBBBBBb',
+    '..bBBBBb.',
+    '...bbbb..',
 ]
-EYE_DX = 7                       # half distance between the eyes, px
+EYE_DX = 8                       # half distance between the eyes, px
 EYE_TOP = 1                      # dz of the first art row
 
 
 def _art_ids(ch):
-    return {'D': EYE, 'S': SHINE, 'B': BAG, 'b': SHADOW, 's': SOCKET}.get(ch, 0)
+    return {'D': EYE, 'L': EYE, 'S': SHINE, 'B': BAG, 'b': SHADOW, 's': SOCKET}.get(ch, 0)
 
 
 def _hash(p):
@@ -86,7 +100,7 @@ def _noise(p, f):
     return out
 
 
-FIST_Z = -0.190                  # fist centre height (rig3d.arm_sdf)
+FIST_Z = -0.195                  # fist centre height (rig3d.arm_sdf)
 
 
 def _seg(px, pz, a, b):
@@ -97,11 +111,12 @@ def _seg(px, pz, a, b):
 
 
 def design(pos, nor, part):
-    """pos, nor: (N,3) texel positions/normals; part: (N,) 0 body, 1/2 right/left arm, 3 ears. Returns ids (N,)."""
+    """pos, nor: (N,3) texel positions/normals; part: (N,) 0 body, 1/2 right/left arm, 3 ears, 4 nose. Returns ids (N,)."""
+    U = U0 / BODY_G
     x, y, z = pos.T; nx, ny, nz = nor.T
     arm = (part == 1) | (part == 2); ears = part == 3
     lab = np.full(len(pos), SHIRT)
-    head = (z > HEAD_Z) & ~arm & ~ears
+    head = (z > HEAD_Z) & ~arm & ~ears & (part != 4)
     legs = (z < HEM_Z) & ~arm
 
     # ---- body
@@ -134,6 +149,9 @@ def design(pos, nor, part):
     lab[fist & (x * np.sign(x) < 0.137) & (ny < 0.0) & (np.abs(z - FIST_Z - 0.012) < 0.5 * U)] = SHADOW   # thumb crease
     lab[arm & (z < FIST_Z + 0.03) & (z > FIST_Z + 0.022) & (ny > 0.3)] = SHADOW              # wrist crease, back
     lab[ears] = SKIN
+    nose = part == 4
+    lab[nose] = SKIN
+    lab[nose & (nx > 0.35)] = SHADOW                                                          # nose, shadow side (screen right)
     lab[ears & (np.abs(nx) > 0.6) & (np.abs(z - EAR_Z) < 0.012) & (np.abs(y - EAR_Y) < 0.008)] = SHADOW   # concha
     # polo collar: ring round the neck, V-shaped flaps in front, placket with two buttons
     dxf = np.abs(x - FX)
@@ -167,7 +185,8 @@ def design(pos, nor, part):
     lab[sh & (blot > np.where(back, 0.68, 0.72))] = STAIN
     lab[sh & (blot > 0.66) & (blot <= np.where(back, 0.68, 0.72))] = FOLD                    # dirty rim round each blot
 
-    # ---- head
+    # ---- head (pixel art on the head grid: the head is scaled up after texturing)
+    U = U0 / (BODY_G * HEAD_S)
     hx = x - FX
     fx = np.round(hx / U)
     lab[head] = HAIR
@@ -175,17 +194,19 @@ def design(pos, nor, part):
     face_front = head & (ny < -0.25) & (np.abs(hx) < 0.105)
     sweep = fx + 0.6 * np.round((z - HAIRLINE) / U)                                           # locks slant, combed to one side
     lock = np.abs(((sweep + 3.5) % 7) - 3.5) / 3.5                                            # 0 at lock centre, 1 at gap
-    hairline = HAIRLINE - (1 - lock) * 2.2 * U - 0.03 * (np.abs(hx) / 0.105) ** 2
+    hairline = (HAIRLINE - (1 - lock) * 2.2 * U - 0.03 * (np.abs(hx) / 0.105) ** 2
+                - 0.016 * np.clip(hx / 0.105, -1, 1))                                             # combed across: lower on screen right
     skin_face = face_front & (z < hairline)
     # head sides: hairline drops from the temple to the ear; cheeks and jaw are skin, behind the ear is hair
-    t = np.clip((y - (-0.095)) / (EAR_Y - 0.02 - (-0.095)), 0, 1)
-    side_line = (HAIRLINE - 0.03) * (1 - t) + (EAR_Z - 0.012) * t
-    side_skin = head & ~face_front & (y < EAR_Y - 0.02) & (z < side_line)
+    # (as the side sprite: temple and cheek are skin from the fringe back to the ear, hair over and behind the ear)
+    t = np.clip((y - (-0.095)) / (EAR_Y + 0.012 - (-0.095)), 0, 1)
+    side_line = (HAIRLINE - 0.022) * (1 - t) + (EAR_Z + 0.032) * t
+    side_skin = head & ~face_front & (y < EAR_Y + 0.012) & (z < side_line)
     lab[skin_face | side_skin] = SKIN
     lab[head & (z < CHIN + 0.01) & (y < 0.0)] = SKIN                                         # under the chin, neck
-    nape = head & (y > 0.03) & (z < 0.212)                                                   # back of the neck: the collar, as in the back sprite
+    nape = head & (y > 0.03) & (z < 0.204)                                                   # back of the neck: the collar, as in the back sprite
     lab[nape] = SHIRT
-    lab[nape & (z >= 0.212 - U)] = LINE
+    lab[nape & (z >= 0.204 - U)] = LINE
     # ears
     ear = head & (np.abs(nx) > 0.55) & (np.abs(z - EAR_Z) < 0.024) & (np.abs(y - EAR_Y) < 0.022)
     lab[ear] = SKIN
@@ -214,17 +235,42 @@ def design(pos, nor, part):
                 dx = c - len(row) // 2
                 if sgn < 0 and ch != 'S': dx = -dx                                            # mirror (shine stays on the light side)
                 lab[ff & (fx == sgn * EYE_DX + dx) & (fz == EYE_TOP - r)] = k
-    # TRELLIS made a short chin: the eye-to-chin span is ~9 px, so nose and mouth sit high
-    lab[ff & (fz == -3) & (fx == 1)] = SHADOW                                                 # nose, shadow side
-    lab[ff & (fz == -6) & (np.abs(fx) <= 1)] = MOUTH                                          # tight mouth, corners down
-    lab[ff & (fz == -7) & (np.abs(fx) == 2)] = MOUTH
+    lab[ff & np.isin(fz, (-6, -7)) & (fx == 1)] = SHADOW                                     # nose, shadow side
+    lab[ff & (fz == -7) & (fx == 2)] = SHADOW
+    lab[ff & (fz == -10) & (fx >= -2) & (fx <= 1)] = MOUTH                                    # flat, tired mouth...
+    lab[ff & (fz == -11) & (fx == 2)] = MOUTH                                                 # ...one corner sagging
+    for bx, bz in ((10, -6), (11, -7), (10, -8), (11, -8)):                                   # scuffed cheek (screen right)
+        lab[ff & (fx == bx) & (fz == bz)] = SOCKET
 
     return lab
 
 
-def id_png(ids):
-    """id * 8 + 4 per texel (ids up to 31); the shader reads floor(v * 255 / 8)."""
-    return Image.fromarray((ids.astype(int) * 8 + 4).clip(0, 255).astype(np.uint8)).convert('RGB')
+def mottle(pos, lab):
+    """Per-texel light offset in [0, 1] (0.5 = none): soft blotches, a fine grain and, on the hair, streaks along
+    the strands from the crown."""
+    n = 0.55 * _noise(pos + 0.7, 14) + 0.30 * _noise(pos + 4.2, 36) + 0.15 * _hash(pos * 517.0)
+    cr = pos - np.array([0.0, 0.035, 0.50])
+    az = np.arctan2(cr[:, 0], -cr[:, 1]) / (2 * np.pi)
+    streak = 0.5 + 0.5 * np.sin(2 * np.pi * (az * 22 + 1.0 * _noise(pos + 9.1, 6)))
+    hair = np.isin(lab, (1, 21))
+    n = np.where(hair, 0.5 * streak + 0.5 * _noise(pos + 2.2, 10), n)
+    amp = np.zeros(len(lab))
+    for k, a in MOTTLE.items(): amp[lab == k] = a
+    face = (pos[:, 2] > HEAD_Z) & np.isin(lab, (2, 16))
+    amp[face] = 0.12                                                   # the sprite face is smooth...
+    dith = np.zeros(len(lab))
+    for k, a in DITHER.items(): dith[lab == k] = a
+    dith[face] = 0                                                     # ...never dithered...
+    return np.clip(0.5 + amp * (n - 0.5) * 1.8 + 0.28 * face, 0, 1), dith   # ...and lit: lifted towards the light tone
+
+
+def id_png(ids, mot=None, dith=None):
+    """Red: id * 8 + 4 (ids up to 31; the shader reads floor(v * 255 / 8)); green: mottle (128 = none);
+    blue: dither strength (0..255)."""
+    r = (ids.astype(int) * 8 + 4).clip(0, 255).astype(np.uint8)
+    g = np.full_like(r, 128) if mot is None else (mot * 255).round().clip(0, 255).astype(np.uint8)
+    b = np.full_like(r, 255) if dith is None else (dith * 255).round().clip(0, 255).astype(np.uint8)
+    return Image.fromarray(np.stack([r, g, b], -1))
 
 
 def albedo_png(ids):
@@ -234,4 +280,4 @@ def albedo_png(ids):
 
 
 def ramps_json(path):
-    json.dump({'encoding': 'id*8+4', **{str(k): {'name': n, 'ramp': r} for k, (n, r) in RAMPS.items()}}, open(path, 'w'), indent=1)
+    json.dump({'encoding': 'id8+mottle+dither', **{str(k): {'name': n, 'ramp': r} for k, (n, r) in RAMPS.items()}}, open(path, 'w'), indent=1)
