@@ -58,8 +58,8 @@ def project(pos, nor, view, img, box, bounds):
     eps = 0.02 * (bounds[1][1] - bounds[0][1])
     vis = depth <= zb[iy, ix] + eps
     c = img[iy, ix]
-    w = np.clip(nor @ d, 0, None) ** POW * vis * (c[:, 3] > 128)
-    return c[:, :3], w
+    cos = np.clip(nor @ d, 0, None) * vis * (c[:, 3] > 128)
+    return c[:, :3], cos ** POW, cos
 
 
 def main():
@@ -77,17 +77,17 @@ def main():
     b = mesh.bounds
     X, Z = np.array([1., 0, 0]), np.array([0, 0, 1.])
     views = [(a.front, (X, Z), False), (a.back, (-X, -Z), False), (a.side, (Z, -X), False), (a.side, (Z, X), True)]
-    acc = np.zeros((len(r), 3)); wsum = np.zeros(len(r))
+    acc = np.zeros((len(r), 3)); wsum = np.zeros(len(r)); cmax = np.zeros(len(r))
     for path, view, mirror in views:
         img, box = sprite(path)
         if mirror:                                                         # +x flank: mirrored side sprite, screen x = -z
             img = img[:, ::-1]; W = img.shape[1]; box = (W - box[2], box[1], W - box[0], box[3]); view = (-view[0], view[1])
-        col, w = project(pos, nor, view, img, box, b)
+        col, w, cos = project(pos, nor, view, img, box, b); cmax = np.maximum(cmax, cos)
         if a.keep_front and path == a.front: col = base[r, c]
         acc += col * w[:, None]; wsum += w
     out = base.copy()
     seen = wsum > 1e-4
-    mix = np.clip(wsum / 0.35, 0, 1)[:, None]                              # fade to base where views graze
+    mix = np.clip((cmax - 0.05) / 0.25, 0, 1)[:, None]                     # fade to base only where every view grazes
     painted = acc / np.maximum(wsum, 1e-9)[:, None]
     out[r[seen], c[seen]] = (painted * mix + base[r, c] * (1 - mix))[seen]
     tex = Image.fromarray(out.clip(0, 255).astype(np.uint8))

@@ -5,7 +5,7 @@
 Input: glTF y-up, 1 unit tall, feet at y=-0.5, front +z (TRELLIS output, repainted by projpaint.py).
 Blender works z-up with front -y: blender (x, y, z) = gltf (x, -z, y). The character's right side is x < 0.
 
-Weights are computed here, not by bone heat: the TRELLIS mesh is not manifold and its arms are fused to the
+Arms are split from the torso below the armpit (rip_arms). Weights are computed here, not by bone heat: the TRELLIS mesh is not manifold and its arms are fused to the
 torso, so each vertex is first assigned a region (head, torso, arm, leg) from its position, then blended
 between the bones of that region by inverse distance to the bone segments.
 
@@ -93,16 +93,39 @@ def smooth(x, e0, e1):
     t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
 
 
-def weights(ob, ao, P):
+ARMPIT, ARM_X, HAND_Z = 0.11, 0.13, -0.27      # blender z (height) and |x| limits of the arm, see art/3d/player/sil.png
+
+
+def rip_arms(ob):
+    """The TRELLIS arms are fused to the torso. Split the mesh along the arm/torso seam below the armpit,
+    so an arm swings without dragging the flank; the shoulder stays welded. Returns per-vertex arm share
+    (R, L): 1 for vertices only on arm faces, a fraction on the welded shoulder seam."""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    tag = bm.faces.layers.int.new('arm')
+    for f in bm.faces:
+        c = f.calc_center_median()
+        f[tag] = (1 if c.x < 0 else 2) if abs(c.x) > ARM_X and HAND_Z < c.z < ARMPIT else 0
+    cut = [e for e in bm.edges if len(e.link_faces) == 2 and (e.link_faces[0][tag] > 0) != (e.link_faces[1][tag] > 0)
+           and min(f.calc_center_median().z for f in e.link_faces) < ARMPIT - 0.01
+           and all(f.calc_center_median().z < ARMPIT for f in e.link_faces if not f[tag])]
+    bmesh.ops.split_edges(bm, edges=cut)
+    share = np.zeros((len(bm.verts), 2))
+    for v in bm.verts:
+        t = [f[tag] for f in v.link_faces]
+        if t: share[v.index] = [t.count(1) / len(t), t.count(2) / len(t)]
+    bm.to_mesh(ob.data); bm.free(); ob.data.update()
+    return share, len(cut)
+
+
+def weights(ob, ao, P, share):
     V = np.array([v.co for v in ob.data.vertices])
     x, z = V[:, 0], V[:, 2]
     seg = {n: seg_dist(V, np.array(P[h]), np.array(P[t])) for n, (h, t, _) in BONES.items()}
     W = {n: np.zeros(len(V)) for n in BONES}
     # region masks (soft)
     head = smooth(z, 0.17, 0.215)
-    leg = smooth(-z, 0.15, 0.20) * (1 - head)                       # below the crotch
-    armR = smooth(-x, 0.118, 0.135) * smooth(z, -0.27, -0.25) * (1 - head) * (1 - leg)
-    armL = smooth(x, 0.118, 0.135) * smooth(z, -0.27, -0.25) * (1 - head) * (1 - leg)
+    armR, armL = share[:, 0] * (1 - head), share[:, 1] * (1 - head)   # from the face tags set by rip_arms
+    leg = smooth(-z, 0.15, 0.20) * (1 - head) * (1 - armR - armL)    # below the crotch
     torso = np.clip(1 - head - leg - armR - armL, 0, 1)
 
     def blend(names, mask, p=4):
@@ -178,8 +201,9 @@ def main():
     n0, n1 = decimate(ob, a.tris)
     V = np.array([v.co for v in ob.data.vertices])
     P = joints3d(V)
+    share, ncut = rip_arms(ob); print('arm seam edges split', ncut)
     ao = armature(P)
-    counts = weights(ob, ao, P)
+    counts = weights(ob, ao, P, share)
     walk(ao)
     scene = bpy.context.scene; scene.render.fps = 12; scene.frame_start, scene.frame_end = 0, 11
     bpy.ops.export_scene.gltf(filepath=a.out, export_format='GLB', export_animations=True, export_skins=True,

@@ -36,7 +36,7 @@ const PX = 77, W = 112, H = 144, K = 4;          // render target in game pixels
 let PITCH = 20 * Math.PI / 180;                 // sprite bake angle (the seed is drawn ~20 deg from above); 55 = game camera
 const PAL = ['#ddbf5d','#c3aa8f','#bea58f','#b9a48e','#b7a08b','#997e76','#81595d','#5f4752','#88383c','#603f4c','#544142','#553848','#413335','#3e302f','#3e2e30','#382d2d','#ad2928','#ac2627','#ac2425','#aa2425','#a62829','#a62526','#a82325','#a12829','#7b2629','#462830','#37282b','#332829','#322527','#25262d','#1f232c','#20222b','#7e1c20','#711c22','#50171f','#201822','#1c1d24','#1b191e','#1a181d','#1b0a15','#19191e','#18161c','#15131a','#120d15','#130b13','#130a14','#130413','#0d0d14','#0b0d15','#0c0b15','#0c0c11','#0c0b11','#0c0a12','#0a0b14','#0a0b11','#0a0a13','#060b12','#0b0913','#0b090e','#090911','#05090f','#09060e','#0b030d'];   // art/palette/player.hex
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W * K, H * K, false);
 canvas.style.width = W * K + 'px'; canvas.style.height = H * K + 'px';
 const ref = document.getElementById('ref'); const fit = () => { ref.style.width = ref.naturalWidth * K + 'px'; };
@@ -45,10 +45,11 @@ if (ref.complete) fit(); else ref.onload = fit;
 const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
 const scene = new THREE.Scene();
 const cam = new THREE.OrthographicCamera(-W / PX / 2, W / PX / 2, H / PX / 2, -H / PX / 2, 0.1, 20);
-const L = new THREE.Vector3(-0.4, 1, 0.6).normalize();   // fluorescent light from above, slightly front-left
+const LV = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();   // light in camera space: above, front-left, so every view is lit like its sprite
+const L = new THREE.Vector3();
 
 const toon = (map, skinning) => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, L: { value: L } }, skinning,
+  uniforms: { map: { value: map }, L: { value: L } }, skinning, side: THREE.DoubleSide,   // double-sided: the arm/torso cut is open
   vertexShader: `#include <common>
     #include <skinning_pars_vertex>
     varying vec2 vUv; varying vec3 vN;
@@ -60,16 +61,17 @@ const toon = (map, skinning) => new THREE.ShaderMaterial({
       #include <skinning_vertex>
       vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed,1.); }`,
   fragmentShader: `uniform sampler2D map; uniform vec3 L; varying vec2 vUv; varying vec3 vN;
-    void main(){ vec3 c = texture2D(map, vUv).rgb; float d = dot(normalize(vN), L);
+    void main(){ vec3 c = texture2D(map, vUv).rgb; float d = dot(normalize(vN) * (gl_FrontFacing ? 1. : -1.), L);
       float k = d > .45 ? 1.0 : d > .05 ? .86 : .72;          // 3 bands, soft: the sprites already carry shading
       gl_FragColor = vec4(c * k, 1.); }`
 });
 
 let model = null, mixer = null, clips = {}, act = null, frame = 0;
 const FPS = 12;                                   // sprite animation rate; the clip is sampled on whole frames
-new THREE.GLTFLoader().load('../art/3d/player/player-rig.glb', g => {
+const MODEL = new URLSearchParams(location.search).get('m') || '../art/3d/player/player-rig.glb';   // ?m=other.glb to test
+new THREE.GLTFLoader().load(MODEL, g => {
   model = g.scene;
-  model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.LinearMipmapLinearFilter; } o.material = toon(m, !!o.isSkinnedMesh); } });
+  model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; } o.material = toon(m, !!o.isSkinnedMesh); } });
   mixer = new THREE.AnimationMixer(model);
   for (const c of g.animations) { clips[c.name] = c; $('anim').add(new Option(c.name, c.name)); }
   if (clips.walk) { $('anim').value = 'walk'; setAnim('walk'); }
@@ -88,7 +90,7 @@ const post = new THREE.ShaderMaterial({
     void main(){ vec4 c = texture2D(t, vUv);
       if (c.a < .5) {
         float n = texture2D(t, vUv + vec2(px.x,0.)).a + texture2D(t, vUv - vec2(px.x,0.)).a + texture2D(t, vUv + vec2(0.,px.y)).a + texture2D(t, vUv - vec2(0.,px.y)).a;
-        gl_FragColor = vec4(useLine > .5 && n > .5 ? vec3(.043,.051,.07) : bg, 1.); return; }
+        gl_FragColor = useLine > .5 && n > .5 ? vec4(.043,.051,.07,1.) : vec4(bg, 0.); return; }   // background transparent
       vec3 o = c.rgb;
       if (usePal > .5) { float best = 1e9; for (int i = 0; i < ${PAL.length}; i++) { vec3 d = c.rgb - pal[i]; float e = dot(d*vec3(.3,.59,.11), d) ; if (e < best) { best = e; o = pal[i]; } } }
       gl_FragColor = vec4(o, 1.); }`
@@ -101,7 +103,7 @@ let yaw = 0;
 function draw(deg) {
   const a = deg * Math.PI / 180, r = 8;
   cam.position.set(Math.sin(a) * Math.cos(PITCH) * r, 0.75 + Math.sin(PITCH) * r, Math.cos(a) * Math.cos(PITCH) * r);
-  cam.lookAt(0, 0.75, 0);
+  cam.lookAt(0, 0.75, 0); cam.updateMatrixWorld(); L.copy(LV).applyQuaternion(cam.quaternion);
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }

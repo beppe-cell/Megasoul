@@ -4,7 +4,7 @@
  "back": "art/sprites/player/frames/src/bare/idle-back-a-1.png",
  "side": "art/sprites/player/frames/src/bare/idle-right-1.png",
  "linear_in": true,
- "keep_front": true,
+ "keep_front": false,
  "tex": 1024,
  "texels": 708935,
  "painted": 0.8623272937575377,
