@@ -3,11 +3,12 @@
     /opt/bpyenv/bin/python tools/rig3d.py IN.glb OUT.glb [--tris 2000]
 
 Input: glTF y-up, 1 unit tall, feet at y=-0.5, front +z (TRELLIS output).
-Texture: new UVs and a material-ID map from the sprites (tools/matpaint.py), written as OUT-id.png,
-OUT-albedo.png (preview) and OUT-ramps.json (id -> 3-tone colour ramp, read by prototipo/player3d.html).
+Texture: new UVs, smoothed normals and an authored material-ID map (tools/texdesign.py), written as
+OUT-id.png, OUT-albedo.png (preview) and OUT-ramps.json (id -> 3-tone colour ramp, read by prototipo/player3d.html).
 Blender works z-up with front -y: blender (x, y, z) = gltf (x, -z, y). The character's right side is x < 0.
 
-Arms are split from the torso below the armpit (rip_arms). Weights are computed here, not by bone heat: the TRELLIS mesh is not manifold and its arms are fused to the
+The fused TRELLIS arms are cut off and rebuilt from a distance field (cut_arms, build_arms); the head is
+made symmetric (TRELLIS built it from a 3/4 sprite). Weights are computed here, not by bone heat: the TRELLIS mesh is not manifold and its arms are fused to the
 torso, so each vertex is first assigned a region (head, torso, arm, leg) from its position, then blended
 between the bones of that region by inverse distance to the bone segments.
 
@@ -55,6 +56,16 @@ def load(path):
     return ob
 
 
+def flatten_fringe(ob):
+    """TRELLIS pushed the fringe 6 cm in front of the forehead (y -0.18 vs -0.12); seen from above it hides the
+    eyes. Pull the overhang back to 35% of its depth."""
+    n = 0
+    for v in ob.data.vertices:
+        if v.co.z > 0.345 and v.co.y < -0.128:
+            v.co.y = -0.128 + (v.co.y + 0.128) * 0.35; n += 1
+    ob.data.update(); return n
+
+
 def decimate(ob, tris):
     n = len(ob.data.polygons)
     m = ob.modifiers.new('dec', 'DECIMATE'); m.ratio = min(1, tris / n); m.use_collapse_triangulate = True
@@ -66,6 +77,8 @@ def joints3d(V):
     """Add depth to each joint: mean blender -y (= gltf z) of the vertices near it."""
     out = {}
     for k, (x, y) in J.items():
+        if k.split('_')[0] in ARM and k[-1] in 'RL':                  # arm joints sit on the built arms
+            ax, ay, az = ARM[k.split('_')[0]]; out[k] = Vector((ax if k[-1] == 'R' else -ax, ay, az)); continue
         near = V[(np.abs(V[:, 0] - x) < 0.05) & (np.abs(V[:, 2] - y) < 0.03)]
         gz = -near[:, 1].mean() if len(near) else 0.0
         out[k] = b(x, y, gz)
@@ -95,29 +108,131 @@ def smooth(x, e0, e1):
     t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
 
 
-ARMPIT, ARM_X, HAND_Z = 0.11, 0.13, -0.27      # blender z (height) and |x| limits of the arm, see art/3d/player/sil.png
+ARMPIT, ARM_X, HAND_Z = 0.11, 0.105, -0.235      # blender z (height) and |x| limits of the arm; |x| = 0.10 is the
+                                                # groove between arm and flank in the front/back depth profile
 
 
-def rip_arms(ob):
-    """The TRELLIS arms are fused to the torso. Split the mesh along the arm/torso seam below the armpit,
-    so an arm swings without dragging the flank; the shoulder stays welded. Returns per-vertex arm share
-    (R, L): 1 for vertices only on arm faces, a fraction on the welded shoulder seam."""
-    bm = bmesh.new(); bm.from_mesh(ob.data)
-    tag = bm.faces.layers.int.new('arm')
-    for f in bm.faces:
-        c = f.calc_center_median()
-        f[tag] = (1 if c.x < 0 else 2) if abs(c.x) > ARM_X and HAND_Z < c.z < ARMPIT else 0
-    cut = [e for e in bm.edges if len(e.link_faces) == 2 and (e.link_faces[0][tag] > 0) != (e.link_faces[1][tag] > 0)
-           and min(f.calc_center_median().z for f in e.link_faces) < ARMPIT - 0.01
-           and all(f.calc_center_median().z < ARMPIT for f in e.link_faces if not f[tag])]
-    bmesh.ops.split_edges(bm, edges=cut)
-    bm.faces.ensure_lookup_table(); face_arm = np.array([f[tag] > 0 for f in bm.faces])
-    share = np.zeros((len(bm.verts), 2))
-    for v in bm.verts:
-        t = [f[tag] for f in v.link_faces]
-        if t: share[v.index] = [t.count(1) / len(t), t.count(2) / len(t)]
-    bm.to_mesh(ob.data); bm.free(); ob.data.update()
-    return share, face_arm, len(cut)
+def symmetrize_head(ob, c=0.009):
+    """TRELLIS built the head from a 3/4 sprite: the far side bulges (x +0.168 vs -0.133 at eye height) and the
+    face sits at x = c. Per height band, scale each side of the face centre line to the mean half-width and move
+    the line to x = 0; blended in over the neck so nothing tears."""
+    V = np.array([v.co for v in ob.data.vertices])
+    zs = np.arange(0.20, 0.50, 0.02); wl, wr = [], []
+    for z0 in zs:
+        s = V[np.abs(V[:, 2] - z0) < 0.012, 0]
+        wl.append(np.percentile(s, 99.5) - c if len(s) > 8 else 0.1); wr.append(c - np.percentile(s, 0.5) if len(s) > 8 else 0.1)
+    wl, wr = np.array(wl), np.array(wr); w = (wl + wr) / 2
+    for v in ob.data.vertices:
+        x, z = v.co.x, v.co.z
+        k = smooth(z, 0.17, 0.215)
+        if k == 0: continue
+        sl, sr = np.interp(z, zs, w / wl), np.interp(z, zs, w / wr)
+        m = (x - c) * (sl if x > c else sr)
+        v.co.x = x + k * (m - x)
+    ob.data.update()
+    return float(np.max(np.abs(wl - wr)))
+
+
+def cut_arms(ob):
+    """The TRELLIS arms are fused to the flanks and their hands are blobs. Cut them off (boolean with a box
+    |x| > ARM_X, HAND_Z < z < ARMPIT): the flank and the underside of the shoulder close as flat walls."""
+    for sgn in (-1, 1):
+        bpy.ops.mesh.primitive_cube_add(size=1); c = bpy.context.active_object
+        x0, x1 = ARM_X, 0.40
+        c.location = (sgn * (x0 + x1) / 2, 0, (HAND_Z + ARMPIT) / 2); c.scale = (x1 - x0, 1, ARMPIT - HAND_Z)
+        m = ob.modifiers.new('cut', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = 'EXACT'; m.use_hole_tolerant = True
+        bpy.context.view_layer.objects.active = ob; bpy.ops.object.modifier_apply(modifier='cut'); bpy.data.objects.remove(c)
+
+
+# new arm, right side (x < 0) in Blender coordinates; the left arm mirrors x. Proportions from the sprites:
+# short sleeve flaring a little to its hem at SLEEVE_Z, forearm 6 px, fist 8 px with the thumb in front.
+ARM = dict(shoulder=(-0.143, 0.032, 0.150), elbow=(-0.150, 0.028, -0.025), wrist=(-0.155, 0.014, -0.150),
+           hand=(-0.156, 0.004, -0.215))
+SLEEVE_Z = -0.010
+
+
+def _cone(p, a, b, ra, rb):
+    a, b = np.array(a), np.array(b); ab = b - a
+    t = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1)
+    return np.linalg.norm(p - (a + t[:, None] * ab), axis=1) - (ra + (rb - ra) * t)
+
+
+def _ell(p, c, r):
+    q = (p - np.array(c)) / np.array(r); return (np.linalg.norm(q, axis=1) - 1) * min(r)
+
+
+def _smin(a, b, k):
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
+
+
+def arm_sdf(p):
+    S, E, W = ARM['shoulder'], ARM['elbow'], ARM['wrist']
+    upper = _cone(p, (S[0], S[1], 0.13), E, 0.036, 0.030)
+    fore = _cone(p, E, W, 0.029, 0.024)
+    fist = _ell(p, (-0.157, 0.004, -0.190), (0.031, 0.035, 0.040))
+    thumb = _cone(p, (-0.137, -0.022, -0.163), (-0.135, -0.030, -0.192), 0.012, 0.010)
+    d = _smin(_smin(upper, fore, 0.012), fist, 0.012); d = _smin(d, thumb, 0.004)
+    sleeve = np.maximum(_cone(p, (-0.142, 0.032, 0.100), (-0.150, 0.030, 0.0), 0.044, 0.045), SLEEVE_Z - p[:, 2])
+    return np.minimum(d, sleeve)
+
+
+def build_arms(tris=500):
+    """Clean arms from a signed distance field (sleeve, upper arm, forearm, fist, thumb) by marching cubes,
+    decimated to `tris` triangles each. Returns the new objects (right, left)."""
+    from skimage import measure
+    h = 0.003; lo = np.array([-0.22, -0.07, -0.25]); n = np.ceil((np.array([-0.08, 0.10, 0.16]) - lo) / h).astype(int)
+    g = np.stack(np.meshgrid(*[lo[i] + h * np.arange(n[i]) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+    vol = arm_sdf(g).reshape(n)
+    verts, faces, _, _ = measure.marching_cubes(vol, 0.0, spacing=(h, h, h)); verts += lo
+    obs = []
+    for sgn in (-1, 1):
+        vv = verts * np.array([-sgn, 1, 1]) if sgn > 0 else verts
+        me = bpy.data.meshes.new('arm'); me.from_pydata([tuple(v) for v in vv], [], [tuple(f) for f in faces])
+        o = bpy.data.objects.new('arm', me); bpy.context.scene.collection.objects.link(o)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        decimate(o, tris); obs.append(o)
+    return obs
+
+
+EAR_Y, EAR_Z = -0.012, 0.272
+
+
+def build_ears(ob):
+    """Ears as small flattened ellipsoids half sunk into the head sides (TRELLIS smoothed them away); they
+    give the front view the same notch as the sprite."""
+    from skimage import measure
+    V = np.array([v.co for v in ob.data.vertices])
+    near = V[(np.abs(V[:, 1] - EAR_Y) < 0.015) & (np.abs(V[:, 2] - EAR_Z) < 0.015)]
+    obs = []
+    for sgn in (-1, 1):
+        sx = (near[:, 0] * sgn).max()
+        c = np.array([sgn * (sx + 0.002), EAR_Y + 0.004, EAR_Z]); r = np.array([0.013, 0.019, 0.026])
+        h = 0.002; lo = c - r - 2 * h; n = np.ceil((2 * r + 4 * h) / h).astype(int)
+        g = np.stack(np.meshgrid(*[lo[i] + h * np.arange(n[i]) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        vol = _ell(g, c, r).reshape(n)
+        verts, faces, _, _ = measure.marching_cubes(vol, 0.0, spacing=(h, h, h)); verts += lo
+        me = bpy.data.meshes.new('ear'); me.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
+        o = bpy.data.objects.new('ear', me); bpy.context.scene.collection.objects.link(o)
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        decimate(o, 90); obs.append(o)
+    return obs
+
+
+def join_parts(ob, parts):
+    """Join (object, part id) pieces into the body; returns per-face part (0 body, 1 right arm, 2 left arm,
+    3 ears) and per-vertex arm share (R, L). The id rides on a face attribute, so join order does not matter."""
+    for o, k in [(ob, 0)] + parts:
+        at = o.data.attributes.new('part', 'INT', 'FACE'); at.data.foreach_set('value', [k] * len(o.data.polygons))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o, _ in parts: o.select_set(True)
+    ob.select_set(True); bpy.context.view_layer.objects.active = ob; bpy.ops.object.join()
+    me = ob.data; face_side = np.zeros(len(me.polygons), int); me.attributes['part'].data.foreach_get('value', face_side)
+    share = np.zeros((len(me.vertices), 2))
+    for p in me.polygons:
+        if face_side[p.index] in (1, 2): share[list(p.vertices), face_side[p.index] - 1] = 1
+    return face_side, share
 
 
 def weights(ob, ao, P, share):
@@ -196,10 +311,24 @@ def walk(ao, n=12):
     return act
 
 
+def smooth_normals(ob, it=6):
+    """TRELLIS surfaces are bumpy; toon bands on raw normals break into blotches. Average each vertex normal
+    with its neighbours a few times and store them as custom normals (exported to glTF)."""
+    me = ob.data; n = len(me.vertices)
+    N = np.array([v.normal for v in me.vertices]); E = np.array([e.vertices for e in me.edges])
+    co = np.array([v.co for v in me.vertices]); key = {tuple(np.round(c, 5)): i for i, c in enumerate(co)}
+    same = np.array([key[tuple(np.round(c, 5))] for c in co])            # split vertices (UV seams, arm cut) share a normal
+    for _ in range(it):
+        acc = N.copy(); np.add.at(acc, E[:, 0], N[E[:, 1]]); np.add.at(acc, E[:, 1], N[E[:, 0]])
+        g = np.zeros_like(acc); np.add.at(g, same, acc); acc = g[same]
+        N = acc / (np.linalg.norm(acc, axis=1, keepdims=True) + 1e-9)
+    me.normals_split_custom_set_from_vertices([tuple(v) for v in N])
+    return N
+
+
 def retexture(ob, face_arm, a):
-    """New UVs (smart project, big islands) and a material-ID texture from the sprites (tools/matpaint.py)."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import matpaint
-    from PIL import Image
+    """New UVs (smart project) and the authored material-ID texture (tools/texdesign.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import matpaint, texdesign
     me = ob.data
     for uv in list(me.uv_layers): me.uv_layers.remove(uv)
     me.uv_layers.new(name='UVMap')
@@ -207,41 +336,42 @@ def retexture(ob, face_arm, a):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.01)
     bpy.ops.object.mode_set(mode='OBJECT')
+    N = smooth_normals(ob)
     uvl = me.uv_layers.active.data
     cpos = np.array([[me.vertices[v].co for v in p.vertices] for p in me.polygons])
-    cnor = np.array([[me.vertices[v].normal for v in p.vertices] for p in me.polygons])
+    cnor = np.array([[N[v] for v in p.vertices] for p in me.polygons])
     cuv = np.array([[uvl[li].uv for li in p.loop_indices] for p in me.polygons])
-    V = np.array([v.co for v in me.vertices]); bounds = (V.min(0), V.max(0)); hp = V[V[:, 2] > matpaint.HEAD_Z]
-    views = [matpaint.View(a.front, (1, 0, 0), (0, -1, 0), False, V, hp), matpaint.View(a.back, (-1, 0, 0), (0, 1, 0), False, V, hp),
-             matpaint.View(a.side, (0, -1, 0), (-1, 0, 0), False, V, hp), matpaint.View(a.side, (0, 1, 0), (1, 0, 0), True, V, hp)]
-    ids, detail, info = matpaint.paint(cpos, cnor, cuv, face_arm, views, T=a.tex)
+    r, c, pos, nor, fi = matpaint.texels(cpos, cnor, cuv, a.tex)
+    lab = texdesign.design(pos, nor, face_arm[fi])
+    from scipy import ndimage
+    ids = np.zeros((a.tex, a.tex), np.uint8); ids[r, c] = lab
+    idx = ndimage.distance_transform_edt(ids == 0, return_distances=False, return_indices=True); ids = ids[idx[0], idx[1]]
     base = a.out.rsplit('.', 1)[0]
-    matpaint.id_png(ids).save(base + '-id.png'); matpaint.albedo_png(ids, detail).save(base + '-albedo.png')
-    Image.fromarray(detail).save(base + '-detail.png')
-    matpaint.ramps_json(base + '-ramps.json')
+    texdesign.id_png(ids).save(base + '-id.png'); texdesign.albedo_png(ids).save(base + '-albedo.png'); texdesign.ramps_json(base + '-ramps.json')
     img = bpy.data.images.load(os.path.abspath(base + '-id.png')); img.colorspace_settings.name = 'Non-Color'
-    mat = bpy.data.materials.new('player-id'); mat.use_nodes = True
+    mat = bpy.data.materials.new('player-id')
     nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']; tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
     tex.interpolation = 'Closest'; nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
-    dimg = bpy.data.images.load(os.path.abspath(base + '-detail.png')); dtex = nt.nodes.new('ShaderNodeTexImage'); dtex.image = dimg
-    dtex.interpolation = 'Closest'; nt.links.new(dtex.outputs['Color'], bsdf.inputs['Emission Color'])   # face colours ride in the emissive slot
-    bsdf.inputs['Emission Strength'].default_value = 1.0
     me.materials.clear(); me.materials.append(mat)
-    return info
+    return {texdesign.RAMPS[k][0]: int((lab == k).sum()) for k in texdesign.RAMPS}
 
 
 def main():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-    ap = argparse.ArgumentParser(); ap.add_argument('inp'); ap.add_argument('out'); ap.add_argument('--tris', type=int, default=2000)
+    ap = argparse.ArgumentParser(); ap.add_argument('inp'); ap.add_argument('out'); ap.add_argument('--tris', type=int, default=5000)
     S = 'art/sprites/player/frames/src/bare/'
     ap.add_argument('--front', default=S + 'idle-front-1.png'); ap.add_argument('--back', default=S + 'idle-back-a-1.png')
-    ap.add_argument('--side', default=S + 'idle-right-1.png'); ap.add_argument('--tex', type=int, default=512)
+    ap.add_argument('--side', default=S + 'idle-right-1.png'); ap.add_argument('--tex', type=int, default=1024)
     a = ap.parse_args(a)
     ob = load(a.inp)
+    print('fringe vertices pulled back', flatten_fringe(ob))
+    print('head asymmetry fixed (m)', round(symmetrize_head(ob), 3))
+    cut_arms(ob)
     n0, n1 = decimate(ob, a.tris)
     V = np.array([v.co for v in ob.data.vertices])
     P = joints3d(V)
-    share, face_arm, ncut = rip_arms(ob); print('arm seam edges split', ncut)
+    (ra, la), ears = build_arms(), build_ears(ob)
+    face_arm, share = join_parts(ob, [(ra, 1), (la, 2)] + [(e, 3) for e in ears])
     print('materials', retexture(ob, face_arm, a))
     ao = armature(P)
     counts = weights(ob, ao, P, share)

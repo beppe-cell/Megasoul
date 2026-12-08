@@ -1,6 +1,6 @@
 """Bake a rigged 3D animation into pixel-art sprites: 8 directions x N frames, transparent background.
 
-    python tools/bake3d.py art/3d/player/player-rig.glb walk art/3d/player/walk8 [--pitch 20]
+    python tools/bake3d.py art/3d/player/player-rig.glb walk art/3d/player/walk8 [--pitch 10]
 
 Serves the repo on a local port, renders with tools/bake3d.js (prototipo/player3d.html, headless chromium),
 then writes OUT.png (rows = yaw 0,45..315, columns = frames, 112x144 each) and OUT.gif (2x preview, 12 fps).
@@ -16,7 +16,7 @@ NAMES = ['fronte', '3/4 fronte', 'lato', '3/4 retro', 'retro', '3/4 retro', 'lat
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('anim'); ap.add_argument('out')
-    ap.add_argument('--pitch', type=float, default=20); a = ap.parse_args()
+    ap.add_argument('--pitch', type=float, default=10); a = ap.parse_args()
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
     h.log_message = lambda *x: None
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()

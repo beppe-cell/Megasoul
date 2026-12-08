@@ -23,7 +23,7 @@
   <label>anim <select id="anim"><option value="">posa</option></select></label>
   <label><input type="checkbox" id="spin" checked> rotazione</label>
   <label>yaw <input type="range" id="yaw" min="0" max="359" value="0"></label>
-  <label>pitch <input type="range" id="pitch" min="0" max="60" value="20"> <span id="pv">20</span>°</label>
+  <label>pitch <input type="range" id="pitch" min="0" max="60" value="10"> <span id="pv">10</span>°</label>
   <label><input type="checkbox" id="pal" checked> palette</label>
   <label><input type="checkbox" id="line" checked> contorno</label>
 </div>
@@ -33,7 +33,7 @@
 // Pixel-art render of a rigged 3D character (tools/rig3d.py): low-res target (77 px per world unit, as the sprites), nearest upscale,
 // toon shading in 3 bands, colour snapped to art/palette/player.hex, 1 px dark outline. Camera pitch 55 deg.
 const PX = 77, W = 112, H = 144, K = 4;          // render target in game pixels, upscale factor
-let PITCH = 20 * Math.PI / 180;                 // sprite bake angle (the seed is drawn ~20 deg from above); 55 = game camera
+let PITCH = 10 * Math.PI / 180;                 // sprite bake angle (the seed is drawn ~10 deg from above); 55 = game camera
 const PAL = ['#ddbf5d','#c3aa8f','#bea58f','#b9a48e','#b7a08b','#997e76','#81595d','#5f4752','#88383c','#603f4c','#544142','#553848','#413335','#3e302f','#3e2e30','#382d2d','#ad2928','#ac2627','#ac2425','#aa2425','#a62829','#a62526','#a82325','#a12829','#7b2629','#462830','#37282b','#332829','#322527','#25262d','#1f232c','#20222b','#7e1c20','#711c22','#50171f','#201822','#1c1d24','#1b191e','#1a181d','#1b0a15','#19191e','#18161c','#15131a','#120d15','#130b13','#130a14','#130413','#0d0d14','#0b0d15','#0c0b15','#0c0c11','#0c0b11','#0c0a12','#0a0b14','#0a0b11','#0a0a13','#060b12','#0b0913','#0b090e','#090911','#05090f','#09060e','#0b030d'];   // art/palette/player.hex
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
@@ -48,11 +48,11 @@ const scene = new THREE.Scene();
 const cam = new THREE.OrthographicCamera(-W / PX / 2, W / PX / 2, H / PX / 2, -H / PX / 2, 0.1, 20);
 const LV = new THREE.Vector3(-0.35, 0.75, 0.55).normalize();   // light in camera space: above, front-left, so every view is lit like its sprite
 const L = new THREE.Vector3();
-// Material-ID mode (tools/matpaint.py): the texture holds id*16+8, each id is shaded with a 3-tone sprite ramp
+// Material-ID mode (tools/texdesign.py): the texture holds id*8+4 (id*16+8 for older matpaint files), each id is shaded with a 3-tone sprite ramp
 // from MODEL-ramps.json; the face (id 14) takes the sprite colours from the emissive texture. The id also goes to the alpha channel (0.5 + id/64) so the post pass can draw
 // lines between materials.
-const RAMP = Array.from({ length: 48 }, () => new THREE.Color(1, 0, 1));
-let useId = 0;
+const RAMP = Array.from({ length: 96 }, () => new THREE.Color(1, 0, 1));
+let useId = 0, idStep = 16;
 
 const toon = (map, skinning, detail) => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, detail: { value: detail }, L: { value: L }, ramp: { value: RAMP }, useId: { value: useId } }, skinning, side: THREE.DoubleSide,   // double-sided: the arm/torso cut is open
@@ -66,12 +66,12 @@ const toon = (map, skinning, detail) => new THREE.ShaderMaterial({
       #include <begin_vertex>
       #include <skinning_vertex>
       vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed,1.); }`,
-  fragmentShader: `uniform sampler2D map; uniform sampler2D detail; uniform vec3 L; uniform vec3 ramp[48]; uniform float useId; varying vec2 vUv; varying vec3 vN;
+  fragmentShader: `uniform sampler2D map; uniform sampler2D detail; uniform vec3 L; uniform vec3 ramp[96]; uniform float useId; varying vec2 vUv; varying vec3 vN;
     void main(){ vec3 c = texture2D(map, vUv).rgb; float d = dot(normalize(vN) * (gl_FrontFacing ? 1. : -1.), L);
       if (useId > .5) {
-        int id = int(floor(c.r * 255. / 16.)); int band = d > .72 ? 0 : d > .02 ? 1 : 2;   // mid tone dominates, as in the sprites
+        int id = int(floor(c.r * 255. / ${idStep}. + .001)); int band = d > .72 ? 0 : d > .02 ? 1 : 2;   // mid tone dominates, as in the sprites
         vec3 o = vec3(1., 0., 1.);
-        for (int i = 0; i < 48; i++) if (i == id * 3 + band) o = ramp[i];
+        for (int i = 0; i < 96; i++) if (i == id * 3 + band) o = ramp[i];
         if (id == 14) o *= texture2D(detail, vUv).rgb;                    // face: the sprite's colours, lightly shaded
         gl_FragColor = vec4(o, .5 + (float(id) + .5) / 64.); return; }
       float k = d > .45 ? 1.0 : d > .05 ? .86 : .72;          // plain texture: 3 soft bands
@@ -82,7 +82,7 @@ let model = null, mixer = null, clips = {}, act = null, frame = 0;
 const FPS = 12;                                   // sprite animation rate; the clip is sampled on whole frames
 const MODEL = new URLSearchParams(location.search).get('m') || '../art/3d/player/player-rig.glb';   // ?m=other.glb to test
 fetch(MODEL.replace(/\.glb$/, '-ramps.json')).then(r => r.ok ? r.json() : null).catch(() => null).then(R => {
-  if (R) { useId = 1; for (const [k, v] of Object.entries(R)) v.ramp.forEach((c, b) => RAMP[k * 3 + b].setRGB(c[0] / 255, c[1] / 255, c[2] / 255)); }
+  if (R) { useId = 1; idStep = R.encoding === 'id*8+4' ? 8 : 16; for (const [k, v] of Object.entries(R)) if (v.ramp) v.ramp.forEach((c, b) => RAMP[k * 3 + b].setRGB(c[0] / 255, c[1] / 255, c[2] / 255)); }
   new THREE.GLTFLoader().load(MODEL, g => {
     model = g.scene;
     model.traverse(o => { if (o.isMesh) { const m = o.material.map; if (m) { m.minFilter = THREE.NearestFilter; m.magFilter = THREE.NearestFilter; m.generateMipmaps = false; if (useId) m.encoding = THREE.LinearEncoding; } const e = o.material.emissiveMap; if (e) { e.minFilter = e.magFilter = THREE.NearestFilter; e.generateMipmaps = false; e.encoding = THREE.LinearEncoding; } o.material = toon(m, !!o.isSkinnedMesh, e); } });
