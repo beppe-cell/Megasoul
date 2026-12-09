@@ -61,20 +61,42 @@ def _lock_tips(pos, nor, cand):
     return out
 
 
-def paint(pos, nor, flood=None):
-    """flood: per texel, polygon reached by the face flood (meshy3d.face_flood). Returns (N,3) sRGB albedo,
-    (N,) roughness, (N,) metallic."""
+# region classes: the colour areas, snapped to the sculpt by meshy3d.refine
+K_HAIR, K_SKIN, K_SHIRT, K_TROUSERS, K_BELT, K_SHOES, K_SOLE, K_CUTTER, K_BLADE = range(9)
+KN = 9
+
+
+def classes(pos, nor, flood=None):
+    """Rule-based region class per sample (before snapping to the sculpt)."""
+    tm.U = 0.0035
+    lab = tm.design(pos, nor)
+    x, y, z = pos.T; ny = nor[:, 1]
+    head = z > tm.COLLAR_Z
+    face_px = np.isin(lab, (EYE, BAG, SHINE, SOCKET, MOUTH))
+    skin = (lab == SKIN) | face_px | ((lab == SHADOW) & head) | ((lab == HLINE) & head & tm._in_face(x, z))
+    if flood is not None:
+        skin &= ~(head & tm._in_face(x, z) & (ny < -0.15) & (y < -0.02) & ~flood & (z > 0.28))
+    k = np.full(len(pos), K_SHIRT)
+    k[np.isin(lab, (TROUSERS, THI, TLINE))] = K_TROUSERS
+    k[lab == tm.BELT] = K_BELT
+    k[lab == SHOES] = K_SHOES
+    k[lab == SOLE] = K_SOLE
+    k[np.isin(lab, (HAIR, HAIRHI, HLINE)) | (head & ~skin & ~np.isin(lab, (SHIRT, LINE, FOLD, STAIN)))] = K_HAIR
+    k[skin] = K_SKIN
+    cut = np.isin(lab, (tm.CUTTER, tm.BLADE)) | ((lab == LINE) & tm.cutter_mask(pos)[0])
+    k[cut] = K_CUTTER
+    k[lab == tm.BLADE] = K_BLADE
+    return k
+
+
+def paint(pos, nor, cls, cav=None):
+    """cls: region class per texel (classes(), snapped to the sculpt); cav: per texel curvature cavity in -1..1
+    (+ = groove). Returns (N,3) sRGB albedo, (N,) roughness, (N,) metallic."""
     tm.U = 0.0035                                    # thin seams at this resolution
     lab = tm.design(pos, nor)
     x, y, z = pos.T; nx, ny, nz = nor.T
     n1 = _noise(pos + 0.7, 40); n2 = _noise(pos + 4.2, 120); n3 = _noise(pos + 9.9, 9)
-    face_px = np.isin(lab, (EYE, BAG, SHINE, SOCKET, MOUTH))
-    head = z > tm.COLLAR_Z
-    skin = (lab == SKIN) | face_px | ((lab == SHADOW) & head) | ((lab == HLINE) & head & tm._in_face(x, z))
-    hair = np.isin(lab, (HAIR, HAIRHI)) | ((lab == HLINE) & ~skin)
-    if flood is not None:                                                                    # mesh flood: lock tips are not face
-        tips = skin & head & tm._in_face(x, z) & (ny < -0.15) & (y < -0.02) & ~flood & (z > 0.28)
-        skin &= ~tips; hair |= tips
+    skin, hair = cls == K_SKIN, cls == K_HAIR
     col = np.zeros((len(pos), 3)); rough = np.full(len(pos), ROUGH['cloth']); metal = np.zeros(len(pos))
 
     # ---- skin: pale, greyish, a touch of flush on nose, ears and cheeks
@@ -126,8 +148,8 @@ def paint(pos, nor, flood=None):
     rough[hair] = ROUGH['hair']
 
     # ---- shirt
-    cut = np.isin(lab, (tm.CUTTER, tm.BLADE)) | ((lab == LINE) & tm.cutter_mask(pos)[0])
-    shirt = np.isin(lab, (SHIRT, FOLD, STAIN, LINE, STRIPE, LOGO)) & ~skin & ~hair & ~cut
+    cut = np.isin(cls, (K_CUTTER, K_BLADE))
+    shirt = cls == K_SHIRT
     col[shirt] = _c('shirt') * (0.93 + 0.1 * n2[shirt, None])
     blot = _noise(pos + 3.1, 18) * 0.7 + _noise(pos + 7.7, 45) * 0.3
     _mix(col, shirt * _sm(0.70, 0.80, blot) * (z < 0.13), 'stain', 0.45)
@@ -144,27 +166,29 @@ def paint(pos, nor, flood=None):
         col[shirt & (ny < -0.3) & (np.hypot(x - tm.NOSE_X, z - bz) < 0.0045)] = _c('logo')
 
     # ---- trousers, belt, shoes
-    tr = np.isin(lab, (TROUSERS, THI, TLINE)) & ~shirt
+    tr = cls == K_TROUSERS
     col[tr] = _c('trousers') * (0.92 + 0.14 * n2[tr, None])
     _mix(col, tr * _sm(0.55, 0.8, _noise(pos + 1.3, 22)) * (ny < 0), 'worn', 0.6)            # worn thighs and knees
-    _mix(col, (lab == TLINE), 'tseam', 0.85)
+    _mix(col, tr & (lab == TLINE), 'tseam', 0.85)
     rough[tr] = ROUGH['trousers']
-    belt = lab == tm.BELT
+    belt = cls == K_BELT
     col[belt] = _c('belt'); rough[belt] = 0.5
     buckle = belt & (np.abs(x - 0.004) < 0.014) & (ny < -0.4)
     col[buckle] = _c('buckle'); metal[buckle] = 1; rough[buckle] = 0.35
-    sh = lab == SHOES
+    sh = cls == K_SHOES
     col[sh] = _c('shoe') * (0.9 + 0.2 * n1[sh, None]); rough[sh] = ROUGH['shoe']
-    so = lab == SOLE
+    so = cls == K_SOLE
     col[so] = _c('sole'); rough[so] = 0.8
 
     # ---- cutter
-    cu = lab == tm.CUTTER
+    cu = cls == K_CUTTER
     col[cu] = _c('cutter'); rough[cu] = ROUGH['cutter']
-    bl = lab == tm.BLADE
+    bl = cls == K_BLADE
     col[bl] = _c('blade'); rough[bl] = ROUGH['blade']; metal[bl] = 1
-    col[(lab == LINE) & cut] = _c('grip')
+    col[(lab == LINE) & cu] = _c('grip')
 
     left = col.sum(1) == 0
     col[left] = _c('shirt')
+    if cav is not None:                                                                       # the sculpt's reliefs:
+        col *= (1 - 0.28 * np.clip(cav, 0, 1) + 0.08 * np.clip(-cav, 0, 1))[:, None]          # grooves dark, ridges lit
     return np.clip(col, 0, 255), rough, metal

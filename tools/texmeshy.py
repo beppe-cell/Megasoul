@@ -46,8 +46,8 @@ ARMS = {                                   # shoulder, elbow, wrist, hand (x, y,
 JL = dict(hip_R=(-0.055, 0.037, -0.17), knee_R=(-0.060, -0.017, -0.33), hip_L=(0.055, 0.037, -0.17), knee_L=(0.095, 0.046, -0.33))
 HAND_R, HAND_L = (-0.138, -0.050, -0.222), (0.155, 0.115, -0.228)   # fist centres
 CUT_A, CUT_B = np.array([-0.200, 0.030, -0.165]), np.array([-0.035, -0.170, -0.312])   # butt, tip
-FIST_T = (0.27, 0.50)                      # part of the cutter inside the fist
-BLADE_T = 0.84
+FIST_T = (0.24, 0.58)                      # part of the cutter inside the fist
+BLADE_T = 0.82
 
 _MASK = None
 
@@ -75,63 +75,108 @@ def _seg3(p, a, b):
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1), t
 
 
+ARM_AXIS = {                               # arm axes measured on the sculpt (circle fits of horizontal slices)
+    'R': ((-0.115, -0.020, 0.070), (-0.132, -0.030, -0.040), (-0.132, -0.045, -0.120), HAND_R),
+    'L': ((0.115, 0.110, 0.070), (0.133, 0.125, -0.040), (0.143, 0.117, -0.120), HAND_L),
+}
+
+
+def arm_axis(pos, nor, s):
+    """Distance to the measured arm axis and how much the surface faces away from it (1 on the arm's own skin,
+    negative on the flank that the arm touches)."""
+    J = [np.asarray(q, float) for q in ARM_AXIS[s]]
+    best = np.full(len(pos), np.inf); rad = np.zeros(len(pos))
+    for a, b in zip(J[:-1], J[1:]):
+        ab = b - a; t = np.clip(((pos - a) @ ab) / (ab @ ab), 0, 1)
+        v = pos - (a + t[:, None] * ab); d = np.linalg.norm(v, axis=1); m = d < best
+        best[m] = d[m]; rad[m] = ((v[m] / (d[m, None] + 1e-9)) * nor[m]).sum(1)
+    return best, rad
+
+
 def arm_dist(pos, s):
     J = ARMS[s]
     return np.min([_seg3(pos, J[i], J[i + 1])[0] for i in range(3)], 0)
 
 
+# cutter axis measured on the sculpt (circle fits of slices across the old CUT_A-CUT_B axis): node, t on that
+# axis, radius. Butt cap at t 0.07, handle tapering to the collar at 0.81, blade 0.82-1.
+CUT_AXIS = ((-0.181, 0.019, -0.178, 0.075, 0.031), (-0.160, -0.008, -0.195, 0.21, 0.032),
+            (-0.096, -0.093, -0.243, 0.60, 0.025), (-0.071, -0.133, -0.270, 0.78, 0.0245),
+            (-0.060, -0.144, -0.279, 0.84, 0.013), (-0.038, -0.175, -0.301, 0.99, 0.005))
+
+
+# shirt hem measured on the sculpt (underside of the hem lip, every 10 deg round the waist from the front,
+# angle = atan2(x, -(y - 0.03))): low in front over the belly, high at the back. The belt is 0.017 below it.
+HEM_TAB = np.array([-0.125, -0.125, -0.124, -0.125, -0.126, -0.124, -0.124, -0.125, -0.125, -0.128, -0.129,
+                    -0.133, -0.136, -0.137, -0.140, -0.141, -0.143, -0.144, -0.147, -0.148, -0.147, -0.147,
+                    -0.147, -0.146, -0.144, -0.141, -0.138, -0.133, -0.128, -0.128, -0.129, -0.126, -0.124,
+                    -0.122, -0.122, -0.124])                       # from -180 to 170 deg
+
+
+def hem_z(x, y):
+    a = np.degrees(np.arctan2(x, -(y - 0.03)))
+    return np.interp(a, np.arange(-180, 190, 10), np.r_[HEM_TAB, HEM_TAB[0]])
+
+
 def cutter_mask(pos):
-    """Texels of the cutter: (handle or blade, fist part), by distance to its axis."""
-    d, t = _seg3(pos, CUT_A, CUT_B)
-    r = np.where(t > BLADE_T, 0.020 * (1 - (t - BLADE_T) / (1 - BLADE_T)) + 0.010, 0.027)
-    cut = d < r
-    fist = cut & (t > FIST_T[0]) & (t < FIST_T[1]) & (d > 0.020)
-    return cut & ~fist, t
+    """Samples on the cutter (handle or blade, not the fist wrapped round it), by distance to its measured axis."""
+    best = np.full(len(pos), np.inf); tt = np.zeros(len(pos)); rr = np.zeros(len(pos))
+    for (*a, ta, ra), (*b, tb, rb) in zip(CUT_AXIS[:-1], CUT_AXIS[1:]):
+        a, b = np.array(a), np.array(b); ab = b - a; f = ((pos - a) @ ab) / (ab @ ab)
+        lo = -0.02 / np.linalg.norm(ab) if ta == CUT_AXIS[0][3] else 0.0          # butt cap, blade tip
+        f = np.clip(f, lo, 1.02 if tb == CUT_AXIS[-1][3] else 1.0); g = np.clip(f, 0, 1)
+        d = np.linalg.norm(pos - (a + f[:, None] * ab), axis=1)
+        m = d < best; best[m] = d[m]; tt[m] = (ta + g * (tb - ta))[m]; rr[m] = (ra + g * (rb - ra))[m]
+    fist = (tt > FIST_T[0]) & (tt < FIST_T[1])
+    return best < rr + np.where(fist, 0.003, 0.006), tt
 
 
 def design(pos, nor):
     x, y, z = pos.T; nx, ny, nz = nor.T
     lab = np.full(len(pos), SHIRT)
-    dR, dL = arm_dist(pos, 'R'), arm_dist(pos, 'L')
-    arm = ((dR < 0.045) & (x < -0.10)) | ((dL < 0.045) & (x > 0.10))
-    arm &= z < 0.11
-    ell = ((x - 0.003) / 0.12) ** 2 + ((y - 0.028) / 0.104) ** 2                             # torso cross-section
-    arm |= (z < SLEEVE_Z) & (z > -0.17) & (ell > 1.08) & (np.abs(x) > 0.105)                   # forearms beside the flanks
+    arm = np.zeros(len(pos), bool); darm = np.full(len(pos), np.inf)
+    for sd in 'RL':                                       # the arm's own surface faces away from its axis; the flank
+        d, rad = arm_axis(pos, nor, sd)                   # it touches faces towards it
+        arm |= (z < 0.11) & (((d < np.where(z < 0.03, 0.064, 0.052)) & (rad > 0.15)) | (d < 0.030)); darm = np.minimum(darm, d)
     for h, sd in ((HAND_R, 'R'), (HAND_L, 'L')):                                              # fists, not the thigh they touch
         leg = _seg3(pos, JL[f'hip_{sd}'], JL[f'knee_{sd}'])[0]
-        dh = np.linalg.norm(pos - np.array(h), axis=1)
-        arm |= (dh < 0.085) & (dh / 0.052 < leg / 0.065)
+        v = pos - np.array(h); dh = np.linalg.norm(v, axis=1)
+        radh = ((v / (dh[:, None] + 1e-9)) * nor).sum(1)                                     # the thigh it touches faces it
+        arm |= (dh < 0.085) & (dh / 0.052 < leg / 0.065) & ((radh > 0.0) | (dh < 0.035))
     cut, ct = cutter_mask(pos)
     arm &= ~cut
     head = (z > COLLAR_Z) & ~arm
-    legs = (z < HEM_Z) & ~arm & ~cut
+    hem = hem_z(x, y); HZ, BZ = hem - 0.0015, hem - 0.015                                     # waist, measured
+    legs = (z < HZ) & ~arm & ~cut
 
     # ---- trousers and shoes
     lab[legs] = TROUSERS
     lab[legs & (z < SHOE_Z)] = SHOES
     lab[legs & (z < SOLE_Z)] = SOLE
     lab[legs & (z >= SHOE_Z) & (z < SHOE_Z + U)] = TLINE                                   # hem on the shoe
-    lab[legs & (z > BELT_Z - 0.002) & (z < HEM_Z)] = BELT                                   # belt
-    lab[legs & (np.abs(z - BELT_Z + 0.002) < 0.5 * U)] = TLINE
+    lab[legs & (z > BZ - 0.002) & (z < HZ)] = BELT                                   # belt
+    lab[legs & (np.abs(z - BZ + 0.002) < 0.5 * U)] = TLINE
     front = ny < -0.3; back = ny > 0.3
     ax_ = np.abs(x)
-    worn = legs & front & (z > SHOE_Z + 0.03) & (z < BELT_Z - U) & (_noise(pos + 1.3, 30) > 0.68)
+    worn = legs & front & (z > SHOE_Z + 0.03) & (z < BZ - U) & (_noise(pos + 1.3, 30) > 0.68)
     lab[worn] = THI
-    lab[legs & front & (z > -0.235) & (z < BELT_Z - U) & (np.abs(x - 0.004) < 0.5 * U)] = TLINE   # fly
+    lab[legs & front & (z > -0.235) & (z < BZ - U) & (np.abs(x - 0.004) < 0.5 * U)] = TLINE   # fly
     for s in (-1, 1):                                                                       # front pockets
         lab[legs & front & (_seg(x * s, z, (0.072, BELT_Z - U), (0.098, -0.205)) < 0.5 * U)] = TLINE
-    seam = legs & (np.abs(ny) < 0.12) & (nx * np.sign(x) > 0.7) & (z > SHOE_Z + U) & (z < BELT_Z - U)
+    seam = legs & (np.abs(ny) < 0.12) & (nx * np.sign(x) > 0.7) & (z > SHOE_Z + U) & (z < BZ - U)
     lab[seam] = TLINE
-    pock = legs & back & (ax_ > 0.025) & (ax_ < 0.085) & (z > -0.25) & (z < BELT_Z - 0.012)
+    pock = legs & back & (ax_ > 0.025) & (ax_ < 0.085) & (z > -0.25) & (z < BZ - 0.012)
     lab[pock & ((np.abs(ax_ - 0.025) < 0.6 * U) | (np.abs(ax_ - 0.085) < 0.6 * U) | (np.abs(z + 0.25) < 0.6 * U)
-                | (np.abs(z - BELT_Z + 0.02) < 0.5 * U))] = TLINE
+                | (np.abs(z - BZ + 0.02) < 0.5 * U))] = TLINE
     lab[legs & (z < SHOE_Z) & (z > SOLE_Z) & (np.abs(z - (SHOE_Z - 0.014)) < 0.5 * U) & (ny < -0.5)] = SOLE   # toe cap
 
     # ---- shirt
     torso = ~arm & ~legs & ~head & ~cut
-    lab[torso & (z < HEM_Z + U)] = LINE                                                     # hem
-    lab[arm & (z < SLEEVE_Z)] = SKIN
-    lab[arm & (z >= SLEEVE_Z) & (z < SLEEVE_Z + U)] = LINE
+    lab[torso & (z < HZ + U)] = LINE                                                     # hem
+    # sleeve hem: the sleeve stands off the arm (radius >= 0.045 round the axis, the bare arm <= 0.040)
+    bare = arm & ((z < -0.03) | ((z < 0.03) & (darm < 0.0425)))
+    lab[bare] = SKIN
+    lab[arm & ~bare & (z < 0.03) & (darm < 0.0425 + 0.4 * U)] = LINE
     az = np.degrees(np.arctan2(x, -(y - 0.04)))                                             # 0 = front, torso axis
     lab[torso & (np.abs(z - STRIPE_Z) < U) & (np.abs(az) < 80)] = STRIPE                     # MEGA stripe
     logo = torso & front & (x > 0.040) & (x < 0.040 + 5 * U) & (z > STRIPE_Z + 3 * U) & (z < STRIPE_Z + 5.5 * U)
@@ -172,7 +217,9 @@ def design(pos, nor):
     neck = zone & (rn < 0.072)
     jaw = zone & (((np.abs(an) < 75) & (rn > 0.10) & (z > 0.14) & (nz < 0.3)) | ((nz < -0.3) & (z > 0.13) & (np.abs(an) < 110)))   # jaw and its underside, not the shoulders
     lab[zone & ~keep] = SHIRT
+    jaw &= (z > 0.152) | (rn < 0.076)                                                        # lower: the collar flaps
     lab[neck | jaw] = SKIN
+    lab[zone & ~keep & (nz > 0.35) & (rn > 0.06) & (z < 0.17)] = SHIRT                         # collar tops face up, the neck does not
     lab[ear & (np.hypot(x - np.where(x < 0, EARS[0][0], EARS[1][0]), z - np.where(x < 0, EARS[0][1], EARS[1][1]))
                < 0.010) & (np.abs(nx) > 0.5)] = SHADOW                                     # concha
     # hair sheen streaks from the crown

@@ -163,6 +163,66 @@ def face_flood(ob, crease=15.0):
     return out
 
 
+def mesh_graph(ob):
+    """Polygon adjacency (i, j) with a weight that drops across the sculpt's creases and grooves: the reliefs
+    (hems, collar, belt, lock edges, fingers on the handle) become the borders of the colour regions."""
+    me = ob.data
+    Nf = np.array([p.normal for p in me.polygons]); C = np.array([p.center for p in me.polygons])
+    ek = {}
+    for p in me.polygons:
+        for k in p.edge_keys: ek.setdefault(k, []).append(p.index)
+    E = np.array([fs for fs in ek.values() if len(fs) == 2])
+    i, j = E[:, 0], E[:, 1]
+    ang = np.degrees(np.arccos(np.clip((Nf[i] * Nf[j]).sum(1), -1, 1)))
+    concave = ((C[j] - C[i]) * Nf[i]).sum(1) > 0
+    w = np.exp(-(ang / np.where(concave, 9.0, 22.0)) ** 2)
+    return i, j, w
+
+
+def refine(ob, k, n_cls, rings=10, K=40.0, fixed=(), unsure=None):
+    """Snap the rule-based regions to the sculpt. Each region is eroded by `rings` polygons: what survives is
+    certain (seeds). Every polygon in the uncertain band between regions takes the label of the seed it reaches
+    most cheaply over the polygon graph, where stepping across a crease or groove costs (1 + K) times a flat step:
+    the borders settle on the hems, the collar, the belt, the arm/flank contact groove. Classes in `fixed` (the
+    cutter) keep the rule labels exactly and are never taken by others. `unsure` polygons are never seeds."""
+    from scipy import sparse
+    from scipy.sparse.csgraph import dijkstra
+    i, j, w = mesh_graph(ob); n = len(k)
+    C = np.array([p.center for p in ob.data.polygons])
+    A = sparse.coo_matrix((np.ones(2 * len(i)), (np.r_[i, j], np.r_[j, i])), shape=(n, n)).tocsr()
+    bad = np.zeros(n, bool); diff = k[i] != k[j]; bad[i[diff]] = True; bad[j[diff]] = True
+    for _ in range(rings): bad |= (A @ bad.astype(float)) > 0
+    seed = ~bad | np.isin(k, fixed)
+    if unsure is not None: seed &= ~unsure
+    for c in range(n_cls):                                                   # thin regions keep their own seeds
+        if (k == c).any() and not (seed & (k == c)).any(): seed |= k == c
+    free = ~np.isin(k, fixed)
+    e = free[i] & free[j]                                                   # fixed polygons are walls
+    L = np.linalg.norm(C[i] - C[j], axis=1) * (1 + K * (1 - w))
+    G = sparse.coo_matrix((np.r_[L[e], L[e]], (np.r_[i[e], j[e]], np.r_[j[e], i[e]])), shape=(n, n)).tocsr()
+    src = np.flatnonzero(seed & free)
+    _, _, s = dijkstra(G, indices=src, min_only=True, return_predecessors=True)
+    out = k.copy(); ok = free & (s >= 0); out[ok] = k[s[ok]]
+    return out
+
+
+def cavity(ob, smooth_it=10):
+    """Per-vertex cavity from mean curvature (+ = groove, - = ridge), in -1..1."""
+    me = ob.data
+    V = np.array([v.co for v in me.vertices]); N = np.array([v.normal for v in me.vertices])
+    E = np.array([e.vertices for e in me.edges])
+    acc = np.zeros_like(V); cnt = np.zeros(len(V))
+    np.add.at(acc, E[:, 0], V[E[:, 1]]); np.add.at(acc, E[:, 1], V[E[:, 0]])
+    np.add.at(cnt, E[:, 0], 1); np.add.at(cnt, E[:, 1], 1)
+    L = acc / np.maximum(cnt, 1)[:, None] - V
+    el = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1).mean()
+    h = (L * N).sum(1) / el                                                  # ~ edge length * curvature
+    for _ in range(smooth_it):
+        a2 = np.zeros(len(V)); np.add.at(a2, E[:, 0], h[E[:, 1]]); np.add.at(a2, E[:, 1], h[E[:, 0]])
+        h = 0.5 * h + 0.5 * a2 / np.maximum(cnt, 1)
+    return np.clip(h / (np.percentile(np.abs(h), 97) + 1e-9), -1, 1), V
+
+
 def paint(ob, tex, base):
     """Painted colour texture (tools/texpaint.py) times baked ambient occlusion; roughness/metal map; PBR material."""
     import matpaint, texpaint
@@ -182,7 +242,20 @@ def paint(ob, tex, base):
     cnor = np.array([[N[v] for v in p.vertices] for p in me.polygons])
     cuv = np.array([[uvl[li].uv for li in p.loop_indices] for p in me.polygons])
     r, c, pos, nor, fi = matpaint.texels(cpos, cnor, cuv, tex)
-    col, rough, metal = texpaint.paint(pos, nor, face_flood(ob)[fi])
+    from scipy.spatial import cKDTree
+    Cf = np.array([p.center for p in me.polygons]); Nf = np.array([p.normal for p in me.polygons])
+    rule = texpaint.classes(Cf, Nf, face_flood(ob))
+    cls = refine(ob, rule, texpaint.KN)
+    cls[Cf[:, 2] > 0.20] = rule[Cf[:, 2] > 0.20]                            # head: the crease flood of the face rules it
+    print('polygons moved to the sculpt borders', int((cls != rule).sum()), 'of', len(cls))
+    # per texel: vote of the nearby polygons (Gaussian in 3D), so borders run as smooth curves, not triangle teeth
+    d, nn = cKDTree(Cf).query(pos, k=12); wv = np.exp(-(d / 0.0018) ** 2) * ((Nf[nn] * nor[:, None]).sum(2) > 0.3) + 1e-12
+    vote = np.zeros((len(pos), texpaint.KN)); np.add.at(vote, (np.repeat(np.arange(len(pos)), 12), cls[nn].ravel()), wv.ravel())
+    vote[np.arange(len(pos)), cls[fi]] += 0.3                              # and its own polygon (other side of contacts)
+    tcls = np.argmax(vote, 1)
+    h, V = cavity(ob)
+    d, nn = cKDTree(V).query(pos, k=4); wv = 1 / (d + 1e-6); cav = (h[nn] * wv).sum(1) / wv.sum(1)
+    col, rough, metal = texpaint.paint(pos, nor, tcls, cav)
     img = np.zeros((tex, tex, 3)); img[r, c] = col; rm = np.zeros((tex, tex, 3)); rm[r, c, 1] = rough; rm[r, c, 2] = metal
     have = np.zeros((tex, tex), bool); have[r, c] = True
     idx = ndimage.distance_transform_edt(~have, return_distances=False, return_indices=True)
