@@ -7,7 +7,8 @@
 Input: Meshy GLB, untextured, one watertight mesh, y-up, front +z, 1.9 units tall, cutter fused in the right hand.
 Meshy built it from the 3/4 sprite: the head is turned ~17 deg to the character's left and sits 0.066 to that side.
 prep: height 1 with feet on z = -0.5 (Blender coordinates: z up, front -y, character's right x < 0), head turned
-back to face front on a blended neck, decimated. build: authored material-ID texture (tools/texmeshy.py), armature
+back to face front on a blended neck, then straightened onto the face's own symmetry plane and made mirror-symmetric
+(symmetrize: the far cheek came out fuller), decimated. build: authored material-ID texture (tools/texmeshy.py), armature
 with automatic (bone heat) weights, the slouched walk of tools/rig3d.py, glTF export for tools/bake3d.py.
 """
 import argparse, math, os, sys
@@ -34,6 +35,93 @@ def normalise(ob):
     V = V / RAW_H; V[:, 2] += -0.5 - RAW_FEET / RAW_H
     for v, p in zip(me.vertices, V): v.co = Vector(p)
     me.update()
+
+
+FACE_PLANE = (3.20, -0.66, -0.0028)      # face symmetry plane on the normalised model: yaw, roll (deg), offset
+                                         # (mirror fit of the face surface, tools: least nearest-point distance)
+
+
+def straighten(ob):
+    """Turn the head (blended over the neck) so its face symmetry plane becomes x = 0."""
+    me = ob.data; V = np.array([v.co for v in me.vertices])
+    th, ph, d = math.radians(FACE_PLANE[0]), math.radians(FACE_PLANE[1]), FACE_PLANE[2]
+    n = np.array([math.cos(th) * math.cos(ph), math.sin(th) * math.cos(ph), math.sin(ph)])
+    Rz = np.array([[math.cos(-th), -math.sin(-th), 0], [math.sin(-th), math.cos(-th), 0], [0, 0, 1]])
+    Ry = np.array([[math.cos(ph), 0, math.sin(ph)], [0, 1, 0], [-math.sin(ph), 0, math.cos(ph)]])
+    R = Ry @ Rz; P0 = np.array([0.0, 0.02, 0.16])
+    H = (V - P0) @ R.T + P0; H[:, 0] -= d - n @ P0 + P0[0]
+    k = rig3d.smooth(V[:, 2], 0.116, 0.174)[:, None]
+    V = V * (1 - k) + H * k
+    for v, p in zip(me.vertices, V): v.co = Vector(p)
+    me.update()
+
+
+def symmetrize(ob, it=4, reach=0.006):
+    """Make the face mirror-symmetric about x = 0 (after straighten): Meshy sculpted it from a 3/4 view and the far
+    cheek came out ~7 mm fuller. Skin and brows: each pass moves every vertex halfway to the mirror image of the
+    surface (nearest point of the mirrored skin), so both halves meet in the middle; the displacement field is
+    smoothed (3.5 mm) so the fine sculpt stays as it was. Left out: ears, temples' locks, the mouth and the jaw
+    below z 0.16-0.195 (already symmetric within 1-2 mm; mirror points slide on its underside and leave creases). Hair and collar follow the skin's displacement (Gaussian interpolation,
+    near-rigid away from it), so the locks keep resting on the skin. Cheek widths now match within 0.5 mm."""
+    import texpaint, texmeshy
+    from mathutils.bvhtree import BVHTree
+    from scipy.spatial import cKDTree
+    me = ob.data; nV = len(me.vertices)
+    V0 = np.empty(nV * 3); me.vertices.foreach_get('co', V0); V0 = V0.reshape(-1, 3)
+    Cf = np.array([p.center for p in me.polygons]); Nf = np.array([p.normal for p in me.polygons])
+    polys = [list(p.vertices) for p in me.polygons]
+    cls = texpaint.classes(Cf, Nf, face_flood(ob))
+    x, y, z = Cf.T
+    brow = np.zeros(len(Cf), bool)
+    for a, b in texmeshy.BROWS:                                             # whole brows (anchors predate straighten)
+        d = texmeshy._seg(x + 0.005, z, a, b)
+        brow |= (d < 0.018) & (y < -0.05) & (z < 0.318)
+    sel = ((cls == texpaint.K_SKIN) | brow) & (z > 0.125) & ((np.abs(x) < 0.085) | (z < 0.262))   # not the temples' locks
+    vs = np.zeros(nV, bool)
+    for i in np.flatnonzero(sel): vs[polys[i]] = True
+    idx = np.flatnonzero(vs)
+    spolys = [polys[i] for i in np.flatnonzero(sel)]
+    NV = np.empty(nV * 3); me.vertices.foreach_get('normal', NV)
+    trust = 1 - rig3d.smooth(-NV.reshape(-1, 3)[idx, 2], 0.25, 0.5)        # under the jaw nearest mirror points slide
+    P = V0[idx]; ax = np.abs(P[:, 0])
+    wr = (1 - rig3d.smooth(ax, 0.135, 0.160)) * rig3d.smooth(P[:, 2], 0.160, 0.195)   # cheeks; not ears, not the jaw
+    mouth = np.hypot(P[:, 0] / 0.055, (P[:, 2] - 0.184) / 0.020)            # the mouth is near-symmetric already:
+    wr *= rig3d.smooth(mouth, 0.8, 1.5)                                     # averaging its groove would double it
+    wr *= 1 - rig3d.smooth(P[:, 1], -0.035, -0.005) * (1 - rig3d.smooth(P[:, 2], 0.19, 0.22))   # not the neck behind the jaw
+    for ex, ez in texmeshy.EARS: wr *= 1 - (1 - rig3d.smooth(np.hypot(ax - abs(ex), P[:, 2] - ez), 0.026, 0.040)) * (ax > 0.09)
+    _, nb = cKDTree(P).query(P, k=24)
+    V = V0.copy(); M = np.array([-1.0, 1, 1])
+    for _ in range(it):
+        bvh = BVHTree.FromPolygons([tuple(v) for v in V], spolys)
+        T = np.array([bvh.find_nearest(Vector(p))[0] for p in V[idx] * M]) * M
+        dd = np.linalg.norm(T - V[idx], axis=1); cc = np.clip(2 - dd / reach, 0, 1) * trust      # confidence
+        Dp = 0.5 * (T - V[idx])
+        dn = np.linalg.norm(V[idx][nb] - V[idx][:, None], axis=2); g0 = np.exp(-(dn / 0.0035) ** 2)
+        g = g0 * cc[nb]                                                     # smooth (3.5 mm): no lumps
+        Dp = (Dp[nb] * g[..., None]).sum(1) / (g0.sum(1) + 1e-9)[:, None]
+        V[idx] += Dp * wr[:, None]
+    D = V[idx] - V0[idx]                                                    # under the jaw: the neighbours' total
+    fixed = trust > 0.5; cc = fixed.astype(float)                           # displacement, filled in once
+    dn = np.linalg.norm(V0[idx][nb] - V0[idx][:, None], axis=2); g0 = np.exp(-(dn / 0.0035) ** 2)
+    for _ in range(40):
+        g = g0 * cc[nb]; sup = g.sum(1)
+        Df = (D[nb] * g[..., None]).sum(1) / (sup + 1e-9)[:, None]
+        D = np.where(fixed[:, None], D, Df); cc = np.where(fixed, 1.0, np.clip(sup / 3, 0, 1))
+    D[~fixed] *= (wr * cc)[~fixed, None]
+    low = 1 - rig3d.smooth(V0[idx, 2], 0.200, 0.225)                     # lower face has no fine detail: a broad
+    d5, n5 = cKDTree(V0[idx]).query(V0[idx], k=48)                         # (5 mm) smoothing of the total field
+    g5 = np.exp(-(d5 / 0.005) ** 2)                                        # irons out lumps under the jaw
+    for _ in range(3):
+        Ds = (D[n5] * g5[..., None]).sum(1) / g5.sum(1)[:, None]
+        D = D + (Ds * wr[:, None] - D) * low[:, None]
+    V[idx] = V0[idx] + D
+    rest = np.flatnonzero(~vs & (V0[:, 2] > 0.10))
+    d, nn = cKDTree(V0[idx]).query(V0[rest], k=64)
+    sg = 0.0015 + 0.6 * d[:, :1]                                           # next to the skin: its own displacement;
+    g = np.exp(-(d / sg) ** 2) + 1e-12; fall = np.exp(-(d[:, 0] / 0.020) ** 2)       # further: a broad, near-rigid average
+    V[rest] = V0[rest] + ((D[nn] * g[..., None]).sum(1) / g.sum(1)[:, None]) * fall[:, None]
+    me.vertices.foreach_set('co', V.ravel()); me.update()
+    return len(idx), float(np.abs(D).max())
 
 
 # joints (Blender coordinates), measured on the normalised model (slices and grid views)
@@ -290,7 +378,7 @@ def main():
     ap.add_argument('--tris', type=int, default=None); ap.add_argument('--tex', type=int, default=1024)
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     ob = rig3d.load(a.inp)
-    normalise(ob)
+    normalise(ob); straighten(ob); symmetrize(ob)
     if a.mode == 'prep':
         rig3d.decimate(ob, a.tris or 60000)
         bpy.ops.export_scene.gltf(filepath=a.out, export_format='GLB', export_yup=True)
