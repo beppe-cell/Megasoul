@@ -8,12 +8,13 @@ painted from smooth fields on the 3D position, so they cross UV seams without br
 """
 import numpy as np
 import texmeshy as tm
+import faceart
 from texdesign import (HAIR, SKIN, SHIRT, TROUSERS, SHOES, STRIPE, LOGO, LINE, STAIN, SHADOW, HLINE, TLINE, SOLE,
                        HAIRHI, FOLD, THI, EYE, BAG, SHINE, SOCKET, MOUTH, _noise, _seg)
 
 C = {   # base albedo (sRGB)
     'hair': (76, 58, 54), 'hair_dark': (44, 33, 33), 'hair_hi': (112, 88, 78),
-    'skin': (204, 172, 152), 'skin_tired': (150, 112, 118), 'flush': (196, 128, 120), 'lip': (150, 96, 98),
+    'skin': (200, 178, 158), 'skin_tired': (150, 112, 118), 'flush': (196, 128, 120), 'lip': (150, 96, 98),
     'sclera': (206, 194, 186), 'iris': (66, 44, 40), 'pupil': (20, 14, 16), 'lash': (40, 28, 30),
     'shirt': (158, 30, 34), 'shirt_seam': (96, 20, 26), 'stain': (104, 70, 70), 'stripe': (224, 190, 78),
     'logo': (216, 198, 162), 'logo_ink': (158, 30, 34),
@@ -21,6 +22,9 @@ C = {   # base albedo (sRGB)
     'shoe': (58, 44, 42), 'sole': (28, 24, 26),
     'cutter': (194, 44, 38), 'blade': (188, 190, 194), 'grip': (58, 52, 56),
 }
+HAIRLINE = (0.343, 1.5)                             # under the fringe: z = a - b x^2
+SIDE_HAIRLINE = 0.270                                # sideburns: the temples above it are under the hair
+EAR = ((-0.012, 0.255),)                             # ear centre (y, z), both sides (symmetric head)
 ROUGH = {'hair': 0.55, 'skin': 0.6, 'cloth': 0.85, 'trousers': 0.9, 'shoe': 0.5, 'cutter': 0.35, 'blade': 0.25}
 
 
@@ -38,27 +42,121 @@ def _sm(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
 
 
-def _lock_tips(pos, nor, cand):
-    """Fringe lock tips hanging inside the face outline: they stand in front of the forehead seen in the gaps
-    between them. Per height, the deepest surface within +-0.02 in x is the forehead; 4 mm in front of it is hair."""
+def _front_visible(pos, nor, m, cell=0.0004, tol=0.002):
+    """Texels of mask m on the head's front surface: within tol of the nearest surface seen from the front
+    (per 0.4 mm cell of the front projection), so the face decal skips what hides behind hair locks."""
     from scipy import ndimage
     x, y, z = pos.T
-    f = cand & tm._in_face(x, z) & (nor[:, 1] < -0.15) & (z > 0.235) & (z < 0.30) & (np.abs(x - tm.NOSE_X) < 0.09)
-    B = lambda x, z: np.stack([np.ones(len(x)), x, x ** 2, z, z ** 2, x * z], 1)
-    y = y - B(x, z) @ np.linalg.lstsq(B(x[f], z[f]), y[f], rcond=None)[0]   # depth off the forehead fit (x curvature out)
-    brow = np.min([_seg(x, z, a, b) for a, b in tm.BROWS], 0) < 0.012
-    m = cand & tm._in_face(x, z) & (nor[:, 1] < -0.15) & (z > 0.295) & ~brow
-    if not m.any(): return m
-    xi = np.clip(((x + 0.2) / 0.002).astype(int), 0, 199); zi = np.clip(((z - 0.29) / 0.002).astype(int), 0, 59)
-    G = np.full((60, 200), -9.0); np.maximum.at(G, (zi[m], xi[m]), y[m])                   # deepest surface per cell
-    S = np.zeros((60, 200)); C = np.zeros((60, 200))
-    np.add.at(S, (zi[m], xi[m]), y[m]); np.add.at(C, (zi[m], xi[m]), 1)
-    mean = np.where(C > 0, S / np.maximum(C, 1), 9.0)
-    F = ndimage.maximum_filter(G, size=(3, 21))                                              # forehead seen in the gaps
-    T = (C > 0) & (mean < F - 0.005)
-    T = ndimage.binary_closing(ndimage.binary_opening(T, iterations=1), iterations=2)          # whole tips, no specks
-    out = np.zeros(len(x), bool); out[m] = T[zi[m], xi[m]]
+    box = m & (z > 0.13) & (z < 0.36) & (np.abs(x) < 0.15) & (nor[:, 1] < 0)
+    xi = ((x + 0.15) / cell).astype(int); zi = ((z - 0.13) / cell).astype(int)
+    W, H = int(0.30 / cell) + 1, int(0.23 / cell) + 1
+    f = (z > 0.13) & (z < 0.36) & (np.abs(x) < 0.15) & (nor[:, 1] < 0)       # every front-facing texel occludes
+    G = np.full((H, W), 9.0); np.minimum.at(G, (zi[f], xi[f]), y[f])
+    G = ndimage.minimum_filter(G, size=3)
+    out = np.zeros(len(x), bool); out[box] = y[box] < G[zi[box], xi[box]] + tol
     return out
+
+
+def _forehead(pos, nor, cell=0.001):
+    """Fringe over the forehead, seen from the front. The forehead (and the scalp it runs into) is fitted as a
+    smooth surface y(x, z) on its deepest points; per spot, the deepest surface within 3 x 15 mm is the forehead
+    in the gaps, and whatever stands 2 mm in front of it is a lock. Returns (band, lock): band = the front-facing
+    polygons of the fringe zone, lock = those that are hair locks."""
+    from scipy import ndimage
+    x, y, z = pos.T
+    band = (nor[:, 1] < -0.15) & (np.abs(x) < 0.115) & (z > 0.29) & (z < 0.37) & (y < -0.02)
+    brow = (z > 0.288) & (z < 0.312) & (np.abs(x) > 0.024) & (np.abs(x) < 0.092)
+    B = lambda x, z: np.stack([np.ones_like(x), x, x ** 2, z, z ** 2, x * z, x ** 2 * z, x ** 4], -1)
+    m = band & ~brow; keep = np.ones(m.sum(), bool)
+    for _ in range(10):                                                     # converge on the deepest points
+        c = np.linalg.lstsq(B(x[m][keep], z[m][keep]), y[m][keep], rcond=None)[0]
+        r = y[m] - B(x[m], z[m]) @ c; keep = r > np.percentile(r, 40) - 0.0005
+    R = y - B(x, z) @ c
+    xi = ((x + 0.12) / cell).astype(int); zi = ((z - 0.235) / cell).astype(int)
+    G = np.full((int(0.14 / cell) + 2, int(0.24 / cell) + 2), -9.0)
+    b = np.flatnonzero(band); np.maximum.at(G, (zi[b], xi[b]), R[b])
+    G = ndimage.maximum_filter(G, size=(int(0.003 / cell), int(0.015 / cell)))
+    G = ndimage.uniform_filter(G, size=3)
+    lock = band & (R < G[zi.clip(0, G.shape[0] - 1), xi.clip(0, G.shape[1] - 1)] - 0.002)
+    return band, lock
+
+
+def _temples(pos, nor, cell=0.001):
+    """Side locks over the temples (between the eye and the ear), seen from the side: the temple is fitted as a
+    smooth surface |x| = g(y, z) on its deepest points; whatever stands 2 mm out of the deepest surface within
+    4 x 8 mm (lock tips hanging over the cheek are narrow) is a lock. Returns (band, lock)."""
+    from scipy import ndimage
+    x, y, z = pos.T; ax = np.abs(x); sx = np.sign(x)
+    ear = np.zeros(len(x), bool)
+    for ex, ez in EAR:
+        ear |= np.hypot((y - ex) / 0.032, (z - ez) / 0.042) < 1
+    band = (ax > 0.095) & (ax < 0.16) & (y < -0.005) & (y > -0.11) & (z > 0.205) & (z < 0.33) & (sx * nor[:, 0] > 0.15) & ~ear
+    lock = np.zeros(len(x), bool)
+    B = lambda y, z: np.stack([np.ones_like(y), y, y ** 2, z, z ** 2, y * z], -1)
+    for side in (1, -1):
+        m = band & (sx == side); keep = np.ones(m.sum(), bool)
+        if m.sum() < 30: continue
+        for _ in range(10):
+            c = np.linalg.lstsq(B(y[m][keep], z[m][keep]), ax[m][keep], rcond=None)[0]
+            r = ax[m] - B(y[m], z[m]) @ c; keep = r < np.percentile(r, 60) + 0.0005
+        R = np.full(len(x), 9.0); R[m] = ax[m] - B(y[m], z[m]) @ c
+        yi = ((y + 0.11) / cell).astype(int).clip(0, None); zi = ((z - 0.21) / cell).astype(int).clip(0, None)
+        G = np.full((int(0.13 / cell) + 2, int(0.12 / cell) + 2), 9.0)
+        b = np.flatnonzero(m); np.minimum.at(G, (zi[b], yi[b]), R[b])
+        G = ndimage.minimum_filter(G, size=(int(0.004 / cell), int(0.008 / cell)))   # narrow: the cheek curves
+        G = ndimage.uniform_filter(np.minimum(G, 0.02), size=3)
+        lock[b] = R[b] > G[zi[b], yi[b]] + 0.0025
+    # below the sideburn line a lock is a tip hanging from the hair above: keep the flagged patches that reach up
+    # to the line, drop the islands on the cheek
+    from scipy.spatial import cKDTree
+    from scipy.sparse.csgraph import connected_components
+    low = np.flatnonzero(lock & (z < SIDE_HAIRLINE))
+    if len(low):
+        A = cKDTree(pos[low]).sparse_distance_matrix(cKDTree(pos[low]), 0.0025)
+        _, comp = connected_components(A, directed=False)
+        top = np.zeros(comp.max() + 1); np.maximum.at(top, comp, z[low])
+        lock[low[top[comp] < SIDE_HAIRLINE - 0.003]] = False
+    return band, lock
+
+
+def fringe(pos, nor):
+    """(band, class): in the fringe zone the locks are hair, the forehead between them skin up to the hairline
+    under the fringe, the brow bars skin. Geometric and exact, so meshy3d.paint puts it back after refine."""
+    x, y, z = pos.T
+    band, lock = _forehead(pos, nor)
+    ax = np.abs(x); bb = faceart._curvec(faceart.BROW_BOT, ax); bt = faceart._curvec(faceart.BROW_TOP, ax)
+    lock &= ~((z < bt + 0.004) & (ax > 0.020) & (ax < 0.092))     # brows and lids stand out too; no lock that low
+    k = np.where(lock | (z > HAIRLINE[0] - HAIRLINE[1] * x ** 2), K_HAIR, K_SKIN)
+    zone = (z > bb - 0.012) & (z < bt + 0.003) & (ax > 0.020) & (ax < 0.092) & (y < -0.04)   # brows and the fold under
+    k[zone] = K_SKIN
+    face = (ax < 0.10) & (z > 0.15) & (z < 0.29) & (y < -0.03) & (nor[:, 1] < -0.3) & ~band   # the face itself
+    k[face] = K_SKIN
+    tb, tl = _temples(pos, nor)                      # temples: side locks hair, the skin under them up to the
+    k[tb] = np.where(tl | (z > SIDE_HAIRLINE), K_HAIR, K_SKIN)[tb]      # side hairline
+    neck = (z > 0.11) & (z < 0.215) & (np.hypot(x, y - 0.02) < 0.060)    # inside the collar: the neck
+    k[neck] = K_SKIN
+    jaw = (z > 0.141) & (z < 0.20) & (nor[:, 2] < -0.25) & (y < 0.04) & (np.hypot(x, y - 0.02) < 0.135)
+    k[jaw] = K_SKIN                                  # under the jaw: faces down, above the collar
+    return band | zone | face | tb | neck | jaw, k
+
+
+def collar(pos, nor):
+    """Skin that is really the collar (turn it to shirt where the class says skin): the collar top faces up, the
+    flaps beside the throat, the V under it, the inside of the collar facing the neck. The sculpt runs on from the
+    throat into the flaps without a crease, so these are cut by position; per texel the cut is a smooth line."""
+    x, y, z = pos.T; nz = nor[:, 2]
+    rad = np.hypot(x, y - 0.02); out = (nor[:, 0] * x + nor[:, 1] * (y - 0.02)) / np.maximum(rad, 1e-6)
+    top = (z > 0.125) & (z < 0.205) & (nz > 0.45) & (y > -0.03) & (rad < 0.10)
+    flap = (z > 0.10) & (z < 0.156) & (np.abs(x) > 0.028) & (y > -0.07) & (y < 0.03) & (rad < 0.085) & (nz > -0.5)
+    vee = (z > 0.09) & (z < 0.128) & (rad < 0.09) & (y < 0.03)
+    inner = (z > 0.10) & (z < 0.215) & (rad > 0.050) & (out < -0.15) & (nz > -0.25)
+    return top | flap | vee | inner
+
+
+def _brow(pos, nor):
+    x, y, z = pos.T; ax = np.abs(x)
+    bb = faceart._curvec(faceart.BROW_BOT, ax); bt = faceart._curvec(faceart.BROW_TOP, ax)
+    return (z > bb - 0.002) & (z < bt + 0.002) & (ax > 0.025) & (ax < 0.091) & (y < -0.06) & (nor[:, 1] < -0.2)
 
 
 # region classes: the colour areas, snapped to the sculpt by meshy3d.refine
@@ -83,6 +181,9 @@ def classes(pos, nor, flood=None):
     k[lab == SOLE] = K_SOLE
     k[np.isin(lab, (HAIR, HAIRHI, HLINE)) | (head & ~skin & ~np.isin(lab, (SHIRT, LINE, FOLD, STAIN)))] = K_HAIR
     k[skin] = K_SKIN
+    k[_brow(pos, nor)] = K_SKIN                      # the sculpted brow bars: painted by the face decal
+    band, kb = fringe(pos, nor)
+    k[band] = kb[band]
     cut = np.isin(lab, (tm.CUTTER, tm.BLADE)) | ((lab == LINE) & tm.cutter_mask(pos)[0])
     k[cut] = K_CUTTER
     k[lab == tm.BLADE] = K_BLADE
@@ -102,40 +203,16 @@ def paint(pos, nor, cls, cav=None):
     # ---- skin: pale, greyish, a touch of flush on nose, ears and cheeks
     col[skin] = _c('skin') * (0.97 + 0.06 * n1[skin, None])
     rough[skin] = ROUGH['skin']
-    face = skin & tm._in_face(x, z) & (ny < -0.15)
-    for ex, ez, _ in tm.EYES:
-        g = np.exp(-(((x - ex) / 0.030) ** 2 + ((z - ez - 0.010) / 0.014) ** 2))   # sockets: whole eye area greyed
-        _mix(col, skin * g, 'skin_tired', 0.45)
-        bag = np.exp(-(((x - ex) / 0.030) ** 2 + ((z - ez + 0.013) / 0.010) ** 2))  # dark bags under the eye
-        _mix(col, skin * bag, 'skin_tired', 0.75)
-        ch = np.exp(-(((x - ex * 1.15) / 0.03) ** 2 + ((z - 0.215) / 0.02) ** 2))  # cheeks
-        _mix(col, face * ch, 'flush', 0.18)
-    nose = np.exp(-(((x - tm.NOSE_X) / 0.014) ** 2 + ((z - 0.218) / 0.012) ** 2))
-    _mix(col, face * nose, 'flush', 0.35)
     ears = np.zeros(len(pos))
     for ex, ez in tm.EARS:
         ears = np.maximum(ears, np.exp(-((x - ex) ** 2 + (z - ez) ** 2) / 0.025 ** 2))
     _mix(col, skin * ears * (np.abs(x) > 0.11), 'flush', 0.35)
-    # lips: thin dark line, soft lower lip
-    lip = np.exp(-(((x - tm.NOSE_X) / 0.022) ** 2)) * np.exp(-((z - tm.MOUTH_Z) / 0.0028) ** 2)
-    _mix(col, face * lip, 'lip', 0.9)
-    low = np.exp(-(((x - tm.NOSE_X) / 0.018) ** 2 + ((z - tm.MOUTH_Z + 0.008) / 0.005) ** 2))
-    _mix(col, face * low, 'flush', 0.3)
-    # brows: soft hair strokes on the sculpted ridge
-    for a, b in tm.BROWS:
-        d = _seg(x, z, a, b); t = np.clip((x - a[0]) / (b[0] - a[0]), 0, 1)
-        _mix(col, face * (1 - _sm(0.002, 0.0045, d)) * (0.5 + 0.5 * np.sin(np.pi * t)), 'hair', 0.85)
-    # eyes: half-closed, the lid low over a dark iris; lash line on the lid
-    for ex, ez, _ in tm.EYES:
-        e = ((x - ex) / 0.026) ** 2 + ((z - ez + 0.002) / 0.0075) ** 2
-        inside = face * (1 - _sm(0.8, 1.0, e))
-        _mix(col, inside, 'sclera', 1.0)
-        ir = np.hypot(x - ex - 0.002, (z - ez + 0.003) * 1.1)
-        _mix(col, inside * (1 - _sm(0.009, 0.011, ir)), 'iris', 1.0)
-        _mix(col, inside * (1 - _sm(0.004, 0.005, ir)), 'pupil', 1.0)
-        lid = face * np.exp(-((z - (ez + 0.0055 - 0.004 * ((x - ex) / 0.026) ** 2)) / 0.0022) ** 2) * (e < 1.6)
-        _mix(col, lid, 'lash', 0.95)
-        _mix(col, face * (1 - _sm(0.9, 1.25, e)) * (z < ez - 0.004), 'skin_tired', 0.5)   # lower rim
+    # face: the front decal drawn on the sculpt's features (tools/faceart.py), on the skin seen from the front
+    vis = _front_visible(pos, nor, skin)
+    if vis.any():
+        rgb, a = faceart.decal(x[vis], z[vis])
+        w = (a * _sm(-0.05, -0.30, ny[vis]))[:, None]
+        col[vis] = col[vis] * (1 - w) + rgb * w
 
     # ---- hair: dark roots, strands, lighter crown sheen
     hc = _c('hair') * (0.85 + 0.3 * n2[:, None]) * (0.9 + 0.2 * n3[:, None])

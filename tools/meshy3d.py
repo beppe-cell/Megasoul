@@ -267,10 +267,11 @@ def mesh_graph(ob):
     return i, j, w
 
 
-def refine(ob, k, n_cls, rings=10, K=40.0, fixed=(), unsure=None):
+def refine(ob, k, n_cls, rings=10, K=40.0, fixed=(), unsure=None, cav=None):
     """Snap the rule-based regions to the sculpt. Each region is eroded by `rings` polygons: what survives is
     certain (seeds). Every polygon in the uncertain band between regions takes the label of the seed it reaches
-    most cheaply over the polygon graph, where stepping across a crease or groove costs (1 + K) times a flat step:
+    most cheaply over the polygon graph, where stepping across a crease or groove costs (1 + K) times a flat step
+    (and, with `cav` per polygon, up to 4K more down a sculpted groove):
     the borders settle on the hems, the collar, the belt, the arm/flank contact groove. Classes in `fixed` (the
     cutter) keep the rule labels exactly and are never taken by others. `unsure` polygons are never seeds."""
     from scipy import sparse
@@ -287,11 +288,62 @@ def refine(ob, k, n_cls, rings=10, K=40.0, fixed=(), unsure=None):
     free = ~np.isin(k, fixed)
     e = free[i] & free[j]                                                   # fixed polygons are walls
     L = np.linalg.norm(C[i] - C[j], axis=1) * (1 + K * (1 - w))
+    if cav is not None: L = L + np.linalg.norm(C[i] - C[j], axis=1) * 4 * K * np.clip((cav[i] + cav[j]) / 2, 0, 1) ** 2
     G = sparse.coo_matrix((np.r_[L[e], L[e]], (np.r_[i[e], j[e]], np.r_[j[e], i[e]])), shape=(n, n)).tocsr()
     src = np.flatnonzero(seed & free)
     _, _, s = dijkstra(G, indices=src, min_only=True, return_predecessors=True)
     out = k.copy(); ok = free & (s >= 0); out[ok] = k[s[ok]]
     return out
+
+
+EAR = (0.137, -0.008, 0.245)          # inside the ear's concha (|x|, y, z), both sides
+
+
+def ear_flood(ob, crease=25.0):
+    """Polygons of both ears: flood from the concha over edges flatter than `crease` degrees, inside an ellipsoid
+    round the ear. The helix curls smoothly round the concha; the locks lying on the ear meet it at a crease."""
+    from scipy import sparse
+    from scipy.sparse.csgraph import connected_components
+    i, j, _ = mesh_graph(ob)
+    Nf = np.array([p.normal for p in ob.data.polygons]); C = np.array([p.center for p in ob.data.polygons])
+    ax = np.abs(C[:, 0])
+    zone = (ax > 0.105) & (np.hypot((C[:, 1] - EAR[1]) / 0.034, (C[:, 2] - EAR[2]) / 0.045) < 1)
+    ok = zone[i] & zone[j] & ((Nf[i] * Nf[j]).sum(1) > math.cos(math.radians(crease)))
+    n = len(C)
+    _, comp = connected_components(sparse.coo_matrix((np.ones(ok.sum()), (i[ok], j[ok])), shape=(n, n)), directed=False)
+    out = np.zeros(n, bool)
+    for s in (1, -1):
+        c = np.flatnonzero(zone & (s * C[:, 0] > 0) & (s * Nf[:, 0] > 0.3))
+        if not len(c): continue
+        seed = c[np.argmin(np.linalg.norm(C[c] - np.array([s * EAR[0], EAR[1], EAR[2]]), axis=1))]
+        out |= comp == comp[seed]
+    return out
+
+
+def islands(ob, k, min_area=4e-5, region=None, rounds=3):
+    """Specks: connected same-class patches smaller than min_area (model units^2; 4e-5 = 40 mm^2) take the class
+    their border touches most. Only polygons in `region` (bool mask) are touched."""
+    from scipy import sparse
+    from scipy.sparse.csgraph import connected_components
+    i, j, _ = mesh_graph(ob); n = len(k)
+    area = np.array([p.area for p in ob.data.polygons])
+    if region is None: region = np.ones(n, bool)
+    k = k.copy()
+    for _ in range(rounds):
+        same = k[i] == k[j]
+        A = sparse.coo_matrix((np.ones(same.sum()), (i[same], j[same])), shape=(n, n))
+        nc, comp = connected_components(A, directed=False)
+        ca = np.bincount(comp, area, nc)
+        small = (ca[comp] < min_area) & region
+        if not small.any(): break
+        diff = ~same & (small[i] | small[j])
+        votes = {}
+        for a, b in zip(i[diff], j[diff]):
+            for p, q in ((a, b), (b, a)):
+                if small[p] and comp[q] != comp[p]: votes.setdefault(comp[p], []).append(k[q])
+        for c, v in votes.items():
+            k[comp == c] = np.bincount(v).argmax()
+    return k
 
 
 def cavity(ob, smooth_it=10):
@@ -333,15 +385,25 @@ def paint(ob, tex, base):
     from scipy.spatial import cKDTree
     Cf = np.array([p.center for p in me.polygons]); Nf = np.array([p.normal for p in me.polygons])
     rule = texpaint.classes(Cf, Nf, face_flood(ob))
-    cls = refine(ob, rule, texpaint.KN)
-    cls[Cf[:, 2] > 0.20] = rule[Cf[:, 2] > 0.20]                            # head: the crease flood of the face rules it
+    h, V = cavity(ob)
+    hp = h[np.array([list(p.vertices) for p in me.polygons])].mean(1)       # polygon cavity (+ = groove)
+    cls = refine(ob, rule, texpaint.KN, rings=8, cav=hp)
+    band, kb = texpaint.fringe(Cf, Nf); cls[band] = kb[band]                # locks vs forehead: exact, by depth
+    cls[ear_flood(ob)] = texpaint.K_SKIN                                   # ears: the whole helix
+    cls[texpaint.collar(Cf, Nf) & (cls == texpaint.K_SKIN)] = texpaint.K_SHIRT
+    cls = islands(ob, cls, region=(Cf[:, 2] > 0.14) & ~np.isin(cls, (texpaint.K_CUTTER, texpaint.K_BLADE)))
+    collar = (Cf[:, 2] > 0.10) & (Cf[:, 2] < 0.215) & (np.hypot(Cf[:, 0], Cf[:, 1] - 0.02) > 0.064)
+    cls = islands(ob, cls, min_area=1.5e-4, region=collar & np.isin(cls, (texpaint.K_SKIN, texpaint.K_SHIRT)))
     print('polygons moved to the sculpt borders', int((cls != rule).sum()), 'of', len(cls))
-    # per texel: vote of the nearby polygons (Gaussian in 3D), so borders run as smooth curves, not triangle teeth
-    d, nn = cKDTree(Cf).query(pos, k=12); wv = np.exp(-(d / 0.0018) ** 2) * ((Nf[nn] * nor[:, None]).sum(2) > 0.3) + 1e-12
-    vote = np.zeros((len(pos), texpaint.KN)); np.add.at(vote, (np.repeat(np.arange(len(pos)), 12), cls[nn].ravel()), wv.ravel())
+    # per texel: vote of the nearby polygons (Gaussian in 3D), so borders run as smooth curves, not triangle teeth;
+    # wider on the head, where the rule's 3.5 mm grid still shows on the hairline
+    k = 32; d, nn = cKDTree(Cf).query(pos, k=k)
+    sg = np.where(pos[:, 2] > 0.14, 0.0030, 0.0018)[:, None]
+    wv = np.exp(-(d / sg) ** 2) * ((Nf[nn] * nor[:, None]).sum(2) > 0.3) + 1e-12
+    vote = np.zeros((len(pos), texpaint.KN)); np.add.at(vote, (np.repeat(np.arange(len(pos)), k), cls[nn].ravel()), wv.ravel())
     vote[np.arange(len(pos)), cls[fi]] += 0.3                              # and its own polygon (other side of contacts)
     tcls = np.argmax(vote, 1)
-    h, V = cavity(ob)
+    tcls[texpaint.collar(pos, nor) & (tcls == texpaint.K_SKIN)] = texpaint.K_SHIRT   # smooth cut per texel
     d, nn = cKDTree(V).query(pos, k=4); wv = 1 / (d + 1e-6); cav = (h[nn] * wv).sum(1) / wv.sum(1)
     col, rough, metal = texpaint.paint(pos, nor, tcls, cav)
     img = np.zeros((tex, tex, 3)); img[r, c] = col; rm = np.zeros((tex, tex, 3)); rm[r, c, 1] = rough; rm[r, c, 2] = metal
