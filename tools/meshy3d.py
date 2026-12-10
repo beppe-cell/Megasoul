@@ -2,7 +2,7 @@
 
     /opt/bpyenv/bin/python tools/meshy3d.py prep IN.glb OUT.glb [--tris 60000]   # normalise + turn the head, for measuring
     /opt/bpyenv/bin/python tools/meshy3d.py build IN.glb OUT.glb [--tris 16000]  # pixel-art bake: ID texture, rig, walk
-    /opt/bpyenv/bin/python tools/meshy3d.py paint IN.glb OUT.glb [--tris 100000 --tex 2048]  # painted colour (PBR)
+    /opt/bpyenv/bin/python tools/meshy3d.py paint IN.glb OUT.glb [--tris 300000 --tex 4096]  # painted colour (PBR)
 
 Input: Meshy GLB, untextured, one watertight mesh, y-up, front +z, 1.9 units tall, cutter fused in the right hand.
 Meshy built it from the 3/4 sprite: the head is turned ~17 deg to the character's left and sits 0.066 to that side.
@@ -404,6 +404,18 @@ def paint(ob, tex, base):
     vote[np.arange(len(pos)), cls[fi]] += 0.3                              # and its own polygon (other side of contacts)
     tcls = np.argmax(vote, 1)
     tcls[texpaint.collar(pos, nor) & (tcls == texpaint.K_SKIN)] = texpaint.K_SHIRT   # smooth cut per texel
+    # hair specks: tiny hair islands in the texture (sliver polygons voted across a crease) inside skin
+    cim = np.full((tex, tex), -1); cim[r, c] = tcls
+    lab, n = ndimage.label(cim == texpaint.K_HAIR)
+    if n:
+        size = np.bincount(lab.ravel()); small = size < 60; small[0] = False
+        ring = ndimage.binary_dilation(small[lab], iterations=2) & ~small[lab]
+        lab2, _ = ndimage.label(ndimage.binary_dilation(small[lab], iterations=2))
+        skin_r = np.bincount(lab2[ring].ravel(), weights=(cim[ring] == texpaint.K_SKIN), minlength=lab2.max() + 1)
+        all_r = np.bincount(lab2[ring].ravel(), weights=(cim[ring] >= 0), minlength=lab2.max() + 1)
+        flip = (skin_r > 0.8 * all_r) & (all_r > 0); flip[0] = False
+        f = flip[lab2[r, c]] & small[lab[r, c]]
+        tcls[f] = texpaint.K_SKIN; print('hair specks to skin', int(f.sum()))
     d, nn = cKDTree(V).query(pos, k=4); wv = 1 / (d + 1e-6); cav = (h[nn] * wv).sum(1) / wv.sum(1)
     col, rough, metal = texpaint.paint(pos, nor, tcls, cav)
     img = np.zeros((tex, tex, 3)); img[r, c] = col; rm = np.zeros((tex, tex, 3)); rm[r, c, 1] = rough; rm[r, c, 2] = metal
@@ -419,7 +431,7 @@ def paint(ob, tex, base):
     w = bpy.data.worlds.new('ao'); sc.world = w; w.light_settings.distance = 0.06   # contact shadow only
     bpy.ops.object.bake(type='AO')
     A = np.array(ao.pixels[:]).reshape(tex, tex, 4)[::-1, :, 0]
-    A = ndimage.gaussian_filter(A, 1.0)
+    A = ndimage.gaussian_filter(ndimage.grey_closing(A, size=3), 1.0)   # closing: no single dark texels (slivers)
     img = img * (0.45 + 0.55 * A[..., None]) ** 0.9
     Image.fromarray(img.round().clip(0, 255).astype(np.uint8)).save(base + '-color.png')
     rmi = (rm * 255).round().clip(0, 255).astype(np.uint8); Image.fromarray(rmi).save(base + '-rm.png')
@@ -437,7 +449,7 @@ def paint(ob, tex, base):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('mode'); ap.add_argument('inp'); ap.add_argument('out')
-    ap.add_argument('--tris', type=int, default=None); ap.add_argument('--tex', type=int, default=1024)
+    ap.add_argument('--tris', type=int, default=None); ap.add_argument('--tex', type=int, default=None)
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     ob = rig3d.load(a.inp)
     normalise(ob); straighten(ob); symmetrize(ob)
@@ -446,12 +458,12 @@ def main():
         bpy.ops.export_scene.gltf(filepath=a.out, export_format='GLB', export_yup=True)
         return
     if a.mode == 'paint':
-        n0, n1 = rig3d.decimate(ob, a.tris or 100000)
-        print('mean AO', paint(ob, a.tex, a.out.rsplit('.', 1)[0]))
+        n0, n1 = rig3d.decimate(ob, a.tris or 300000)   # 300k: the head borders follow the sculpt
+        print('mean AO', paint(ob, a.tex or 4096, a.out.rsplit('.', 1)[0]))
         bpy.ops.export_scene.gltf(filepath=a.out, export_format='GLB', export_yup=True)
         print('tris', n0, '->', n1); return
     n0, n1 = rig3d.decimate(ob, a.tris or 16000)
-    print('materials', retexture(ob, a.tex, a.out.rsplit('.', 1)[0]))
+    print('materials', retexture(ob, a.tex or 1024, a.out.rsplit('.', 1)[0]))
     ao = rig3d.armature(joints())
     print('rigid hand verts, unweighted verts', skin(ob, ao))
     neutral(ob, ao)

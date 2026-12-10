@@ -5,6 +5,9 @@ Regions come from tools/texmeshy.py (same anchors, thinner seams); colours follo
 MEGA red polo with the yellow stripe and the cream logo, navy trousers, dark shoes, red cutter.
 Every colour is an sRGB albedo; soft gradients (eye bags, flush, lips, hair roots, fabric wear, stains) are
 painted from smooth fields on the 3D position, so they cross UV seams without breaks.
+The face (eyes, lids, bags, brows, mouth) is a front decal measured on the sculpt (tools/faceart.py). The head
+borders are geometric: fringe and temple locks by depth over a fitted forehead / temple (with hysteresis down to the
+lock tips), side hairline, jaw underside, and the collar cut (collar()) applied per texel for a smooth line.
 """
 import numpy as np
 import texmeshy as tm
@@ -23,8 +26,9 @@ C = {   # base albedo (sRGB)
     'cutter': (194, 44, 38), 'blade': (188, 190, 194), 'grip': (58, 52, 56),
 }
 HAIRLINE = (0.343, 1.5)                             # under the fringe: z = a - b x^2
-SIDE_HAIRLINE = 0.270                                # sideburns: the temples above it are under the hair
-EAR = ((-0.012, 0.255),)                             # ear centre (y, z), both sides (symmetric head)
+SIDE_HAIRLINE = 0.245                                # sideburns: the temples above it are under the hair
+TWIN = (0.004, 0.008)                                # temple min-filter window (z, y)
+EAR = ((-0.006, 0.255),)                             # ear centre (y, z), both sides (symmetric head)
 ROUGH = {'hair': 0.55, 'skin': 0.6, 'cloth': 0.85, 'trousers': 0.9, 'shoe': 0.5, 'cutter': 0.35, 'blade': 0.25}
 
 
@@ -77,8 +81,22 @@ def _forehead(pos, nor, cell=0.001):
     b = np.flatnonzero(band); np.maximum.at(G, (zi[b], xi[b]), R[b])
     G = ndimage.maximum_filter(G, size=(int(0.003 / cell), int(0.015 / cell)))
     G = ndimage.uniform_filter(G, size=3)
-    lock = band & (R < G[zi.clip(0, G.shape[0] - 1), xi.clip(0, G.shape[1] - 1)] - 0.002)
+    Gp = G[zi.clip(0, G.shape[0] - 1), xi.clip(0, G.shape[1] - 1)]
+    lock = _grow(pos, band & (R < Gp - 0.002), band & (R < Gp - 0.0007))    # hysteresis: the lock edges
     return band, lock
+
+
+def _grow(pos, seed, cand, r=0.0015):
+    """seed plus the cand points connected to it (steps of r): a lock runs on, thinner, from its core to its edges
+    and tip."""
+    from scipy.spatial import cKDTree
+    from scipy.sparse.csgraph import connected_components
+    lo = np.flatnonzero(seed | cand); out = seed.copy()
+    if len(lo):
+        t = cKDTree(pos[lo]); _, comp = connected_components(t.sparse_distance_matrix(t, r), directed=False)
+        hit = np.zeros(comp.max() + 1, bool); hit[comp[seed[lo]]] = True
+        out[lo] = hit[comp]
+    return out
 
 
 def _temples(pos, nor, cell=0.001):
@@ -89,12 +107,12 @@ def _temples(pos, nor, cell=0.001):
     x, y, z = pos.T; ax = np.abs(x); sx = np.sign(x)
     ear = np.zeros(len(x), bool)
     for ex, ez in EAR:
-        ear |= np.hypot((y - ex) / 0.032, (z - ez) / 0.042) < 1
-    band = (ax > 0.095) & (ax < 0.16) & (y < -0.005) & (y > -0.11) & (z > 0.205) & (z < 0.33) & (sx * nor[:, 0] > 0.15) & ~ear
-    lock = np.zeros(len(x), bool)
+        ear |= np.hypot((y - ex) / 0.024, (z - ez) / 0.042) < 1
+    band = (ax > 0.095) & (ax < 0.16) & (y < -0.005) & (y > -0.11) & (z > 0.205) & (z < 0.33) & (sx * nor[:, 0] > 0.15)
+    lock = np.zeros(len(x), bool); low_ = np.zeros(len(x), bool)
     B = lambda y, z: np.stack([np.ones_like(y), y, y ** 2, z, z ** 2, y * z], -1)
     for side in (1, -1):
-        m = band & (sx == side); keep = np.ones(m.sum(), bool)
+        m = band & ~ear & (sx == side); keep = np.ones(m.sum(), bool)
         if m.sum() < 30: continue
         for _ in range(10):
             c = np.linalg.lstsq(B(y[m][keep], z[m][keep]), ax[m][keep], rcond=None)[0]
@@ -103,13 +121,15 @@ def _temples(pos, nor, cell=0.001):
         yi = ((y + 0.11) / cell).astype(int).clip(0, None); zi = ((z - 0.21) / cell).astype(int).clip(0, None)
         G = np.full((int(0.13 / cell) + 2, int(0.12 / cell) + 2), 9.0)
         b = np.flatnonzero(m); np.minimum.at(G, (zi[b], yi[b]), R[b])
-        G = ndimage.minimum_filter(G, size=(int(0.004 / cell), int(0.008 / cell)))   # narrow: the cheek curves
+        G = ndimage.minimum_filter(G, size=(int(TWIN[0] / cell), int(TWIN[1] / cell)))   # narrow: the cheek curves
         G = ndimage.uniform_filter(np.minimum(G, 0.02), size=3)
         lock[b] = R[b] > G[zi[b], yi[b]] + 0.0025
+        low_[b] = R[b] > G[zi[b], yi[b]] + 0.0008
     # below the sideburn line a lock is a tip hanging from the hair above: keep the flagged patches that reach up
     # to the line, drop the islands on the cheek
     from scipy.spatial import cKDTree
     from scipy.sparse.csgraph import connected_components
+    lock = _grow(pos, lock, low_)                    # hysteresis: from the 2.5 mm core down to 0.8 mm, tips too
     low = np.flatnonzero(lock & (z < SIDE_HAIRLINE))
     if len(low):
         A = cKDTree(pos[low]).sparse_distance_matrix(cKDTree(pos[low]), 0.0025)
@@ -125,14 +145,17 @@ def fringe(pos, nor):
     x, y, z = pos.T
     band, lock = _forehead(pos, nor)
     ax = np.abs(x); bb = faceart._curvec(faceart.BROW_BOT, ax); bt = faceart._curvec(faceart.BROW_TOP, ax)
-    lock &= ~((z < bt + 0.004) & (ax > 0.020) & (ax < 0.092))     # brows and lids stand out too; no lock that low
+    nolock = (z < bt + 0.004) & (ax > 0.020) & (ax < 0.105)     # brows, lids and the brow tail's corner stand out
+    lock &= ~nolock                                              # too; no lock that low
     k = np.where(lock | (z > HAIRLINE[0] - HAIRLINE[1] * x ** 2), K_HAIR, K_SKIN)
+    k[band & (z > bt + 0.006) & (nor[:, 2] < -0.25)] = K_HAIR      # facing down above the brows: under a lock
     zone = (z > bb - 0.012) & (z < bt + 0.003) & (ax > 0.020) & (ax < 0.092) & (y < -0.04)   # brows and the fold under
     k[zone] = K_SKIN
     face = (ax < 0.10) & (z > 0.15) & (z < 0.29) & (y < -0.03) & (nor[:, 1] < -0.3) & ~band   # the face itself
     k[face] = K_SKIN
-    tb, tl = _temples(pos, nor)                      # temples: side locks hair, the skin under them up to the
-    k[tb] = np.where(tl | (z > SIDE_HAIRLINE), K_HAIR, K_SKIN)[tb]      # side hairline
+    tb, tl = _temples(pos, nor); tl &= ~nolock       # temples: side locks hair, the skin under them up to the
+    hl = SIDE_HAIRLINE + (HAIRLINE[0] - HAIRLINE[1] * x ** 2 - SIDE_HAIRLINE) * _sm(-0.06, -0.085, y)
+    k[tb] = np.where(tl | (z > hl), K_HAIR, K_SKIN)[tb]      # side hairline; in front it runs up to the fringe
     neck = (z > 0.11) & (z < 0.215) & (np.hypot(x, y - 0.02) < 0.060)    # inside the collar: the neck
     k[neck] = K_SKIN
     jaw = (z > 0.141) & (z < 0.20) & (nor[:, 2] < -0.25) & (y < 0.04) & (np.hypot(x, y - 0.02) < 0.135)
@@ -208,10 +231,14 @@ def paint(pos, nor, cls, cav=None):
         ears = np.maximum(ears, np.exp(-((x - ex) ** 2 + (z - ez) ** 2) / 0.025 ** 2))
     _mix(col, skin * ears * (np.abs(x) > 0.11), 'flush', 0.35)
     # face: the front decal drawn on the sculpt's features (tools/faceart.py), on the skin seen from the front
-    vis = _front_visible(pos, nor, skin)
+    ax = np.abs(x); bb = faceart._curvec(faceart.BROW_BOT, ax); bt = faceart._curvec(faceart.BROW_TOP, ax)
+    inb = (ax > 0.025) & (ax < 0.092) & (y < -0.06)                    # brow bars: front, top and bottom walls
+    bar = skin & inb & (((z > bb - 0.0015) & (z < bt + 0.0015)) | ((z > bb - 0.003) & (z < bt + 0.003) & (np.abs(nz) > 0.45)))
+    vis = _front_visible(pos, nor, skin) | bar
     if vis.any():
-        rgb, a = faceart.decal(x[vis], z[vis])
-        w = (a * _sm(-0.05, -0.30, ny[vis]))[:, None]
+        zd = np.where(bar, np.clip(z, bb + 0.0006, bt - 0.0006), z)    # walls take the bar's colour
+        rgb, a = faceart.decal(x[vis], zd[vis])
+        w = (a * np.where(bar[vis], 1.0, _sm(-0.05, -0.30, ny[vis])))[:, None]
         col[vis] = col[vis] * (1 - w) + rgb * w
 
     # ---- hair: dark roots, strands, lighter crown sheen
