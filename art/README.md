@@ -123,3 +123,19 @@ Schede delle zone (pianta, percorso, luci, prompt): `art/aree/`.
 Prototipo della zona 1 con le texture vere: `prototipo/zona1-spogliatoio.html`. Va servito dalla
 radice del repo (`python3 -m http.server`, poi `/prototipo/zona1-spogliatoio.html`): aperto come
 file il browser blocca le texture. Palette delle texture della zona: `art/palette/pausa.hex`.
+
+## Modello 3D del protagonista
+
+- `art/3d/player/player-paint.glb`: modello Meshy dipinto (sorgente).
+- `art/3d/player/player-rigpro.blend` / `.glb`: rig completo. Si rigenera con
+  `/opt/bpyenv/bin/python tools/rigpro.py art/3d/player/player-paint.glb art/3d/player/player-rigpro`.
+  - Ossa di deformazione con i nomi di Godot 4 (`SkeletonProfileHumanoid`): l'importer le mappa da solo.
+    In più: ossa di torsione (braccio, avambraccio, coscia), aiuti di gomito e ginocchio, `RightWeapon`
+    per il taglierino (rigido) o altre armi.
+  - Nel `.blend`: gambe IK con piede inverso (tallone, punta, pianta) e poli del ginocchio, braccia IK/FK
+    (proprietà `ik_arm_L/R` e `ik_leg_L/R` sull'armatura), limiti di rotazione sulle articolazioni.
+  - Il `.glb` contiene solo scheletro, pelle (massimo 4 influenze) e l'azione di prova `ROM`.
+- Controllo: `PYTHONPATH=tools /opt/bpyenv/bin/python tools/rigcheck.py -- RIG.blend OUT.png` disegna le 12
+  pose di prova (`render-rigpro-rom.png`; `--bones --clay` per lo scheletro, `render-rigpro-bones.png`).
+- Limiti noti: le dita del pugno si aprono di circa 25°; col braccio destro oltre l'orizzontale resta una
+  piega morbida sul fianco, dove Meshy l'aveva incollato.
