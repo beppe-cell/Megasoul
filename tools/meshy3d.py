@@ -389,7 +389,9 @@ def paint(ob, tex, base):
     hp = h[np.array([list(p.vertices) for p in me.polygons])].mean(1)       # polygon cavity (+ = groove)
     cls = refine(ob, rule, texpaint.KN, rings=8, cav=hp)
     band, kb = texpaint.fringe(Cf, Nf); cls[band] = kb[band]                # locks vs forehead: exact, by depth
-    cls[ear_flood(ob)] = texpaint.K_SKIN                                   # ears: the whole helix
+    ear = ear_flood(ob); cls[ear] = texpaint.K_SKIN                       # ears: the whole helix
+    # the hair is not symmetric: on the right ear two locks lie over its back top half, fused with the helix
+    cls[ear & (Cf[:, 0] < 0) & (Cf[:, 1] > EAR[1] + 0.012) & (Cf[:, 2] > EAR[2] - 0.005)] = texpaint.K_HAIR
     cls[texpaint.collar(Cf, Nf) & (cls == texpaint.K_SKIN)] = texpaint.K_SHIRT
     cls = islands(ob, cls, region=(Cf[:, 2] > 0.14) & ~np.isin(cls, (texpaint.K_CUTTER, texpaint.K_BLADE)))
     collar = (Cf[:, 2] > 0.10) & (Cf[:, 2] < 0.215) & (np.hypot(Cf[:, 0], Cf[:, 1] - 0.02) > 0.064)

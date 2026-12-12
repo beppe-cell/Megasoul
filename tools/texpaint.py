@@ -25,7 +25,8 @@ C = {   # base albedo (sRGB)
     'shoe': (58, 44, 42), 'sole': (28, 24, 26),
     'cutter': (194, 44, 38), 'blade': (188, 190, 194), 'grip': (58, 52, 56),
 }
-HAIRLINE = (0.343, 1.5)                             # under the fringe: z = a - b x^2
+HAIRLINE = (0.362, 3.2)                             # under the fringe: z = a - b x^2 (the forehead shows between locks)
+TEMPLE_TOP = (0.343, 1.5)                           # the same line where the temples run into it
 SIDE_HAIRLINE = 0.245                                # sideburns: the temples above it are under the hair
 TWIN = (0.004, 0.008)                                # temple min-filter window (z, y)
 EAR = ((-0.006, 0.255),)                             # ear centre (y, z), both sides (symmetric head)
@@ -82,7 +83,7 @@ def _forehead(pos, nor, cell=0.001):
     G = ndimage.maximum_filter(G, size=(int(0.003 / cell), int(0.015 / cell)))
     G = ndimage.uniform_filter(G, size=3)
     Gp = G[zi.clip(0, G.shape[0] - 1), xi.clip(0, G.shape[1] - 1)]
-    lock = _grow(pos, band & (R < Gp - 0.002), band & (R < Gp - 0.0007))    # hysteresis: the lock edges
+    lock = _grow(pos, band & (R < Gp - 0.002), band & (R < Gp - 0.0012))    # hysteresis: the lock edges
     return band, lock
 
 
@@ -154,7 +155,7 @@ def fringe(pos, nor):
     face = (ax < 0.10) & (z > 0.15) & (z < 0.29) & (y < -0.03) & (nor[:, 1] < -0.3) & ~band   # the face itself
     k[face] = K_SKIN
     tb, tl = _temples(pos, nor); tl &= ~nolock       # temples: side locks hair, the skin under them up to the
-    hl = SIDE_HAIRLINE + (HAIRLINE[0] - HAIRLINE[1] * x ** 2 - SIDE_HAIRLINE) * _sm(-0.06, -0.085, y)
+    hl = SIDE_HAIRLINE + (TEMPLE_TOP[0] - TEMPLE_TOP[1] * x ** 2 - SIDE_HAIRLINE) * _sm(-0.06, -0.085, y)
     k[tb] = np.where(tl | (z > hl), K_HAIR, K_SKIN)[tb]      # side hairline; in front it runs up to the fringe
     neck = (z > 0.11) & (z < 0.215) & (np.hypot(x, y - 0.02) < 0.060)    # inside the collar: the neck
     k[neck] = K_SKIN
