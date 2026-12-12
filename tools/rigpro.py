@@ -323,7 +323,7 @@ def _compatible(a, b, near_sh):
     return False
 
 
-def separate(ob, B):
+def separate(ob, B, both_arms=False):
     """Cut the sculpt where Meshy fused parts that only touch (forearm on the hip, fist and cutter on the thigh):
     delete the faces that join two regions that must move apart. The cut runs in the contact crease, hidden in
     the rest pose."""
@@ -335,7 +335,7 @@ def separate(ob, B):
     reg = regions(V, N, B, A, deg).astype('<U6'); cut, _ = texmeshy.cutter_mask(V); reg[cut] = 'cutter'
     sh = np.minimum(np.linalg.norm(V - B['LeftUpperArm'][0], axis=1), np.linalg.norm(V - B['RightUpperArm'][0], axis=1))
     # the sleeve pressed on the back: stretch, never tear; the right arm glued to the flank below the armpit: cut
-    near = (sh < 0.15) & ((V[:, 2] > APZ) | (V[:, 0] > 0))
+    near = (sh < 0.15) & ((V[:, 2] > APZ) | ((V[:, 0] > 0) & (not both_arms)))   # both_arms: the left too (remodel)
     me = ob.data; n = len(me.polygons)
     loops = np.zeros(len(me.loops), int); me.loops.foreach_get('vertex_index', loops)
     start = np.zeros(n, int); me.polygons.foreach_get('loop_start', start)
