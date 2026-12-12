@@ -542,8 +542,15 @@ def bake(built, out, faces, tex):
     ob, src, cut = (bpy.data.objects[n] for n in ('Player', 'Source', 'Cutter'))
     # game mesh: decimate, triangles, smooth shading
     mod = ob.modifiers.new('dec', 'DECIMATE'); mod.ratio = faces / (2 * len(ob.data.polygons))          # quads: 2 triangles each
+    mod.use_symmetry = True; mod.symmetry_axis = 'X'                   # mirrored topology: weights mirror exactly
     bpy.context.view_layer.objects.active = ob; bpy.ops.object.modifier_apply(modifier=mod.name)
-    bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(ob.data); bm.free()
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    seam = [v for v in bm.verts if abs(v.co.x) < 2e-5]           # the symmetric decimate leaves the centre line split
+    for v in seam: v.co.x = 0.0
+    bmesh.ops.remove_doubles(bm, verts=seam, dist=2e-5)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    print('game mesh: boundary edges', sum(e.is_boundary for e in bm.edges))
+    bm.to_mesh(ob.data); bm.free()
     ob.data.polygons.foreach_set('use_smooth', [True] * len(ob.data.polygons)); ob.data.update()
     print('game mesh', len(ob.data.polygons), 'triangles')
     def unwrap(o):
@@ -578,6 +585,7 @@ def bake(built, out, faces, tex):
     for o in (src, csrc): bpy.data.objects.remove(o)
     json.dump(Jp, open(base + '_joints.json', 'w'), indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out), relative_remap=True)
+    bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile()
 
 
 def main():

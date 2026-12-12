@@ -1,9 +1,10 @@
 """Pose sheet of a rigged .blend (Cycles): one tile per frame and view, labelled, for deformation checks.
 
     /opt/bpyenv/bin/python tools/rigcheck.py -- RIG.blend OUT.png [--frames 0,1,2] [--views 25,-35] [--size 360]
-        [--zoom ZC,H] [--clay] [--samples 24] [--bones]
+        [--zoom ZC,H] [--track BONE] [--clay] [--samples 24] [--bones]
 
---zoom frames a part: centre height ZC and framed height H (default the whole body). --clay: matte grey, to
+--zoom frames a part: centre height ZC and framed height H (default the whole body). --track BONE centres
+each tile on that pose bone's head (H still sets the framed height). --clay: matte grey, to
 judge the folds without the paint. --bones: draw the deform skeleton over each tile.
 """
 import bpy, sys, math, os
@@ -46,20 +47,28 @@ cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.object
 cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
 sc.render.resolution_x = int(size * (0.72 if H > 0.8 else 1.0)); sc.render.resolution_y = size
 DIST = 4.0 if H > 0.8 else 1.8
+track = opt('--track', None)
 ao = next((o for o in sc.objects if o.type == 'ARMATURE'), None)
 labels = {}
-try:
-    import rigpro
-    labels = {i: n for i, (n, _) in enumerate(rigpro.ROM)}
-except Exception:
-    pass
+if 'rom_labels' in sc:                                   # written by the rig script
+    labels = dict(enumerate(str(sc['rom_labels']).split('|')))
+else:
+    try:
+        import rigpro
+        labels = {i: n for i, (n, _) in enumerate(rigpro.ROM)}
+    except Exception:
+        pass
 tiles = []
 for f in frames:
     sc.frame_set(f)
     row = []
     for yaw in views:
         r, p = math.radians(yaw), math.radians(pitch)
-        cam.location = (DIST * math.sin(r) * math.cos(p), -DIST * math.cos(r) * math.cos(p), zc + DIST * math.sin(p))
+        cx = cy = 0.0; cz = zc
+        if track and ao:                                  # follow a bone (its head) instead of the body axis
+            bpy.context.view_layer.update(); hp = ao.matrix_world @ ao.pose.bones[track].head
+            cx, cy, cz = hp.x, hp.y, hp.z
+        cam.location = (cx + DIST * math.sin(r) * math.cos(p), cy - DIST * math.cos(r) * math.cos(p), cz + DIST * math.sin(p))
         cam.rotation_euler = (math.radians(90) - p, 0, r); cam.data.lens = 36 * DIST / H
         sc.render.filepath = os.path.abspath(out + f'.tmp.png'); bpy.ops.render.render(write_still=True)
         im = Image.open(sc.render.filepath).convert('RGB'); D = ImageDraw.Draw(im)
