@@ -391,7 +391,10 @@ def paint(ob, tex, base):
     band, kb = texpaint.fringe(Cf, Nf); cls[band] = kb[band]                # locks vs forehead: exact, by depth
     ear = ear_flood(ob); cls[ear] = texpaint.K_SKIN                       # ears: the whole helix
     # the hair is not symmetric: on the right ear two locks lie over its back top half, fused with the helix
-    cls[ear & (Cf[:, 0] < 0) & (Cf[:, 1] > EAR[1] + 0.012) & (Cf[:, 2] > EAR[2] - 0.005)] = texpaint.K_HAIR
+    rl = ear & (Cf[:, 0] < 0) & (((Cf[:, 1] > EAR[1] + 0.012) & (Cf[:, 2] > EAR[2] - 0.005)) |
+                                 ((Cf[:, 1] > EAR[1] - 0.004) & (Cf[:, 2] > EAR[2] + 0.010) & (Nf[:, 2] < -0.25)))
+    cls[rl] = texpaint.K_HAIR                        # (the lock faces down where it crosses the helix, which faces up)
+    cls = islands(ob, cls, min_area=1.2e-4, region=ear & (Cf[:, 0] < 0) & (cls == texpaint.K_SKIN))   # holes in it
     cls[texpaint.collar(Cf, Nf) & (cls == texpaint.K_SKIN)] = texpaint.K_SHIRT
     cls = islands(ob, cls, region=(Cf[:, 2] > 0.14) & ~np.isin(cls, (texpaint.K_CUTTER, texpaint.K_BLADE)))
     collar = (Cf[:, 2] > 0.10) & (Cf[:, 2] < 0.215) & (np.hypot(Cf[:, 0], Cf[:, 1] - 0.02) > 0.064)
