@@ -9,12 +9,16 @@ the only strong colour. In-game text is in Italian.
 ## Tech
 
 - Target engine: **Godot 4**, GDScript. No `project.godot` yet.
-- `prototipo/`: single-file three.js r128 web prototypes (CDN, no build). Not the real game.
-- Visual style: pixel-art billboard sprites at the native resolution of the approved Gemini seed
-  (player 48×115 px in a 64×128 canvas, 1 px ≈ 1/77 world unit, player 1.5 units tall; bosses at
-  the same pixel size; the prototype still uses the old 16×24) on a low-res 3D map (render height = sprite pixels in view, 77 per unit, so 1 sprite px >= 1 render px; nearest upscale). Fixed camera pitch ~55°,
-  rotation only in 90° steps, so sprites need 4 directions (front, back, side mirrored).
-  Blob shadows and ground telegraphs keep hit depth readable.
+- Genre: **2D side-scrolling souls-like** with jumping and platforms. Each act is one
+  interconnected world (metroidvania): shortcuts that open, backtracking, Timbracartellino linking
+  zones. The camera scrolls horizontally and vertically.
+- Visual style: pixel-art sprites at the native resolution of the approved Gemini seed (player
+  48×115 px in a 64×128 canvas; enemies and bosses at the same pixel size). Characters are drawn
+  **side view only** (facing right; left = mirror). Map: Godot `TileMapLayer` tiles plus parallax
+  background layers (shelves, neon, warehouse); `Camera2D` follows the player, integer scale,
+  nearest filtering. Tile size not fixed yet.
+- Legacy from the earlier 3D/billboard plan, kept only as reference: `prototipo/` (three.js r128
+  prototypes), the front/back sprite views, `art/3d/` (3D model and rig of the player).
 - Gamedev skills live in `.claude/skills/` (subset of awesome-gamedev-agent-skills, Apache-2.0,
   see `.claude/third_party/`). Start gamedev tasks with the `router` skill.
 
@@ -26,11 +30,11 @@ the only strong colour. In-game text is in Italian.
   `.json` provenance sidecar. Billed per image: ask the user before batches.
 - `tools/pixelize.py`: magenta background removal, pose split, mode-filter downsample, snap to
   `art/palette/mega32.hex`, bottom-centre anchor. Generated images are drafts; only its output ships.
-- The playable 3D map is built from grid blocks; Nano Banana provides block textures, top-down
-  layout sketches and mood concepts, never the map itself.
+- The playable map is a 2D tile map built in Godot; Nano Banana provides tile textures, parallax
+  backgrounds, side-view layout sketches and mood concepts, never the map itself.
 
 - Animation: many fluid, elastic frames (anticipation, squash and stretch, follow-through) at
-  12 fps; ~190 player frames, plan in `art/animazioni.md`. Approved player seed:
+  12 fps; ~100 player frames (side view only), plan in `art/animazioni.md`. Approved player seed:
   `art/raw/player-seed.jpg`; keep its quality: never downscale it, only snap to its own pixel
   grid (`pixelize.py --grid auto`) and its palette `art/palette/player.hex`. The user makes the
   animation frames in Gemini; Claude converts and checks them.

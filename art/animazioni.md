@@ -12,26 +12,30 @@ anticipazione, squash and stretch, e capelli e stoffa che seguono il corpo con u
 - **Palette:** `art/palette/player.hex`, 63 colori estratti dal seme (64 con la trasparenza). Ogni frame viene portato su
   questi colori, così le animazioni non cambiano tinta tra un frame e l'altro.
 - **Velocità base:** 12 fps. Gli attacchi tengono il frame d'impatto per 2-3 tick.
-- **Direzioni:** fronte, retro, destra. La sinistra è lo specchio della destra.
+- **Direzioni:** solo vista laterale (destra); la sinistra è lo specchio. Il gioco è un 2D a
+  scorrimento: le viste di fronte e di spalle descritte più sotto sono archiviate, non servono più.
 - **Nel motore** si aggiungono sopra squash and stretch, bob e flash bianco al colpo (skill
   `game-feel`).
 
 ## Elenco
 
-| Animazione | Frame | Direzioni | Chiavi (da generare per prime) | Note |
-|---|---|---|---|---|
-| idle | 6 | 3 | 1 dritto, 4 più accasciato | respiro: petto e testa salgono di 1 px, loop |
-| walk | 8 | 3 | 1 contatto dx, 3 passaggio, 5 contatto sx, 7 passaggio | 2, 4, 6, 8 sono in-between |
-| run | 8 | 3 | 1 spinta dx, 3 volo, 5 spinta sx, 7 volo | busto in avanti, consuma Straordinari |
-| roll | 8 | 3 | 1 accovacciato, 3 lancio, 5 rotolato, 8 rialzato | invulnerabile dal 2 al 6 |
-| attacco leggero (taglierino) | 7 | 3 | 1 anticipazione, 3 colpo, 5 recupero | 3 = frame smear |
-| attacco pesante (transpallet) | 10 | 3 | 1 carica, 4 apice, 6 impatto, 9 recupero | recupero lungo, punibile |
-| colpito | 4 | 3 | 1 impatto, 3 barcollo | flash bianco nel motore |
-| morte | 10 | 2 (fronte, destra) | 1 colpo, 4 ginocchia, 7 a terra, 10 fermo | poi "TURNO TERMINATO" |
-| caffè (estus) | 10 | 1 (fronte) | 1 prende il bicchiere, 5 beve, 9 abbassa | lento apposta |
-| timbra | 8 | 1 (retro) | 1 badge alzato, 4 strisciata, 7 abbassa | animazione del falò |
+| Animazione | Frame | Chiavi (da generare per prime) | Note |
+|---|---|---|---|
+| idle | 6 | 1 dritto, 4 più accasciato | respiro: petto e testa salgono di 1 px, loop |
+| walk | 8 | 1 contatto dx, 3 passaggio, 5 contatto sx, 7 passaggio | 2, 4, 6, 8 sono in-between |
+| run | 8 | 1 spinta dx, 3 volo, 5 spinta sx, 7 volo | busto in avanti, consuma Straordinari |
+| roll | 8 | 1 accovacciato, 3 lancio, 5 rotolato, 8 rialzato | invulnerabile dal 2 al 6 |
+| salto | 12 | 1 caricamento, 3 stacco, 5 salita, 7 apice, 9 caduta, 11 atterraggio | 1-3 stacco, 4-6 salita, 7-8 apice, 9-10 caduta (loop), 11-12 atterraggio |
+| scala a pioli | 6 | 1 mano dx su, 4 mano sx su | loop; vista di spalle laterale sulla scala |
+| attacco leggero (taglierino) | 7 | 1 anticipazione, 3 colpo, 5 recupero | 3 = frame smear |
+| attacco pesante (transpallet) | 10 | 1 carica, 4 apice, 6 impatto, 9 recupero | recupero lungo, punibile |
+| attacco in salto | 6 | 1 caricamento, 3 colpo verso il basso, 5 recupero | anche colpo in picchiata |
+| colpito | 4 | 1 impatto, 3 barcollo | flash bianco nel motore |
+| morte | 10 | 1 colpo, 4 ginocchia, 7 a terra, 10 fermo | poi "TURNO TERMINATO" |
+| caffè (estus) | 10 | 1 prende il bicchiere, 5 beve, 9 abbassa | lento apposta |
+| timbra | 8 | 1 badge alzato, 4 strisciata, 7 abbassa | animazione del falò, di profilo |
 
-Totale: circa 190 frame, circa 100 chiamate a Nano Banana contando i rifacimenti.
+Totale: circa 100 frame, tutti di profilo.
 
 ## Come generarle in Gemini
 

@@ -70,7 +70,7 @@ python tools/pixelize.py art/raw/player-turnaround.png --grid auto --size 64x128
 python tools/pixelize.py art/raw/boss-bilancia.png --grid auto --size 192x192 --no-split \
   --names idle --prefix bilancia- --out art/sprites/bosses
 
-# texture per i blocchi della mappa 3D
+# texture di una tile della mappa
 python tools/pixelize.py art/raw/floor-corsie.png --mode tile --size 64x64 \
   --out art/textures/floor-corsie.png
 ```
@@ -83,22 +83,24 @@ troppo spessi (alza) o troppo sottili (abbassa).
 
 | Asset | Canvas | Note |
 |---|---|---|
-| Protagonista | 64×128 (128×128 per mosse larghe) | risoluzione nativa del seme: 48×115; fronte, retro, destra; sinistra = specchio; ~190 frame |
+| Protagonista | 64×128 (128×128 per mosse larghe) | risoluzione nativa del seme: 48×115; solo vista laterale, sinistra = specchio; ~100 frame |
 | Nemici comuni | 128×128 | stessa dimensione dei pixel del protagonista |
-| Boss | 128×192 e oltre | 1,5-2,5 volte il protagonista; i boss enormi diventano modelli 3D low-poly |
-| Texture blocchi | 64×64 per unità | protagonista alto 1,5 unità, cioè 1 px ≈ 1/77 di unità |
+| Boss | 128×192 e oltre | 1,5-2,5 volte il protagonista; i boss enormi si dividono in più sprite |
+| Tile e sfondi | da fissare | stessa dimensione dei pixel dei personaggi; sfondi a più piani per la parallasse |
 
 Ancoraggio sempre in basso al centro. Nel motore: filtro nearest, niente mipmap.
 
 ## Le mappe
 
-Nano Banana non costruisce la mappa 3D giocabile. Serve per tre cose:
+Il gioco è un 2D a scorrimento laterale con salto e piattaforme; ogni atto è un mondo unico
+interconnesso (scorciatoie, ritorni, Timbracartellino che collegano le zone). La mappa giocabile è
+una tile map costruita in Godot (`TileMapLayer`). Nano Banana non la costruisce: serve per
 
-1. **Texture dei blocchi** (`texture.txt`; facce degli oggetti con `prop-face.txt`): pavimenti, facce degli scaffali, muri, banchi frigo.
-   La mappa resta una griglia di blocchi 3D, come nel prototipo.
-2. **Pianta dall'alto** (`area-layout.txt`): bozza di layout da cui ridisegnare la griglia.
-3. **Concept di atmosfera** (`area-concept.txt`): solo riferimento per luci e colori, non va nel
-   gioco.
+1. **Tile** (`texture.txt`, `prop-face.txt`): pavimenti, scaffali, muri, banchi frigo visti di lato.
+2. **Sfondi a più piani** per la parallasse: corsie lontane, neon, soffitto del magazzino.
+3. **Bozze di layout in sezione laterale** da cui ridisegnare la mappa (le piante dall'alto in
+   `art/aree/` restano come riferimento della zona).
+4. **Concept di atmosfera**: solo riferimento per luci e colori, non va nel gioco.
 
 ## Controlli
 
@@ -120,11 +122,14 @@ chiede se il gioco contiene contenuti generati con IA: rispondi da qui.
 
 Schede delle zone (pianta, percorso, luci, prompt): `art/aree/`.
 
-Prototipo della zona 1 con le texture vere: `prototipo/zona1-spogliatoio.html`. Va servito dalla
+Prototipo 3D della zona 1 (archivio, piano precedente): `prototipo/zona1-spogliatoio.html`. Va servito dalla
 radice del repo (`python3 -m http.server`, poi `/prototipo/zona1-spogliatoio.html`): aperto come
 file il browser blocca le texture. Palette delle texture della zona: `art/palette/pausa.hex`.
 
-## Modello 3D del protagonista
+## Modello 3D del protagonista (archivio)
+
+Del piano 3D precedente: non serve al gioco 2D, resta solo come riferimento per le pose.
+
 
 - `art/3d/player/player-paint.glb`: modello Meshy dipinto (sorgente).
 - `art/3d/player/player-apose.blend`: il modello rimodellato in A-pose (arti staccati dal busto, ascelle
