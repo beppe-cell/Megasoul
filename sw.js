@@ -1,5 +1,5 @@
 // Funziona offline: risponde dalla cache e aggiorna in background (stale-while-revalidate).
-const CACHE = 'intrusi-v5';
+const CACHE = 'intrusi-v6';
 const SHELL = ['./', './index.html', './main.js', './manifest.webmanifest', './vendor/three.module.min.js',
   './vendor/addons/loaders/GLTFLoader.js', './vendor/addons/utils/BufferGeometryUtils.js', './vendor/three-mesh-bvh.module.js',
   './assets/weapons/m9.glb', './assets/maps/duplex.glb', './assets/enemies/housefly.glb',

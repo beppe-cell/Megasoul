@@ -1,8 +1,8 @@
 # Intrusi
 
 Sparatutto per telefono, come web app (PWA): nessuno store, nessun costo.
-Mosche giganti invadono una casa su due piani in 3D: spuntano all'improvviso su qualsiasi superficie
-(pavimento, muri, vetri, soffitto, mobili), poi si alzano in volo e si posano altrove. Funziona su
+In una casa su due piani in 3D si nascondono delle mosche: si posano su qualsiasi superficie
+(pavimento, muri, vetri, soffitto, mobili) e si moltiplicano. Funziona su
 iPhone (Safari), Android (Chrome) e computer.
 
 ## Come si gioca
@@ -16,10 +16,12 @@ iPhone (Safari), Android (Chrome) e computer.
 - **Mira: Dito + giroscopio** (facoltativo): la mira segue anche i movimenti del telefono.
 - Sul computer: WASD o frecce per camminare, trascina col mouse sulla metà destra per mirare,
   barra spaziatrice per sparare, R ricarica, Esc pausa.
-- Le mosche non ti attaccano, ma ogni ondata ha un **tempo**: se scade prima che le abbia
-  abbattute tutte, la partita finisce. Il tempo avanzato vale 10 punti al secondo.
-- Mosca nera: 2 colpi. Moscone verde metallizzato: 4 colpi. Moscerini: a sciami, un colpo basta.
-- Colpite in volo valgono 50 punti in più. Le frecce ai bordi indicano le mosche fuori schermo.
+- All'inizio in casa ci sono **due mosche**, posate in punti a caso lontani da te e fuori vista.
+  Ogni **30 secondi** ogni coppia di mosche vive ne fa nascere un'altra, vicino a uno dei due
+  genitori (2, 3, 4, 6, 9...). Una mosca rimasta sola non si riproduce.
+- Vinci quando le hai abbattute tutte (record: il tempo più breve). Perdi se arrivano a **12**.
+- Le mosche non attaccano: stanno posate per qualche secondo, poi volano altrove, preferendo i
+  posti che non vedi. In volo si sente il ronzio. Basta un colpo.
 - In pausa, "Riprendi dal centro del soggiorno" ti riporta al punto di partenza (se resti incastrato).
 - Arma: pistola Beretta M9, caricatore da 15 colpi.
 
@@ -47,8 +49,8 @@ intero e offline.
   https://sketchfab.com/3d-models/housefly-5fe7cbd25f9a446d8bae005893d010dd, licenza **CC BY 4.0**.
   Modifiche: tolta la base d'esposizione, tenuti solo posizione/normali/UV, texture ridotte a 512
   px (ali e peli a colori quantizzati), tolte le estensioni di trasparenza e riflesso. Nel gioco le
-  ali sono divise in sinistra e destra e animate (battito, apertura, torsione), le ali sono più
-  scure, e due varianti hanno colori diversi (moscone verde metallizzato, moscerino chiaro).
+  ali sono divise in sinistra e destra e animate (battito, apertura, torsione) e sono più scure;
+  la mosca è lunga 15 cm.
 - `assets/weapons/m9.glb`: Beretta M9, convertita dal modello OBJ fornito (texture PBR ridotte a 1024,
   occlusione/ruvidità/metallo in un'unica texture). Origine sull'impugnatura, misure reali in metri,
   canna verso -Z. Posa a schermo regolabile in `GUN` dentro `main.js`.

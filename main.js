@@ -1,6 +1,6 @@
 // Intrusi: sparatutto per telefono (web app, nessuno store).
-// Una casa su due piani invasa da mosche giganti che spuntano su qualsiasi superficie (pavimento,
-// muri, soffitto, vetri, mobili), volano e si posano altrove. Comandi da sparatutto per telefono,
+// Una casa su due piani dove si nascondono delle mosche: si posano su qualsiasi superficie
+// (pavimento, muri, soffitto, vetri, mobili) e ogni 30 secondi ogni coppia ne fa nascere un'altra. Comandi da sparatutto per telefono,
 // semplificati: joystick a sinistra per camminare, trascina a destra per mirare, tasto di fuoco.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -465,7 +465,7 @@ function forwardFor(n) {
 // un punto dove posarsi: un raggio dagli occhi del giocatore, quindi sempre in vista
 function pickSpot(self) {
   const eye = camera.position;
-  const spread = state !== 'play' || wave <= 2 ? D2R(75) : D2R(170);
+  const spread = D2R(170);
   for (let i = 0; i < 14; i++) {
     const yaw = viewYaw() + rand(-spread, spread), pitch = rand(-0.9, 0.95);
     const d = V(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
@@ -490,14 +490,9 @@ function clearPath(a, b) {
   ray2.set(a, _seg.divideScalar(len)); ray2.far = len - 0.1;
   return !ray2.intersectObjects(solids, false)[0];
 }
-// nuova meta; se un muro è in mezzo passa prima vicino al giocatore, da cui si vede tutto
+// nuova meta (le mete si scelgono in linea retta dalla mosca, quindi la strada è libera)
 function goTo(f, spot) {
   f.spot = spot; f.flyT = 0; f.via = null;
-  const dest = tmp.copy(spot.p).addScaledVector(spot.n, f.bodyOff);
-  if (!clearPath(f.g.position, dest)) {
-    const c = camera.position, d = V(dest.x - c.x, 0, dest.z - c.z).normalize();
-    f.via = V(c.x + d.x * 0.7 + rand(-0.15, 0.15), c.y + rand(-0.25, 0.35), c.z + d.z * 0.7 + rand(-0.15, 0.15));
-  }
 }
 // urto contro le superfici della casa: si ferma sul muro e scivola
 const _mv = V();
@@ -574,8 +569,8 @@ function updateFx(dt) {
 // Geometrie condivise da tutte le mosche. Le ali, unite nel modello, sono divise in sinistra e
 // destra, ognuna con il perno alla radice: in volo si aprono di lato, battono su e giù, vanno
 // avanti e indietro e si torcono; posata la mosca le ripiega sul dorso.
-const FLY_LEN = 0.3; // lunghezza del modello, zampe comprese, per una mosca normale (metri)
-const BODY_UP = 0.055; // centro del corpo sopra la superficie su cui è posata (scala 1)
+const FLY_LEN = 0.15; // lunghezza del modello, zampe comprese (metri): grande, ma non gigante
+const BODY_UP = FLY_LEN * 0.183; // centro del corpo sopra la superficie su cui è posata
 const flyGeo = {}, flyMat = {};
 {
   const src = {};
@@ -616,13 +611,8 @@ const mat = {
   flashWing: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }),
   hit: new THREE.MeshBasicMaterial({ visible: false }),
 };
-const tint = (o) => Object.assign(flyMat.body.clone(), o);
-const KINDS = {
-  common: { hp: 2, flap: 58, scale: 1, speed: 1.5, wiggle: 1.3, pts: 100, r: 0.2, base: 190, vol: 0.06, land: [1.6, 3.6], body: flyMat.body },
-  big: { hp: 4, flap: 46, scale: 1.45, speed: 1.05, wiggle: 0.8, pts: 200, r: 0.28, base: 120, vol: 0.08, land: [3.0, 5.0], // moscone verde metallizzato
-    body: tint({ color: new THREE.Color(0x8dffb0), metalness: 0.75, roughness: 0.45 }) },
-  tiny: { hp: 1, flap: 70, scale: 0.55, speed: 2.2, wiggle: 2.0, pts: 60, r: 0.15, base: 330, vol: 0.035, land: [0.8, 2.0], // moscerino
-    body: tint({ color: new THREE.Color(0xe0b98c) }) },
+const KINDS = { // r: raggio della sfera colpibile, un po' più grande della mosca; land: secondi posata
+  common: { hp: 1, flap: 70, scale: 1, speed: 1.8, wiggle: 1.2, r: 0.13, base: 230, vol: 0.06, land: [5, 14], body: flyMat.body },
 };
 const flies = [];
 const targets = []; // mesh colpibili
@@ -693,11 +683,13 @@ function steer(f, dest, speed, wiggle, dt, free = 0) { // free: sotto questa dis
   }
   return dist;
 }
-function takeOff(f) { // si stacca dalla superficie e va a posarsi altrove
+function takeOff(f) { // si stacca dalla superficie e va a posarsi altrove, in linea retta
+  const spot = hopSpot(f);
+  if (!spot) { f.landT = f.t + rand(2, 5); return; } // nessun posto libero: resta ancora un po'
   const n = f.spot ? f.spot.n : UP;
   f.vel.copy(n).multiplyScalar(1.1).add(V(rand(-0.4, 0.4), rand(0, 0.3), rand(-0.4, 0.4)));
   f.g.position.addScaledVector(n, 0.02);
-  f.state = 'fly'; goTo(f, pickSpot(f));
+  f.state = 'fly'; goTo(f, spot);
 }
 function updateFly(f, dt) {
   f.t += dt;
@@ -714,7 +706,7 @@ function updateFly(f, dt) {
     }
     case 'fly': {
       f.flyT += dt;
-      if (f.flyT > 7) goTo(f, pickSpot(f)); // incastrata: cambia meta
+      if (f.flyT > 7) goTo(f, hopSpot(f) || f.spot); // incastrata: cambia meta
       if (f.via) { // prima il giro largo, poi la meta
         if (steer(f, f.via, K.speed, K.wiggle, dt) < 0.3) f.via = null;
         poseWings(f, true, dt);
@@ -753,7 +745,7 @@ function updateFly(f, dt) {
       if (p.y <= gb.y + f.bodyOff) {
         p.y = gb.y + f.bodyOff; f.state = 'dead'; f.t = 0;
         f.g.quaternion.copy(surfaceQuat(gb.n.clone().negate(), forwardFor(UP)));
-        decal(V(p.x, gb.y, p.z), gb.n, T.splat, 0.35 * K.scale, 6);
+        decal(V(p.x, gb.y, p.z), gb.n, T.splat, FLY_LEN * 1.3 * K.scale, 6);
         shards(V(p.x, gb.y + 0.04, p.z), 0x5c6b1c, 5, 0.8);
       }
       break;
@@ -773,7 +765,7 @@ function updateFly(f, dt) {
   if (sh.visible) {
     sh.position.copy(f.spot.p).addScaledVector(f.spot.n, 0.003);
     sh.quaternion.copy(qFromUp(f.spot.n));
-    sh.scale.setScalar(0.26 * K.scale);
+    sh.scale.setScalar(FLY_LEN * 0.9 * K.scale);
   }
   if (f.buzz) {
     setPos(f.buzz.p, p.x, p.y, p.z);
@@ -788,62 +780,106 @@ function damageFly(f, point) {
   shards(point, 0x9fc23a, 3, 1);
   if (f.hp > 0) { sfx.hit(); if (f.state === 'landed' || f.state === 'appear') { f.g.scale.setScalar(f.K.scale); takeOff(f); } return; }
   const wasFlying = f.state === 'fly';
-  const pts = f.K.pts + (wasFlying ? 50 : 0);
-  addScore(pts); popText(wasFlying ? `+${pts} in volo` : `+${pts}`);
   sfx.kill(); vibrate(30);
   dropTarget(f.hb); stopBuzz(f.buzz); f.buzz = null;
   f.state = 'fall'; f.t = 0; f.inside = true;
   f.vel.multiplyScalar(0.25).add(V(0, 0.5, 0));
   if (f.spot && !wasFlying) { f.g.position.addScaledVector(f.spot.n, 0.05); f.g.scale.setScalar(f.K.scale); }
   shards(point, 0x2b2a22, 6, 1.4);
+  kills++;
+  const left = alive();
+  popText(left ? `Presa! Ne restano ${left}` : 'Presa!');
 }
 function removeFly(f) {
   scene.remove(f.g, f.shadow); f.shadow.material.dispose();
   stopBuzz(f.buzz); dropTarget(f.hb);
   flies.splice(flies.indexOf(f), 1);
 }
-// compaiono su una superficie qualsiasi della casa, vista dal giocatore; `near`: vicino a quel punto (sciami)
-function surfaceSpot(near) {
-  const eye = camera.position;
-  for (let i = 0; i < 30; i++) {
-    let d;
-    if (near) d = near.clone().add(V(rand(-0.3, 0.3), rand(-0.3, 0.3), rand(-0.3, 0.3))).sub(eye).normalize();
-    else { const yaw = rand(0, Math.PI * 2), y = rand(-0.85, 0.9), c = Math.sqrt(1 - y * y); d = V(-Math.sin(yaw) * c, y, -Math.cos(yaw) * c); }
-    ray2.set(eye, d); ray2.far = 9;
-    const h = ray2.intersectObjects(solids, false)[0];
-    if (!h || h.distance < 1.1) continue;
-    if (flies.some((f) => f.spot && f.spot.p.distanceToSquared(h.point) < (near ? 0.01 : 0.2))) continue;
-    const n = hitNormal(h, d);
-    return { p: h.point.clone(), n, q: surfaceQuat(n, forwardFor(n)) };
-  }
-  return pickSpot(null);
+// ---------- dove posarsi ----------
+// Ogni meta è il punto colpito da un raggio: la mosca ci arriva in linea retta, senza muri in mezzo.
+// Le mosche preferiscono i posti che il giocatore non vede: vanno cercate per la casa.
+const randDir = () => { const y = rand(-1, 1), a = rand(0, Math.PI * 2), c = Math.sqrt(1 - y * y); return V(Math.cos(a) * c, y, Math.sin(a) * c); };
+const _up = V();
+function castSpot(from, d, minD, maxD) {
+  ray2.set(from, d); ray2.far = maxD;
+  const h = ray2.intersectObjects(solids, false)[0];
+  if (!h || h.distance < minD) return null;
+  const n = hitNormal(h, d);
+  ray2.set(_up.copy(h.point).addScaledVector(n, 0.1), UP); ray2.far = 8; // sotto un tetto: dentro casa
+  if (!ray2.intersectObjects(solids, false)[0]) return null;
+  return { p: h.point.clone(), n, q: surfaceQuat(n, forwardFor(n)) };
 }
-function spawnFly(kind, spot = surfaceSpot()) {
+const crowded = (p, self) => flies.some((f) => f !== self && f.spot && f.spot.p.distanceToSquared(p) < 0.04);
+const inSight = (p) => clearPath(camera.position, p);
+function hopSpot(f, from = f.g.position, minD = 0.7, maxD = 4.5) { // un salto dalla posizione attuale
+  for (let i = 0; i < 24; i++) {
+    const s = castSpot(from, randDir(), minD, maxD);
+    if (!s || crowded(s.p, f)) continue;
+    if (i < 16 && inSight(s.p) && Math.random() < 0.75) continue; // meglio dove il giocatore non vede
+    return s;
+  }
+  return null;
+}
+function hiddenSpot(minDist = 2.5, avoid = null) { // lontano e fuori vista: qualche salto a caso dagli occhi
+  let best = null;
+  for (let t = 0; t < 14; t++) {
+    const p = camera.position.clone();
+    let s = null;
+    for (let k = 0, hops = 3 + (Math.random() * 5 | 0); k < hops; k++) {
+      const c = castSpot(p, randDir(), 0.6, 6);
+      if (c) { s = c; p.copy(c.p).addScaledVector(c.n, 0.25); }
+    }
+    if (!s || crowded(s.p) || (avoid && s.p.distanceTo(avoid) < 2)) continue;
+    const far = s.p.distanceTo(camera.position) > minDist;
+    if (far && !inSight(s.p)) return s;
+    if (!best || far) best = s;
+  }
+  return best || pickSpot(null);
+}
+function birthSpot(parent) { // vicino a un genitore
+  const from = parent.g.position;
+  for (let i = 0; i < 20; i++) {
+    const s = castSpot(from, randDir(), 0.3, 2.5);
+    if (s && !crowded(s.p)) return s;
+  }
+  return hiddenSpot();
+}
+function spawnFly(kind = 'common', spot = hiddenSpot()) {
   const K = KINDS[kind];
   const f = makeFly(kind, spot.p.clone().addScaledVector(spot.n, BODY_UP * K.scale));
   f.spot = spot; f.g.quaternion.copy(spot.q); f.g.scale.setScalar(0.001);
-  f.state = 'appear'; f.t = 0; f.landT = rand(0.5, 1.4);
+  f.state = 'appear'; f.t = 0; f.landT = rand(...K.land);
   const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: 0x3a3228, transparent: true, depthWrite: false, opacity: 0.6 }));
-  puff.position.copy(f.g.position); puff.scale.setScalar(0.12);
+  puff.position.copy(f.g.position); puff.scale.setScalar(0.06);
   addFx(puff, 0.4, 'puff');
   return f;
 }
 
 // ---------- partita ----------
 let state = 'menu'; // menu | play | pause | over
-let timeLeft = 0, timeMax = 1, score = 0, wave = 1, queue = [], spawnT = 0, nextWaveT = 0, ambT = 0;
+let kills = 0, playT = 0, breedT = 0, endT = 0;
+const BREED = 30; // secondi: poi ogni coppia di mosche ne fa nascere un'altra
+const INFEST = 12; // mosche vive a cui la casa è infestata (partita persa)
 let ammo = 15, reloading = 0, cooldown = 0, firing = false;
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
-  hud: $('#hud'), timebar: $('#timebar'), score: $('#score'), wave: $('#wave'), ammo: $('#ammo'), banner: $('#banner'),
-  hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), arrows: $('#arrows'), pop: $('#pop'),
+  hud: $('#hud'), timebar: $('#timebar'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
+  hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), pop: $('#pop'),
 };
 ui.ammo.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
 const pips = [...ui.ammo.children];
 function drawAmmo() { pips.forEach((p, i) => p.classList.toggle('off', i >= ammo)); $('#reload').classList.toggle('busy', reloading > 0); }
-function drawTime() { ui.timebar.style.width = clamp(timeLeft / timeMax, 0, 1) * 100 + '%'; ui.timebar.classList.toggle('low', timeLeft < 5); }
-function drawHud() { drawTime(); ui.score.textContent = score; ui.wave.textContent = 'Ondata ' + wave; drawAmmo(); }
-function addScore(n) { score += n; ui.score.textContent = score; }
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function drawHud() {
+  const n = alive(), pair = n >= 2;
+  setText(ui.count, String(n));
+  setText(ui.sub, (n === 1 ? 'mosca' : 'mosche') + ' · ' + fmt(playT));
+  setText(ui.breed, pair ? `Nuova mosca tra ${Math.max(0, Math.ceil(breedT))} s` : n ? 'Da sola non si riproduce' : 'Casa libera');
+  ui.timebar.style.width = (pair ? clamp(breedT / BREED, 0, 1) * 100 : 100) + '%';
+  ui.timebar.classList.toggle('low', pair && breedT < 5);
+  ui.timebar.classList.toggle('off', !pair);
+}
 let bannerT = 0;
 function banner(text, sub = '', dur = 1.8) {
   ui.banner.textContent = text;
@@ -856,45 +892,44 @@ function popText(t) { ui.pop.textContent = t; ui.pop.classList.remove('on'); voi
 let hmT = 0;
 function hitMarker() { ui.cross.classList.add('hit'); hmT = 0.15; }
 
-function startWave(n) {
-  wave = n;
-  const common = 3 + Math.round(n * 1.5);
-  const big = n >= 3 ? Math.floor((n - 1) / 2) : 0;
-  const swarms = n >= 4 ? Math.floor((n - 2) / 2) : 0;
-  queue = [...Array(common).fill('common'), ...Array(big).fill('big'), ...Array(swarms).fill('swarm')].sort(() => Math.random() - 0.5);
-  spawnT = 1.4;
-  timeMax = timeLeft = 12 + common * 4 + big * 6 + swarms * 6; // secondi per pulire la casa
-  drawHud();
-  banner('Ondata ' + n, n === 1 ? `Spuntano ovunque: hai ${timeMax} secondi` : big ? 'Mosconi verdi: 4 colpi' : swarms ? 'Sciame di moscerini' : `${timeMax} secondi`);
-  sfx.wave();
-}
 const alive = () => flies.filter((f) => f.state !== 'fall' && f.state !== 'dead').length;
-function spawnOne() {
-  const what = queue.shift();
-  if (what !== 'swarm') { spawnFly(what); return; }
-  const s0 = surfaceSpot(); // sciame: cinque moscerini vicini
-  spawnFly('tiny', s0);
-  for (let i = 0; i < 4; i++) spawnFly('tiny', surfaceSpot(s0.p));
-}
 function clearFlies() {
   for (const f of [...flies]) removeFly(f);
   targets.length = 0;
 }
 function newGame() {
   clearFlies();
-  score = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false; nextWaveT = 0;
+  kills = 0; playT = 0; breedT = BREED; endT = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false;
   releaseAll(); resetPlayer();
   state = 'play';
   recenter();
   ui.hud.hidden = false;
-  startWave(1);
+  const a = spawnFly('common'); spawnFly('common', hiddenSpot(2.5, a.spot.p)); // due, lontane tra loro
+  drawHud(); drawAmmo();
+  banner('Due mosche in casa', 'Trovale prima che si moltiplichino', 2.6);
+  sfx.wave();
 }
-function gameOver() {
+function breed() { // ogni coppia fa nascere una mosca vicino a uno dei due
+  const live = flies.filter((f) => f.state !== 'fall' && f.state !== 'dead').sort(() => Math.random() - 0.5);
+  const born = Math.floor(live.length / 2);
+  for (let i = 0; i < born; i++) spawnFly('common', birthSpot(live[i * 2 + (Math.random() < 0.5 ? 0 : 1)]));
+  sfx.wave();
+  banner(born === 1 ? 'È nata una mosca' : `Sono nate ${born} mosche`, `Ora sono ${alive()}`);
+  if (alive() >= INFEST) gameOver(false);
+}
+function gameOver(win) {
   state = 'over'; releaseAll();
   for (const f of flies) if (f.buzz) f.buzz.g.gain.value = 0;
-  const best = Math.max(score, store.get('best', 0)); store.set('best', best);
-  $('#finalScore').textContent = score;
-  $('#finalInfo').textContent = `Tempo scaduto all'ondata ${wave} · record ${best}`;
+  $('#finalScore').textContent = fmt(playT);
+  if (win) { // record: il tempo più breve per liberare la casa
+    const best = store.get('bestTime', 0), rec = !best || playT < best;
+    if (rec) store.set('bestTime', playT);
+    $('#overTitle').textContent = 'Casa libera!';
+    $('#finalInfo').textContent = (rec ? 'Nuovo record' : `Record ${fmt(best)}`) + ` · ${kills} mosche prese`;
+  } else {
+    $('#overTitle').textContent = 'Casa infestata';
+    $('#finalInfo').textContent = `Le mosche sono arrivate a ${alive()}. Ne hai prese ${kills}.`;
+  }
   $('#overOv').hidden = false;
 }
 
@@ -932,61 +967,17 @@ function update(dt) {
   cooldown -= dt;
   if (firing) shoot();
 
-  if (queue.length || alive()) { // il tempo corre finché ci sono mosche
-    const before = Math.ceil(timeLeft);
-    timeLeft -= dt; drawTime();
-    if (timeLeft < 5 && Math.ceil(timeLeft) < before) sfx.tick();
-    if (timeLeft <= 0) { gameOver(); return; }
-  }
-  if (queue.length) {
-    spawnT -= dt;
-    if (spawnT <= 0 && alive() < 7 + wave) { spawnOne(); spawnT = Math.max(0.7, 2.4 - wave * 0.16) * rand(0.7, 1.3); }
-  } else if (!alive()) {
-    if (nextWaveT <= 0) {
-      const left = Math.ceil(timeLeft), bonus = wave * 100 + left * 10;
-      nextWaveT = 2.6; addScore(bonus); drawHud(); banner('Ondata superata', `+${bonus} · ${left} s avanzati`);
-    }
-    nextWaveT -= dt;
-    if (nextWaveT <= 0) { nextWaveT = 0; startWave(wave + 1); }
-  }
+  playT += dt;
+  const n = alive();
+  if (n >= 2) { // il conto alla rovescia corre solo se c'è almeno una coppia
+    const before = Math.ceil(breedT);
+    breedT -= dt;
+    if (breedT < 5 && Math.ceil(breedT) < before) sfx.tick();
+    if (breedT <= 0) { breedT = BREED; breed(); if (state !== 'play') return; }
+  } else if (n === 0 && (endT += dt) > 1.2) { gameOver(true); return; } // l'ultima ha finito di cadere
+  drawHud();
   for (const f of [...flies]) { updateFly(f, dt); if (state !== 'play') return; }
 }
-function ambient(dt) { // nel menu qualche mosca gira per la casa
-  ambT -= dt;
-  if (ambT <= 0 && alive() < 3) { ambT = rand(1.5, 3); spawnFly('common'); }
-  for (const f of [...flies]) updateFly(f, dt);
-}
-
-// ---------- frecce per le mosche fuori schermo ----------
-const arrowPool = [];
-const tmpA = V();
-function updateArrows() {
-  const W = window.innerWidth, H = window.innerHeight;
-  let n = 0;
-  if (state === 'play' || state === 'pause') {
-    for (const f of flies) {
-      if (f.state === 'fall' || f.state === 'dead') continue;
-      tmpA.copy(f.g.position).applyMatrix4(camera.matrixWorldInverse);
-      const proj = tmpA.clone().applyMatrix4(camera.projectionMatrix);
-      if (tmpA.z < 0 && Math.abs(proj.x) < 0.95 && Math.abs(proj.y) < 0.95) continue;
-      let ax = tmpA.x;
-      const ay = tmpA.y;
-      if (tmpA.z > 0 && Math.abs(ax) < 0.2) ax = ax >= 0 ? 0.2 : -0.2;
-      const ang = Math.atan2(ay, ax);
-      const rx = W / 2 - 30, ry = H / 2 - 90;
-      const c = Math.cos(ang), s = Math.sin(ang);
-      const k = Math.min(rx / Math.max(1e-3, Math.abs(c)), ry / Math.max(1e-3, Math.abs(s)));
-      let el = arrowPool[n];
-      if (!el) { el = document.createElement('i'); ui.arrows.appendChild(el); arrowPool.push(el); }
-      el.hidden = false;
-      el.className = f.kind === 'big' ? 'sh' : '';
-      el.style.transform = `translate(${W / 2 + c * k}px,${H / 2 - s * k}px) rotate(${-ang}rad)`;
-      n++;
-    }
-  }
-  for (let i = n; i < arrowPool.length; i++) arrowPool[i].hidden = true;
-}
-
 // ---------- input ----------
 // Come negli sparatutto per telefono, semplificato. Pollice sinistro: joystick che compare dove
 // lo appoggi, per camminare. Pollice destro: trascina per mirare; il tasto rosso spara (tieni
@@ -1111,13 +1102,11 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateView(dt);
   if (state === 'play') { updatePlayer(dt); update(dt); }
-  else if (state === 'menu') ambient(dt);
   updateFx(state === 'pause' ? 0 : dt);
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner.classList.remove('on'); }
   if (hmT > 0) { hmT -= dt; if (hmT <= 0) ui.cross.classList.remove('hit'); }
   if (flashT > 0) { flashT -= dt; if (svgGun) placeFlash(); if (flashT <= 0) ui.flash.classList.remove('on'); }
   updateListener();
-  updateArrows();
   updateGun(state === 'pause' ? 0 : dt);
   renderer.clear();
   renderer.render(scene, camera);
@@ -1131,7 +1120,7 @@ if (/[?&]debug\b/.test(location.search)) {
     flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
-    poseWings, get state() { return state; }, get time() { return timeLeft; }, set time(v) { timeLeft = v; }, get score() { return score; },
+    ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,
   };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

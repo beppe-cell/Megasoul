@@ -1,7 +1,7 @@
 {
   "name": "Intrusi",
   "short_name": "Intrusi",
-  "description": "Sparatutto per telefono: mosche giganti invadono la casa.",
+  "description": "Sparatutto per telefono: trova le mosche nascoste in casa prima che si moltiplichino.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

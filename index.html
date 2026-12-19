@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Intrusi</title>
-<meta name="description" content="Sparatutto per telefono: mosche giganti invadono la casa. Gira il telefono per mirare.">
+<meta name="description" content="Sparatutto per telefono: trova le mosche nascoste in casa prima che si moltiplichino.">
 <meta name="theme-color" content="#120c1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb23e,#ffe08a);border-radius:6px}
 .bar i.low{background:linear-gradient(90deg,var(--red),#ff8a5c);animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.45}}
+.bar i.off{background:rgba(242,238,250,.35)}
 .stat{text-align:right;font-weight:700;font-size:20px;line-height:1.1;margin-left:auto}
 .stat small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .btn-ic{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(18,12,28,.6);
@@ -81,10 +82,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 #banner.on{opacity:1}
 #hint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 86px);text-align:center;font-size:14px;opacity:.9;
   text-shadow:0 1px 6px rgba(0,0,0,.8);padding:0 20px}
-#arrows i{position:absolute;left:0;top:0;width:0;height:0;margin:-11px 0 0 -9px;
-  border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:18px solid var(--cyan);
-  filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}
-#arrows i.sh{border-left-color:var(--orange)}
 #pop{position:absolute;left:50%;top:calc(50% - 46px);transform:translate(-50%,0);font-weight:700;font-size:20px;color:var(--orange);
   text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;white-space:nowrap}
 #pop.on{animation:pop .8s ease-out}
@@ -126,15 +123,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 <div id="hud" hidden>
   <div class="top">
-    <div class="hp"><b>Tempo</b><div class="bar"><i id="timebar"></i></div></div>
-    <div class="stat"><span id="score">0</span><small id="wave">Ondata 1</small></div>
+    <div class="hp"><b id="breedLbl">Nuova mosca tra 30 s</b><div class="bar"><i id="timebar"></i></div></div>
+    <div class="stat"><span id="count">2</span><small id="sub">mosche · 0:00</small></div>
     <button class="btn-ic" id="pauseBtn" aria-label="Pausa e regolazioni">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>
     </button>
   </div>
-  <div id="arrows"></div>
   <svg id="cross" viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-    <circle cx="23" cy="23" r="2.2" fill="#fff" stroke="none"/>
     <path d="M23 6v8M23 32v8M6 23h8M32 23h8" stroke="rgba(255,255,255,.9)"/>
     <path class="hm" d="M13 13l6 6M33 13l-6 6M13 33l6-6M33 33l-6-6" stroke="#fff" stroke-width="2.6"/>
   </svg>
@@ -169,11 +164,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <div class="ov" id="startOv">
   <div class="card">
     <h1>Intrusi<span>.</span></h1>
-    <p class="lead">Mosche giganti spuntano all'improvviso sulle superfici della casa, anche su vetri e soffitto, poi si alzano in volo e si posano altrove. Non ti attaccano, ma il tempo stringe: abbattile tutte prima che scada.</p>
+    <p class="lead">In casa si nascondono due mosche. Ogni 30 secondi ogni coppia ne fa nascere un'altra: trovale e abbattile tutte prima che diventino 12 e la casa sia infestata.</p>
     <ol>
       <li><b>Pollice sinistro</b>: joystick per camminare per la casa.</li>
       <li><b>Pollice destro</b>: trascina per mirare. Tasto rosso per sparare: tienilo premuto per la raffica, e trascinandolo continui a mirare.</li>
-      <li>Colpite in volo valgono di più.</li>
+      <li>Cercale ovunque, anche al piano di sopra. Quando volano si sente il ronzio; una mosca rimasta sola non si riproduce.</li>
     </ol>
     <div class="row">
       <label>Mira</label>
@@ -201,7 +196,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 <div class="ov" id="overOv" hidden>
   <div class="card">
-    <h2>Le mosche hanno vinto</h2>
+    <h2 id="overTitle">Casa infestata</h2>
     <div class="score" id="finalScore">0</div>
     <p class="lead" id="finalInfo"></p>
     <button class="big" id="againBtn">Rigioca</button>
