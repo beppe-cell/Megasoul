@@ -35,7 +35,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 .hp{flex:1;max-width:220px}
 .hp b{display:block;font-size:12px;font-weight:500;letter-spacing:.02em;opacity:.85}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:3px}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),#ff8a5c);border-radius:6px;transition:width .2s}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb23e,#ffe08a);border-radius:6px}
+.bar i.low{background:linear-gradient(90deg,var(--red),#ff8a5c);animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
 .stat{text-align:right;font-weight:700;font-size:20px;line-height:1.1;margin-left:auto}
 .stat small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .btn-ic{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(18,12,28,.6);
@@ -45,10 +47,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 #cross.hit .hm{opacity:1}
 #cross .hm{opacity:0;transition:opacity .12s}
 #cross.crit .hm{stroke:var(--orange)}
-.bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;
+.bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:flex-end;
   padding:10px calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px)}
-#reload{pointer-events:auto;min-width:96px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(18,12,28,.6);
-  color:var(--ink);font:700 15px var(--font)}
+/* comandi: joystick a sinistra, fuoco e ricarica a destra */
+#stick{position:absolute;left:calc(var(--sl) + 84px);bottom:calc(var(--sb) + 84px);width:116px;height:116px;transform:translate(-50%,50%);
+  border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(18,12,28,.25);opacity:.5}
+#stick.on{bottom:auto;transform:translate(-50%,-50%);opacity:1}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;
+  background:rgba(242,238,250,.85);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.pad{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;padding:0;color:#fff;touch-action:none}
+#fireBtn{right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 180px);width:88px;height:88px;
+  border:2px solid rgba(255,255,255,.4);background:rgba(255,59,78,.5);box-shadow:0 2px 14px rgba(0,0,0,.35)}
+#fireBtn svg{width:42px;height:42px}
+#fireBtn.on{background:rgba(255,59,78,.85);transform:scale(.94)}
+#reload{right:calc(var(--sr) + 122px);bottom:calc(var(--sb) + 236px);width:56px;height:56px;
+  border:1px solid var(--line);background:rgba(18,12,28,.6)}
+#reload svg{width:26px;height:26px}
+@media (max-height:540px){#fireBtn{right:calc(var(--sr) + 28px);bottom:calc(var(--sb) + 80px)}#reload{right:calc(var(--sr) + 132px);bottom:calc(var(--sb) + 150px)}#stick{bottom:calc(var(--sb) + 76px)}}
+#reload.busy svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .ammo{display:flex;gap:3px;align-items:flex-end;margin-bottom:4px}
 .ammo i{width:6px;height:18px;border-radius:2px;background:var(--cyan);box-shadow:0 0 6px rgba(53,230,255,.6)}
 .ammo i.off{background:rgba(255,255,255,.18);box-shadow:none}
@@ -58,9 +75,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 #flash{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;opacity:0;
   background:radial-gradient(circle,#fff 0,#bff7ff 18%,rgba(53,230,255,.55) 38%,rgba(53,230,255,0) 70%)}
 #flash.on{opacity:1}
-#vig{position:absolute;inset:0;opacity:0;transition:opacity .35s;
-  background:radial-gradient(ellipse at center,rgba(255,59,78,0) 45%,rgba(255,59,78,.55) 100%)}
-#vig.on{opacity:1;transition:none}
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-weight:700;font-size:clamp(28px,8vw,44px);
   letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
 #banner small{display:block;font-size:15px;font-weight:500;opacity:.85}
@@ -71,7 +85,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
   border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:18px solid var(--cyan);
   filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}
 #arrows i.sh{border-left-color:var(--orange)}
-#arrows i.dv{border-left-color:var(--red)}
 #pop{position:absolute;left:50%;top:calc(50% - 46px);transform:translate(-50%,0);font-weight:700;font-size:20px;color:var(--orange);
   text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;white-space:nowrap}
 #pop.on{animation:pop .8s ease-out}
@@ -113,7 +126,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 <div id="hud" hidden>
   <div class="top">
-    <div class="hp"><b>Vita</b><div class="bar"><i id="hpbar"></i></div></div>
+    <div class="hp"><b>Tempo</b><div class="bar"><i id="timebar"></i></div></div>
     <div class="stat"><span id="score">0</span><small id="wave">Ondata 1</small></div>
     <button class="btn-ic" id="pauseBtn" aria-label="Pausa e regolazioni">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>
@@ -128,7 +141,6 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div id="pop"></div>
   <div id="banner"></div>
   <div id="hint" hidden></div>
-  <div id="vig"></div>
   <svg id="gun" viewBox="0 0 230 190" aria-hidden="true" hidden>
     <defs>
       <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3d63"/><stop offset="1" stop-color="#1c1528"/></linearGradient>
@@ -142,8 +154,14 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <circle cx="150" cy="44" r="7" fill="#0d0914"/>
   </svg>
   <div id="flash"></div>
+  <div id="stick"><i></i></div>
+  <button class="pad" id="reload" aria-label="Ricarica">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+  </button>
+  <button class="pad" id="fireBtn" aria-label="Spara (tieni premuto per la raffica)">
+    <svg viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="23" cy="23" r="12"/><path d="M23 4v9M23 33v9M4 23h9M33 23h9"/></svg>
+  </button>
   <div class="bottom">
-    <button id="reload">Ricarica</button>
     <div class="ammo" id="ammo"></div>
   </div>
 </div>
@@ -151,20 +169,20 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <div class="ov" id="startOv">
   <div class="card">
     <h1>Intrusi<span>.</span></h1>
-    <p class="lead">Mosche giganti invadono la casa: entrano dalla finestra, dal soppalco e dalla cucina, e si posano dappertutto, anche su vetri e soffitto. Abbattile prima che ti arrivino in faccia.</p>
+    <p class="lead">Mosche giganti spuntano all'improvviso sulle superfici della casa, anche su vetri e soffitto, poi si alzano in volo e si posano altrove. Non ti attaccano, ma il tempo stringe: abbattile tutte prima che scada.</p>
     <ol>
-      <li>Mira col centro dello schermo: <b>gira il telefono</b> come se guardassi intorno a te.</li>
-      <li>Tocca per sparare, tieni premuto per la raffica.</li>
+      <li><b>Pollice sinistro</b>: joystick per camminare per la casa.</li>
+      <li><b>Pollice destro</b>: trascina per mirare. Tasto rosso per sparare: tienilo premuto per la raffica, e trascinandolo continui a mirare.</li>
       <li>Colpite in volo valgono di più.</li>
     </ol>
     <div class="row">
-      <label>Comandi</label>
-      <div class="seg" id="ctrlStart"><button data-v="gyro">Giroscopio</button><button data-v="touch">Dito</button></div>
+      <label>Mira</label>
+      <div class="seg" id="ctrlStart"><button data-v="touch">Dito</button><button data-v="gyro">Dito + giroscopio</button></div>
     </div>
-    <p class="note" style="margin:0 0 14px">Col giroscopio ti giri su te stesso; seduto, trascina il dito di lato per voltarti.</p>
+    <p class="note" style="margin:0 0 14px">Col giroscopio la mira segue anche i movimenti del telefono.</p>
     <button class="big" id="startBtn">Inizia</button>
     <p class="note" id="installNote" hidden>Per giocare a schermo intero: Condividi → Aggiungi alla schermata Home.</p>
-    <p class="note" style="font-size:11px">Casa «Duplex» di SrMonteiro (<a href="https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), CC BY 4.0.</p>
+    <p class="note" style="font-size:11px">Casa «<a href="https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1" target="_blank" rel="noopener" style="color:inherit">Duplex</a>» di SrMonteiro e mosca «<a href="https://sketchfab.com/3d-models/housefly-5fe7cbd25f9a446d8bae005893d010dd" target="_blank" rel="noopener" style="color:inherit">Housefly</a>» di schmoldt.art (Sketchfab), CC BY 4.0.</p>
   </div>
 </div>
 
@@ -172,11 +190,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div class="card">
     <h2>Pausa</h2>
     <div class="row">
-      <label>Comandi</label>
-      <div class="seg" id="ctrlSet"><button data-v="gyro">Giroscopio</button><button data-v="touch">Dito</button></div>
+      <label>Mira</label>
+      <div class="seg" id="ctrlSet"><button data-v="touch">Dito</button><button data-v="gyro">Dito + giroscopio</button></div>
     </div>
     <button class="big" id="resumeBtn">Riprendi</button>
-    <button class="sec" id="centerBtn">Riprendi guardando la finestra</button>
+    <button class="sec" id="centerBtn">Riprendi dal centro del soggiorno</button>
     <button class="sec" id="quitBtn">Esci dalla partita</button>
   </div>
 </div>

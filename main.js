@@ -1,7 +1,7 @@
 // Intrusi: sparatutto per telefono (web app, nessuno store).
-// Una casa su due piani invasa da mosche giganti che volano e si posano su qualsiasi superficie:
-// pavimento, muri, soffitto, vetri, mobili. Si mira girando il telefono (giroscopio: il
-// giocatore ruota su se stesso) o trascinando il dito; si spara toccando lo schermo.
+// Una casa su due piani invasa da mosche giganti che spuntano su qualsiasi superficie (pavimento,
+// muri, soffitto, vetri, mobili), volano e si posano altrove. Comandi da sparatutto per telefono,
+// semplificati: joystick a sinistra per camminare, trascina a destra per mirare, tasto di fuoco.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -19,8 +19,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('intrusi.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('intrusi.' + k, JSON.stringify(v)); } catch { /* niente */ } },
 };
-const settings = Object.assign({ control: 'gyro' }, store.get('settings', {}));
-if (settings.control !== 'gyro' && settings.control !== 'touch') settings.control = 'gyro';
+const settings = Object.assign({ control: 'touch' }, store.get('settings', {}));
+if (settings.control !== 'gyro' && settings.control !== 'touch') settings.control = 'touch';
+if (!settings.stick) { settings.control = 'touch'; settings.stick = 1; } // nuovi comandi: si parte col dito
 const saveSettings = () => store.set('settings', settings);
 
 // ---------- motore ----------
@@ -35,7 +36,7 @@ const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x15101c);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.03, 40);
-const EYE = 1.6; // altezza degli occhi del giocatore, fermo al centro del soggiorno
+const EYE = 1.6; // altezza degli occhi del giocatore; si parte dal centro del soggiorno
 camera.position.set(0, EYE, 0);
 
 // ---------- texture disegnate al volo ----------
@@ -107,22 +108,23 @@ const std = (o) => new THREE.MeshStandardMaterial(o);
 // ---------- la casa ----------
 // Modello "Duplex" di SrMonteiro (sketchfab.com/crispimrafael), licenza CC-BY 4.0.
 // Luci e ombre sono già dipinte nella texture: si disegna senza illuminazione.
-// Il giocatore sta fermo al centro del soggiorno a doppia altezza, davanti alla vetrata.
+// Il giocatore parte dal centro del soggiorno a doppia altezza, davanti alla vetrata.
 const ORIGIN = V(32.85, 0, -17.1); // punto del modello (metri) dove sta il giocatore
 const H = (x, y, z) => V(x - ORIGIN.x, y, z - ORIGIN.z); // coordinate del modello -> mondo
-const OPEN = { x0: 32.26, x1: 33.43, y0: 1.15, y1: 2.75, z: -19.15 }; // anta aperta della vetrata: da qui entrano le mosche
 const world = new THREE.Group(); scene.add(world);
 const solids = []; // superfici su cui le mosche si posano e che fermano i colpi (una sola mesh con BVH)
-let collider = null;
+let collider = null, flyGltf = null;
 {
   const btn = $('#startBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Carico la casa…';
-  const gltf = await new GLTFLoader().loadAsync('assets/maps/duplex.glb').catch(() => null);
-  if (!gltf) {
-    btn.disabled = false; btn.textContent = 'Casa non caricata: riprova';
+  const loader = new GLTFLoader();
+  const [gltf, fly] = await Promise.all(['assets/maps/duplex.glb', 'assets/enemies/housefly.glb'].map((u) => loader.loadAsync(u).catch(() => null)));
+  if (!gltf || !fly) {
+    btn.disabled = false; btn.textContent = 'Modelli non caricati: riprova';
     btn.addEventListener('click', () => location.reload());
-    throw new Error('assets/maps/duplex.glb non caricato');
+    throw new Error('modelli 3D non caricati');
   }
+  flyGltf = fly;
   btn.disabled = false; btn.textContent = label;
   const house = gltf.scene;
   house.updateMatrixWorld(true);
@@ -136,29 +138,8 @@ let collider = null;
       o.material = new THREE.MeshBasicMaterial({ map, side: o.material.side, toneMapped: false }); // il modello ha facce visibili dai due lati
       return;
     }
-    const name = o.material.name;
     o.material = glass; o.renderOrder = 2;
-    if (name !== 'vidro_ext' || !o.geometry.index) return;
-    // apre un'anta della vetrata davanti al giocatore: toglie i suoi triangoli...
-    const pos = o.geometry.attributes.position, idx = o.geometry.index, keep = [], p = V();
-    const inOpen = (i) => { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      return Math.abs(p.z - OPEN.z) < 0.03 && p.x > OPEN.x0 - 0.02 && p.x < OPEN.x1 + 0.02 && p.y > OPEN.y0 - 0.02 && p.y < OPEN.y1 + 0.02; };
-    for (let i = 0; i < idx.count; i += 3) {
-      const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
-      if (!(inOpen(a) && inOpen(b) && inOpen(c))) keep.push(a, b, c);
-    }
-    o.geometry = o.geometry.clone(); o.geometry.setIndex(keep);
   });
-  { // ...e la fa scorrere dietro quella accanto, con il suo telaio
-    const w = OPEN.x1 - OPEN.x0, h = OPEN.y1 - OPEN.y0, sash = new THREE.Group();
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glass); pane.renderOrder = 2; sash.add(pane);
-    const frame = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.4, metalness: 0.6 });
-    for (const [sx, sy, x, y] of [[w, 0.035, 0, h / 2], [w, 0.035, 0, -h / 2], [0.035, h, w / 2, 0], [0.035, h, -w / 2, 0]]) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.03), frame); b.position.set(x, y, 0); sash.add(b);
-    }
-    sash.position.set(OPEN.x0 - w + 0.06, (OPEN.y0 + OPEN.y1) / 2, OPEN.z + 0.05);
-    house.add(sash); meshes.push(pane);
-  }
   house.position.set(-ORIGIN.x, 0, -ORIGIN.z);
   world.add(house); house.updateMatrixWorld(true);
   // tutte le superfici in un'unica mesh invisibile con BVH: atterraggi, colpi e urti costano poco
@@ -236,7 +217,7 @@ new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
 }, undefined, () => { svgGun = true; $('#gun').hidden = false; }); // senza modello resta la pistola disegnata
 const gunRest = V();
 // posa a riposo: punto dello schermo dove sta l'impugnatura (-1..1), grandezza, rotazioni
-const GUN = { ax: 0.45, ay: -0.68, size: 0.3, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla casa
+const GUN = { ax: 0.45, ay: -0.7, size: 0.36, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla casa
 function placeGun() { // stessa grandezza a schermo in verticale e in orizzontale
   gunCam.aspect = camera.aspect; gunCam.fov = camera.fov * GUN.fovK; gunCam.updateProjectionMatrix();
   const th = Math.tan(D2R(gunCam.fov) / 2), d = GUN.size / th;
@@ -253,7 +234,9 @@ function updateGun(dt) {
   prevQ.copy(camera.quaternion);
   recoil *= Math.exp(-dt * 11); bobT += dt;
   const rl = reloading > 0 ? Math.sin((1 - reloading / 1.1) * Math.PI) : 0; // giù e di lato, poi su
-  gunPivot.position.set(gunRest.x + swayY * 0.006, gunRest.y - swayP * 0.004 + Math.sin(bobT * 1.6) * 0.002 - rl * 0.06 + recoil * 0.012, gunRest.z + recoil * 0.05);
+  const wk = Math.min(1, player.speed / WALK); // passo: l'arma dondola
+  gunPivot.position.set(gunRest.x + swayY * 0.006 + Math.sin(player.walk) * 0.007 * wk,
+    gunRest.y - swayP * 0.004 + Math.sin(bobT * 1.6) * 0.002 - Math.abs(Math.cos(player.walk)) * 0.006 * wk - rl * 0.06 + recoil * 0.012, gunRest.z + recoil * 0.05);
   gunPivot.rotation.set(GUN.rx + recoil * 0.35 + rl * 0.35 - swayP * 0.02, GUN.ry - swayY * 0.03, GUN.rz + rl * 0.7);
   viewRoot.position.copy(camera.position); viewRoot.quaternion.copy(camera.quaternion);
   gunCam.position.copy(camera.position); gunCam.quaternion.copy(camera.quaternion);
@@ -313,6 +296,65 @@ async function askGyro() { // iOS chiede il permesso, e solo dentro un tocco
   }
 }
 
+// ---------- movimento: si cammina per la casa ----------
+// Una capsula contro la stessa mesh con BVH di colpi e atterraggi; i gradini si salgono da soli.
+const player = { pos: V(), v: V(), vy: 0, ground: true, walk: 0, speed: 0, eyeY: 0 };
+const move = { x: 0, y: 0 }; // joystick, da -1 a 1 (y = avanti)
+const keys = new Set();
+const WALK = 2.3, PR = 0.25, STEP = 0.3; // velocità (m/s), raggio della capsula, gradino più alto
+const capA = V(0, PR, 0), capB = V(0, 1.75 - PR, 0);
+const _cap = new THREE.Line3(), _cbox = new THREE.Box3(), _tp = V(), _cp = V(), _dv = V(), _wv = V(), DOWN = V(0, -1, 0);
+const downRay = new THREE.Raycaster(); downRay.firstHitOnly = true;
+function resetPlayer() {
+  player.pos.set(0, 0, 0); player.v.set(0, 0, 0); player.vy = 0; player.ground = true; player.speed = 0; player.eyeY = 0;
+  move.x = move.y = 0; camera.position.set(0, EYE, 0);
+}
+function floorAt(x, y, z, reach) { // altezza del pavimento sotto il punto, o null
+  downRay.set(_tp.set(x, y, z), DOWN); downRay.far = reach;
+  const h = downRay.intersectObject(collider, false)[0];
+  return h && Math.abs(h.face.normal.y) > 0.6 ? h.point.y : null;
+}
+function updatePlayer(dt) {
+  let mx = move.x, my = move.y;
+  if (keys.size) {
+    mx += (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft'));
+    my += (keys.has('KeyW') || keys.has('ArrowUp')) - (keys.has('KeyS') || keys.has('ArrowDown'));
+  }
+  const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+  const yaw = viewYaw(), sy = Math.sin(yaw), cy = Math.cos(yaw); // avanti (-sin, -cos), destra (cos, -sin)
+  _wv.set(-sy * my + cy * mx, 0, -cy * my - sy * mx).multiplyScalar(WALK);
+  player.v.lerp(_wv, 1 - Math.exp(-dt * 14));
+  const p = player.pos, hv = player.v.length();
+  p.addScaledVector(player.v, dt);
+  if (player.ground && hv > 0.2) { // gradino davanti: ci sale sopra prima di urtarlo
+    const k = (PR + 0.08) / hv, fy = floorAt(p.x + player.v.x * k, p.y + STEP + 0.05, p.z + player.v.z * k, STEP + 0.3);
+    if (fy !== null && fy > p.y + 0.01 && fy <= p.y + STEP) p.y = fy;
+  }
+  player.vy = player.ground ? -2 : player.vy - 20 * dt; // a terra resta appoggiato (scende anche le scale)
+  p.y += player.vy * dt;
+  _cap.start.copy(capA).add(p); _cap.end.copy(capB).add(p);
+  _cbox.makeEmpty().expandByPoint(_cap.start).expandByPoint(_cap.end); _cbox.min.addScalar(-PR); _cbox.max.addScalar(PR);
+  collider.geometry.boundsTree.shapecast({
+    intersectsBounds: (box) => box.intersectsBox(_cbox),
+    intersectsTriangle: (tri) => { // spinge fuori la capsula da ogni triangolo che tocca
+      const d = tri.closestPointToSegment(_cap, _tp, _cp);
+      if (d < PR) { _cp.sub(_tp).normalize(); _cap.start.addScaledVector(_cp, PR - d); _cap.end.addScaledVector(_cp, PR - d); }
+    },
+  });
+  _dv.copy(_cap.start).sub(capA).sub(p);
+  player.ground = _dv.y > Math.abs(player.vy * dt) * 0.25;
+  p.add(_dv);
+  if (player.ground || (_dv.y < 0 && player.vy > 0)) player.vy = 0;
+  if (p.y < -0.04) { p.y = -0.04; player.vy = 0; player.ground = true; } // fuori: il prato
+  const r = Math.hypot(p.x, p.z); if (r > 24) { p.x *= 24 / r; p.z *= 24 / r; }
+  player.speed = Math.hypot(player.v.x, player.v.z);
+  player.walk += dt * player.speed * 4.2;
+  player.eyeY += (p.y - player.eyeY) * (1 - Math.exp(-dt * 16)); // gradini senza scatti
+  const bob = Math.abs(Math.sin(player.walk)) * 0.03 * Math.min(1, player.speed / WALK);
+  camera.position.set(p.x, player.eyeY + EYE + bob, p.z);
+  camera.updateMatrixWorld();
+}
+
 function resize() {
   const W = window.innerWidth, H = window.innerHeight;
   renderer.setSize(W, H, false);
@@ -360,8 +402,7 @@ const sfx = {
   shot() { burst(0.14, 4200, 260, 0.45); tone(220, 55, 0.1, 'square', 0.18); },
   hit() { tone(900, 500, 0.06, 'triangle', 0.18); },
   kill() { burst(0.22, 2500, 200, 0.35); tone(300, 60, 0.25, 'sawtooth', 0.12); },
-  bite() { tone(1800, 900, 0.12, 'sawtooth', 0.15); tone(140, 60, 0.25, 'sawtooth', 0.25); },
-  spit() { burst(0.2, 1500, 400, 0.2); },
+  tick() { tone(1500, 1500, 0.05, 'square', 0.06); },
   empty() { tone(1600, 1500, 0.03, 'square', 0.08); },
   reload() { tone(400, 700, 0.08, 'square', 0.08); tone(700, 1000, 0.08, 'square', 0.08, 0.5); },
   wave() { tone(330, 330, 0.16, 'triangle', 0.16); tone(495, 495, 0.22, 'triangle', 0.16, 0.18); },
@@ -396,7 +437,7 @@ function updateListener() {
     L.forwardX.value = fwd.x; L.forwardY.value = fwd.y; L.forwardZ.value = fwd.z;
     L.upX.value = upv.x; L.upY.value = upv.y; L.upZ.value = upv.z;
   } else if (L.setOrientation) L.setOrientation(fwd.x, fwd.y, fwd.z, upv.x, upv.y, upv.z);
-  setPos(L, 0, EYE, 0);
+  setPos(L, camera.position.x, camera.position.y, camera.position.z);
 }
 
 // ---------- superfici ----------
@@ -441,17 +482,6 @@ function pickSpot(self) {
   const p = h ? h.point.clone() : V(-Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
   return { p, n: UP.clone(), q: surfaceQuat(UP, forwardFor(UP)) };
 }
-function airPoint() { // un punto in aria attorno al giocatore, lontano dai muri
-  for (let i = 0; i < 10; i++) {
-    const a = viewYaw() + rand(-Math.PI * 0.75, Math.PI * 0.75), d = V(-Math.sin(a), rand(-0.35, 0.45), -Math.cos(a)).normalize();
-    ray2.set(camera.position, d); ray2.far = 3;
-    const h = ray2.intersectObjects(solids, false)[0];
-    const dist = Math.min(rand(1.3, 2.4), h ? h.distance - 0.45 : 9);
-    const q = camera.position.clone().addScaledVector(d, dist);
-    if (dist > 0.8 && inHouse(q)) return q; // non fuori dall'anta aperta
-  }
-  return V(rand(-0.5, 0.5), EYE + 0.6, rand(-0.5, 0.5));
-}
 // la strada è libera da a a b?
 const _seg = V();
 function clearPath(a, b) {
@@ -465,8 +495,8 @@ function goTo(f, spot) {
   f.spot = spot; f.flyT = 0; f.via = null;
   const dest = tmp.copy(spot.p).addScaledVector(spot.n, f.bodyOff);
   if (!clearPath(f.g.position, dest)) {
-    const d = V(dest.x, 0, dest.z).normalize();
-    f.via = V(d.x * 0.7 + rand(-0.15, 0.15), EYE + rand(-0.25, 0.35), d.z * 0.7 + rand(-0.15, 0.15));
+    const c = camera.position, d = V(dest.x - c.x, 0, dest.z - c.z).normalize();
+    f.via = V(c.x + d.x * 0.7 + rand(-0.15, 0.15), c.y + rand(-0.25, 0.35), c.z + d.z * 0.7 + rand(-0.15, 0.15));
   }
 }
 // urto contro le superfici della casa: si ferma sul muro e scivola
@@ -488,7 +518,6 @@ function groundBelow(p) { // dove cade una mosca colpita
   const h = ray2.intersectObjects(solids, false)[0];
   return h ? { y: h.point.y, n: hitNormal(h, V(0, -1, 0)) } : { y: 0, n: UP.clone() };
 }
-const inHouse = (p) => p.z > OPEN.z - ORIGIN.z + 0.25; // passata la vetrata
 
 // ---------- effetti ----------
 const fx = []; // { obj, life, max, kind, v }
@@ -541,65 +570,75 @@ function updateFx(dt) {
 }
 
 // ---------- mosche ----------
-const wingGeo = new THREE.CircleGeometry(0.075, 20);
-wingGeo.scale(0.42, 1, 1); wingGeo.rotateX(-Math.PI / 2); wingGeo.translate(0, 0, -0.068); // radice nell'origine, verso dietro
-const geo = {
-  thorax: new THREE.SphereGeometry(0.05, 16, 12),
-  abdomen: new THREE.SphereGeometry(0.06, 18, 14),
-  head: new THREE.SphereGeometry(0.036, 14, 10),
-  eye: new THREE.SphereGeometry(0.03, 14, 10),
-  leg: new THREE.CylinderGeometry(0.0055, 0.004, 0.075, 5).translate(0, -0.0375, 0),
-  hit: new THREE.SphereGeometry(1, 10, 8),
-  orb: new THREE.SphereGeometry(0.06, 14, 10),
-  orbHit: new THREE.SphereGeometry(0.22, 10, 8),
-};
+// Modello "Housefly" di schmoldt.art (Sketchfab, CC BY 4.0), senza base e con texture ridotte.
+// Geometrie condivise da tutte le mosche. Le ali, unite nel modello, sono divise in sinistra e
+// destra, ognuna con il perno alla radice: in volo si aprono di lato, battono su e giù, vanno
+// avanti e indietro e si torcono; posata la mosca le ripiega sul dorso.
+const FLY_LEN = 0.3; // lunghezza del modello, zampe comprese, per una mosca normale (metri)
+const BODY_UP = 0.055; // centro del corpo sopra la superficie su cui è posata (scala 1)
+const flyGeo = {}, flyMat = {};
+{
+  const src = {};
+  flyGltf.scene.updateMatrixWorld(true);
+  flyGltf.scene.traverse((o) => { if (o.isMesh) src[o.material.name] = o; });
+  const bake = (o) => o.geometry.clone().applyMatrix4(o.matrixWorld);
+  const body = bake(src.MultiMat_0), hair = bake(src.MultiMat_0h), wings = bake(src.MultiMat_0d);
+  body.computeBoundingBox();
+  const bb = body.boundingBox, k = FLY_LEN / (bb.max.z - bb.min.z);
+  // in metri, testa verso +Z, origine al centro del corpo (le zampe toccano a y = -BODY_UP)
+  const fit = new THREE.Matrix4().makeTranslation(0, -BODY_UP, 0)
+    .multiply(new THREE.Matrix4().makeScale(k, k, k))
+    .multiply(new THREE.Matrix4().makeTranslation(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2));
+  for (const g of [body, hair, wings]) g.applyMatrix4(fit);
+  flyGeo.body = body; flyGeo.hair = hair;
+  const pos = wings.attributes.position, idx = wings.index;
+  for (const side of [-1, 1]) { // ala sinistra (x < 0) e destra
+    const tri = [];
+    for (let i = 0; i < idx.count; i += 3) {
+      const cx = pos.getX(idx.getX(i)) + pos.getX(idx.getX(i + 1)) + pos.getX(idx.getX(i + 2));
+      if (Math.sign(cx) === side) tri.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+    }
+    let root = null; // radice: il punto dell'ala più vicino al corpo
+    for (const v of tri) if (!root || Math.abs(pos.getX(v)) < Math.abs(root.x)) root = V(pos.getX(v), pos.getY(v), pos.getZ(v));
+    const g = wings.clone(); g.setIndex(tri); g.translate(-root.x, -root.y, -root.z);
+    flyGeo[side < 0 ? 'wingL' : 'wingR'] = { geo: g, root };
+  }
+  const m = src.MultiMat_0.material;
+  flyMat.body = new THREE.MeshStandardMaterial({ map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, roughness: 1, metalness: 0.25 });
+  const h = src.MultiMat_0h.material;
+  flyMat.hair = new THREE.MeshStandardMaterial({ color: h.color, map: h.map, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.2 });
+  const w = src.MultiMat_0d.material;
+  flyMat.wing = new THREE.MeshStandardMaterial({ map: w.map, color: 0x6a6a6a, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.3, metalness: 0.1 }); // più scure: in movimento si vedono
+}
+const geo = { hit: new THREE.SphereGeometry(1, 10, 8) };
 const mat = {
-  wing: std({ color: 0xd8e4f2, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false, metalness: 0.2, roughness: 0.15 }),
-  leg: std({ color: 0x0c0b0e, roughness: 0.6 }),
   flash: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  flashWing: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }),
   hit: new THREE.MeshBasicMaterial({ visible: false }),
-  orb: new THREE.MeshBasicMaterial({ color: 0xc8ff6a }),
-  orbGlow: new THREE.SpriteMaterial({ map: T.glow, color: 0x7dff3a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
 };
+const tint = (o) => Object.assign(flyMat.body.clone(), o);
 const KINDS = {
-  common: { hp: 2, scale: 1, speed: 1.5, wiggle: 1.3, dive: 0.35, bite: 8, pts: 100, r: 0.2, base: 190, vol: 0.06, land: [1.6, 3.6],
-    body: std({ color: 0x16161b, roughness: 0.35, metalness: 0.35 }), thorax: std({ color: 0x3d3c44, roughness: 0.6 }),
-    eye: std({ color: 0x8a1a0c, roughness: 0.2, emissive: 0x3a0500 }) },
-  big: { hp: 4, scale: 1.45, speed: 1.05, wiggle: 0.8, dive: 0.12, bite: 12, pts: 200, r: 0.28, base: 120, vol: 0.08, land: [3.0, 5.0],
-    body: std({ color: 0x1f7a44, roughness: 0.22, metalness: 0.85 }), thorax: std({ color: 0x2b9461, roughness: 0.3, metalness: 0.8 }),
-    eye: std({ color: 0x9a2a12, roughness: 0.2, emissive: 0x3a0800 }) },
-  tiny: { hp: 1, scale: 0.55, speed: 2.2, wiggle: 2.0, dive: 0.6, bite: 4, pts: 60, r: 0.15, base: 330, vol: 0.035, land: [0.8, 2.0],
-    body: std({ color: 0x2b2520, roughness: 0.5 }), thorax: std({ color: 0x4a4036, roughness: 0.6 }),
-    eye: std({ color: 0x9a3c12, roughness: 0.3, emissive: 0x2a0a00 }) },
+  common: { hp: 2, flap: 58, scale: 1, speed: 1.5, wiggle: 1.3, pts: 100, r: 0.2, base: 190, vol: 0.06, land: [1.6, 3.6], body: flyMat.body },
+  big: { hp: 4, flap: 46, scale: 1.45, speed: 1.05, wiggle: 0.8, pts: 200, r: 0.28, base: 120, vol: 0.08, land: [3.0, 5.0], // moscone verde metallizzato
+    body: tint({ color: new THREE.Color(0x8dffb0), metalness: 0.75, roughness: 0.45 }) },
+  tiny: { hp: 1, flap: 70, scale: 0.55, speed: 2.2, wiggle: 2.0, pts: 60, r: 0.15, base: 330, vol: 0.035, land: [0.8, 2.0], // moscerino
+    body: tint({ color: new THREE.Color(0xe0b98c) }) },
 };
 const flies = [];
-const orbs = [];
 const targets = []; // mesh colpibili
 const dropTarget = (m) => { const i = targets.indexOf(m); if (i >= 0) targets.splice(i, 1); };
-const FLYING = new Set(['enter', 'fly', 'dive', 'retreat']);
 
 function makeFly(kindName, pos) {
   const K = KINDS[kindName];
   const g = new THREE.Group();
-  const parts = [];
-  const add = (geom, material, parent, x, y, z, sx = 1, sy = 1, sz = 1) => {
-    const m = new THREE.Mesh(geom, material); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true;
-    parent.add(m); parts.push(m); return m;
-  };
-  add(geo.thorax, K.thorax, g, 0, 0, 0, 1, 0.85, 1.1);
-  add(geo.abdomen, K.body, g, 0, -0.005, -0.1, 0.95, 0.72, 1.45);
-  add(geo.head, K.body, g, 0, 0.004, 0.066);
-  for (const s of [-1, 1]) add(geo.eye, K.eye, g, 0.026 * s, 0.014, 0.08, 0.9, 1.1, 1);
-  const wings = [], legs = [];
-  for (const s of [-1, 1]) {
-    const piv = new THREE.Group(); piv.position.set(0.018 * s, 0.04, -0.005); g.add(piv);
-    const w = new THREE.Mesh(wingGeo, mat.wing); w.rotation.y = -s * 0.9; piv.add(w);
+  const body = new THREE.Mesh(flyGeo.body, K.body), hair = new THREE.Mesh(flyGeo.hair, flyMat.hair);
+  g.add(body, hair);
+  const wings = [];
+  for (const [s, wg] of [[-1, flyGeo.wingL], [1, flyGeo.wingR]]) {
+    const piv = new THREE.Group(); piv.position.copy(wg.root); g.add(piv); // battito: gira attorno all'asse del corpo
+    const w = new THREE.Mesh(wg.geo, flyMat.wing); piv.add(w); // apertura (y) e torsione lungo l'ala (z)
+    w.rotation.order = 'YZX';
     wings.push({ piv, w, s });
-    for (const z of [0.026, 0, -0.026]) {
-      const lp = new THREE.Group(); lp.position.set(0.024 * s, -0.012, z); g.add(lp);
-      add(geo.leg, mat.leg, lp, 0, 0, 0);
-      legs.push({ lp, s, z });
-    }
   }
   const hb = new THREE.Mesh(geo.hit, mat.hit); hb.scale.setScalar(K.r / K.scale); g.add(hb);
   g.scale.setScalar(K.scale);
@@ -607,30 +646,28 @@ function makeFly(kindName, pos) {
   const shadow = new THREE.Mesh(geoPlane, decalMat(T.shadow)); shadow.visible = false;
   scene.add(g, shadow);
   const f = {
-    kind: kindName, K, g, parts, wings, legs, hb, shadow, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(), entry: null,
+    kind: kindName, K, g, body, hair, wings, hb, shadow, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(),
     inside: true, via: null, landT: 0, flyT: 0, ph: [rand(0, 6), rand(0, 6), rand(0, 6)], fr: [rand(1.5, 2.6), rand(1.2, 2.2), rand(1.7, 3)], flash: 0,
-    buzz: makeBuzz(K), spits: 0, turnT: rand(0.4, 1), turn: 0, bodyOff: 0.052 * K.scale, diveT: 0,
+    buzz: makeBuzz(K), turnT: rand(0.4, 1), turn: 0, bodyOff: BODY_UP * K.scale, wOpen: 0, wPh: rand(0, 6),
   };
   hb.userData = { owner: f };
   targets.push(hb);
   flies.push(f);
   return f;
 }
-function setFlash(f, on) { for (const m of f.parts) { if (on) { if (!m.userData.m) m.userData.m = m.material; m.material = mat.flash; } else if (m.userData.m) m.material = m.userData.m; } }
-function poseWings(f, flying, t) {
-  for (const w of f.wings) {
-    if (flying) { w.w.rotation.y = -w.s * 0.95; w.piv.rotation.z = w.s * (0.25 + Math.sin(t * 58) * 0.85); }
-    else { w.w.rotation.y = -w.s * 0.22; w.piv.rotation.z = w.s * 0.06; }
-  }
+function setFlash(f, on) { // colpita: lampo bianco
+  f.body.material = on ? mat.flash : f.K.body;
+  for (const w of f.wings) w.w.material = on ? mat.flashWing : flyMat.wing;
+  f.hair.visible = !on;
 }
-function poseLegs(f, mode, t) {
-  for (const l of f.legs) {
-    if (mode === 'fly') { l.lp.rotation.z = l.s * 0.35; l.lp.rotation.x = l.z > 0 ? -0.5 : 0.5; }
-    else if (mode === 'dead') { l.lp.rotation.z = l.s * (0.5 + Math.sin(t * 25 + l.z * 90) * 0.4 * Math.max(0, 1 - t / 2)); l.lp.rotation.x = 0; }
-    else { // posata: le zampe davanti si strofinano ogni tanto
-      l.lp.rotation.z = l.s * 0.8;
-      l.lp.rotation.x = l.z > 0 ? -0.45 + (Math.sin(t * 14) > 0.3 ? Math.sin(t * 22) * 0.35 : 0) : l.z < 0 ? 0.45 : 0;
-    }
+function poseWings(f, flying, dt) {
+  f.wOpen += ((flying ? 1 : 0) - f.wOpen) * (1 - Math.exp(-dt * 16)); // si aprono e si chiudono in un attimo
+  f.wPh += dt * f.K.flap * (0.25 + 0.75 * f.wOpen);
+  const o = f.wOpen, up = Math.sin(f.wPh), c = Math.cos(f.wPh);
+  for (const w of f.wings) {
+    w.piv.rotation.z = w.s * o * (0.2 + up * 0.75); // su e giù
+    w.w.rotation.y = -w.s * o * (1.05 - c * 0.3); // aperta di lato, più avanti quando scende
+    w.w.rotation.z = w.s * o * c * 0.35; // torsione: il bordo davanti segue il battito
   }
 }
 const tmp = V(), _q = new THREE.Quaternion(), _look = new THREE.Matrix4();
@@ -656,14 +693,11 @@ function steer(f, dest, speed, wiggle, dt, free = 0) { // free: sotto questa dis
   }
   return dist;
 }
-function takeOff(f, next) {
+function takeOff(f) { // si stacca dalla superficie e va a posarsi altrove
   const n = f.spot ? f.spot.n : UP;
   f.vel.copy(n).multiplyScalar(1.1).add(V(rand(-0.4, 0.4), rand(0, 0.3), rand(-0.4, 0.4)));
   f.g.position.addScaledVector(n, 0.02);
-  if (next === 'dive') {
-    f.state = 'dive'; f.diveT = 0;
-    f.dest.set(rand(-0.12, 0.12), EYE + rand(-0.1, 0.05), rand(-0.12, 0.12));
-  } else { f.state = 'fly'; goTo(f, pickSpot(f)); }
+  f.state = 'fly'; goTo(f, pickSpot(f));
 }
 function updateFly(f, dt) {
   f.t += dt;
@@ -671,12 +705,11 @@ function updateFly(f, dt) {
   if (f.flash > 0) { f.flash -= dt; if (f.flash <= 0) setFlash(f, false); }
   let vol = 0;
   switch (f.state) {
-    case 'enter': { // entra dalla finestra aperta, scende dal soppalco o arriva dalla cucina
-      const dist = steer(f, f.entry, K.speed, K.wiggle * 0.3, dt);
-      poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
-      vol = K.vol;
-      if (!f.inside && inHouse(p)) f.inside = true;
-      if (dist < 0.2) { f.state = 'fly'; f.inside = true; goTo(f, f.spot); }
+    case 'appear': { // spunta sulla superficie, poi resta un attimo ferma
+      const k = Math.min(1, f.t / 0.35), e = k - 1;
+      f.g.scale.setScalar(K.scale * Math.max(0.001, 1 + 2.7 * e * e * e + 1.7 * e * e)); // piccolo rimbalzo
+      poseWings(f, false, dt);
+      if (k >= 1) { f.state = 'landed'; f.t = 0; f.g.scale.setScalar(K.scale); }
       break;
     }
     case 'fly': {
@@ -684,57 +717,38 @@ function updateFly(f, dt) {
       if (f.flyT > 7) goTo(f, pickSpot(f)); // incastrata: cambia meta
       if (f.via) { // prima il giro largo, poi la meta
         if (steer(f, f.via, K.speed, K.wiggle, dt) < 0.3) f.via = null;
-        poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
+        poseWings(f, true, dt);
         vol = K.vol;
         break;
       }
       f.dest.copy(f.spot.p).addScaledVector(f.spot.n, f.bodyOff);
       const dist = steer(f, f.dest, K.speed, K.wiggle, dt, 0.35);
       if (dist < 0.4) f.g.quaternion.slerp(f.spot.q, clamp(1 - dist / 0.4, 0, 1) * 0.5);
-      poseWings(f, true, f.t); poseLegs(f, dist < 0.4 ? 'land' : 'fly', f.t);
+      poseWings(f, dist > 0.15, dt);
       vol = K.vol;
       if (dist < 0.03) {
         p.copy(f.dest); f.g.quaternion.copy(f.spot.q); f.vel.set(0, 0, 0);
-        f.state = 'landed'; f.t = 0; f.spits = 0;
+        f.state = 'landed'; f.t = 0;
         f.landT = rand(...K.land);
       }
       break;
     }
     case 'landed': {
-      poseWings(f, false, f.t); poseLegs(f, 'land', f.t);
+      poseWings(f, false, dt);
       f.turnT -= dt;
       if (f.turnT <= 0) { f.turnT = rand(0.5, 1.4); f.turn = rand(-0.5, 0.5); }
       if (Math.abs(f.turn) > 0.01) { // piccoli scatti girandosi sul posto
         const step = Math.sign(f.turn) * Math.min(Math.abs(f.turn), dt * 6);
         f.g.quaternion.premultiply(_q.setFromAxisAngle(f.spot.n, step)); f.turn -= step;
       }
-      if (state === 'play' && f.kind === 'big' && f.spits < 2 && f.t > 0.9 + f.spits * 1.5) { spit(f); f.spits++; }
-      if (f.t > f.landT) takeOff(f, state === 'play' && Math.random() < K.dive + wave * 0.02 ? 'dive' : 'fly');
-      break;
-    }
-    case 'dive': { // all'attacco: punta alla faccia del giocatore
-      f.diveT += dt;
-      const dist = steer(f, f.dest, K.speed * 1.9, K.wiggle * 0.35, dt);
-      poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
-      vol = K.vol * 1.6;
-      if (dist < 0.2 || f.diveT > 5 || state !== 'play') {
-        if (dist < 0.2 && state === 'play') { hurt(K.bite); sfx.bite(); }
-        f.state = 'retreat'; f.dest.copy(airPoint());
-      }
-      break;
-    }
-    case 'retreat': {
-      const dist = steer(f, f.dest, K.speed * 1.2, K.wiggle, dt);
-      poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
-      vol = K.vol;
-      if (dist < 0.25) { f.state = 'fly'; goTo(f, pickSpot(f)); }
+      if (f.t > f.landT) takeOff(f);
       break;
     }
     case 'fall': { // colpita: cade a spirale su quello che c'è sotto
       f.vel.y -= 9.8 * dt;
       p.addScaledVector(f.vel, dt);
       f.g.rotateZ(dt * 9); f.g.rotateX(dt * 4);
-      poseWings(f, false, f.t); poseLegs(f, 'dead', f.t);
+      poseWings(f, false, dt);
       const gb = groundBelow(p);
       if (p.y <= gb.y + f.bodyOff) {
         p.y = gb.y + f.bodyOff; f.state = 'dead'; f.t = 0;
@@ -745,7 +759,6 @@ function updateFly(f, dt) {
       break;
     }
     case 'dead': { // a zampe all'aria, poi sparisce
-      poseLegs(f, 'dead', f.t);
       if (f.t > 2.4) {
         const k = Math.max(0, 1 - (f.t - 2.4) / 0.4);
         f.g.scale.setScalar(K.scale * Math.max(0.01, k));
@@ -756,7 +769,7 @@ function updateFly(f, dt) {
   }
   // ombra di contatto sotto le mosche posate
   const sh = f.shadow;
-  sh.visible = f.state === 'landed';
+  sh.visible = f.state === 'landed' || f.state === 'appear';
   if (sh.visible) {
     sh.position.copy(f.spot.p).addScaledVector(f.spot.n, 0.003);
     sh.quaternion.copy(qFromUp(f.spot.n));
@@ -773,15 +786,15 @@ function damageFly(f, point) {
   setFlash(f, true); f.flash = 0.07;
   hitMarker();
   shards(point, 0x9fc23a, 3, 1);
-  if (f.hp > 0) { sfx.hit(); if (f.state === 'landed') takeOff(f, 'fly'); return; }
-  const wasFlying = FLYING.has(f.state);
+  if (f.hp > 0) { sfx.hit(); if (f.state === 'landed' || f.state === 'appear') { f.g.scale.setScalar(f.K.scale); takeOff(f); } return; }
+  const wasFlying = f.state === 'fly';
   const pts = f.K.pts + (wasFlying ? 50 : 0);
   addScore(pts); popText(wasFlying ? `+${pts} in volo` : `+${pts}`);
   sfx.kill(); vibrate(30);
   dropTarget(f.hb); stopBuzz(f.buzz); f.buzz = null;
   f.state = 'fall'; f.t = 0; f.inside = true;
   f.vel.multiplyScalar(0.25).add(V(0, 0.5, 0));
-  if (f.spot && !wasFlying) f.g.position.addScaledVector(f.spot.n, 0.05);
+  if (f.spot && !wasFlying) { f.g.position.addScaledVector(f.spot.n, 0.05); f.g.scale.setScalar(f.K.scale); }
   shards(point, 0x2b2a22, 6, 1.4);
 }
 function removeFly(f) {
@@ -789,52 +802,47 @@ function removeFly(f) {
   stopBuzz(f.buzz); dropTarget(f.hb);
   flies.splice(flies.indexOf(f), 1);
 }
-function spit(f) { // il moscone sputa una goccia d'acido verso il giocatore
-  const m = new THREE.Mesh(geo.orb, mat.orb);
-  const glow = new THREE.Sprite(mat.orbGlow); glow.scale.setScalar(0.4); m.add(glow);
-  const hit = new THREE.Mesh(geo.orbHit, mat.hit); m.add(hit);
-  f.g.updateMatrixWorld();
-  m.position.copy(f.g.localToWorld(V(0, 0, 0.1)));
-  scene.add(m);
-  const o = { type: 'orb', m, hit, life: 9 };
-  hit.userData = { owner: o };
-  targets.push(hit); orbs.push(o);
-  sfx.spit();
+// compaiono su una superficie qualsiasi della casa, vista dal giocatore; `near`: vicino a quel punto (sciami)
+function surfaceSpot(near) {
+  const eye = camera.position;
+  for (let i = 0; i < 30; i++) {
+    let d;
+    if (near) d = near.clone().add(V(rand(-0.3, 0.3), rand(-0.3, 0.3), rand(-0.3, 0.3))).sub(eye).normalize();
+    else { const yaw = rand(0, Math.PI * 2), y = rand(-0.85, 0.9), c = Math.sqrt(1 - y * y); d = V(-Math.sin(yaw) * c, y, -Math.cos(yaw) * c); }
+    ray2.set(eye, d); ray2.far = 9;
+    const h = ray2.intersectObjects(solids, false)[0];
+    if (!h || h.distance < 1.1) continue;
+    if (flies.some((f) => f.spot && f.spot.p.distanceToSquared(h.point) < (near ? 0.01 : 0.2))) continue;
+    const n = hitNormal(h, d);
+    return { p: h.point.clone(), n, q: surfaceQuat(n, forwardFor(n)) };
+  }
+  return pickSpot(null);
 }
-function killOrb(o, burstFx) {
-  scene.remove(o.m); dropTarget(o.hit);
-  orbs.splice(orbs.indexOf(o), 1);
-  if (burstFx) { shards(o.m.position, 0x9fe03a, 6, 1.2); sfx.hit(); hitMarker(); addScore(20); popText('+20'); }
-}
-// da dove arrivano (coordinate del modello): partenza e primo punto in casa
-const SOURCES = {
-  window: (i) => { // da fuori, attraverso l'anta aperta
-    const x = rand(OPEN.x0 + 0.25, OPEN.x1 - 0.25), y = rand(OPEN.y0 + 0.4, OPEN.y1 - 0.35);
-    return [H(x, y + i * 0.03, OPEN.z - rand(0.6, 1.0)), H(x + rand(-0.15, 0.15), y + rand(-0.1, 0.1), OPEN.z + rand(0.7, 1.1))];
-  },
-  upstairs: (i) => [H(rand(31.6, 33.4), rand(3.95, 4.25) + i * 0.03, rand(-13.6, -13.1)), H(rand(32.2, 33.6), rand(4.1, 4.5), rand(-16.4, -17.0))],
-  kitchen: (i) => [H(rand(32.2, 33.4), rand(0.95, 1.3) + i * 0.03, rand(-13.6, -13.2)), H(rand(32.3, 33.3), rand(1.1, 1.5), rand(-15.9, -16.3))],
-};
-function spawnFly(kind, from = 'window', i = 0) {
-  const [start, entry] = SOURCES[from](i);
-  const f = makeFly(kind, start);
-  f.state = 'enter'; f.entry = entry; f.inside = from !== 'window'; f.spot = pickSpot(f);
+function spawnFly(kind, spot = surfaceSpot()) {
+  const K = KINDS[kind];
+  const f = makeFly(kind, spot.p.clone().addScaledVector(spot.n, BODY_UP * K.scale));
+  f.spot = spot; f.g.quaternion.copy(spot.q); f.g.scale.setScalar(0.001);
+  f.state = 'appear'; f.t = 0; f.landT = rand(0.5, 1.4);
+  const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: 0x3a3228, transparent: true, depthWrite: false, opacity: 0.6 }));
+  puff.position.copy(f.g.position); puff.scale.setScalar(0.12);
+  addFx(puff, 0.4, 'puff');
   return f;
 }
 
 // ---------- partita ----------
 let state = 'menu'; // menu | play | pause | over
-let hp = 100, score = 0, wave = 1, queue = [], spawnT = 0, nextWaveT = 0, ambT = 0;
+let timeLeft = 0, timeMax = 1, score = 0, wave = 1, queue = [], spawnT = 0, nextWaveT = 0, ambT = 0;
 let ammo = 15, reloading = 0, cooldown = 0, firing = false;
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
-  hud: $('#hud'), hpbar: $('#hpbar'), score: $('#score'), wave: $('#wave'), ammo: $('#ammo'), banner: $('#banner'),
-  hint: $('#hint'), vig: $('#vig'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), arrows: $('#arrows'), pop: $('#pop'),
+  hud: $('#hud'), timebar: $('#timebar'), score: $('#score'), wave: $('#wave'), ammo: $('#ammo'), banner: $('#banner'),
+  hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), arrows: $('#arrows'), pop: $('#pop'),
 };
 ui.ammo.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
 const pips = [...ui.ammo.children];
-function drawAmmo() { pips.forEach((p, i) => p.classList.toggle('off', i >= ammo)); $('#reload').textContent = reloading > 0 ? 'Ricarico…' : 'Ricarica'; }
-function drawHud() { ui.hpbar.style.width = Math.max(0, hp) + '%'; ui.score.textContent = score; ui.wave.textContent = 'Ondata ' + wave; drawAmmo(); }
+function drawAmmo() { pips.forEach((p, i) => p.classList.toggle('off', i >= ammo)); $('#reload').classList.toggle('busy', reloading > 0); }
+function drawTime() { ui.timebar.style.width = clamp(timeLeft / timeMax, 0, 1) * 100 + '%'; ui.timebar.classList.toggle('low', timeLeft < 5); }
+function drawHud() { drawTime(); ui.score.textContent = score; ui.wave.textContent = 'Ondata ' + wave; drawAmmo(); }
 function addScore(n) { score += n; ui.score.textContent = score; }
 let bannerT = 0;
 function banner(text, sub = '', dur = 1.8) {
@@ -847,11 +855,6 @@ function hint(text) { ui.hint.textContent = text; ui.hint.hidden = false; clearT
 function popText(t) { ui.pop.textContent = t; ui.pop.classList.remove('on'); void ui.pop.offsetWidth; ui.pop.classList.add('on'); }
 let hmT = 0;
 function hitMarker() { ui.cross.classList.add('hit'); hmT = 0.15; }
-function hurt(n) {
-  hp -= n; drawHud(); vibrate(80);
-  ui.vig.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => ui.vig.classList.remove('on')));
-  if (hp <= 0) gameOver();
-}
 
 function startWave(n) {
   wave = n;
@@ -860,38 +863,38 @@ function startWave(n) {
   const swarms = n >= 4 ? Math.floor((n - 2) / 2) : 0;
   queue = [...Array(common).fill('common'), ...Array(big).fill('big'), ...Array(swarms).fill('swarm')].sort(() => Math.random() - 0.5);
   spawnT = 1.4;
+  timeMax = timeLeft = 12 + common * 4 + big * 6 + swarms * 6; // secondi per pulire la casa
   drawHud();
-  banner('Ondata ' + n, n === 1 ? 'Entrano dalla finestra' : n === 2 ? 'Anche dal soppalco, alle tue spalle' : n === 3 ? 'E dalla cucina' : big ? 'Mosconi verdi: sputano acido' : swarms ? 'Sciame di moscerini' : '');
+  banner('Ondata ' + n, n === 1 ? `Spuntano ovunque: hai ${timeMax} secondi` : big ? 'Mosconi verdi: 4 colpi' : swarms ? 'Sciame di moscerini' : `${timeMax} secondi`);
   sfx.wave();
 }
 const alive = () => flies.filter((f) => f.state !== 'fall' && f.state !== 'dead').length;
 function spawnOne() {
   const what = queue.shift();
-  const inside = wave >= 2 && Math.random() < (what === 'swarm' ? 0.8 : 0.4);
-  const from = !inside ? 'window' : wave >= 3 && Math.random() < 0.5 ? 'kitchen' : 'upstairs';
-  if (what === 'swarm') for (let i = 0; i < 5; i++) spawnFly('tiny', from, i);
-  else spawnFly(what, from);
+  if (what !== 'swarm') { spawnFly(what); return; }
+  const s0 = surfaceSpot(); // sciame: cinque moscerini vicini
+  spawnFly('tiny', s0);
+  for (let i = 0; i < 4; i++) spawnFly('tiny', surfaceSpot(s0.p));
 }
 function clearFlies() {
   for (const f of [...flies]) removeFly(f);
-  for (const o of [...orbs]) killOrb(o, false);
   targets.length = 0;
 }
 function newGame() {
   clearFlies();
-  hp = 100; score = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false; nextWaveT = 0;
-  pointers.clear();
+  score = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false; nextWaveT = 0;
+  releaseAll(); resetPlayer();
   state = 'play';
   recenter();
   ui.hud.hidden = false;
   startWave(1);
 }
 function gameOver() {
-  state = 'over'; firing = false; pointers.clear();
+  state = 'over'; releaseAll();
   for (const f of flies) if (f.buzz) f.buzz.g.gain.value = 0;
   const best = Math.max(score, store.get('best', 0)); store.set('best', best);
   $('#finalScore').textContent = score;
-  $('#finalInfo').textContent = `Ondata ${wave} · record ${best}`;
+  $('#finalInfo').textContent = `Tempo scaduto all'ondata ${wave} · record ${best}`;
   $('#overOv').hidden = false;
 }
 
@@ -914,7 +917,6 @@ function shoot() {
   if (h) {
     const o = h.object.userData.owner;
     if (!o) surfaceHit(h.point, hitNormal(h, ray.ray.direction));
-    else if (o.type === 'orb') killOrb(o, true);
     else damageFly(o, h.point);
   }
   if (ammo === 0) startReload();
@@ -928,31 +930,26 @@ function placeFlash() {
 function update(dt) {
   if (reloading > 0) { reloading -= dt; if (reloading <= 0) { reloading = 0; ammo = MAG; drawAmmo(); } }
   cooldown -= dt;
-  const now = performance.now();
-  for (const p of pointers.values()) { // col dito: tieni premuto fermo per la raffica
-    if (!p.fire && !useGyro() && p.moved < 10 && now - p.t > 260) { p.fire = true; p.fired = true; updateFiring(); }
-  }
   if (firing) shoot();
 
+  if (queue.length || alive()) { // il tempo corre finché ci sono mosche
+    const before = Math.ceil(timeLeft);
+    timeLeft -= dt; drawTime();
+    if (timeLeft < 5 && Math.ceil(timeLeft) < before) sfx.tick();
+    if (timeLeft <= 0) { gameOver(); return; }
+  }
   if (queue.length) {
     spawnT -= dt;
     if (spawnT <= 0 && alive() < 7 + wave) { spawnOne(); spawnT = Math.max(0.7, 2.4 - wave * 0.16) * rand(0.7, 1.3); }
-  } else if (!alive() && !orbs.length) {
-    if (nextWaveT <= 0) { nextWaveT = 2.6; hp = Math.min(100, hp + 15); addScore(wave * 100); drawHud(); banner('Ondata superata', `+${wave * 100} · vita +15`); }
+  } else if (!alive()) {
+    if (nextWaveT <= 0) {
+      const left = Math.ceil(timeLeft), bonus = wave * 100 + left * 10;
+      nextWaveT = 2.6; addScore(bonus); drawHud(); banner('Ondata superata', `+${bonus} · ${left} s avanzati`);
+    }
     nextWaveT -= dt;
     if (nextWaveT <= 0) { nextWaveT = 0; startWave(wave + 1); }
   }
   for (const f of [...flies]) { updateFly(f, dt); if (state !== 'play') return; }
-
-  const target = V(0, EYE - 0.08, 0);
-  for (const o of [...orbs]) {
-    o.life -= dt;
-    const d = target.clone().sub(o.m.position);
-    const len = d.length();
-    if (len < 0.3) { killOrb(o, false); hurt(12); sfx.bite(); continue; }
-    if (o.life <= 0) { killOrb(o, false); continue; }
-    o.m.position.addScaledVector(d.divideScalar(len), 2.0 * dt);
-  }
 }
 function ambient(dt) { // nel menu qualche mosca gira per la casa
   ambT -= dt;
@@ -982,7 +979,7 @@ function updateArrows() {
       let el = arrowPool[n];
       if (!el) { el = document.createElement('i'); ui.arrows.appendChild(el); arrowPool.push(el); }
       el.hidden = false;
-      el.className = f.state === 'dive' ? 'dv' : f.kind === 'big' ? 'sh' : '';
+      el.className = f.kind === 'big' ? 'sh' : '';
       el.style.transform = `translate(${W / 2 + c * k}px,${H / 2 - s * k}px) rotate(${-ang}rad)`;
       n++;
     }
@@ -991,34 +988,61 @@ function updateArrows() {
 }
 
 // ---------- input ----------
-// Giroscopio: tocca per sparare (tieni premuto per la raffica), trascina in orizzontale per girarti.
-// Dito: trascina per guardare, tocca per sparare, tieni premuto fermo per la raffica.
-const touch = $('#touch');
-const pointers = new Map();
+// Come negli sparatutto per telefono, semplificato. Pollice sinistro: joystick che compare dove
+// lo appoggi, per camminare. Pollice destro: trascina per mirare; il tasto rosso spara (tieni
+// premuto per la raffica) e anche trascinandolo si mira. Col giroscopio la mira segue il telefono.
+const touch = $('#touch'), stickEl = $('#stick'), knob = $('#stick i'), fireBtn = $('#fireBtn');
+const pointers = new Map(); // dito -> { kind: 'stick' | 'look' | 'fire', ... }
+const STICK_R = 48; // corsa del pomello (px)
 let keyFire = false;
-function updateFiring() { firing = keyFire || [...pointers.values()].some((p) => p.fire); }
+function updateFiring() { firing = keyFire || [...pointers.values()].some((p) => p.kind === 'fire'); }
+function lookBy(dx, dy) {
+  if (useGyro()) yawAdj -= dx * 0.005; // in su e in giù lo fa il telefono
+  else { lookYaw -= dx * 0.005; lookPitch = clamp(lookPitch - dy * 0.005, -1.35, 1.35); }
+}
+function stickHome() {
+  stickEl.classList.remove('on'); stickEl.style.left = stickEl.style.top = ''; knob.style.transform = '';
+  move.x = move.y = 0;
+}
+function releaseAll() { pointers.clear(); keys.clear(); keyFire = false; stickHome(); fireBtn.classList.remove('on'); updateFiring(); }
 touch.addEventListener('pointerdown', (e) => {
   if (state !== 'play') return;
   audio();
-  const p = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), fire: false, fired: false };
-  pointers.set(e.pointerId, p);
   try { touch.setPointerCapture(e.pointerId); } catch { /* niente */ }
-  if (useGyro()) { p.fire = p.fired = true; updateFiring(); shoot(); }
+  const stick = e.clientX < window.innerWidth * 0.45 && ![...pointers.values()].some((p) => p.kind === 'stick');
+  pointers.set(e.pointerId, { kind: stick ? 'stick' : 'look', x: e.clientX, y: e.clientY });
+  if (stick) { stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; stickEl.classList.add('on'); }
 });
-touch.addEventListener('pointermove', (e) => {
+fireBtn.addEventListener('pointerdown', (e) => {
+  if (state !== 'play') return;
+  audio();
+  try { fireBtn.setPointerCapture(e.pointerId); } catch { /* niente */ }
+  pointers.set(e.pointerId, { kind: 'fire', x: e.clientX, y: e.clientY });
+  fireBtn.classList.add('on'); updateFiring(); shoot();
+});
+function movePointer(e) {
   const p = pointers.get(e.pointerId);
   if (!p || state !== 'play') return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY; p.moved += Math.abs(dx) + Math.abs(dy);
-  if (p.moved > 14 && p.fire) { p.fire = false; updateFiring(); } // è un trascinamento, non un colpo
-  if (useGyro()) yawAdj -= dx * 0.005;
-  else { lookYaw -= dx * 0.005; lookPitch = clamp(lookPitch - dy * 0.005, -1.35, 1.35); }
-});
+  if (p.kind === 'stick') { // il pomello resta nel cerchio; zona morta al centro
+    let dx = e.clientX - p.x, dy = e.clientY - p.y;
+    const l = Math.hypot(dx, dy);
+    if (l > STICK_R) { dx *= STICK_R / l; dy *= STICK_R / l; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const m = Math.min(1, l / STICK_R), k = m < 0.15 ? 0 : (m - 0.15) / 0.85 / m;
+    move.x = dx / STICK_R * k; move.y = -dy / STICK_R * k;
+    return;
+  }
+  lookBy(e.clientX - p.x, e.clientY - p.y);
+  p.x = e.clientX; p.y = e.clientY;
+}
+touch.addEventListener('pointermove', movePointer);
+fireBtn.addEventListener('pointermove', movePointer);
 function endPointer(e) {
   const p = pointers.get(e.pointerId);
   if (!p) return;
   pointers.delete(e.pointerId);
-  if (e.type === 'pointerup' && !p.fired && p.moved < 10) shoot();
+  if (p.kind === 'stick') stickHome();
+  if (p.kind === 'fire') fireBtn.classList.remove('on');
   updateFiring();
 }
 window.addEventListener('pointerup', endPointer);
@@ -1027,10 +1051,11 @@ $('#reload').addEventListener('click', () => { audio(); startReload(); });
 window.addEventListener('keydown', (e) => {
   if (state !== 'play') return;
   if (e.code === 'Space') { e.preventDefault(); audio(); keyFire = true; updateFiring(); }
+  else if (/^(Key[WASD]|Arrow)/.test(e.code)) { e.preventDefault(); keys.add(e.code); }
   else if (e.code === 'KeyR') startReload();
   else if (e.code === 'Escape' || e.code === 'KeyP') pause();
 });
-window.addEventListener('keyup', (e) => { if (e.code === 'Space') { keyFire = false; updateFiring(); } });
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') { keyFire = false; updateFiring(); } });
 
 function bindSeg(el, get, set) {
   const btns = [...el.querySelectorAll('button')];
@@ -1056,25 +1081,25 @@ $('#startBtn').addEventListener('click', async () => {
   $('#startOv').hidden = true;
   newGame();
   setTimeout(() => {
-    if (state === 'play' && settings.control === 'gyro' && !gyro) hint('Giroscopio non disponibile: trascina per guardare, tocca per sparare.');
+    if (state === 'play' && settings.control === 'gyro' && !gyro) hint('Giroscopio non disponibile: mira trascinando il dito.');
   }, 1200);
 });
 function pause() {
   if (state !== 'play') return;
-  state = 'pause'; keyFire = false; pointers.clear(); updateFiring(); redrawAll();
+  state = 'pause'; releaseAll(); redrawAll();
   if (ac) ac.suspend().catch(() => {});
   $('#pauseOv').hidden = false;
 }
 function resume() { $('#pauseOv').hidden = true; state = 'play'; audio(); }
 $('#pauseBtn').addEventListener('click', pause);
 $('#resumeBtn').addEventListener('click', resume);
-$('#centerBtn').addEventListener('click', () => { recenter(); resume(); });
+$('#centerBtn').addEventListener('click', () => { resetPlayer(); recenter(); resume(); }); // se resti incastrato
 $('#quitBtn').addEventListener('click', () => { $('#pauseOv').hidden = true; toMenu(); });
 $('#againBtn').addEventListener('click', () => { $('#overOv').hidden = true; audio(); newGame(); });
 $('#menuBtn').addEventListener('click', () => { $('#overOv').hidden = true; toMenu(); });
 function toMenu() {
   state = 'menu'; ui.hud.hidden = true;
-  clearFlies(); menuYaw = viewYaw();
+  clearFlies(); resetPlayer(); menuYaw = viewYaw();
   redrawAll(); $('#startOv').hidden = false;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -1085,7 +1110,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   updateView(dt);
-  if (state === 'play') update(dt);
+  if (state === 'play') { updatePlayer(dt); update(dt); }
   else if (state === 'menu') ambient(dt);
   updateFx(state === 'pause' ? 0 : dt);
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner.classList.remove('on'); }
@@ -1103,10 +1128,10 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, orbs, camera, scene, world, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
-    get state() { return state; }, get hp() { return hp; }, get score() { return score; },
+    poseWings, get state() { return state; }, get time() { return timeLeft; }, set time(v) { timeLeft = v; }, get score() { return score; },
   };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
