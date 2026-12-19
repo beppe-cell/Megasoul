@@ -20,6 +20,8 @@ iPhone (Safari), Android (Chrome) e computer.
   Ogni **30 secondi** ogni coppia di mosche vive ne fa nascere un'altra, vicino a uno dei due
   genitori (2, 3, 4, 6, 9...). Una mosca rimasta sola non si riproduce.
 - Vinci quando le hai abbattute tutte (record: il tempo più breve). Perdi se arrivano a **12**.
+- Ogni mosca abbattuta vale **una moneta**, ma resta "in palio": le monete si incassano solo se
+  liberi la casa. Se perdi o esci dalla partita sono perse. Il totale resta salvato sul telefono.
 - Le mosche non attaccano: stanno posate per qualche secondo, poi volano altrove, preferendo i
   posti che non vedi. In volo si sente il ronzio. Basta un colpo.
 - In pausa, "Riprendi dal centro del soggiorno" ti riporta al punto di partenza (se resti incastrato).

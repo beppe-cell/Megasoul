@@ -39,6 +39,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
 .bar i.low{background:linear-gradient(90deg,var(--red),#ff8a5c);animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.45}}
 .bar i.off{background:rgba(242,238,250,.35)}
+/* monete */
+.coin{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.coin i{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1b8,#f5b52e 55%,#b9790f);
+  box-shadow:inset 0 0 0 2px rgba(120,70,0,.35),0 1px 3px rgba(0,0,0,.4)}
+.coin small{font-weight:500;opacity:.8}
+.run{margin-top:6px;font-size:14px}
+.wallet{margin:6px 0 0;font-size:17px;color:#ffd56a}
+.wallet i{width:20px;height:20px}
+.coin.lost{color:var(--red)}
 .stat{text-align:right;font-weight:700;font-size:20px;line-height:1.1;margin-left:auto}
 .stat small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .btn-ic{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(18,12,28,.6);
@@ -123,7 +132,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 <div id="hud" hidden>
   <div class="top">
-    <div class="hp"><b id="breedLbl">Nuova mosca tra 30 s</b><div class="bar"><i id="timebar"></i></div></div>
+    <div class="hp"><b id="breedLbl">Nuova mosca tra 30 s</b><div class="bar"><i id="timebar"></i></div>
+      <div class="coin run"><i></i><span id="runCoins">0</span><small>in palio</small></div></div>
     <div class="stat"><span id="count">2</span><small id="sub">mosche · 0:00</small></div>
     <button class="btn-ic" id="pauseBtn" aria-label="Pausa e regolazioni">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>
@@ -164,11 +174,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <div class="ov" id="startOv">
   <div class="card">
     <h1>Intrusi<span>.</span></h1>
+    <p class="coin wallet"><i></i><span id="wallet">0</span>&nbsp;monete</p>
     <p class="lead">In casa si nascondono due mosche. Ogni 30 secondi ogni coppia ne fa nascere un'altra: trovale e abbattile tutte prima che diventino 12 e la casa sia infestata.</p>
     <ol>
       <li><b>Pollice sinistro</b>: joystick per camminare per la casa.</li>
       <li><b>Pollice destro</b>: trascina per mirare. Tasto rosso per sparare: tienilo premuto per la raffica, e trascinandolo continui a mirare.</li>
       <li>Cercale ovunque, anche al piano di sopra. Quando volano si sente il ronzio; una mosca rimasta sola non si riproduce.</li>
+      <li>Ogni mosca vale una moneta, ma le monete le incassi solo se liberi la casa.</li>
     </ol>
     <div class="row">
       <label>Mira</label>
@@ -199,6 +211,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <h2 id="overTitle">Casa infestata</h2>
     <div class="score" id="finalScore">0</div>
     <p class="lead" id="finalInfo"></p>
+    <p class="coin wallet" id="finalCoins"><i></i><span></span></p>
     <button class="big" id="againBtn">Rigioca</button>
     <button class="sec" id="menuBtn">Menu</button>
   </div>

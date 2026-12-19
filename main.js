@@ -788,7 +788,7 @@ function damageFly(f, point) {
   shards(point, 0x2b2a22, 6, 1.4);
   kills++;
   const left = alive();
-  popText(left ? `Presa! Ne restano ${left}` : 'Presa!');
+  popText((left ? `Presa! Ne restano ${left}` : 'Presa!') + ' · +1 moneta in palio');
 }
 function removeFly(f) {
   scene.remove(f.g, f.shadow); f.shadow.material.dispose();
@@ -860,10 +860,14 @@ let state = 'menu'; // menu | play | pause | over
 let kills = 0, playT = 0, breedT = 0, endT = 0;
 const BREED = 30; // secondi: poi ogni coppia di mosche ne fa nascere un'altra
 const INFEST = 12; // mosche vive a cui la casa è infestata (partita persa)
+// Monete: una per mosca abbattuta, ma si incassano solo se si libera la casa (salvate sul telefono).
+let wallet = store.get('coins', 0);
+const drawWallet = () => { $('#wallet').textContent = wallet; };
+drawWallet();
 let ammo = 15, reloading = 0, cooldown = 0, firing = false;
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
-  hud: $('#hud'), timebar: $('#timebar'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
+  hud: $('#hud'), timebar: $('#timebar'), runCoins: $('#runCoins'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
   hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), pop: $('#pop'),
 };
 ui.ammo.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
@@ -874,6 +878,7 @@ const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function drawHud() {
   const n = alive(), pair = n >= 2;
   setText(ui.count, String(n));
+  setText(ui.runCoins, String(kills));
   setText(ui.sub, (n === 1 ? 'mosca' : 'mosche') + ' · ' + fmt(playT));
   setText(ui.breed, pair ? `Nuova mosca tra ${Math.max(0, Math.ceil(breedT))} s` : n ? 'Da sola non si riproduce' : 'Casa libera');
   ui.timebar.style.width = (pair ? clamp(breedT / BREED, 0, 1) * 100 : 100) + '%';
@@ -917,6 +922,9 @@ function breed() { // ogni coppia fa nascere una mosca vicino a uno dei due
   banner(born === 1 ? 'È nata una mosca' : `Sono nate ${born} mosche`, `Ora sono ${alive()}`);
   if (alive() >= INFEST) gameOver(false);
 }
+function coinLine(text, lost) {
+  const el = $('#finalCoins'); el.querySelector('span').textContent = text; el.classList.toggle('lost', lost);
+}
 function gameOver(win) {
   state = 'over'; releaseAll();
   for (const f of flies) if (f.buzz) f.buzz.g.gain.value = 0;
@@ -926,9 +934,12 @@ function gameOver(win) {
     if (rec) store.set('bestTime', playT);
     $('#overTitle').textContent = 'Casa libera!';
     $('#finalInfo').textContent = (rec ? 'Nuovo record' : `Record ${fmt(best)}`) + ` · ${kills} mosche prese`;
+    wallet += kills; store.set('coins', wallet); drawWallet();
+    coinLine(`+${kills} ${kills === 1 ? 'moneta' : 'monete'} · ne hai ${wallet}`, false);
   } else {
     $('#overTitle').textContent = 'Casa infestata';
     $('#finalInfo').textContent = `Le mosche sono arrivate a ${alive()}. Ne hai prese ${kills}.`;
+    coinLine(kills ? `${kills} ${kills === 1 ? 'moneta persa' : 'monete perse'}: si incassano solo liberando la casa` : 'Nessuna moneta in palio', true);
   }
   $('#overOv').hidden = false;
 }
