@@ -63,46 +63,11 @@ function radialTexture(stops) {
   }, false);
 }
 const T = {
-  land: canvasTex(2048, 512, (g, w, h) => { // panorama attorno alla casa (si ripete 3 volte): cielo, colline, alberi, prato
-    const hz = h * 0.66; // orizzonte all'altezza degli occhi
-    const s = g.createLinearGradient(0, 0, 0, hz);
-    s.addColorStop(0, '#6ea6dc'); s.addColorStop(1, '#dcecf7');
-    g.fillStyle = s; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 18; i++) {
-      const x = rand(0, w), y = rand(h * 0.08, h * 0.4), r = rand(16, 40);
-      g.fillStyle = 'rgba(255,255,255,0.7)';
-      for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * r * 0.6, y + Math.sin(k) * r * 0.2, r * rand(0.6, 1), 0, 7); g.fill(); }
-    }
-    const hill = (y0, amp, col, f) => { // f: numero intero di onde, così il bordo destro combacia col sinistro
-      g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) { const a = x / w * Math.PI * 2; g.lineTo(x, y0 - Math.sin(a * f + y0) * amp - Math.sin(a * f * 3) * amp * 0.4); }
-      g.lineTo(w, h); g.fill();
-    };
-    hill(hz - 26, 16, '#a9c2b4', 3);
-    hill(hz - 12, 12, '#88a97a', 5);
-    for (let i = 0; i < 70; i++) { // alberi lontani
-      const x = rand(0, w), y = hz + rand(-4, 6), r = rand(8, 20);
-      g.fillStyle = `rgb(${(48 + rand(0, 22)) | 0},${(88 + rand(0, 28)) | 0},${(50 + rand(0, 16)) | 0})`;
-      for (const dx of [0, -w, w]) { g.beginPath(); g.arc(x + dx, y - r, r, 0, 7); g.fill(); }
-    }
-    g.fillStyle = '#7da55a'; g.fillRect(0, hz + 4, w, h - hz - 4);
-    hill(h * 0.86, 5, '#6f9a4e', 7);
-    grain(g, w, h, 6);
-  }, false),
   shadow: radialTexture([[0, 'rgba(0,0,0,0.6)'], [0.45, 'rgba(0,0,0,0.32)'], [1, 'rgba(0,0,0,0)']]),
   scorch: radialTexture([[0, 'rgba(12,8,6,0.9)'], [0.3, 'rgba(30,20,16,0.55)'], [1, 'rgba(0,0,0,0)']]),
   splat: radialTexture([[0, 'rgba(70,90,20,0.9)'], [0.35, 'rgba(50,70,15,0.7)'], [0.6, 'rgba(35,45,10,0.35)'], [1, 'rgba(0,0,0,0)']]),
   glow: radialTexture([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.7)'], [1, 'rgba(255,255,255,0)']]),
-  grass: canvasTex(256, 256, (g, w, h) => { // prato, ripetuto ogni 2 m
-    g.fillStyle = '#7aa358'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(${(60 + rand(0, 50)) | 0},${(110 + rand(0, 50)) | 0},${(40 + rand(0, 30)) | 0},0.5)`;
-      g.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(3, 8));
-    }
-    grain(g, w, h, 14);
-  }),
 };
-T.land.wrapS = THREE.RepeatWrapping; T.land.repeat.x = 3;
 const std = (o) => new THREE.MeshStandardMaterial(o);
 
 // ---------- la casa ----------
@@ -118,13 +83,17 @@ let collider = null, flyGltf = null;
   const btn = $('#startBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Carico la casa…';
   const loader = new GLTFLoader();
-  const [gltf, fly] = await Promise.all(['assets/maps/duplex.glb', 'assets/enemies/housefly.glb'].map((u) => loader.loadAsync(u).catch(() => null)));
-  if (!gltf || !fly) {
+  const texLoader = new THREE.TextureLoader();
+  const [gltf, fly, panoTex, grassTex] = await Promise.all([
+    ...['assets/maps/duplex.glb', 'assets/enemies/housefly.glb'].map((u) => loader.loadAsync(u).catch(() => null)),
+    ...['assets/env/panorama.jpg', 'assets/env/grass.jpg'].map((u) => texLoader.loadAsync(u).catch(() => null)),
+  ]);
+  if (!gltf || !fly || !panoTex || !grassTex) {
     btn.disabled = false; btn.textContent = 'Modelli non caricati: riprova';
     btn.addEventListener('click', () => location.reload());
     throw new Error('modelli 3D non caricati');
   }
-  flyGltf = fly;
+  flyGltf = fly; T.pano = panoTex; T.grass = grassTex;
   btn.disabled = false; btn.textContent = label;
   const house = gltf.scene;
   house.updateMatrixWorld(true);
@@ -155,16 +124,25 @@ let collider = null, flyGltf = null;
   collider.raycast = acceleratedRaycast;
   solids.push(collider);
 }
-{ // fuori: panorama e prato, si vedono dalla vetrata
-  const pano = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 14, 64, 1, true),
-    new THREE.MeshBasicMaterial({ map: T.land, side: THREE.BackSide, toneMapped: false }));
-  pano.position.y = 1.6 - 14 * 0.34 + 7; // orizzonte del disegno all'altezza degli occhi
-  // anello e non disco: un vertice proprio sotto il giocatore rovina la profondità su alcune schede grafiche
-  const lawn = new THREE.Mesh(new THREE.RingGeometry(3.2, 30, 64, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.grass, toneMapped: false }));
-  T.grass.repeat.set(30, 30);
+{ // fuori: foto panoramica (generata con Gemini) su un cilindro, e prato in 3D fino al cilindro
+  // La foto copre mezzo giro e si ripete specchiata (i suoi bordi non combaciano); il cilindro è alto
+  // quanto serve a non deformarla. Il prato 3D copre la parte bassa: si vedono siepi, alberi e cielo.
+  const R = 30, img = T.pano.image, H = Math.PI * R * img.height / img.width;
+  const HORIZON = 0.47; // altezza dell'orizzonte nella foto, dall'alto
+  for (const t of [T.pano, T.grass]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; }
+  T.pano.wrapS = THREE.MirroredRepeatWrapping; T.pano.repeat.x = 2;
+  T.grass.wrapS = T.grass.wrapT = THREE.RepeatWrapping;
+  const pano = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 96, 1, true),
+    new THREE.MeshBasicMaterial({ map: T.pano, side: THREE.BackSide, toneMapped: false }));
+  pano.position.y = EYE + HORIZON * H - H / 2; // orizzonte della foto all'altezza degli occhi
+  pano.rotation.y = Math.PI / 2; // il centro della foto davanti alla vetrata
+  // anello e non disco: un vertice proprio sotto il giocatore rovina la profondità su alcune schede grafiche;
+  // il buco (1,5 m) resta sotto il pavimento di casa, fuori dalla vetrata c'è già prato
+  const lawn = new THREE.Mesh(new THREE.RingGeometry(1.5, 30, 64, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.grass, toneMapped: false }));
+  T.grass.repeat.set(30, 30); // un quadro d'erba ogni 2 m
   lawn.position.y = -0.04;
   world.add(pano, lawn);
-  scene.background = new THREE.Color(0x6ea6dc);
+  scene.background = new THREE.Color(0x83acd7); // il cielo in cima alla foto
 }
 
 // luci solo per mosche, arma ed effetti (la casa è già illuminata nella texture)

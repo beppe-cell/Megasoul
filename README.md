@@ -43,7 +43,7 @@ intero e offline.
 - `assets/maps/duplex.glb`: **"Duplex"** di **SrMonteiro** (https://sketchfab.com/crispimrafael),
   da https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1, licenza
   **CC BY 4.0** (http://creativecommons.org/licenses/by/4.0/). File originale invariato; nel gioco
-  i vetri sono più chiari e attorno alla casa ci sono prato e panorama. Le luci sono già dipinte
+  i vetri sono più chiari e attorno alla casa ci sono prato e panorama (vedi `assets/env/`). Le luci sono già dipinte
   nella texture: la casa si disegna senza illuminazione. Il giocatore parte dal punto `ORIGIN` di
   `main.js` (coordinate del modello); giocatore e mosche urtano tutte le superfici grazie a un BVH
   (three-mesh-bvh).
@@ -53,14 +53,18 @@ intero e offline.
   px (ali e peli a colori quantizzati), tolte le estensioni di trasparenza e riflesso. Nel gioco le
   ali sono divise in sinistra e destra e animate (battito, apertura, torsione) e sono più scure;
   la mosca è lunga 15 cm.
+- `assets/env/panorama.jpg` e `assets/env/grass.jpg`: paesaggio attorno alla casa ed erba del prato,
+  generati con Gemini (Google) per questo gioco. Nel panorama il cielo in alto sfuma in un colore
+  unico; nel gioco la foto copre mezzo giro su un cilindro e si ripete specchiata. L'erba è resa
+  ripetibile e schiarita come il prato della foto.
 - `assets/weapons/m9.glb`: Beretta M9, convertita dal modello OBJ fornito (texture PBR ridotte a 1024,
   occlusione/ruvidità/metallo in un'unica texture). Origine sull'impugnatura, misure reali in metri,
   canna verso -Z. Posa a schermo regolabile in `GUN` dentro `main.js`.
 
 ## File
 
-- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; panorama ed effetti sono generati
-  nel codice, suoni sintetizzati). `sw.js`: offline.
+- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; effetti generati nel codice,
+  suoni sintetizzati). `sw.js`: offline.
 - `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader, BufferGeometryUtils): Three.js r160
   (licenza MIT, `vendor/three.LICENSE`).
 - `vendor/three-mesh-bvh.module.js`: three-mesh-bvh 0.7.8 (licenza MIT, `vendor/three-mesh-bvh.LICENSE`).
