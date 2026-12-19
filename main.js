@@ -1,4 +1,4 @@
-// Intrusi: sparatutto per telefono (web app, nessuno store).
+// Fly Killer: sparatutto per telefono (web app, nessuno store).
 // Una casa su due piani dove si nascondono delle mosche: si posano su qualsiasi superficie
 // (pavimento, muri, soffitto, vetri, mobili) e ogni 30 secondi ogni coppia ne fa nascere un'altra. Comandi da sparatutto per telefono,
 // semplificati: joystick a sinistra per camminare, trascina a destra per mirare, tasto di fuoco.
@@ -15,7 +15,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 
 // ---------- impostazioni (solo comodità del singolo giocatore) ----------
-const store = {
+const store = { // prefisso 'intrusi.' (vecchio nome del gioco): tiene monete e record già salvati
   get(k, d) { try { const v = localStorage.getItem('intrusi.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('intrusi.' + k, JSON.stringify(v)); } catch { /* niente */ } },
 };
@@ -80,8 +80,8 @@ const world = new THREE.Group(); scene.add(world);
 const solids = []; // superfici su cui le mosche si posano e che fermano i colpi (una sola mesh con BVH)
 let collider = null, flyGltf = null;
 {
-  const btn = $('#startBtn'), label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Carico la casa…';
+  const btn = $('#startBtn'), lbl = btn.querySelector('.lbl-btn'), label = lbl.textContent;
+  btn.disabled = true; lbl.textContent = 'Carico la casa…';
   const loader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
   const [gltf, fly, panoTex, grassTex] = await Promise.all([
@@ -89,12 +89,12 @@ let collider = null, flyGltf = null;
     ...['assets/env/panorama.jpg', 'assets/env/grass.jpg'].map((u) => texLoader.loadAsync(u).catch(() => null)),
   ]);
   if (!gltf || !fly || !panoTex || !grassTex) {
-    btn.disabled = false; btn.textContent = 'Modelli non caricati: riprova';
+    btn.disabled = false; lbl.textContent = 'Riprova';
     btn.addEventListener('click', () => location.reload());
     throw new Error('modelli 3D non caricati');
   }
   flyGltf = fly; T.pano = panoTex; T.grass = grassTex;
-  btn.disabled = false; btn.textContent = label;
+  btn.disabled = false; lbl.textContent = label;
   const house = gltf.scene;
   house.updateMatrixWorld(true);
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x9fb6c4, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
@@ -840,28 +840,35 @@ const BREED = 30; // secondi: poi ogni coppia di mosche ne fa nascere un'altra
 const INFEST = 12; // mosche vive a cui la casa è infestata (partita persa)
 // Monete: una per mosca abbattuta, ma si incassano solo se si libera la casa (salvate sul telefono).
 let wallet = store.get('coins', 0);
-const drawWallet = () => { $('#wallet').textContent = wallet; };
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function drawWallet() { // monete e record nel menu
+  $('#wallet').textContent = wallet;
+  const best = store.get('bestTime', 0); $('#bestTime').textContent = best ? fmt(best) : '–';
+}
 drawWallet();
 let ammo = 15, reloading = 0, cooldown = 0, firing = false;
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
-  hud: $('#hud'), timebar: $('#timebar'), runCoins: $('#runCoins'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
+  hud: $('#hud'), status: $('#status'), ring: $('#breedRing'), sec: $('#breedSec'), ammoN: $('#ammoN'), runCoins: $('#runCoins'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
   hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), pop: $('#pop'),
 };
 ui.ammo.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
 const pips = [...ui.ammo.children];
-function drawAmmo() { pips.forEach((p, i) => p.classList.toggle('off', i >= ammo)); $('#reload').classList.toggle('busy', reloading > 0); }
-const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function drawAmmo() { pips.forEach((p, i) => p.classList.toggle('off', i >= ammo)); setText(ui.ammoN, String(ammo)); $('#reload').classList.toggle('busy', reloading > 0); }
+$('#maxFlies').textContent = '/ ' + INFEST;
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function drawHud() {
   const n = alive(), pair = n >= 2;
   setText(ui.count, String(n));
   setText(ui.runCoins, String(kills));
-  setText(ui.sub, (n === 1 ? 'mosca' : 'mosche') + ' · ' + fmt(playT));
-  setText(ui.breed, pair ? `Nuova mosca tra ${Math.max(0, Math.ceil(breedT))} s` : n ? 'Da sola non si riproduce' : 'Casa libera');
-  ui.timebar.style.width = (pair ? clamp(breedT / BREED, 0, 1) * 100 : 100) + '%';
-  ui.timebar.classList.toggle('low', pair && breedT < 5);
-  ui.timebar.classList.toggle('off', !pair);
+  setText(ui.sub, fmt(playT));
+  const sec = Math.max(0, Math.ceil(breedT));
+  setText(ui.sec, pair ? String(sec) : '–');
+  setText(ui.breed, pair ? (n + Math.floor(n / 2) >= INFEST ? 'Alla prossima è infestata!' : 'alla prossima nascita') : n ? 'Da sola non si riproduce' : 'Casa libera');
+  ui.ring.style.strokeDashoffset = String(100 - (pair ? clamp(breedT / BREED, 0, 1) * 100 : 100));
+  ui.status.classList.toggle('low', pair && breedT < 5);
+  ui.status.classList.toggle('idle', !pair);
+  ui.status.classList.toggle('danger', n >= INFEST - 3);
 }
 let bannerT = 0;
 function banner(text, sub = '', dur = 1.8) {
@@ -907,17 +914,22 @@ function gameOver(win) {
   state = 'over'; releaseAll();
   for (const f of flies) if (f.buzz) f.buzz.g.gain.value = 0;
   $('#finalScore').textContent = fmt(playT);
+  $('#statKills').textContent = kills;
+  const sc = $('#statCoins'); sc.textContent = win ? `+${kills}` : String(kills);
+  sc.className = win ? 'gold' : kills ? 'lost' : '';
+  $('#endCard').classList.toggle('win', win);
+  $('#endIcon').setAttribute('href', win ? '#i-house' : '#i-bug');
   if (win) { // record: il tempo più breve per liberare la casa
     const best = store.get('bestTime', 0), rec = !best || playT < best;
     if (rec) store.set('bestTime', playT);
     $('#overTitle').textContent = 'Casa libera!';
-    $('#finalInfo').textContent = (rec ? 'Nuovo record' : `Record ${fmt(best)}`) + ` · ${kills} mosche prese`;
+    $('#finalInfo').textContent = rec ? 'Nuovo record!' : `Il tuo record è ${fmt(best)}`;
     wallet += kills; store.set('coins', wallet); drawWallet();
-    coinLine(`+${kills} ${kills === 1 ? 'moneta' : 'monete'} · ne hai ${wallet}`, false);
+    coinLine(`Incassate: ora hai ${wallet} ${wallet === 1 ? 'moneta' : 'monete'}`, false);
   } else {
     $('#overTitle').textContent = 'Casa infestata';
-    $('#finalInfo').textContent = `Le mosche sono arrivate a ${alive()}. Ne hai prese ${kills}.`;
-    coinLine(kills ? `${kills} ${kills === 1 ? 'moneta persa' : 'monete perse'}: si incassano solo liberando la casa` : 'Nessuna moneta in palio', true);
+    $('#finalInfo').textContent = `Le mosche sono arrivate a ${alive()}.`;
+    coinLine(kills ? `${kills === 1 ? 'Moneta persa' : 'Monete perse'}: si incassano solo liberando la casa` : 'Nessuna moneta in palio', true);
   }
   $('#overOv').hidden = false;
 }
@@ -1072,6 +1084,11 @@ function pause() {
 }
 function resume() { $('#pauseOv').hidden = true; state = 'play'; audio(); }
 $('#pauseBtn').addEventListener('click', pause);
+for (const [open, ov, close] of [['#howBtn', '#howOv', '#howClose'], ['#setBtn', '#setOv', '#setClose']]) { // schede del menu
+  $(open).addEventListener('click', () => { redrawAll(); $(ov).hidden = false; });
+  $(close).addEventListener('click', () => { $(ov).hidden = true; });
+  $(ov).addEventListener('click', (e) => { if (e.target === $(ov)) $(ov).hidden = true; });
+}
 $('#resumeBtn').addEventListener('click', resume);
 $('#centerBtn').addEventListener('click', () => { resetPlayer(); recenter(); resume(); }); // se resti incastrato
 $('#quitBtn').addEventListener('click', () => { $('#pauseOv').hidden = true; toMenu(); });
