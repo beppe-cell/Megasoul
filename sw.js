@@ -1,10 +1,10 @@
 // Funziona offline: risponde dalla cache e aggiorna in background (stale-while-revalidate).
-const CACHE = 'flykiller-v14';
+const CACHE = 'flykiller-v15';
 const SHELL = ['./', './index.html', './main.js', './viewmodel.js', './manifest.webmanifest', './vendor/three.module.min.js',
   './vendor/addons/loaders/GLTFLoader.js', './vendor/addons/utils/BufferGeometryUtils.js', './vendor/three-mesh-bvh.module.js',
   './vendor/n8ao.module.js', ...['EffectComposer', 'Pass', 'RenderPass', 'ShaderPass', 'MaskPass', 'UnrealBloomPass'].map((n) => `./vendor/addons/postprocessing/${n}.js`),
   ...['CopyShader', 'LuminosityHighPassShader', 'FXAAShader'].map((n) => `./vendor/addons/shaders/${n}.js`),
-  './assets/weapons/m9.glb', './assets/weapons/arms.glb', './assets/maps/duplex.glb', './assets/enemies/housefly.glb', './assets/env/panorama.jpg', './assets/env/grass.jpg',
+  './assets/weapons/m9.glb', './assets/weapons/arms.glb', './assets/maps/duplex.glb', './assets/maps/cozyroom.glb', './assets/enemies/housefly.glb', './assets/env/panorama.jpg', './assets/env/grass.jpg',
   './assets/ui/menu-portrait.jpg', './assets/ui/menu-landscape.jpg',
   ...['shot', 'casing', 'reload', 'dryfire', 'impact', 'splat', 'steps_wood', 'steps_grass', 'breed', 'win', 'lose', 'buzz', 'tick', 'click'].map((n) => `./assets/sfx/${n}.mp3`),
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];

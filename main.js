@@ -89,16 +89,81 @@ const H = (x, y, z) => V(x - ORIGIN.x, y, z - ORIGIN.z); // coordinate del model
 const world = new THREE.Group(); scene.add(world);
 const solids = []; // superfici su cui le mosche si posano e che fermano i colpi (una sola mesh con BVH)
 let collider = null, flyGltf = null;
+// La porta di legno sulla parete ovest del soggiorno (coordinate del modello): dietro c'è la stanza "Cozy Room".
+// x = faccia verso il soggiorno, hx = faccia verso la stanza (asse dei cardini), cardini a z1, maniglia verso z0.
+const DOOR = { x: 27.0819, hx: 27.0419, z0: -14.372, z1: -13.592, y1: 2.092, t: 0.04, open: D2R(88) };
+let door = null, room = null, roomLamp = null;
+// Stanza "Cozy Room" (modello dato dall'utente, convertito in cozyroom.glb con le sue texture): metri, origine al
+// centro della porta sul pavimento, +z dentro la stanza. Va dietro la porta; la porta esce dalla mesh della casa
+// (i suoi triangoli) e gira sui cardini verso la stanza. Restituisce le mesh ferme da mettere nel BVH.
+function buildRoom(house, meshes, scene) {
+  const pivot = new THREE.Group(); pivot.position.set(DOOR.hx, 0, DOOR.z1); house.add(pivot);
+  const toPivot = new THREE.Matrix4().makeTranslation(-DOOR.hx, 0, -DOOR.z1), a = V(), doorMeshes = [];
+  const getC = ['getX', 'getY', 'getZ', 'getW'];
+  for (const o of meshes) { // il pannello della porta: tutti e tre i vertici sulla sua faccia, pavimento escluso
+    if (!o.material.isMeshBasicMaterial) continue;
+    const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null, n = idx ? idx.length : pos.count;
+    const at = (i) => {
+      a.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      return a.x > 26.99 && a.x < DOOR.x + 0.0006 && a.z > DOOR.z0 - 0.002 && a.z < DOOR.z1 + 0.002 && a.y > -0.01 && a.y < DOOR.y1 + 0.002 ? a.y : null;
+    };
+    const keep = [], cut = [];
+    for (let t = 0; t < n; t += 3) {
+      const ids = idx ? [idx[t], idx[t + 1], idx[t + 2]] : [t, t + 1, t + 2], ys = ids.map(at);
+      (ys.every((y) => y !== null) && ys.some((y) => y > 0.01) ? cut : keep).push(...ids);
+    }
+    if (!cut.length) continue;
+    g.setIndex(keep);
+    const dg = new THREE.BufferGeometry();
+    for (const [k, attr] of Object.entries(g.attributes)) {
+      const s = attr.itemSize, out = new Float32Array(cut.length * s);
+      cut.forEach((i, j) => { for (let c = 0; c < s; c++) out[j * s + c] = attr[getC[c]](i); });
+      dg.setAttribute(k, new THREE.BufferAttribute(out, s));
+    }
+    dg.applyMatrix4(toPivot.clone().multiply(o.matrixWorld));
+    const dm = new THREE.Mesh(dg, o.material); doorMeshes.push(dm); pivot.add(dm);
+  }
+  const mat = {}; scene.traverse((o) => { if (o.isMesh) { mat[o.material.name] = o.material; for (const k of ['map', 'alphaMap']) if (o.material[k]) o.material[k].anisotropy = ANISO; } });
+  const wood = mat['M_wood_closet_&_bad_table'], wall = mat.M_wall_ceiling, w = DOOR.z1 - DOOR.z0;
+  // lato stanza del pannello: legno dell'armadio; la faccia verso il soggiorno è quella della casa
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(DOOR.t, DOOR.y1, w), [new THREE.MeshBasicMaterial({ visible: false }), wood, wood, wood, wood, wood]);
+  panel.position.set(DOOR.t / 2, DOOR.y1 / 2, -w / 2); pivot.add(panel); doorMeshes.push(panel);
+  const knob = scene.getObjectByName('knob'); // pomello lato stanza, girato verso la stanza (-x della casa)
+  knob.geometry.computeBoundingBox(); const kb = knob.geometry.boundingBox;
+  knob.geometry.translate(-(kb.min.x + kb.max.x) / 2, -(kb.min.y + kb.max.y) / 2, 0.009); // 0.009: faccia della vecchia porta
+  knob.position.set(0, 1.095, DOOR.z0 + 0.102 - DOOR.z1); knob.rotation.set(0, -Math.PI / 2, 0); pivot.add(knob);
+  for (const m of doorMeshes) { m.userData.door = true; solids.push(m); }
+  door = { pivot, a: 0, open: false, moving: 0 };
+  // la stanza: la parete della porta (con il vano della porta di casa) e gli sguanci li fa il gioco
+  room = scene; room.position.set(26.9, 0, (DOOR.z0 + DOOR.z1) / 2); room.rotation.y = -Math.PI / 2;
+  const hw = w / 2, d = 26.9 - DOOR.x; // d: spessore del muro fino alla faccia della porta di casa
+  const shape = new THREE.Shape([[-0.801, 0], [-hw, 0], [-hw, DOOR.y1], [hw, DOOR.y1], [hw, 0], [3.694, 0], [3.694, 2.56], [-0.801, 2.56]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const wallGeo = mergeGeometries([
+    new THREE.ShapeGeometry(shape),
+    new THREE.PlaneGeometry(-d, DOOR.y1).rotateY(Math.PI / 2).translate(-hw, DOOR.y1 / 2, d / 2),
+    new THREE.PlaneGeometry(-d, DOOR.y1).rotateY(-Math.PI / 2).translate(hw, DOOR.y1 / 2, d / 2),
+    new THREE.PlaneGeometry(w, -d).rotateX(Math.PI / 2).translate(0, DOOR.y1, d / 2),
+  ]);
+  const doorWall = new THREE.Mesh(wallGeo, wall);
+  const sill = new THREE.Mesh(new THREE.PlaneGeometry(w, -d).rotateX(-Math.PI / 2).translate(0, 0.001, d / 2), mat.M_floor_flat || wall);
+  room.add(doorWall, sill);
+  house.add(room);
+  // luce della stanza (fuori dal gruppo: spegnere il gruppo non deve cambiare il numero di luci)
+  roomLamp = new THREE.PointLight(0xffe2b8, 0, 8, 1.6); roomLamp.position.set(26.9 - 2.45, 2.35, (DOOR.z0 + DOOR.z1) / 2 + 1.45); house.add(roomLamp);
+  room.visible = false;
+  const still = []; room.traverse((o) => { if (o.isMesh) still.push(o); });
+  return still;
+}
 {
   const btn = $('#startBtn'), lbl = btn.querySelector('.lbl-btn'), label = lbl.textContent;
   btn.disabled = true; lbl.textContent = 'Carico la casa…';
   const loader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
-  const [gltf, fly, panoTex, grassTex] = await Promise.all([
-    ...['assets/maps/duplex.glb', 'assets/enemies/housefly.glb'].map((u) => loader.loadAsync(u).catch(() => null)),
+  const [gltf, fly, roomGltf, panoTex, grassTex] = await Promise.all([
+    ...['assets/maps/duplex.glb', 'assets/enemies/housefly.glb', 'assets/maps/cozyroom.glb'].map((u) => loader.loadAsync(u).catch(() => null)),
     ...['assets/env/panorama.jpg', 'assets/env/grass.jpg'].map((u) => texLoader.loadAsync(u).catch(() => null)),
   ]);
-  if (!gltf || !fly || !panoTex || !grassTex) {
+  if (!gltf || !fly || !roomGltf || !panoTex || !grassTex) {
     btn.disabled = false; lbl.textContent = 'Riprova';
     btn.addEventListener('click', () => location.reload());
     throw new Error('modelli 3D non caricati');
@@ -119,10 +184,12 @@ let collider = null, flyGltf = null;
     }
     o.material = glass; o.renderOrder = 2;
   });
+  const roomSolids = buildRoom(house, meshes, roomGltf.scene);
   house.position.set(-ORIGIN.x, 0, -ORIGIN.z);
   world.add(house); house.updateMatrixWorld(true);
   // tutte le superfici in un'unica mesh invisibile con BVH: atterraggi, colpi e urti costano poco
-  const geos = meshes.map((o) => {
+  // (la porta no: si muove, ha le sue mesh tra i solidi)
+  const geos = meshes.concat(roomSolids).map((o) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', o.geometry.attributes.position.clone());
     if (o.geometry.index) g.setIndex(o.geometry.index.clone());
@@ -402,6 +469,50 @@ function floorAt(x, y, z, reach) { // altezza del pavimento sotto il punto, o nu
   const h = downRay.intersectObject(collider, false)[0];
   return h && Math.abs(h.face.normal.y) > 0.6 ? h.point.y : null;
 }
+// ---------- la porta della stanza ----------
+// Il pannello per gli urti è il segmento a metà spessore, dai cardini alla maniglia (x, z del mondo).
+const _dpt = V();
+function doorDist(ang, p) { // distanza (orizzontale) di p dal pannello aperto di `ang`; il punto più vicino in _dpt
+  const s = Math.sin(ang), c = Math.cos(ang), w = DOOR.z1 - DOOR.z0;
+  const ax = DOOR.hx - ORIGIN.x + c * DOOR.t / 2, az = DOOR.z1 - ORIGIN.z - s * DOOR.t / 2, dx = -s * w, dz = -c * w;
+  const u = clamp(((p.x - ax) * dx + (p.z - az) * dz) / (w * w), 0, 1);
+  _dpt.set(ax + dx * u, 0, az + dz * u);
+  return Math.hypot(p.x - _dpt.x, p.z - _dpt.z);
+}
+const DOOR_R = PR + DOOR.t / 2;
+function pushFromDoor(p) { // il giocatore non passa attraverso il pannello
+  const d = doorDist(door.a, p);
+  if (d >= DOOR_R) return;
+  if (d > 1e-4) { p.x = _dpt.x + (p.x - _dpt.x) / d * DOOR_R; p.z = _dpt.z + (p.z - _dpt.z) / d * DOOR_R; return; }
+  p.x = _dpt.x + Math.cos(door.a) * DOOR_R; p.z = _dpt.z - Math.sin(door.a) * DOOR_R;
+}
+const doorCenter = () => V(DOOR.hx - ORIGIN.x - 0.1, 1.1, (DOOR.z0 + DOOR.z1) / 2 - ORIGIN.z);
+function inRoom(p) { const x = p.x + ORIGIN.x, z = p.z + ORIGIN.z; return x < 26.92 && x > 21.9 && z > -14.85 && z < -10.2; }
+function toggleDoor() {
+  if (!door) return;
+  door.open = !door.open; sfx.door(door.open);
+  const hinge = V(DOOR.hx - ORIGIN.x, 0, DOOR.z1 - ORIGIN.z);
+  for (const f of flies) { // mosche posate dove passa il pannello: volano via
+    const p = f.g.position;
+    if (f.state === 'landed' && p.x < hinge.x + 0.02 && p.y < DOOR.y1 + 0.1 && Math.hypot(p.x - hinge.x, p.z - hinge.z) < DOOR.z1 - DOOR.z0 + 0.15) takeOff(f);
+  }
+}
+function updateDoor(dt) {
+  const target = door.open ? DOOR.open : 0, step = 2.4 * dt;
+  if (door.a !== target) {
+    const next = door.a + clamp(target - door.a, -step, step);
+    const pp = player.pos, now = doorDist(door.a, pp);
+    if (!(doorDist(next, pp) < DOOR_R && doorDist(next, pp) < now)) { // il giocatore la ferma
+      if (next === 0) sfx.doorShut();
+      door.a = next; door.pivot.rotation.y = next;
+    }
+  }
+  const show = door.a > 0.002 || inRoom(camera.position); // porta chiusa e giocatore fuori: la stanza non si disegna
+  if (room.visible !== show) { room.visible = show; roomLamp.intensity = show ? 6 : 0; }
+  const c = doorCenter(), near = state === 'play' && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 2.1;
+  if (ui.door.hidden === near) ui.door.hidden = !near;
+  if (near) setText(ui.doorLbl, door.open ? 'Chiudi' : 'Apri');
+}
 let stepPh = 0;
 const roofRay = new THREE.Raycaster(); roofRay.firstHitOnly = true; const _rp = V();
 function underRoof(p) { // dentro casa c'è un soffitto sopra la testa: parquet; fuori, prato
@@ -426,6 +537,7 @@ function updatePlayer(dt) {
   }
   player.vy = player.ground ? -2 : player.vy - 20 * dt; // a terra resta appoggiato (scende anche le scale)
   p.y += player.vy * dt;
+  if (door) pushFromDoor(p);
   _cap.start.copy(capA).add(p); _cap.end.copy(capB).add(p);
   _cbox.makeEmpty().expandByPoint(_cap.start).expandByPoint(_cap.end); _cbox.min.addScalar(-PR); _cbox.max.addScalar(PR);
   collider.geometry.boundsTree.shapecast({
@@ -593,6 +705,11 @@ const sfx = {
   win() { play('win', { vol: 0.55 }); },
   lose() { play('lose', { vol: 0.55 }); },
   click() { play('click', { vol: 0.35 }); },
+  door(open) { // scatto della maniglia; aprendo, un fruscio d'aria
+    tone(1800, 1200, 0.03, 'square', 0.05);
+    if (open) burst(0.35, 420, 140, 0.06);
+  },
+  doorShut() { burst(0.14, 450, 90, 0.35); tone(110, 60, 0.12, 'sine', 0.25); }, // tonfo contro lo stipite
   step(grass) { // 6 passi diversi nello stesso file, mai lo stesso due volte di fila
     let i = Math.floor(Math.random() * 5); if (i >= stepLast) i++; stepLast = i;
     play(grass ? 'steps_grass' : 'steps_wood', { vol: grass ? 0.3 : 0.26, rate: rand(0.94, 1.06), offset: i * 0.35, dur: 0.33 });
@@ -727,8 +844,8 @@ function decal(p, n, texture, size, life) {
   addFx(m, life, 'fade');
 }
 const geoShard = new THREE.BoxGeometry(0.035, 0.035, 0.035);
-function surfaceHit(p, n) {
-  decal(p, n, T.scorch, 0.12, 3);
+function surfaceHit(p, n, moving = false) {
+  if (!moving) decal(p, n, T.scorch, 0.12, 3); // sulla porta niente segno: resterebbe a mezz'aria quando gira
   const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: 0xe6e0d6, transparent: true, depthWrite: false, opacity: 0.6 }));
   puff.position.copy(p).addScaledVector(n, 0.05); puff.scale.setScalar(0.12);
   addFx(puff, 0.4, 'puff');
@@ -1051,7 +1168,7 @@ const _up = V();
 function castSpot(from, d, minD, maxD) {
   ray2.set(from, d); ray2.far = maxD;
   const h = ray2.intersectObjects(solids, false)[0];
-  if (!h || h.distance < minD) return null;
+  if (!h || h.distance < minD || h.object.userData.door) return null; // sulla porta no: si muove
   const n = hitNormal(h, d);
   ray2.set(_up.copy(h.point).addScaledVector(n, 0.1), UP); ray2.far = 8; // sotto un tetto: dentro casa
   if (!ray2.intersectObjects(solids, false)[0]) return null;
@@ -1172,7 +1289,7 @@ let ammo = 15, reloading = 0, cooldown = 0, firing = false, dbgHoldReload = fals
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
   hud: $('#hud'), status: $('#status'), ring: $('#breedRing'), sec: $('#breedSec'), ammoN: $('#ammoN'), runCoins: $('#runCoins'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
-  hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), pop: $('#pop'),
+  hint: $('#hint'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), pop: $('#pop'), door: $('#doorBtn'), doorLbl: $('#doorBtn span'),
 };
 ui.ammo.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
 const pips = [...ui.ammo.children];
@@ -1213,6 +1330,7 @@ function newGame() {
   clearFlies();
   kills = 0; playT = 0; breedT = BREED; endT = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false;
   releaseAll(); resetPlayer();
+  if (door) { door.open = false; door.a = 0; door.pivot.rotation.y = 0; }
   state = 'play';
   recenter(); camera.quaternion.identity(); // guarda avanti già ora: le prime mosche nascono in vista
   ui.hud.hidden = false;
@@ -1275,7 +1393,7 @@ function shoot() {
   const h = ray.intersectObjects(targets.concat(solids), false)[0];
   if (h) {
     const o = h.object.userData.owner;
-    if (!o) { surfaceHit(h.point, hitNormal(h, ray.ray.direction)); sfx.impact(h.point); }
+    if (!o) { surfaceHit(h.point, hitNormal(h, ray.ray.direction), h.object.userData.door); sfx.impact(h.point); }
     else damageFly(o, h.point);
   }
   if (ammo === 0) startReload();
@@ -1287,6 +1405,7 @@ function placeFlash() {
 }
 
 function update(dt) {
+  if (door) updateDoor(dt);
   if (reloading > 0 && !dbgHoldReload) { reloading -= dt; if (reloading <= 0) { reloading = 0; ammo = MAG; drawAmmo(); } }
   cooldown -= dt;
   if (firing) shoot();
@@ -1379,11 +1498,13 @@ function endPointer(e) {
 window.addEventListener('pointerup', endPointer);
 window.addEventListener('pointercancel', endPointer);
 $('#reload').addEventListener('click', () => { audio(); startReload(); });
+ui.door.addEventListener('click', () => { audio(); toggleDoor(); });
 window.addEventListener('keydown', (e) => {
   if (state !== 'play') return;
   if (e.code === 'Space') { e.preventDefault(); audio(); keyFire = true; updateFiring(); }
   else if (/^(Key[WASD]|Arrow)/.test(e.code)) { e.preventDefault(); keys.add(e.code); }
   else if (e.code === 'KeyR') startReload();
+  else if (e.code === 'KeyE' && !ui.door.hidden) toggleDoor();
   else if (e.code === 'Escape' || e.code === 'KeyP') pause();
 });
 window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') { keyFire = false; updateFiring(); } });
@@ -1477,7 +1598,7 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold, gunPivot }), inSight, underRoof, hipR(r) { VM.hip.r = r; qHip.setFromEuler(new THREE.Euler(...r.map(D2R))); }, setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, player, move, floorAt, camera, door: () => door, room: () => room, toggleDoor, inRoom, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold, gunPivot }), inSight, underRoof, hipR(r) { VM.hip.r = r; qHip.setFromEuler(new THREE.Euler(...r.map(D2R))); }, setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,

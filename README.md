@@ -12,10 +12,14 @@ iPhone (Safari), Android (Chrome) e computer.
     da sole, si arriva anche al soppalco;
   - **pollice destro**: trascina per mirare;
   - **tasto rosso**: spara, tieni premuto per la raffica; trascinandolo continui a mirare;
-  - **tasto ricarica** sopra il tasto rosso (a vuoto ricarica da sola).
+  - **tasto ricarica** sopra il tasto rosso (a vuoto ricarica da sola);
+  - **tasto Apri / Chiudi**: compare vicino alla porta di legno del soggiorno (parete ovest, vicino
+    all'angolo); la porta gira sui cardini verso una camera da letto con scrivania e PC, e dalla sua
+    finestra si vede lo stesso paesaggio. Le mosche possono entrarci solo a porta aperta; se la
+    chiudi con una mosca dentro, la senti ronzare dietro la porta.
 - **Mira: Dito + giroscopio** (facoltativo): la mira segue anche i movimenti del telefono.
 - Sul computer: WASD o frecce per camminare, trascina col mouse sulla metà destra per mirare,
-  barra spaziatrice per sparare, R ricarica, Esc pausa.
+  barra spaziatrice per sparare, R ricarica, E apre/chiude la porta (da vicino), Esc pausa.
 - All'inizio in casa ci sono **due mosche**, posate in punti a caso lontani da te e fuori vista.
   Ogni **30 secondi** ogni coppia di mosche vive ne fa nascere un'altra, vicino a uno dei due
   genitori se da lì la vedi, altrimenti altrove in vista (2, 3, 4, 6, 9...). Una mosca rimasta
@@ -54,6 +58,15 @@ intero e offline.
   nella texture: la casa si disegna senza illuminazione. Il giocatore parte dal punto `ORIGIN` di
   `main.js` (coordinate del modello); giocatore e mosche urtano tutte le superfici grazie a un BVH
   (three-mesh-bvh).
+- `assets/maps/cozyroom.glb`: camera da letto **"Cozy Room"** (OBJ esportato da Blender, dato dall'autore
+  del gioco con alcune texture; fonte e licenza del modello: da indicare). Convertita per il gioco: metri,
+  una mesh per materiale, tolte la porta originale, la luna fuori dalla finestra e la parete della porta
+  (la ricostruisce il gioco con il vano della porta di casa); texture di pavimento, tappeto e legno
+  ritagliate sulle loro isole UV, maschera del filtro come trasparenza, colore dei muri dalla sua
+  texture; gli altri colori (il file .mtl non c'era) sono scelti a mano. A differenza della casa è
+  illuminata in tempo reale (luce della stanza più luci della scena). La porta di casa è la porta di
+  legno sulla parete ovest del soggiorno: il gioco ne stacca i triangoli dalla mesh della casa e la fa
+  girare sui cardini; lato stanza ha il legno dell'armadio e il pomello del modello.
 - `assets/enemies/housefly.glb`: **"Housefly"** di **schmoldt.art**, da
   https://sketchfab.com/3d-models/housefly-5fe7cbd25f9a446d8bae005893d010dd, licenza **CC BY 4.0**.
   Modifiche: tolta la base d'esposizione, tenuti solo posizione/normali/UV, texture ridotte a 512
