@@ -25,6 +25,9 @@ iPhone (Safari), Android (Chrome) e computer.
 - Le mosche non attaccano: stanno posate per qualche secondo, poi volano altrove, preferendo i
   posti che non vedi. Il ronzio si sente solo da vicino: in volo, e a tratti anche da posate.
   Basta un colpo.
+- **Grafica** (Impostazioni e pausa): Alta aggiunge occlusione ambientale, bagliore, curva filmica,
+  vignettatura e pulviscolo nella luce; Bassa disegna senza passaggi. Se nei primi secondi della prima
+  partita il telefono va sotto i 38 fotogrammi al secondo, passa da sola a Bassa.
 - In pausa, "Riprendi dal centro del soggiorno" ti riporta al punto di partenza (se resti incastrato).
 - Arma: pistola Beretta M9, caricatore da 15 colpi.
 
@@ -82,7 +85,8 @@ intero e offline.
 
 - `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; effetti visivi generati nel codice,
   suoni registrati con riserva sintetizzata se non si caricano). `sw.js`: offline.
-- `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader, BufferGeometryUtils): Three.js r160
+- `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader, BufferGeometryUtils, post-produzione: EffectComposer, bagliore, FXAA): Three.js r160
   (licenza MIT, `vendor/three.LICENSE`).
 - `vendor/three-mesh-bvh.module.js`: three-mesh-bvh 0.7.8 (licenza MIT, `vendor/three-mesh-bvh.LICENSE`).
+- `vendor/n8ao.module.js`: N8AO 1.9.4, occlusione ambientale (licenza CC0, `vendor/n8ao.LICENSE`); import adattati alla importmap.
 - Prova sul computer: `python3 -m http.server` e apri `http://localhost:8000/?debug`.

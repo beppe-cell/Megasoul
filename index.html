@@ -174,10 +174,10 @@ h1 span{color:var(--amber)}
   .note{margin-top:8px}.credits{margin-top:8px}
   .card{max-width:520px;padding:14px 18px;border-radius:20px}h2{font-size:28px}.badge{display:none}
   .stats{margin:10px 0 8px}.stats div{padding:8px 6px}.stats b{font-size:22px;margin-top:4px}.coin-line{margin-bottom:10px}
-  .row{margin:8px 0}.rules{gap:8px;margin:10px 0 4px}.rules li{font-size:14px}.rules li>span:first-child{width:32px;height:32px}}
+  .row{margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rules{gap:8px;margin:10px 0 4px}.rules li{font-size:14px}.rules li>span:first-child{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){#gun.kick,#pop.on{animation:none}#pop.on{opacity:1}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js","n8ao":"./vendor/n8ao.module.js"}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -286,6 +286,11 @@ h1 span{color:var(--amber)}
       <div class="seg" id="ctrlStart"><button data-v="touch">Dito</button><button data-v="gyro">Dito + giroscopio</button></div>
       <p class="lead" style="font-size:13px;margin-top:8px">Col giroscopio la mira segue anche i movimenti del telefono.</p>
     </div>
+    <div class="row">
+      <label>Grafica</label>
+      <div class="seg" id="gfxStart"><button data-v="high">Alta</button><button data-v="low">Bassa</button></div>
+      <p class="lead" style="font-size:13px;margin-top:8px">Alta: ombre negli angoli, bagliori e colori da film. Bassa: più fluida sui telefoni meno recenti.</p>
+    </div>
     <button class="big primary" id="setClose">Fatto</button>
   </div>
 </div>
@@ -293,9 +298,15 @@ h1 span{color:var(--amber)}
 <div class="ov sheet" id="pauseOv" hidden>
   <div class="card">
     <h2>Pausa</h2>
+    <div class="rows">
     <div class="row">
       <label>Mira</label>
       <div class="seg" id="ctrlSet"><button data-v="touch">Dito</button><button data-v="gyro">Dito + giroscopio</button></div>
+    </div>
+    <div class="row">
+      <label>Grafica</label>
+      <div class="seg" id="gfxSet"><button data-v="high">Alta</button><button data-v="low">Bassa</button></div>
+    </div>
     </div>
     <button class="big primary" id="resumeBtn"><svg><use href="#i-play"/></svg>Riprendi</button>
     <button class="sec glass" id="centerBtn"><svg><use href="#i-house"/></svg>Torna al centro del soggiorno</button>

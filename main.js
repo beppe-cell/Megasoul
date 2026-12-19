@@ -6,6 +6,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { N8AOPass } from 'n8ao';
 
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -22,12 +28,15 @@ const store = { // prefisso 'intrusi.' (vecchio nome del gioco): tiene monete e 
 const settings = Object.assign({ control: 'touch' }, store.get('settings', {}));
 if (settings.control !== 'gyro' && settings.control !== 'touch') settings.control = 'touch';
 if (!settings.stick) { settings.control = 'touch'; settings.stick = 1; } // nuovi comandi: si parte col dito
+if (settings.gfx !== 'low') settings.gfx = 'high';
+const FORCE_HQ = /[?&]hq\b/.test(location.search); // prove: grafica alta senza controllo della fluidità
 const saveSettings = () => store.set('settings', settings);
 
 // ---------- motore ----------
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); // trasparente nel menu: sotto c'è l'immagine
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const dpr = () => Math.min(window.devicePixelRatio || 1, settings.gfx === 'high' ? 1.5 : 2); // in alta i passaggi costano: un po' meno pixel
+renderer.setPixelRatio(dpr());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.autoClear = false; // si disegna prima la casa, poi l'arma sopra
@@ -341,9 +350,68 @@ function updatePlayer(dt) {
   camera.updateMatrixWorld();
 }
 
+// ---------- luce e atmosfera (grafica alta) ----------
+// La casa ha la luce dipinta nelle texture e da sola sembra piatta: la profondità arriva dopo,
+// sull'immagine. Occlusione ambientale (N8AO) negli angoli, sotto i mobili e sui gradini, un po'
+// di bagliore su vetrate e riflessi, curva filmica, contrasto, ombre fredde e luci calde,
+// vignettatura e grana leggera, antialias (FXAA). In "Grafica bassa" si disegna senza passaggi.
+const GradeShader = {
+  uniforms: {
+    tDiffuse: { value: null }, exposure: { value: 1.25 }, contrast: { value: 1.06 }, saturation: { value: 1.08 },
+    vignette: { value: 0.38 }, grain: { value: 0.022 }, time: { value: 0 },
+  },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float exposure, contrast, saturation, vignette, grain, time;
+    varying vec2 vUv;
+    vec3 aces(vec3 x) { x *= 0.6; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+    vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 c = srgb(aces(texture2D(tDiffuse, vUv).rgb * exposure));
+      c = clamp((c - 0.5) * contrast + 0.5, 0.0, 1.0);
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, saturation);
+      c *= mix(vec3(0.95, 0.99, 1.05), vec3(1.05, 1.0, 0.93), smoothstep(0.1, 0.9, l)); // ombre fredde, luci calde
+      vec2 d = vUv - 0.5; c *= 1.0 - vignette * smoothstep(0.15, 0.7, dot(d, d) * 2.0);
+      c += (hash(vUv * 731.0 + fract(time) * 17.0) - 0.5) * grain;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+let post = null;
+function makePost() { // si prepara alla prima partita in grafica alta
+  try {
+    const comp = new EffectComposer(renderer);
+    const ao = new N8AOPass(scene, camera, 64, 64);
+    Object.assign(ao.configuration, { halfRes: true, aoSamples: 8, denoiseSamples: 4, denoiseRadius: 10, aoRadius: 0.9, distanceFalloff: 0.7, intensity: 3.6, gammaCorrection: false });
+    ao.configuration.color.set(0x1c1612); // ombre calde, come il legno della casa
+    const gun = new RenderPass(gunScene, gunCam); gun.clear = false; gun.clearDepth = true;
+    const bloom = new UnrealBloomPass(new THREE.Vector2(64, 64), 0.34, 0.55, 0.72);
+    const grade = new ShaderPass(GradeShader), fxaa = new ShaderPass(FXAAShader);
+    for (const pass of [ao, gun, bloom, grade, fxaa]) comp.addPass(pass);
+    post = { comp, ao, gun, bloom, grade, fxaa };
+  } catch (e) { console.warn('post-produzione non disponibile', e); post = null; settings.gfx = 'low'; }
+}
+function applyGfx() { if (settings.gfx === 'high' && !post) makePost(); renderer.setPixelRatio(dpr()); resize(); }
+// fluidità: nei primi secondi della prima partita in alta, se va sotto i 38 fotogrammi al secondo si passa a bassa
+let perfT = -1, perfN = 0;
+function checkPerf(raw) {
+  if (FORCE_HQ || settings.gfxChecked || settings.gfx !== 'high' || state !== 'play') return;
+  perfT += raw; if (perfT < 0) return; perfN++; // il primo secondo no: si compilano gli shader
+  if (perfT < 5) return;
+  settings.gfxChecked = true;
+  if (perfN / perfT < 38) { settings.gfx = 'low'; applyGfx(); redrawAll(); hint('Grafica bassa: così il gioco è più fluido. Puoi cambiarla in pausa.'); }
+  saveSettings();
+}
+
 function resize() {
   const W = window.innerWidth, H = window.innerHeight;
   renderer.setSize(W, H, false);
+  if (post) {
+    const pr = renderer.getPixelRatio();
+    post.comp.setPixelRatio(pr); post.comp.setSize(W, H);
+    post.fxaa.uniforms.resolution.value.set(1 / (W * pr), 1 / (H * pr));
+  }
   camera.aspect = W / H;
   const hf = D2R(62); // campo orizzontale voluto, verticale tra 50 e 85 gradi
   camera.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / camera.aspect)), 50, 85);
@@ -574,7 +642,34 @@ function shards(p, color, n, power) {
     addFx(s, rand(0.7, 1.3), 'shard', V(rand(-1, 1) * power, rand(0.5, 1.6) * power, rand(-1, 1) * power));
   }
 }
+// pulviscolo: granelli che fluttuano attorno al giocatore e brillano nella luce (solo dentro casa)
+const DUST = 260, DUST_BOX = 3.2;
+const dust = (() => {
+  const pos = new Float32Array(DUST * 3), base = new Float32Array(DUST * 3), ph = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST * 3; i++) { base[i] = Math.random() * DUST_BOX; ph[i] = Math.random() * 6.28; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ map: T.glow, color: 0xffe6bf, size: 0.007, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+  return { pos, base, ph, g, m, t: 0, inside: 1, checkT: 0 };
+})();
+function updateDust(dt) {
+  const d = dust, c = camera.position, B = DUST_BOX, h = B / 2;
+  d.t += dt;
+  if ((d.checkT -= dt) <= 0) { d.checkT = 0.5; d.inside = state === 'play' && underRoof(player.pos) ? 1 : 0; }
+  d.m.opacity += (d.inside * 0.42 - d.m.opacity) * (1 - Math.exp(-dt * 2));
+  if (d.m.opacity < 0.01) return;
+  for (let i = 0; i < DUST; i++) { // ogni granello gira piano attorno al suo punto; la scatola segue la camera e si ripete
+    const k = i * 3, t = d.t;
+    for (let a = 0; a < 3; a++) {
+      const drift = Math.sin(t * (0.13 + (i % 7) * 0.02) + d.ph[k + a]) * 0.12 + (a === 1 ? t * 0.012 : 0);
+      const v = d.base[k + a] + drift - (c.getComponent(a) - h);
+      d.pos[k + a] = c.getComponent(a) - h + (((v % B) + B) % B);
+    }
+  }
+  d.g.attributes.position.needsUpdate = true;
+}
 function updateFx(dt) {
+  updateDust(dt);
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i]; f.life -= dt;
     const k = Math.max(0, f.life / f.max);
@@ -1157,9 +1252,12 @@ function bindSeg(el, get, set) {
   return draw;
 }
 const pickControl = (v) => { if (v === 'gyro') askGyro(); setControl(v); };
+const pickGfx = (v) => { settings.gfx = v; settings.gfxChecked = true; if (state !== 'menu') applyGfx(); };
 const redraw = [
   bindSeg($('#ctrlStart'), () => settings.control, pickControl),
   bindSeg($('#ctrlSet'), () => settings.control, pickControl),
+  bindSeg($('#gfxStart'), () => settings.gfx, pickGfx),
+  bindSeg($('#gfxSet'), () => settings.gfx, pickGfx),
 ];
 function redrawAll() { redraw.forEach((f) => f()); }
 
@@ -1174,6 +1272,7 @@ $('#startBtn').addEventListener('click', async () => {
   audio(); // l'audio va sbloccato dentro il tocco
   if (settings.control === 'gyro') await askGyro();
   $('#startOv').hidden = true; $('#menuArt').hidden = true;
+  applyGfx(); perfT = -1; perfN = 0;
   newGame();
   setTimeout(() => {
     if (state === 'play' && settings.control === 'gyro' && !gyro) hint('Giroscopio non disponibile: mira trascinando il dito.');
@@ -1208,7 +1307,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now;
   updateView(dt);
   if (state === 'play') { updatePlayer(dt); update(dt); }
   updateFx(state === 'pause' ? 0 : dt);
@@ -1219,6 +1318,12 @@ function frame(now) {
   if (state === 'menu') { updateMenu(dt); renderer.clear(); renderer.render(menuScene, menuCam); return; }
   quietMenu();
   updateGun(state === 'pause' ? 0 : dt);
+  checkPerf(raw);
+  if (post && settings.gfx === 'high') {
+    post.gun.enabled = !!gunModel; post.grade.uniforms.time.value = now / 1000;
+    post.comp.render(dt);
+    return;
+  }
   renderer.clear();
   renderer.render(scene, camera);
   if (gunModel) { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
@@ -1232,7 +1337,7 @@ if (/[?&]debug\b/.test(location.search)) {
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,
-    snd: () => ({ ready: sndReady, ctx: ac && ac.state, loaded: Object.keys(SND).length }), menuFly,
+    snd: () => ({ ready: sndReady, ctx: ac && ac.state, loaded: Object.keys(SND).length }), menuFly, get post() { return post; }, settings,
   };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
