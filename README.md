@@ -18,6 +18,7 @@ Android (Chrome) e computer.
 - Le mosche posate prima o poi si lanciano sulla tua faccia. Colpite in volo valgono 50 punti in
   più. Le frecce ai bordi indicano le mosche fuori schermo (rosse: in picchiata su di te).
 - In pausa, "Riprendi guardando la finestra" rimette la finestra davanti a te.
+- Arma: pistola Beretta M9, caricatore da 15 colpi (ricarica automatica a vuoto o col tasto).
 
 ## Pubblicare (serve https)
 
@@ -30,9 +31,15 @@ Il giroscopio su iPhone funziona solo su https. Gratis:
 Su iPhone: apri il link in Safari → Condividi → Aggiungi alla schermata Home, per averlo a schermo
 intero e offline.
 
+## Asset
+
+- `assets/weapons/m9.glb`: Beretta M9, convertita dal modello OBJ fornito (texture PBR ridotte a 1024,
+  occlusione/ruvidità/metallo in un'unica texture). Origine sull'impugnatura, misure reali in metri,
+  canna verso -Z. Posa a schermo regolabile in `GUN` dentro `main.js`.
+
 ## File
 
 - `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; cucina, texture e suoni sono
   generati nel codice, nessuna immagine da scaricare). `sw.js`: offline.
-- `vendor/three.module.min.js`: Three.js r160 (licenza MIT, `vendor/three.LICENSE`).
+- `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader): Three.js r160 (licenza MIT, `vendor/three.LICENSE`).
 - Prova sul computer: `python3 -m http.server` e apri `http://localhost:8000/?debug`.

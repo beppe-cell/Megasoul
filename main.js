@@ -3,6 +3,7 @@
 // pavimento, muri, soffitto, mobili, frutta. Si mira girando il telefono (giroscopio: il
 // giocatore ruota su se stesso) o trascinando il dito; si spara toccando lo schermo.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -28,6 +29,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
+renderer.autoClear = false; // si disegna prima la cucina, poi l'arma sopra
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
@@ -401,6 +403,71 @@ world.position.y = -EYE; world.updateMatrixWorld(true);
   pmrem.dispose();
 }
 world.position.y = 0; world.updateMatrixWorld(true);
+// ---------- arma in prima persona ----------
+// Scena a parte disegnata sopra la cucina (non entra nei muri), con le stesse luci e riflessi.
+const gunScene = new THREE.Scene();
+gunScene.environment = scene.environment;
+const gunCam = new THREE.PerspectiveCamera(60, 1, 0.01, 5);
+const viewRoot = new THREE.Group(); // segue la testa del giocatore
+const gunPivot = new THREE.Group(); // posa a riposo + rinculo + ricarica + oscillazione
+viewRoot.add(gunPivot); gunScene.add(viewRoot);
+gunScene.add(new THREE.HemisphereLight(0xfff3e0, 0xd9cab2, 0.45));
+{
+  const l = new THREE.PointLight(0xffdcaa, 7, 0, 2); l.position.copy(lamp.position); gunScene.add(l);
+  const d = new THREE.DirectionalLight(0xe6f1ff, 1.2); d.position.copy(sun.position); d.target.position.copy(sun.target.position);
+  gunScene.add(d, d.target);
+}
+const MUZZLE = V(0, 0.079, -0.165); // bocca della canna nel modello (metri, origine sull'impugnatura)
+const flashTex = canvasTex(128, 128, (g) => { // fiammata a stella
+  g.translate(64, 64); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++) {
+    g.rotate(Math.PI * 2 / 7 + rand(-0.2, 0.2));
+    const l = rand(40, 62), gr = g.createLinearGradient(0, 0, l, 0);
+    gr.addColorStop(0, 'rgba(255,230,170,0.9)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -7); g.lineTo(l, 0); g.lineTo(0, 7); g.fill();
+  }
+  const c = g.createRadialGradient(0, 0, 0, 0, 0, 34);
+  c.addColorStop(0, 'rgba(255,255,240,1)'); c.addColorStop(0.4, 'rgba(255,200,110,0.8)'); c.addColorStop(1, 'rgba(255,120,30,0)');
+  g.fillStyle = c; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill();
+}, false);
+const muzzleFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+muzzleFlash.position.copy(MUZZLE).add(V(0, 0, -0.03)); muzzleFlash.scale.setScalar(0.055); muzzleFlash.visible = false; gunPivot.add(muzzleFlash);
+const gunFlashLight = new THREE.PointLight(0xffb060, 0, 1, 2); gunFlashLight.position.copy(MUZZLE); gunPivot.add(gunFlashLight);
+const shotLight = new THREE.PointLight(0xffb060, 0, 6, 2); scene.add(shotLight); // il lampo illumina la cucina
+let gunModel = null, svgGun = false;
+new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
+  gunModel = g.scene;
+  gunPivot.add(gunModel);
+}, undefined, () => { svgGun = true; $('#gun').hidden = false; }); // senza modello resta la pistola disegnata
+const gunRest = V();
+// posa a riposo: punto dello schermo dove sta l'impugnatura (-1..1), grandezza, rotazioni
+const GUN = { ax: 0.45, ay: -0.68, size: 0.3, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla cucina
+function placeGun() { // stessa grandezza a schermo in verticale e in orizzontale
+  gunCam.aspect = camera.aspect; gunCam.fov = camera.fov * GUN.fovK; gunCam.updateProjectionMatrix();
+  const th = Math.tan(D2R(gunCam.fov) / 2), d = GUN.size / th;
+  gunRest.set(GUN.ax * th * gunCam.aspect * d, GUN.ay * th * d, -d);
+}
+let recoil = 0, swayY = 0, swayP = 0, bobT = 0;
+const prevQ = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _de = new THREE.Euler(0, 0, 0, 'YXZ');
+function updateGun(dt) {
+  if (dt > 0) { // ritardo dell'arma quando ti giri
+    _dq.copy(prevQ).invert().multiply(camera.quaternion); _de.setFromQuaternion(_dq, 'YXZ');
+    const k = 1 - Math.exp(-dt * 10);
+    swayY += (clamp(_de.y / dt, -6, 6) - swayY) * k; swayP += (clamp(_de.x / dt, -6, 6) - swayP) * k;
+  }
+  prevQ.copy(camera.quaternion);
+  recoil *= Math.exp(-dt * 11); bobT += dt;
+  const rl = reloading > 0 ? Math.sin((1 - reloading / 1.1) * Math.PI) : 0; // giù e di lato, poi su
+  gunPivot.position.set(gunRest.x + swayY * 0.006, gunRest.y - swayP * 0.004 + Math.sin(bobT * 1.6) * 0.002 - rl * 0.06 + recoil * 0.012, gunRest.z + recoil * 0.05);
+  gunPivot.rotation.set(GUN.rx + recoil * 0.35 + rl * 0.35 - swayP * 0.02, GUN.ry - swayY * 0.03, GUN.rz + rl * 0.7);
+  viewRoot.position.copy(camera.position); viewRoot.quaternion.copy(camera.quaternion);
+  gunCam.position.copy(camera.position); gunCam.quaternion.copy(camera.quaternion);
+  const f = clamp(flashT / 0.05, 0, 1);
+  muzzleFlash.visible = f > 0;
+  gunFlashLight.intensity = f * 0.08; shotLight.intensity = f * 1.0;
+  if (f > 0) shotLight.position.copy(camera.localToWorld(V(gunRest.x, gunRest.y + 0.08, gunRest.z - 0.2)));
+}
+
 const avoid = blockers.map((m) => {
   const b = new THREE.Box3().setFromObject(m).expandByScalar(0.04);
   if (b.min.y < 0.1) b.min.y = -5; // mai spinte sotto il pavimento
@@ -463,6 +530,7 @@ function resize() {
   const hf = D2R(62); // campo orizzontale voluto, verticale tra 50 e 85 gradi
   camera.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / camera.aspect)), 50, 85);
   camera.updateProjectionMatrix();
+  placeGun();
 }
 window.addEventListener('resize', resize);
 
@@ -925,8 +993,8 @@ function spawnFly(kind, fromBin, i = 0) {
 // ---------- partita ----------
 let state = 'menu'; // menu | play | pause | over
 let hp = 100, score = 0, wave = 1, queue = [], spawnT = 0, nextWaveT = 0, ambT = 0;
-let ammo = 12, reloading = 0, cooldown = 0, firing = false;
-const MAG = 12;
+let ammo = 15, reloading = 0, cooldown = 0, firing = false;
+const MAG = 15; // caricatore della Beretta M9
 const ui = {
   hud: $('#hud'), hpbar: $('#hpbar'), score: $('#score'), wave: $('#wave'), ammo: $('#ammo'), banner: $('#banner'),
   hint: $('#hint'), vig: $('#vig'), gun: $('#gun'), flash: $('#flash'), cross: $('#cross'), arrows: $('#arrows'), pop: $('#pop'),
@@ -1005,8 +1073,9 @@ function shoot() {
   if (ammo <= 0) { sfx.empty(); startReload(); return; }
   ammo--; cooldown = 0.15; drawAmmo();
   sfx.shot(); vibrate(10);
-  ui.gun.classList.remove('kick'); void ui.gun.getBoundingClientRect(); ui.gun.classList.add('kick');
-  ui.flash.classList.add('on'); flashT = 0.05;
+  flashT = 0.05; recoil = 1;
+  muzzleFlash.material.rotation = rand(0, 6.28); muzzleFlash.scale.setScalar(rand(0.06, 0.08));
+  if (svgGun) { ui.gun.classList.remove('kick'); void ui.gun.getBoundingClientRect(); ui.gun.classList.add('kick'); ui.flash.classList.add('on'); }
   ray.setFromCamera(center, camera); ray.far = 30;
   const h = ray.intersectObjects(targets.concat(solids), false)[0];
   if (h) {
@@ -1188,21 +1257,24 @@ function frame(now) {
   updateFx(state === 'pause' ? 0 : dt);
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner.classList.remove('on'); }
   if (hmT > 0) { hmT -= dt; if (hmT <= 0) ui.cross.classList.remove('hit'); }
-  if (flashT > 0) { flashT -= dt; placeFlash(); if (flashT <= 0) ui.flash.classList.remove('on'); }
+  if (flashT > 0) { flashT -= dt; if (svgGun) placeFlash(); if (flashT <= 0) ui.flash.classList.remove('on'); }
   const d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60;
   clockHands[0].rotation.z = ((d.getHours() % 12) + min / 60) / 12 * Math.PI * 2;
   clockHands[1].rotation.z = min / 60 * Math.PI * 2;
   clockHands[2].rotation.z = Math.floor(sec) / 60 * Math.PI * 2;
   updateListener();
   updateArrows();
+  updateGun(state === 'pause' ? 0 : dt);
+  renderer.clear();
   renderer.render(scene, camera);
+  if (gunModel && state !== 'menu') { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
 }
 resize();
 requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, orbs, camera, settings, solids, V, spawnFly,
+    flies, orbs, camera, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     get state() { return state; }, get hp() { return hp; }, get score() { return score; },

@@ -1,6 +1,7 @@
 // Funziona offline: risponde dalla cache e aggiorna in background (stale-while-revalidate).
-const CACHE = 'intrusi-v2';
+const CACHE = 'intrusi-v3';
 const SHELL = ['./', './index.html', './main.js', './manifest.webmanifest', './vendor/three.module.min.js',
+  './vendor/addons/loaders/GLTFLoader.js', './vendor/addons/utils/BufferGeometryUtils.js', './assets/weapons/m9.glb',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -105,7 +105,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (max-height:760px){.card{padding:18px 18px}h1{font-size:38px}.lead{margin:6px 0 10px}ol{margin-bottom:10px}.row{margin:8px 0}.warn{margin-bottom:10px}}
 @media (prefers-reduced-motion:reduce){#gun.kick,#pop.on{animation:none}#pop.on{opacity:1}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -129,7 +129,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div id="banner"></div>
   <div id="hint" hidden></div>
   <div id="vig"></div>
-  <svg id="gun" viewBox="0 0 230 190" aria-hidden="true">
+  <svg id="gun" viewBox="0 0 230 190" aria-hidden="true" hidden>
     <defs>
       <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3d63"/><stop offset="1" stop-color="#1c1528"/></linearGradient>
       <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c5c8c"/><stop offset="1" stop-color="#2b2140"/></linearGradient>
