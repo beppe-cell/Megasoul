@@ -1,5 +1,5 @@
 // Funziona offline: risponde dalla cache e aggiorna in background (stale-while-revalidate).
-const CACHE = 'flykiller-v12';
+const CACHE = 'flykiller-v13';
 const SHELL = ['./', './index.html', './main.js', './viewmodel.js', './manifest.webmanifest', './vendor/three.module.min.js',
   './vendor/addons/loaders/GLTFLoader.js', './vendor/addons/utils/BufferGeometryUtils.js', './vendor/three-mesh-bvh.module.js',
   './vendor/n8ao.module.js', ...['EffectComposer', 'Pass', 'RenderPass', 'ShaderPass', 'MaskPass', 'UnrealBloomPass'].map((n) => `./vendor/addons/postprocessing/${n}.js`),

@@ -211,21 +211,27 @@ new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
 // Le mani sono agganciate alla pistola (coordinate della pistola) e le braccia seguono con l'IK.
 const VM = {
   fov: 46, // campo visivo dell'arma sul lato corto dello schermo
+  aimZoom: 0.85, // in mira l'arma si avvicina un po' (campo visivo dell'arma × zoom)
   hipNdc: [0.42, -0.45], // dove sta l'impugnatura a riposo sullo schermo (-1..1): ottica decentrata, non posa forzata
-  hip: { p: [0.1, -0.14, -0.42], r: [-8, 8, 16] }, // canna verso il mirino anche con l'ottica decentrata
-  aim: { p: [0, -0.093, -0.47], r: [0, 0, 0] },
+  hip: { p: [0.06, -0.14, -0.46], r: [-3, 24, 18] }, // braccia quasi distese, polsi dritti, canna verso il mirino
+  aim: { p: [0, -0.093, -0.479], r: [0, 0, 0] }, // braccia distese ma il polso arriva sempre al bersaglio
   reload: { p: [-0.02, 0.02, 0.02], r: [10, 8, 26] }, // in più sulla posa hip, a metà ricarica
-  // spalle (fuori schermo) scelte perché i polsi restino anatomici in tutte le pose
-  R: { w: [0.0137, -0.035, 0.0883], e: [20, -6.25, -7.5], sh: [0.19, -0.18, 0.09], pole: [0.4, -0.6, 0] },
-  L: { w: [-0.0417, -0.035, 0.0717], e: [17.5, -5, -2.5], sh: [-0.19, -0.19, 0.09], pole: [-0.4, -0.6, 0] },
+  // mani nel riferimento della pistola (presa calcolata con i campi di distanza di pistola e mano destra:
+  // nessun vertice dentro); spalle fuori schermo scelte perché i polsi restino anatomici e le mani arrivino
+  R: { w: [0.01671, 0.00632, 0.11311], e: [9.273, -6.409, 18.951], sh: [0.15, -0.14, 0.14], pole: [0.4, -0.6, 0] },
+  L: { w: [-0.09106, -0.00804, 0.05769], e: [10.347, -38.327, 9.708], sh: [-0.15, -0.14, 0.1], pole: [-0.4, -0.6, 0] },
+  Lout: [-0.06, -0.04, 0], // ricarica: la sinistra apre le dita e scivola fuori a sinistra prima di scendere
   Ldown: { w: [-0.14, -0.36, -0.2], n: [0.81, -0.5, 0.3], f: [0.48, 0.3, -0.82] }, // fuori schermo: prende il caricatore nuovo
 };
-const GRIP = { // dita: [metacarpo, prossimale, media, distale] di mignolo, anulare, medio, indice (gradi)
-  R: { f: [[5, 66.25, 80, 35.8], [5, 65, 80, 37.5], [5, 55, 85, 32.5], [0, -12.5, 21.7, 18.3]], spread: [0, 0, 0, 5], thumb: [0.75, 0, 0], thumbBend: [27.5, -36.7, -18.3], thumbTwist: [7.5, 0, 0] },
-  Rtrig: [0, -15, 64.2, 34.2, -10.8], // indice sul grilletto (+ apertura); a riposo resta lungo il carrello
-  L: { f: [[5, 47.5, 42.5, 20], [5, 40, 56.7, 30], [5, 32.5, 62.5, 30], [5, 25, 50, 28]], spread: [0, 0, 0, 0], thumb: [0.433, 0, 0], thumbBend: [-25, 2.5, 7.5], thumbTwist: [17.5, 0, 0] },
+const GRIP = { // dita: [metacarpo, prossimale, media, distale] di mignolo, anulare, medio, indice (gradi), chiuse fino al contatto
+  // destra: presa alta, medio sotto il ponticello, pollice alto sul fianco sinistro; indice lungo il fusto a riposo
+  R: { f: [[0, 22.8, 26.22, 18.24], [0, 38.6, 44.39, 33.44], [0, 38.6, 44.39, 71.84], [0, 7.75, 8, 0.75]], spread: [0, 0, 0, 3], thumb: [0.659, 0, 0], thumbBend: [0, 0, -15.78], thumbTwist: [0, 0, 0] },
+  Rtrig: [0, 13.75, 20, 17.25, -4.5], // indice sul grilletto (+ apertura)
+  // sinistra: tallone del palmo sul pannello sinistro, dita attorno alle dita destre, pollice in avanti sotto il destro
+  L: { f: [[0, 6, 6.9, 75], [0, 24.8, 28.52, 19.84], [0, 26.2, 30.13, 40.48], [0, 17.2, 100, 75]], spread: [0, 0, 0, -30], thumb: [0.019, 0, 0], thumbBend: [-15, 6, 10.31], thumbTwist: [30, -3, 0] },
   Lcup: { f: [[0, 25, 30, 15], [0, 25, 30, 15], [0, 25, 30, 15], [0, 20, 25, 15]], spread: [0, 0, 0, 0], thumb: [0.2, 0, 0], thumbBend: [0, 0, 0], thumbTwist: [0, 0, 0] },
 };
+GRIP.Lrel = { ...GRIP.L, f: [[0, 5, 5, 5], [0, 5, 5, 5], [0, 5, 5, 5], GRIP.L.f[3]] }; // dita aperte, indice ancora piegato sotto il ponticello
 const vmQ = (s, g) => { // orientamento della mano dal palmo/dita o da angoli
   if (!g.e) return handFrame(s, g.n, g.f);
   const E = new THREE.Euler(...g.e.map(D2R), 'YXZ');
@@ -237,13 +243,16 @@ const lens = { x: 0, y: 0, k: -1 };
 function placeGun() { // stesso campo visivo dell'arma sul lato corto, in verticale e in orizzontale
   gunCam.aspect = camera.aspect;
   const t = Math.tan(D2R(VM.fov) / 2);
-  gunCam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(camera.aspect >= 1 ? t : t / camera.aspect));
-  gunCam.updateProjectionMatrix();
+  gunCam.fov = gunFov0 = THREE.MathUtils.radToDeg(2 * Math.atan(camera.aspect >= 1 ? t : t / camera.aspect));
+  gunCam.updateProjectionMatrix(); gunZoom = 1;
   // spostamento dell'ottica che porta l'arma a riposo nel punto voluto dello schermo
   const ty = Math.tan(D2R(gunCam.fov) / 2), tx = ty * gunCam.aspect, z = -VM.hip.p[2];
   lens.x = VM.hipNdc[0] - VM.hip.p[0] / (tx * z); lens.y = VM.hipNdc[1] - VM.hip.p[1] / (ty * z); lens.k = -1;
 }
+let gunFov0 = 46, gunZoom = 1;
 function lensShift(k) {
+  const z = 1 + (VM.aimZoom - 1) * (1 - k); // zoom in mira
+  if (Math.abs(z - gunZoom) > 1e-3) { gunZoom = z; gunCam.fov = gunFov0 * z; gunCam.updateProjectionMatrix(); lens.k = -1; }
   if (Math.abs(k - lens.k) < 1e-3) return;
   lens.k = k;
   const m = gunCam.projectionMatrix.elements;
@@ -296,28 +305,32 @@ function updateGun(dt) {
 }
 // mani: destra sull'impugnatura (indice sul grilletto in mira), sinistra di supporto;
 // in ricarica la sinistra va sotto il caricatore, giù a prenderne un altro e torna
-const _tR = V(), _tL = V(), _t2 = V(), _qR = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _pR = V(), _pL = V(), _sR = V(), _sL = V();
+const _tR = V(), _tL = V(), _t2 = V(), _t3 = V(), _qR = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _pR = V(), _pL = V(), _sR = V(), _sL = V();
 function poseArms(aim, ru, shot) {
   viewRoot.updateMatrixWorld(true);
   gunPivot.getWorldQuaternion(_q2);
   const tr = GRIP.Rtrig, idx = GRIP.R.f[3];
   const k = Math.max(aim, shot);
-  const specR = { ...GRIP.R, f: GRIP.R.f.slice(0, 3).concat([[0, idx[1] + (tr[1] - idx[1]) * k, idx[2] + (tr[2] - idx[2]) * k + shot * 12, idx[3] + (tr[3] - idx[3]) * k + shot * 8]]), spread: [0, 0, 0, GRIP.R.spread[3] + (tr[4] - GRIP.R.spread[3]) * k] };
+  const specR = { ...GRIP.R, f: GRIP.R.f.slice(0, 3).concat([idx.map((v, i) => v + (tr[i] - v) * k)]), spread: [0, 0, 0, GRIP.R.spread[3] + (tr[4] - GRIP.R.spread[3]) * k] };
   arms.curl(arms.arms.R, specR);
   gunPivot.localToWorld(_tR.fromArray(VM.R.w)); _qR.copy(_q2).multiply(qHandR);
   arms.solve(arms.arms.R, _tR, _qR, viewRoot.localToWorld(_pR.fromArray(VM.R.pole)), viewRoot.localToWorld(_sR.fromArray(VM.R.sh)));
-  // sinistra: in ricarica scende fuori schermo a prendere il caricatore e torna sull'impugnatura
+  // sinistra in ricarica: apre le dita, scivola fuori a sinistra, scende fuori schermo e torna per la stessa strada
   gunPivot.localToWorld(_tL.fromArray(VM.L.w)); _qL.copy(_q2).multiply(qHandL);
   let away = 0;
-  if (ru > 0) {
-    const seg = (a, b) => ease(clamp((ru - a) / (b - a), 0, 1));
-    away = seg(0.04, 0.32) - seg(0.6, 0.86);
-    if (away > 0) {
-      viewRoot.localToWorld(_t2.fromArray(VM.Ldown.w)); _tL.lerp(_t2, away);
-      _qL.slerp(_q3.copy(viewRoot.quaternion).multiply(qDownL), away);
-    }
+  if (ru > 0) { const seg = (a, b) => ease(clamp((ru - a) / (b - a), 0, 1)); away = seg(0.04, 0.32) - seg(0.6, 0.86); }
+  let specL = GRIP.L;
+  if (away > 0) {
+    const t1 = clamp(away / 0.35, 0, 1), t2 = clamp((away - 0.35) / 0.65, 0, 1);
+    const a = t2 > 0 ? GRIP.Lrel : GRIP.L, b = t2 > 0 ? GRIP.Lcup : GRIP.Lrel, t = t2 > 0 ? t2 : clamp(t1 * 2, 0, 1);
+    specL = { f: mixF(a.f, b.f, t), spread: mixF(a.spread, b.spread, t), thumb: mixF(a.thumb, b.thumb, t), thumbBend: mixF(a.thumbBend, b.thumbBend, t), thumbTwist: mixF(a.thumbTwist, b.thumbTwist, t) };
+    gunPivot.localToWorld(_t2.fromArray(VM.L.w).add(_t3.fromArray(VM.Lout))); // fuori dalla presa
+    if (t2 > 0) {
+      _tL.copy(_t2).lerp(viewRoot.localToWorld(_t3.fromArray(VM.Ldown.w)), ease(t2));
+      _qL.slerp(_q3.copy(viewRoot.quaternion).multiply(qDownL), ease(t2));
+    } else _tL.lerp(_t2, ease(clamp((t1 - 0.4) / 0.6, 0, 1))); // parte mentre le dita finiscono di aprirsi: le nocche non toccano
   }
-  arms.curl(arms.arms.L, away > 0 ? { ...GRIP.L, f: mixF(GRIP.L.f, GRIP.Lcup.f, away), thumb: mixF(GRIP.L.thumb, GRIP.Lcup.thumb, away), thumbBend: mixF(GRIP.L.thumbBend, GRIP.Lcup.thumbBend, away), thumbTwist: mixF(GRIP.L.thumbTwist, GRIP.Lcup.thumbTwist, away) } : GRIP.L);
+  arms.curl(arms.arms.L, specL);
   arms.solve(arms.arms.L, _tL, _qL, viewRoot.localToWorld(_pL.fromArray(VM.L.pole)), viewRoot.localToWorld(_sL.fromArray(VM.L.sh)));
 }
 
@@ -1421,7 +1434,7 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold }), setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold, gunPivot }), hipR(r) { VM.hip.r = r; qHip.setFromEuler(new THREE.Euler(...r.map(D2R))); }, setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,
