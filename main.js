@@ -840,6 +840,14 @@ const mat = {
 const KINDS = { // r: raggio della sfera colpibile, un po' più grande della mosca; land: secondi posata
   common: { hp: 1, flap: 70, scale: 1, speed: 1.8, wiggle: 1.2, r: 0.13, base: 230, vol: 0.55, land: [5, 14], body: flyMat.body },
 };
+// contorno rosso della mosca sotto il mirino: lo stesso corpo gonfiato lungo le normali, disegnato
+// solo sul retro, così resta visibile il bordo attorno alla sagoma (spessore costante sullo schermo)
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0xff2020, side: THREE.BackSide, fog: false, toneMapped: false });
+const outlineThick = { value: 0.005 };
+outlineMat.onBeforeCompile = (sh) => {
+  sh.uniforms.uThick = outlineThick;
+  sh.vertexShader = 'uniform float uThick;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normalize(normal) * uThick;');
+};
 const flies = [];
 const targets = []; // mesh colpibili
 const dropTarget = (m) => { const i = targets.indexOf(m); if (i >= 0) targets.splice(i, 1); };
@@ -861,12 +869,13 @@ function makeFly(kindName, pos) {
   const K = KINDS[kindName];
   const { g, body, hair, wings } = makeFlyMesh(K);
   const hb = new THREE.Mesh(geo.hit, mat.hit); hb.scale.setScalar(K.r / K.scale); g.add(hb);
+  const outline = new THREE.Mesh(flyGeo.body, outlineMat); outline.visible = false; g.add(outline);
   g.scale.setScalar(K.scale);
   g.position.copy(pos);
   const shadow = new THREE.Mesh(geoPlane, decalMat(T.shadow)); shadow.visible = false;
   scene.add(g, shadow);
   const f = {
-    kind: kindName, K, g, body, hair, wings, hb, shadow, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(),
+    kind: kindName, K, g, body, hair, wings, hb, shadow, outline, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(),
     inside: true, via: null, landT: 0, flyT: 0, ph: [rand(0, 6), rand(0, 6), rand(0, 6)], fr: [rand(1.5, 2.6), rand(1.2, 2.2), rand(1.7, 3)], flash: 0,
     buzz: makeBuzz(K), chirpT: rand(1, 4), chirp: 0, turnT: rand(0.4, 1), turn: 0, bodyOff: BODY_UP * K.scale, wOpen: 0, wPh: rand(0, 6),
   };
@@ -1003,6 +1012,9 @@ function updateFly(f, dt) {
   }
   if (!f.buzz) f.buzz = makeBuzz(K); // i suoni si sbloccano al primo tocco
   if (f.buzz) {
+    const far = f.state === 'fly'; // in volo il ronzio arriva da tutta la stanza: si capisce da dove è partita
+    if (far !== f.buzz.far) { f.buzz.far = far; f.buzz.p.refDistance = far ? 1.2 : 0.6; f.buzz.p.rolloffFactor = far ? 1 : 1.6; }
+    if (far) vol *= 1 + 0.6 * Math.max(0, 1 - f.flyT / 0.8); // decollo: più forte per un attimo
     setPos(f.buzz.p, p.x, p.y, p.z);
     f.buzz.g.gain.setTargetAtTime(vol * (f.buzz.synth ? 0.11 : 1), ac.currentTime, 0.05);
     if (!f.buzz.synth) f.buzz.o.playbackRate.setTargetAtTime(f.buzz.rate * (1 + Math.min(0.1, f.vel.length() * 0.03)), ac.currentTime, 0.1);
@@ -1072,15 +1084,30 @@ function hiddenSpot(minDist = 2.5, avoid = null) { // lontano e fuori vista: qua
   }
   return best || pickSpot(null);
 }
-function birthSpot(parent) { // vicino a un genitore
-  const from = parent.g.position;
-  for (let i = 0; i < 20; i++) {
-    const s = castSpot(from, randDir(), 0.3, 2.5);
-    if (s && !crowded(s.p)) return s;
+// un posto che il giocatore vede: un raggio dagli occhi, prima dentro l'inquadratura, poi tutt'intorno.
+// Niente superfici di taglio, niente posti troppo vicini o troppo lontani.
+const _vd = V();
+function visibleSpot(avoid = null, minD = 1.6, maxD = 7) {
+  camera.updateMatrixWorld();
+  for (let i = 0; i < 96; i++) { // davanti al muro? poi tutt'intorno, poi anche più vicino
+    const near = i >= 48, inView = i % 48 < 32;
+    if (inView) _vd.set(rand(-0.8, 0.8), rand(-0.75, 0.75), 0.5).unproject(camera).sub(camera.position).normalize();
+    else _vd.copy(randDir());
+    const s = castSpot(camera.position, _vd, near ? 0.8 : minD, maxD);
+    if (!s || crowded(s.p) || (avoid && s.p.distanceTo(avoid) < (near ? 1 : 2)) || -s.n.dot(_vd) < 0.3) continue;
+    return s;
   }
-  return hiddenSpot();
+  return hiddenSpot(minD, avoid);
 }
-function spawnFly(kind = 'common', spot = hiddenSpot()) {
+function birthSpot(parent) { // vicino a un genitore, dove il giocatore la vede; se no in vista altrove
+  const from = parent.g.position;
+  for (let i = 0; i < 24; i++) {
+    const s = castSpot(from, randDir(), 0.3, 2.5);
+    if (s && !crowded(s.p) && inSight(s.p) && s.p.distanceTo(camera.position) > 1.2) return s;
+  }
+  return visibleSpot();
+}
+function spawnFly(kind = 'common', spot = visibleSpot()) {
   const K = KINDS[kind];
   const f = makeFly(kind, spot.p.clone().addScaledVector(spot.n, BODY_UP * K.scale));
   f.spot = spot; f.g.quaternion.copy(spot.q); f.g.scale.setScalar(0.001);
@@ -1187,9 +1214,9 @@ function newGame() {
   kills = 0; playT = 0; breedT = BREED; endT = 0; ammo = MAG; reloading = 0; cooldown = 0; firing = false;
   releaseAll(); resetPlayer();
   state = 'play';
-  recenter();
+  recenter(); camera.quaternion.identity(); // guarda avanti già ora: le prime mosche nascono in vista
   ui.hud.hidden = false;
-  const a = spawnFly('common'); spawnFly('common', hiddenSpot(2.5, a.spot.p)); // due, lontane tra loro
+  const a = spawnFly('common'); spawnFly('common', visibleSpot(a.spot.p)); // due, in vista ma lontane tra loro
   drawHud(); drawAmmo();
   banner('Due mosche in casa', 'Trovale prima che si moltiplichino', 2.6);
   sfx.wave();
@@ -1274,6 +1301,22 @@ function update(dt) {
   } else if (n === 0 && (endT += dt) > 1.2) { gameOver(true); return; } // l'ultima ha finito di cadere
   drawHud();
   for (const f of [...flies]) { updateFly(f, dt); if (state !== 'play') return; }
+  updateHighlight(dt);
+}
+// mosca sotto il mirino: contorno rosso (un attimo di tolleranza, così non sfarfalla)
+let hlFly = null, hlT = 0;
+function updateHighlight(dt) {
+  ray.setFromCamera(center, camera); ray.far = 30;
+  const h = ray.intersectObjects(targets.concat(solids), false)[0];
+  const o = h && h.object.userData.owner;
+  if (o) hlT = 0.12; else hlT -= dt;
+  let f = o || (hlT > 0 ? hlFly : null);
+  if (f && (f.state === 'fall' || f.state === 'dead' || !flies.includes(f))) f = null;
+  if (f !== hlFly) { if (hlFly) hlFly.outline.visible = false; if (f) f.outline.visible = true; hlFly = f; }
+  if (f) { // circa 1.6 px sullo schermo, a qualunque distanza
+    const d = camera.position.distanceTo(f.g.position);
+    outlineThick.value = d * 2 * Math.tan(D2R(camera.fov) / 2) / Math.max(320, window.innerHeight) * 1.6 / f.g.scale.x;
+  }
 }
 // ---------- input ----------
 // Come negli sparatutto per telefono, semplificato. Pollice sinistro: joystick che compare dove
@@ -1434,7 +1477,7 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold, gunPivot }), hipR(r) { VM.hip.r = r; qHip.setFromEuler(new THREE.Euler(...r.map(D2R))); }, setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold, gunPivot }), inSight, underRoof, hipR(r) { VM.hip.r = r; qHip.setFromEuler(new THREE.Euler(...r.map(D2R))); }, setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,

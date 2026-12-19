@@ -18,13 +18,15 @@ iPhone (Safari), Android (Chrome) e computer.
   barra spaziatrice per sparare, R ricarica, Esc pausa.
 - All'inizio in casa ci sono **due mosche**, posate in punti a caso lontani da te e fuori vista.
   Ogni **30 secondi** ogni coppia di mosche vive ne fa nascere un'altra, vicino a uno dei due
-  genitori (2, 3, 4, 6, 9...). Una mosca rimasta sola non si riproduce.
+  genitori se da lì la vedi, altrimenti altrove in vista (2, 3, 4, 6, 9...). Una mosca rimasta
+  sola non si riproduce. Le mosche nascono sempre su superfici che il giocatore vede.
 - Vinci quando le hai abbattute tutte (record: il tempo più breve). Perdi se arrivano a **12**.
 - Ogni mosca abbattuta vale **una moneta**, ma resta "in palio": le monete si incassano solo se
   liberi la casa. Se perdi o esci dalla partita sono perse. Il totale resta salvato sul telefono.
 - Le mosche non attaccano: stanno posate per qualche secondo, poi volano altrove, preferendo i
-  posti che non vedi. Il ronzio si sente solo da vicino: in volo, e a tratti anche da posate.
-  Basta un colpo.
+  posti che non vedi. Quando decollano il ronzio 3D si sente da tutta la stanza (più forte al
+  decollo), così capisci da dove sono partite; da posate ronzano a tratti, solo da vicino.
+  Basta un colpo. Con il mirino sopra una mosca, la mosca prende un contorno rosso.
 - **Grafica** (Impostazioni e pausa): Alta aggiunge occlusione ambientale, bagliore, curva filmica,
   vignettatura e pulviscolo nella luce; Bassa disegna senza passaggi. Se nei primi secondi della prima
   partita il telefono va sotto i 38 fotogrammi al secondo, passa da sola a Bassa.
