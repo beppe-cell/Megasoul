@@ -29,7 +29,8 @@ iPhone (Safari), Android (Chrome) e computer.
   vignettatura e pulviscolo nella luce; Bassa disegna senza passaggi. Se nei primi secondi della prima
   partita il telefono va sotto i 38 fotogrammi al secondo, passa da sola a Bassa.
 - In pausa, "Riprendi dal centro del soggiorno" ti riporta al punto di partenza (se resti incastrato).
-- Arma: pistola Beretta M9, caricatore da 15 colpi.
+- Arma: pistola Beretta M9, caricatore da 15 colpi, impugnata a due mani. A riposo è bassa sulla
+  destra; va in mira (al centro, mirino allineato) solo mentre spari e torna giù poco dopo l'ultimo colpo.
 
 ## Pubblicare (serve https)
 
@@ -79,12 +80,20 @@ intero e offline.
   Gemini (Google) per questo gioco.
 - `assets/weapons/m9.glb`: Beretta M9, convertita dal modello OBJ fornito (texture PBR ridotte a 1024,
   occlusione/ruvidità/metallo in un'unica texture). Origine sull'impugnatura, misure reali in metri,
-  canna verso -Z. Posa a schermo regolabile in `GUN` dentro `main.js`.
+  canna verso -Z. Pose a schermo (riposo, mira, ricarica) e presa delle mani in `VM` e `GRIP` dentro
+  `main.js`.
+- `assets/weapons/arms.glb`: **"FREE GameReady [FPS Female Arms]"** di **BAMEN**
+  (https://sketchfab.com/bamenwo05), da
+  https://sketchfab.com/3d-models/free-gameready-fps-female-arms-007f5dd998ad4376943ed6fb3dfa2e15,
+  licenza **CC BY 4.0** (http://creativecommons.org/licenses/by/4.0/). Modifiche: tolte tangenti e UV
+  secondarie, texture ridotte e in JPEG. Nel gioco (`viewmodel.js`) le braccia sono mosse in cinematica
+  inversa con un osso di torsione aggiunto all'avambraccio, così polsi e gomiti restano in pose naturali.
 
 ## File
 
 - `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; effetti visivi generati nel codice,
-  suoni registrati con riserva sintetizzata se non si caricano). `sw.js`: offline.
+  suoni registrati con riserva sintetizzata se non si caricano). `viewmodel.js`: braccia in prima
+  persona (presa delle dita, cinematica inversa). `sw.js`: offline.
 - `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader, BufferGeometryUtils, post-produzione: EffectComposer, bagliore, FXAA): Three.js r160
   (licenza MIT, `vendor/three.LICENSE`).
 - `vendor/three-mesh-bvh.module.js`: three-mesh-bvh 0.7.8 (licenza MIT, `vendor/three-mesh-bvh.LICENSE`).

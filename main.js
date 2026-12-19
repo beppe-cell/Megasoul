@@ -12,6 +12,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { N8AOPass } from 'n8ao';
+import { makeArms, handFrame } from './viewmodel.js';
 
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -197,21 +198,69 @@ const muzzleFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, t
 muzzleFlash.position.copy(MUZZLE).add(V(0, 0, -0.03)); muzzleFlash.scale.setScalar(0.055); muzzleFlash.visible = false; gunPivot.add(muzzleFlash);
 const gunFlashLight = new THREE.PointLight(0xffb060, 0, 1, 2); gunFlashLight.position.copy(MUZZLE); gunPivot.add(gunFlashLight);
 const shotLight = new THREE.PointLight(0xffb060, 0, 6, 2); scene.add(shotLight); // il lampo illumina mosche ed effetti
-let gunModel = null, svgGun = false;
+let gunModel = null, svgGun = false, arms = null;
 new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
   gunModel = g.scene;
   gunPivot.add(gunModel);
+  new GLTFLoader().load('assets/weapons/arms.glb', (a) => { // senza braccia resta la sola pistola
+    arms = makeArms(a); viewRoot.add(arms.root); placeArms();
+  });
 }, undefined, () => { svgGun = true; $('#gun').hidden = false; }); // senza modello resta la pistola disegnata
-const gunRest = V();
-// posa a riposo: punto dello schermo dove sta l'impugnatura (-1..1), grandezza, rotazioni
-const GUN = { ax: 0.45, ay: -0.7, size: 0.36, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla casa
-function placeGun() { // stessa grandezza a schermo in verticale e in orizzontale
-  gunCam.aspect = camera.aspect; gunCam.fov = camera.fov * GUN.fovK; gunCam.updateProjectionMatrix();
-  const th = Math.tan(D2R(gunCam.fov) / 2), d = GUN.size / th;
-  gunRest.set(GUN.ax * th * gunCam.aspect * d, GUN.ay * th * d, -d);
+// Posa dell'arma rispetto all'occhio (metri, gradi; origine della pistola sull'impugnatura).
+// hip: a riposo in basso a destra, dito lungo il carrello; aim: mirini al centro, dito sul grilletto.
+// Le mani sono agganciate alla pistola (coordinate della pistola) e le braccia seguono con l'IK.
+const VM = {
+  fov: 46, // campo visivo dell'arma sul lato corto dello schermo
+  hipNdc: [0.42, -0.45], // dove sta l'impugnatura a riposo sullo schermo (-1..1): ottica decentrata, non posa forzata
+  hip: { p: [0.1, -0.14, -0.42], r: [-8, 8, 16] }, // canna verso il mirino anche con l'ottica decentrata
+  aim: { p: [0, -0.093, -0.47], r: [0, 0, 0] },
+  reload: { p: [-0.02, 0.02, 0.02], r: [10, 8, 26] }, // in più sulla posa hip, a metà ricarica
+  // spalle (fuori schermo) scelte perché i polsi restino anatomici in tutte le pose
+  R: { w: [0.0137, -0.035, 0.0883], e: [20, -6.25, -7.5], sh: [0.19, -0.18, 0.09], pole: [0.4, -0.6, 0] },
+  L: { w: [-0.0417, -0.035, 0.0717], e: [17.5, -5, -2.5], sh: [-0.19, -0.19, 0.09], pole: [-0.4, -0.6, 0] },
+  Ldown: { w: [-0.14, -0.36, -0.2], n: [0.81, -0.5, 0.3], f: [0.48, 0.3, -0.82] }, // fuori schermo: prende il caricatore nuovo
+};
+const GRIP = { // dita: [metacarpo, prossimale, media, distale] di mignolo, anulare, medio, indice (gradi)
+  R: { f: [[5, 66.25, 80, 35.8], [5, 65, 80, 37.5], [5, 55, 85, 32.5], [0, -12.5, 21.7, 18.3]], spread: [0, 0, 0, 5], thumb: [0.75, 0, 0], thumbBend: [27.5, -36.7, -18.3], thumbTwist: [7.5, 0, 0] },
+  Rtrig: [0, -15, 64.2, 34.2, -10.8], // indice sul grilletto (+ apertura); a riposo resta lungo il carrello
+  L: { f: [[5, 47.5, 42.5, 20], [5, 40, 56.7, 30], [5, 32.5, 62.5, 30], [5, 25, 50, 28]], spread: [0, 0, 0, 0], thumb: [0.433, 0, 0], thumbBend: [-25, 2.5, 7.5], thumbTwist: [17.5, 0, 0] },
+  Lcup: { f: [[0, 25, 30, 15], [0, 25, 30, 15], [0, 25, 30, 15], [0, 20, 25, 15]], spread: [0, 0, 0, 0], thumb: [0.2, 0, 0], thumbBend: [0, 0, 0], thumbTwist: [0, 0, 0] },
+};
+const vmQ = (s, g) => { // orientamento della mano dal palmo/dita o da angoli
+  if (!g.e) return handFrame(s, g.n, g.f);
+  const E = new THREE.Euler(...g.e.map(D2R), 'YXZ');
+  return handFrame(s, V(s === 'R' ? -1 : 1, 0, 0).applyEuler(E).toArray(), V(0, 0, -1).applyEuler(E).toArray());
+};
+const qHandR = vmQ('R', VM.R), qHandL = vmQ('L', VM.L), qDownL = vmQ('L', VM.Ldown);
+const qHip = new THREE.Quaternion().setFromEuler(new THREE.Euler(...VM.hip.r.map(D2R))), qAim = new THREE.Quaternion();
+const lens = { x: 0, y: 0, k: -1 };
+function placeGun() { // stesso campo visivo dell'arma sul lato corto, in verticale e in orizzontale
+  gunCam.aspect = camera.aspect;
+  const t = Math.tan(D2R(VM.fov) / 2);
+  gunCam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(camera.aspect >= 1 ? t : t / camera.aspect));
+  gunCam.updateProjectionMatrix();
+  // spostamento dell'ottica che porta l'arma a riposo nel punto voluto dello schermo
+  const ty = Math.tan(D2R(gunCam.fov) / 2), tx = ty * gunCam.aspect, z = -VM.hip.p[2];
+  lens.x = VM.hipNdc[0] - VM.hip.p[0] / (tx * z); lens.y = VM.hipNdc[1] - VM.hip.p[1] / (ty * z); lens.k = -1;
 }
-let recoil = 0, swayY = 0, swayP = 0, bobT = 0;
+function lensShift(k) {
+  if (Math.abs(k - lens.k) < 1e-3) return;
+  lens.k = k;
+  const m = gunCam.projectionMatrix.elements;
+  m[8] = -lens.x * k; m[9] = -lens.y * k;
+  gunCam.projectionMatrixInverse.copy(gunCam.projectionMatrix).invert();
+}
+function placeArms() { // spalle dietro e sotto l'occhio
+  arms.root.position.set(0, 0, 0); arms.root.updateMatrixWorld(true);
+  const mid = arms.arms.R.up.getWorldPosition(V()).add(arms.arms.L.up.getWorldPosition(V())).multiplyScalar(0.5);
+  viewRoot.worldToLocal(mid);
+  arms.root.position.fromArray(VM.R.sh).add(_gv.fromArray(VM.L.sh)).multiplyScalar(0.5).sub(mid);
+}
+let recoil = 0, swayY = 0, swayP = 0, bobT = 0, aimK = 0, aimHold = 0;
 const prevQ = new THREE.Quaternion(), _dq = new THREE.Quaternion(), _de = new THREE.Euler(0, 0, 0, 'YXZ');
+const _gq = new THREE.Quaternion(), _ge = new THREE.Euler(), _gp = V(), _gv = V();
+const ease = (t) => t * t * (3 - 2 * t);
+const mixF = (a, b, t) => a.map((v, i) => (Array.isArray(v) ? mixF(v, b[i], t) : v + (b[i] - v) * t));
 function updateGun(dt) {
   if (dt > 0) { // ritardo dell'arma quando ti giri
     _dq.copy(prevQ).invert().multiply(camera.quaternion); _de.setFromQuaternion(_dq, 'YXZ');
@@ -219,18 +268,57 @@ function updateGun(dt) {
     swayY += (clamp(_de.y / dt, -6, 6) - swayY) * k; swayP += (clamp(_de.x / dt, -6, 6) - swayP) * k;
   }
   prevQ.copy(camera.quaternion);
-  recoil *= Math.exp(-dt * 11); bobT += dt;
-  const rl = reloading > 0 ? Math.sin((1 - reloading / 1.1) * Math.PI) : 0; // giù e di lato, poi su
-  const wk = Math.min(1, player.speed / WALK); // passo: l'arma dondola
-  gunPivot.position.set(gunRest.x + swayY * 0.006 + Math.sin(player.walk) * 0.007 * wk,
-    gunRest.y - swayP * 0.004 + Math.sin(bobT * 1.6) * 0.002 - Math.abs(Math.cos(player.walk)) * 0.006 * wk - rl * 0.06 + recoil * 0.012, gunRest.z + recoil * 0.05);
-  gunPivot.rotation.set(GUN.rx + recoil * 0.35 + rl * 0.35 - swayP * 0.02, GUN.ry - swayY * 0.03, GUN.rz + rl * 0.7);
+  recoil *= Math.exp(-dt * 12); bobT += dt;
+  // in mira solo mentre spari (e un attimo dopo); durante la ricarica torna giù
+  aimHold = Math.max(0, aimHold - dt);
+  const want = reloading > 0 ? 0 : (firing || aimHold > 0 ? 1 : 0);
+  aimK += (want - aimK) * (1 - Math.exp(-dt * (want > aimK ? 18 : 6)));
+  const e = ease(clamp(aimK, 0, 1)), hipK = 1 - e;
+  const ru = reloading > 0 ? 1 - reloading / 1.1 : 0, rl = reloading > 0 ? Math.sin(ru * Math.PI) : 0;
+  const seat = ru > 0.62 && ru < 0.8 ? Math.sin((ru - 0.62) / 0.18 * Math.PI) : 0; // il caricatore entra: colpetto
+  const wk = Math.min(1, player.speed / WALK) * (1 - 0.6 * e); // passo: l'arma dondola (meno in mira)
+  lensShift(hipK);
+  gunPivot.position.set(
+    (VM.hip.p[0] + VM.reload.p[0] * rl) * hipK + VM.aim.p[0] * e + swayY * 0.004 + Math.sin(player.walk) * 0.006 * wk,
+    (VM.hip.p[1] + VM.reload.p[1] * rl) * hipK + VM.aim.p[1] * e - swayP * 0.003 + Math.sin(bobT * 1.6) * 0.0015 * hipK - Math.abs(Math.cos(player.walk)) * 0.005 * wk + recoil * 0.008 + seat * 0.008,
+    (VM.hip.p[2] + VM.reload.p[2] * rl) * hipK + VM.aim.p[2] * e + recoil * 0.03);
+  _ge.set(D2R(VM.reload.r[0] * rl + recoil * 9 - swayP * 1.2 + seat * 4), D2R(VM.reload.r[1] * rl - swayY * 1.6), D2R(VM.reload.r[2] * rl));
+  gunPivot.quaternion.copy(qHip).slerp(qAim, e).multiply(_gq.setFromEuler(_ge));
   viewRoot.position.copy(camera.position); viewRoot.quaternion.copy(camera.quaternion);
   gunCam.position.copy(camera.position); gunCam.quaternion.copy(camera.quaternion);
   const f = clamp(flashT / 0.05, 0, 1);
   muzzleFlash.visible = f > 0;
   gunFlashLight.intensity = f * 0.08; shotLight.intensity = f * 1.0;
-  if (f > 0) shotLight.position.copy(camera.localToWorld(V(gunRest.x, gunRest.y + 0.08, gunRest.z - 0.2)));
+  if (f > 0) shotLight.position.copy(gunPivot.localToWorld(_gp.copy(MUZZLE).add(_gv.set(0, 0.03, -0.15))));
+  if (arms) poseArms(e, ru, f);
+  const co = (1 - 0.7 * e).toFixed(2);
+  if (ui.cross.style.opacity !== co) ui.cross.style.opacity = co; // in mira bastano i mirini
+}
+// mani: destra sull'impugnatura (indice sul grilletto in mira), sinistra di supporto;
+// in ricarica la sinistra va sotto il caricatore, giù a prenderne un altro e torna
+const _tR = V(), _tL = V(), _t2 = V(), _qR = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _pR = V(), _pL = V(), _sR = V(), _sL = V();
+function poseArms(aim, ru, shot) {
+  viewRoot.updateMatrixWorld(true);
+  gunPivot.getWorldQuaternion(_q2);
+  const tr = GRIP.Rtrig, idx = GRIP.R.f[3];
+  const k = Math.max(aim, shot);
+  const specR = { ...GRIP.R, f: GRIP.R.f.slice(0, 3).concat([[0, idx[1] + (tr[1] - idx[1]) * k, idx[2] + (tr[2] - idx[2]) * k + shot * 12, idx[3] + (tr[3] - idx[3]) * k + shot * 8]]), spread: [0, 0, 0, GRIP.R.spread[3] + (tr[4] - GRIP.R.spread[3]) * k] };
+  arms.curl(arms.arms.R, specR);
+  gunPivot.localToWorld(_tR.fromArray(VM.R.w)); _qR.copy(_q2).multiply(qHandR);
+  arms.solve(arms.arms.R, _tR, _qR, viewRoot.localToWorld(_pR.fromArray(VM.R.pole)), viewRoot.localToWorld(_sR.fromArray(VM.R.sh)));
+  // sinistra: in ricarica scende fuori schermo a prendere il caricatore e torna sull'impugnatura
+  gunPivot.localToWorld(_tL.fromArray(VM.L.w)); _qL.copy(_q2).multiply(qHandL);
+  let away = 0;
+  if (ru > 0) {
+    const seg = (a, b) => ease(clamp((ru - a) / (b - a), 0, 1));
+    away = seg(0.04, 0.32) - seg(0.6, 0.86);
+    if (away > 0) {
+      viewRoot.localToWorld(_t2.fromArray(VM.Ldown.w)); _tL.lerp(_t2, away);
+      _qL.slerp(_q3.copy(viewRoot.quaternion).multiply(qDownL), away);
+    }
+  }
+  arms.curl(arms.arms.L, away > 0 ? { ...GRIP.L, f: mixF(GRIP.L.f, GRIP.Lcup.f, away), thumb: mixF(GRIP.L.thumb, GRIP.Lcup.thumb, away), thumbBend: mixF(GRIP.L.thumbBend, GRIP.Lcup.thumbBend, away), thumbTwist: mixF(GRIP.L.thumbTwist, GRIP.Lcup.thumbTwist, away) } : GRIP.L);
+  arms.solve(arms.arms.L, _tL, _qL, viewRoot.localToWorld(_pL.fromArray(VM.L.pole)), viewRoot.localToWorld(_sL.fromArray(VM.L.sh)));
 }
 
 
@@ -1040,7 +1128,7 @@ function drawWallet() { // monete e record nel menu
   const best = store.get('bestTime', 0); $('#bestTime').textContent = best ? fmt(best) : '–';
 }
 drawWallet();
-let ammo = 15, reloading = 0, cooldown = 0, firing = false;
+let ammo = 15, reloading = 0, cooldown = 0, firing = false, dbgHoldReload = false;
 const MAG = 15; // caricatore della Beretta M9
 const ui = {
   hud: $('#hud'), status: $('#status'), ring: $('#breedRing'), sec: $('#breedSec'), ammoN: $('#ammoN'), runCoins: $('#runCoins'), breed: $('#breedLbl'), count: $('#count'), sub: $('#sub'), ammo: $('#ammo'), banner: $('#banner'),
@@ -1140,7 +1228,7 @@ function shoot() {
   if (ammo <= 0) { sfx.empty(); startReload(); return; }
   ammo--; cooldown = 0.15; drawAmmo();
   sfx.shot(); vibrate(10);
-  flashT = 0.05; recoil = 1;
+  flashT = 0.05; recoil = 1; aimHold = 1.1;
   muzzleFlash.material.rotation = rand(0, 6.28); muzzleFlash.scale.setScalar(rand(0.06, 0.08));
   if (svgGun) { ui.gun.classList.remove('kick'); void ui.gun.getBoundingClientRect(); ui.gun.classList.add('kick'); ui.flash.classList.add('on'); }
   ray.setFromCamera(center, camera); ray.far = 30;
@@ -1159,7 +1247,7 @@ function placeFlash() {
 }
 
 function update(dt) {
-  if (reloading > 0) { reloading -= dt; if (reloading <= 0) { reloading = 0; ammo = MAG; drawAmmo(); } }
+  if (reloading > 0 && !dbgHoldReload) { reloading -= dt; if (reloading <= 0) { reloading = 0; ammo = MAG; drawAmmo(); } }
   cooldown -= dt;
   if (firing) shoot();
 
@@ -1333,7 +1421,7 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, player, move, floorAt, camera, scene, world, settings, solids, V, spawnFly, VM, GRIP, placeGun, vm: () => ({ arms, aimK, aimHold }), setAim(v) { aimK = v; aimHold = v ? 30 : 0; }, reload(u, hold) { reloading = 1.1 * (1 - u); dbgHoldReload = !!hold; }, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,
