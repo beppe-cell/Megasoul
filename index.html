@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Intrusi</title>
-<meta name="description" content="Sparatutto per telefono: mosche giganti invadono la cucina. Gira il telefono per mirare.">
+<meta name="description" content="Sparatutto per telefono: mosche giganti invadono la casa. Gira il telefono per mirare.">
 <meta name="theme-color" content="#120c1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -105,7 +105,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (max-height:760px){.card{padding:18px 18px}h1{font-size:38px}.lead{margin:6px 0 10px}ol{margin-bottom:10px}.row{margin:8px 0}.warn{margin-bottom:10px}}
 @media (prefers-reduced-motion:reduce){#gun.kick,#pop.on{animation:none}#pop.on{opacity:1}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -151,7 +151,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <div class="ov" id="startOv">
   <div class="card">
     <h1>Intrusi<span>.</span></h1>
-    <p class="lead">Mosche giganti invadono la cucina: entrano dalla finestra, escono dalla pattumiera e si posano dappertutto, anche su muri e soffitto. Abbattile prima che ti arrivino in faccia.</p>
+    <p class="lead">Mosche giganti invadono la casa: entrano dalla finestra, dal soppalco e dalla cucina, e si posano dappertutto, anche su vetri e soffitto. Abbattile prima che ti arrivino in faccia.</p>
     <ol>
       <li>Mira col centro dello schermo: <b>gira il telefono</b> come se guardassi intorno a te.</li>
       <li>Tocca per sparare, tieni premuto per la raffica.</li>
@@ -164,6 +164,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <p class="note" style="margin:0 0 14px">Col giroscopio ti giri su te stesso; seduto, trascina il dito di lato per voltarti.</p>
     <button class="big" id="startBtn">Inizia</button>
     <p class="note" id="installNote" hidden>Per giocare a schermo intero: Condividi → Aggiungi alla schermata Home.</p>
+    <p class="note" style="font-size:11px">Casa «Duplex» di SrMonteiro (<a href="https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), CC BY 4.0.</p>
   </div>
 </div>
 

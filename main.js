@@ -1,9 +1,11 @@
 // Intrusi: sparatutto per telefono (web app, nessuno store).
-// Una cucina in 3D invasa da mosche giganti che volano e si posano su qualsiasi superficie:
-// pavimento, muri, soffitto, mobili, frutta. Si mira girando il telefono (giroscopio: il
+// Una casa su due piani invasa da mosche giganti che volano e si posano su qualsiasi superficie:
+// pavimento, muri, soffitto, vetri, mobili. Si mira girando il telefono (giroscopio: il
 // giocatore ruota su se stesso) o trascinando il dito; si spara toccando lo schermo.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 
 const $ = (s) => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -25,17 +27,15 @@ const saveSettings = () => store.set('settings', settings);
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
-renderer.autoClear = false; // si disegna prima la cucina, poi l'arma sopra
+renderer.autoClear = false; // si disegna prima la casa, poi l'arma sopra
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x15101c);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.03, 40);
-const EYE = 1.6; // altezza degli occhi del giocatore, fermo al centro della cucina
+const EYE = 1.6; // altezza degli occhi del giocatore, fermo al centro del soggiorno
 camera.position.set(0, EYE, 0);
 
 // ---------- texture disegnate al volo ----------
@@ -62,340 +62,136 @@ function radialTexture(stops) {
   }, false);
 }
 const T = {
-  floor: canvasTex(512, 512, (g) => { // piastrelle 30 cm, crema e cotto
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      const [r, gg, b] = (i + j) % 2 ? [172, 94, 64] : [230, 218, 194];
-      const v = rand(-7, 7);
-      g.fillStyle = `rgb(${(r + v) | 0},${(gg + v) | 0},${(b + v) | 0})`;
-      g.fillRect(i * 128, j * 128, 128, 128);
-    }
-    grain(g, 512, 512, 16);
-    g.fillStyle = 'rgba(80,70,60,0.6)';
-    for (let k = 0; k <= 4; k++) { g.fillRect(k * 128 - 2, 0, 4, 512); g.fillRect(0, k * 128 - 2, 512, 4); }
-  }),
-  plaster: canvasTex(256, 256, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); grain(g, 256, 256, 14); }),
-  tiles: canvasTex(256, 256, (g) => { // piastrelle diamantate 15 x 7,5 cm
-    g.fillStyle = '#b8b2a6'; g.fillRect(0, 0, 256, 256);
-    for (let r = 0; r < 8; r++) for (let c = -1; c < 4; c++) {
-      const x = c * 64 + (r % 2) * 32, y = r * 32, v = rand(-6, 6);
-      const gr = g.createLinearGradient(0, y, 0, y + 32);
-      gr.addColorStop(0, `rgb(${250 + v},${249 + v},${244 + v})`); gr.addColorStop(1, `rgb(${224 + v},${223 + v},${216 + v})`);
-      g.fillStyle = gr; g.fillRect(x + 2, y + 2, 60, 28);
-    }
-  }),
-  granite: canvasTex(256, 256, (g) => {
-    g.fillStyle = '#5f5c58'; g.fillRect(0, 0, 256, 256); grain(g, 256, 256, 30);
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = Math.random() < 0.5 ? 'rgba(20,18,16,0.6)' : 'rgba(210,205,195,0.5)';
-      g.fillRect(rand(0, 256), rand(0, 256), rand(1, 3), rand(1, 3));
-    }
-  }),
-  wood: canvasTex(512, 128, (g) => {
-    g.fillStyle = '#93603a'; g.fillRect(0, 0, 512, 128);
-    for (let i = 0; i < 70; i++) {
-      const y = rand(0, 128), a = rand(0.06, 0.22), dark = Math.random() < 0.6;
-      g.strokeStyle = dark ? `rgba(70,40,20,${a})` : `rgba(190,140,95,${a})`;
-      g.lineWidth = rand(0.8, 2.6); g.beginPath();
-      for (let x = 0; x <= 512; x += 16) { const yy = y + Math.sin(x / 512 * Math.PI * 4 + i) * 2.5; if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy); }
-      g.stroke();
-    }
-    grain(g, 512, 128, 10);
-  }),
-  gingham: canvasTex(128, 128, (g) => {
-    g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = 'rgba(196,52,44,0.55)';
-    for (let k = 0; k < 4; k++) { g.fillRect(k * 32, 0, 16, 128); g.fillRect(0, k * 32, 128, 16); }
-  }),
-  sky: canvasTex(1024, 700, (g, w, h) => { // il giardino visto dalla finestra
-    const s = g.createLinearGradient(0, 0, 0, h * 0.5);
-    s.addColorStop(0, '#5d9ee0'); s.addColorStop(1, '#d8ecf8');
+  land: canvasTex(2048, 512, (g, w, h) => { // panorama attorno alla casa (si ripete 3 volte): cielo, colline, alberi, prato
+    const hz = h * 0.66; // orizzonte all'altezza degli occhi
+    const s = g.createLinearGradient(0, 0, 0, hz);
+    s.addColorStop(0, '#6ea6dc'); s.addColorStop(1, '#dcecf7');
     g.fillStyle = s; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 14; i++) {
-      const x = rand(0, w), y = rand(h * 0.08, h * 0.34), r = rand(22, 52);
-      g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i < 18; i++) {
+      const x = rand(0, w), y = rand(h * 0.08, h * 0.4), r = rand(16, 40);
+      g.fillStyle = 'rgba(255,255,255,0.7)';
       for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * r * 0.6, y + Math.sin(k) * r * 0.2, r * rand(0.6, 1), 0, 7); g.fill(); }
     }
-    const hill = (y0, amp, col, f) => {
+    const hill = (y0, amp, col, f) => { // f: numero intero di onde, così il bordo destro combacia col sinistro
       g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
-      for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 - Math.sin(x * f + y0) * amp - Math.sin(x * f * 2.7) * amp * 0.4);
+      for (let x = 0; x <= w; x += 8) { const a = x / w * Math.PI * 2; g.lineTo(x, y0 - Math.sin(a * f + y0) * amp - Math.sin(a * f * 3) * amp * 0.4); }
       g.lineTo(w, h); g.fill();
     };
-    hill(h * 0.5, 18, '#9cb7a0', 0.006);
-    hill(h * 0.56, 14, '#7fa36e', 0.009);
-    for (let i = 0; i < 26; i++) {
-      const x = rand(0, w), y = h * rand(0.57, 0.63), r = rand(14, 30);
-      g.fillStyle = `rgb(${(50 + rand(0, 20)) | 0},${(92 + rand(0, 25)) | 0},${(52 + rand(0, 15)) | 0})`;
-      g.beginPath(); g.arc(x, y - r, r, 0, 7); g.fill();
+    hill(hz - 26, 16, '#a9c2b4', 3);
+    hill(hz - 12, 12, '#88a97a', 5);
+    for (let i = 0; i < 70; i++) { // alberi lontani
+      const x = rand(0, w), y = hz + rand(-4, 6), r = rand(8, 20);
+      g.fillStyle = `rgb(${(48 + rand(0, 22)) | 0},${(88 + rand(0, 28)) | 0},${(50 + rand(0, 16)) | 0})`;
+      for (const dx of [0, -w, w]) { g.beginPath(); g.arc(x + dx, y - r, r, 0, 7); g.fill(); }
     }
-    hill(h * 0.66, 6, '#86b25e', 0.004);
-    hill(h * 0.8, 10, '#3f6e36', 0.02);
+    g.fillStyle = '#7da55a'; g.fillRect(0, hz + 4, w, h - hz - 4);
+    hill(h * 0.86, 5, '#6f9a4e', 7);
     grain(g, w, h, 6);
-  }, false),
-  painting: canvasTex(256, 184, (g, w, h) => { // natura morta con limoni
-    g.fillStyle = '#d9a441'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#b5532f'; g.fillRect(0, h * 0.68, w, h * 0.32);
-    g.fillStyle = '#2f5d8a'; g.beginPath(); g.ellipse(w * 0.32, h * 0.5, 34, 46, 0, 0, 7); g.fill();
-    g.fillRect(w * 0.32 - 13, h * 0.14, 26, 30);
-    for (const [x, y] of [[0.58, 0.68], [0.71, 0.72], [0.64, 0.58]]) {
-      g.fillStyle = '#f4d23c'; g.beginPath(); g.ellipse(w * x, h * y, 22, 16, 0.3, 0, 7); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(w * x - 6, h * y - 5, 7, 4, 0.3, 0, 7); g.fill();
-    }
-    g.fillStyle = '#4f7a3a'; g.beginPath(); g.ellipse(w * 0.75, h * 0.55, 14, 6, -0.6, 0, 7); g.fill();
-    grain(g, w, h, 18);
-  }, false),
-  clock: canvasTex(256, 256, (g) => {
-    g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = '#222'; g.lineCap = 'round';
-    for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6, long = i % 3 === 0, r0 = long ? 82 : 94;
-      g.lineWidth = long ? 9 : 5; g.beginPath();
-      g.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0); g.lineTo(128 + Math.sin(a) * 110, 128 - Math.cos(a) * 110); g.stroke();
-    }
   }, false),
   shadow: radialTexture([[0, 'rgba(0,0,0,0.6)'], [0.45, 'rgba(0,0,0,0.32)'], [1, 'rgba(0,0,0,0)']]),
   scorch: radialTexture([[0, 'rgba(12,8,6,0.9)'], [0.3, 'rgba(30,20,16,0.55)'], [1, 'rgba(0,0,0,0)']]),
   splat: radialTexture([[0, 'rgba(70,90,20,0.9)'], [0.35, 'rgba(50,70,15,0.7)'], [0.6, 'rgba(35,45,10,0.35)'], [1, 'rgba(0,0,0,0)']]),
   glow: radialTexture([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.7)'], [1, 'rgba(255,255,255,0)']]),
+  grass: canvasTex(256, 256, (g, w, h) => { // prato, ripetuto ogni 2 m
+    g.fillStyle = '#7aa358'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(${(60 + rand(0, 50)) | 0},${(110 + rand(0, 50)) | 0},${(40 + rand(0, 30)) | 0},0.5)`;
+      g.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(3, 8));
+    }
+    grain(g, w, h, 14);
+  }),
 };
-function doorTex(upper) { // un'anta da 60 cm, stile shaker
-  return canvasTex(128, 256, (g) => {
-    g.fillStyle = '#4d7e78'; g.fillRect(0, 0, 128, 256);
-    grain(g, 128, 256, 6);
-    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, 3, 256); g.fillRect(125, 0, 3, 256);
-    g.lineWidth = 3;
-    g.strokeStyle = 'rgba(255,255,255,0.2)'; g.strokeRect(18, 18, 92, 220);
-    g.strokeStyle = 'rgba(0,0,0,0.3)'; g.strokeRect(21, 21, 92, 220);
-    const hy = upper ? 226 : 32;
-    g.fillStyle = '#7a6331'; g.beginPath(); g.arc(64, hy + 1, 7, 0, 7); g.fill();
-    g.fillStyle = '#d6b36a'; g.beginPath(); g.arc(64, hy, 6, 0, 7); g.fill();
-  });
-}
-
-// ---------- materiali ----------
+T.land.wrapS = THREE.RepeatWrapping; T.land.repeat.x = 3;
 const std = (o) => new THREE.MeshStandardMaterial(o);
-const M = {
-  floor: std({ map: T.floor, roughness: 0.45 }),
-  wall: std({ map: T.plaster, color: 0xeee2c2, roughness: 0.95 }),
-  ceil: std({ map: T.plaster, color: 0xf6f2ea, roughness: 1 }),
-  tiles: std({ map: T.tiles, roughness: 0.2 }),
-  cab: std({ color: 0x4d7e78, roughness: 0.6 }),
-  granite: std({ map: T.granite, roughness: 0.3 }),
-  wood: std({ map: T.wood, roughness: 0.55 }),
-  white: std({ color: 0xf2efe8, roughness: 0.35 }),
-  trim: std({ color: 0xf4f1ea, roughness: 0.5 }),
-  steel: std({ color: 0xc4c9cf, roughness: 0.25, metalness: 0.85 }),
-  dark: std({ color: 0x1d1c20, roughness: 0.5 }),
-  ovenGlass: std({ color: 0x141218, roughness: 0.08, metalness: 0.3 }),
-  brass: std({ color: 0xd2a855, roughness: 0.3, metalness: 0.9 }),
-  chair: std({ color: 0xb8462f, roughness: 0.5 }),
-  door: std({ color: 0x3e5b74, roughness: 0.55 }),
-  bin: std({ color: 0xb7bcc2, roughness: 0.35, metalness: 0.8, side: THREE.DoubleSide }),
-  binIn: std({ color: 0x2c2620, roughness: 1 }),
-  bowl: std({ color: 0x3f6fa8, roughness: 0.25, side: THREE.DoubleSide }),
-  curtain: std({ map: T.gingham, roughness: 0.9, side: THREE.DoubleSide }),
-  glass: std({ color: 0xcfe8ff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }),
-  sky: new THREE.MeshBasicMaterial({ map: T.sky, toneMapped: false }),
-  painting: std({ map: T.painting, roughness: 0.8 }),
-  clock: std({ map: T.clock, roughness: 0.4 }),
-  shade: std({ color: 0x2d4d48, roughness: 0.45, side: THREE.DoubleSide }),
-  bulb: new THREE.MeshBasicMaterial({ color: 0xfff1c9, toneMapped: false }),
-  pot: std({ color: 0xb4643c, roughness: 0.8 }),
-  leaf: std({ color: 0x4f8a3c, roughness: 0.7 }),
-};
 
-// ---------- la cucina ----------
-const R = { x: 3, z: 3.5, h: 2.8 }; // mezza larghezza, mezza profondità, altezza
-const WIN = { x0: -0.75, x1: 0.75, y0: 1.05, y1: 2.15 }; // finestra nel muro davanti (z = -R.z)
-const BIN = V(-2.45, 0, 2.95); // pattumiera: da qui escono le mosche
-const world = new THREE.Group();
-scene.add(world);
-const solids = []; // superfici su cui le mosche si posano e che fermano i colpi
-const blockers = []; // mobili che le mosche aggirano in volo
-function put(mesh, { solid = true, block = false, cast = true, receive = true } = {}) {
-  mesh.castShadow = cast; mesh.receiveShadow = receive;
-  world.add(mesh);
-  if (solid) solids.push(mesh);
-  if (block) blockers.push(mesh);
-  return mesh;
-}
-function boxX(x0, x1, y0, y1, z0, z1, material, opts) { // scatola dagli estremi
-  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
-  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  return put(m, opts);
-}
-function quad(w, h, material, tile, opts, off = [0, 0]) { // rettangolo con le texture in metri
-  const geom = new THREE.PlaneGeometry(w, h);
-  const uv = geom.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w + off[0]) / tile[0], (uv.getY(i) * h + off[1]) / tile[1]);
-  return put(new THREE.Mesh(geom, material), opts);
-}
-function cyl(rt, rb, h, x, y, z, material, opts, seg = 24, open = false) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), material);
-  m.position.set(x, y, z);
-  return put(m, opts);
-}
-function ball(r, x, y, z, material, opts, sy = 1) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), material);
-  m.position.set(x, y, z); m.scale.y = sy;
-  return put(m, opts);
-}
-const flat = { cast: false };
-const deco = { solid: false };
-const wallB = { block: true, cast: false }; // mobili a muro: niente ombre proiettate, meno lavoro per il telefono
-const decoF = { solid: false, cast: false };
-
-function frontMat(units, upper) {
-  const t = doorTex(upper); t.repeat.set(units, 1);
-  const f = std({ map: t, roughness: 0.6 });
-  return [M.cab, M.cab, M.cab, M.cab, f, M.cab];
-}
-let clockHands = null;
-function buildKitchen() {
-  // pavimento, soffitto, muri
-  quad(2 * R.x, 2 * R.z, M.floor, [1.2, 1.2], flat).rotation.x = -Math.PI / 2;
-  const ceil = quad(2 * R.x, 2 * R.z, M.ceil, [2, 2], flat); ceil.rotation.x = Math.PI / 2; ceil.position.y = R.h;
-  const back = quad(2 * R.x, R.h, M.wall, [1.5, 1.5], flat); back.rotation.y = Math.PI; back.position.set(0, R.h / 2, R.z);
-  const left = quad(2 * R.z, R.h, M.wall, [1.5, 1.5], flat); left.rotation.y = Math.PI / 2; left.position.set(-R.x, R.h / 2, 0);
-  const right = quad(2 * R.z, R.h, M.wall, [1.5, 1.5], flat); right.rotation.y = -Math.PI / 2; right.position.set(R.x, R.h / 2, 0);
-  const front = (x0, x1, y0, y1) => quad(x1 - x0, y1 - y0, M.wall, [1.5, 1.5], flat, [x0, y0]).position.set((x0 + x1) / 2, (y0 + y1) / 2, -R.z);
-  front(-R.x, WIN.x0, 0, R.h); front(WIN.x1, R.x, 0, R.h); front(WIN.x0, WIN.x1, 0, WIN.y0); front(WIN.x0, WIN.x1, WIN.y1, R.h);
-
-  // finestra aperta sul giardino
-  const zi = -R.z + 0.02, zo = -R.z - 0.16;
-  boxX(WIN.x0, WIN.x0 + 0.05, WIN.y0, WIN.y1, zo, zi, M.trim, flat);
-  boxX(WIN.x1 - 0.05, WIN.x1, WIN.y0, WIN.y1, zo, zi, M.trim, flat);
-  boxX(WIN.x0, WIN.x1, WIN.y1 - 0.05, WIN.y1, zo, zi, M.trim, flat);
-  boxX(WIN.x0 - 0.08, WIN.x1 + 0.08, WIN.y0 - 0.04, WIN.y0, zo, -R.z + 0.07, M.trim, flat); // davanzale
-  boxX(WIN.x0 - 0.07, WIN.x0, WIN.y0 - 0.04, WIN.y1 + 0.07, -R.z, -R.z + 0.02, M.trim, flat);
-  boxX(WIN.x1, WIN.x1 + 0.07, WIN.y0 - 0.04, WIN.y1 + 0.07, -R.z, -R.z + 0.02, M.trim, flat);
-  boxX(WIN.x0, WIN.x1, WIN.y1, WIN.y1 + 0.07, -R.z, -R.z + 0.02, M.trim, flat);
-  const sw = (WIN.x1 - WIN.x0 - 0.1) / 2, sh = WIN.y1 - WIN.y0 - 0.06;
-  for (const s of [-1, 1]) { // due ante aperte verso l'esterno
-    const g = new THREE.Group();
-    g.position.set(s < 0 ? WIN.x0 + 0.05 : WIN.x1 - 0.05, WIN.y0 + 0.01, -R.z - 0.12);
-    g.rotation.y = s < 0 ? D2R(68) : D2R(-68);
-    const bar = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), M.trim); m.position.set(x, y, 0); g.add(m); };
-    const d = -s;
-    bar(0.04, sh, d * 0.02, sh / 2); bar(0.04, sh, d * (sw - 0.02), sh / 2);
-    bar(sw, 0.04, d * sw / 2, 0.02); bar(sw, 0.04, d * sw / 2, sh - 0.02); bar(sw, 0.03, d * sw / 2, sh / 2);
-    const gl = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), M.glass); gl.position.set(d * sw / 2, sh / 2, 0); g.add(gl);
-    world.add(g);
+// ---------- la casa ----------
+// Modello "Duplex" di SrMonteiro (sketchfab.com/crispimrafael), licenza CC-BY 4.0.
+// Luci e ombre sono già dipinte nella texture: si disegna senza illuminazione.
+// Il giocatore sta fermo al centro del soggiorno a doppia altezza, davanti alla vetrata.
+const ORIGIN = V(32.85, 0, -17.1); // punto del modello (metri) dove sta il giocatore
+const H = (x, y, z) => V(x - ORIGIN.x, y, z - ORIGIN.z); // coordinate del modello -> mondo
+const OPEN = { x0: 32.26, x1: 33.43, y0: 1.15, y1: 2.75, z: -19.15 }; // anta aperta della vetrata: da qui entrano le mosche
+const world = new THREE.Group(); scene.add(world);
+const solids = []; // superfici su cui le mosche si posano e che fermano i colpi (una sola mesh con BVH)
+let collider = null;
+{
+  const btn = $('#startBtn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Carico la casa…';
+  const gltf = await new GLTFLoader().loadAsync('assets/maps/duplex.glb').catch(() => null);
+  if (!gltf) {
+    btn.disabled = false; btn.textContent = 'Casa non caricata: riprova';
+    btn.addEventListener('click', () => location.reload());
+    throw new Error('assets/maps/duplex.glb non caricato');
   }
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), M.sky); sky.position.set(0, 1.6, -7.5); world.add(sky);
-  for (const s of [-1, 1]) { // tende a quadretti
-    const geom = new THREE.PlaneGeometry(0.34, 1.3, 18, 1);
-    const p = geom.attributes.position, uv = geom.attributes.uv;
-    for (let i = 0; i < p.count; i++) { p.setZ(i, 0.025 + Math.sin(p.getX(i) / 0.34 * Math.PI * 2 * 3) * 0.022); uv.setXY(i, uv.getX(i) * 1.6, uv.getY(i) * 6); }
-    geom.computeVertexNormals();
-    const c = put(new THREE.Mesh(geom, M.curtain));
-    c.position.set(s * (WIN.x1 + 0.03), 1.66, -R.z + 0.05);
-  }
-  const rod = cyl(0.012, 0.012, 1.9, 0, 2.34, -R.z + 0.06, M.brass, decoF); rod.rotation.z = Math.PI / 2;
-
-  // mobili bassi, piano, lavello, forno
-  boxX(-2.25, R.x, 0, 0.09, -R.z, -2.95, M.dark, { block: true, cast: false });
-  boxX(-2.25, R.x, 0.09, 0.88, -R.z, -2.9, frontMat(9, false), wallB);
-  boxX(-2.28, R.x, 0.88, 0.92, -R.z, -2.86, M.granite, wallB);
-  const sink = quad(0.8, 0.42, std({ color: 0x8d949b, roughness: 0.3, metalness: 0.7 }), [1, 1], flat);
-  sink.rotation.x = -Math.PI / 2; sink.position.set(0, 0.922, -3.17);
-  cyl(0.018, 0.018, 0.3, 0, 1.07, -3.42, M.steel, decoF);
-  const spout = cyl(0.016, 0.016, 0.2, 0, 1.21, -3.33, M.steel, decoF); spout.rotation.x = Math.PI / 2;
-  boxX(1.48, 2.08, 0.16, 0.74, -2.9, -2.885, M.ovenGlass, decoF);
-  boxX(1.56, 2.0, 0.66, 0.68, -2.885, -2.86, M.steel, decoF);
-  for (const [x, z] of [[1.62, -3.32], [1.94, -3.32], [1.62, -3.05], [1.94, -3.05]]) {
-    const r = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 28), M.dark);
-    r.rotation.x = Math.PI / 2; r.position.set(x, 0.925, z); put(r, decoF);
-  }
-  // pensili
-  boxX(-2.25, -1.0, 1.5, 2.25, -R.z, -3.15, frontMat(2, true), wallB);
-  boxX(1.0, R.x, 1.5, 2.25, -R.z, -3.15, frontMat(3, true), wallB);
-  // rivestimento di piastrelle
-  const zt = -R.z + 0.003;
-  quad(1.43, 0.58, M.tiles, [0.6, 0.6], flat, [-2.25, 0.92]).position.set(-1.535, 1.21, zt);
-  quad(2.18, 0.58, M.tiles, [0.6, 0.6], flat, [0.82, 0.92]).position.set(1.91, 1.21, zt);
-  quad(1.64, 0.09, M.tiles, [0.6, 0.6], flat, [-0.82, 0.92]).position.set(0, 0.965, zt);
-
-  // frigorifero
-  boxX(-R.x, -2.3, 0, 1.95, -R.z, -2.82, M.white, wallB);
-  boxX(-2.97, -2.33, 1.28, 1.295, -2.825, -2.815, M.dark, { solid: false, cast: false });
-  boxX(-2.42, -2.39, 1.38, 1.78, -2.82, -2.78, M.steel, decoF);
-  boxX(-2.42, -2.39, 0.85, 1.2, -2.82, -2.78, M.steel, decoF);
-  [0xe74c3c, 0xf1c40f, 0x3498db].forEach((c, i) => boxX(-2.85 + i * 0.12, -2.79 + i * 0.12, 1.5 + (i % 2) * 0.1, 1.56 + (i % 2) * 0.1,
-    -2.82, -2.81, std({ color: c, roughness: 0.4 }), decoF));
-
-  // tavolo con la frutta e due sedie
-  boxX(0.8, 2.2, 0.72, 0.76, 1.05, 1.95, M.wood, { block: true });
-  for (const [x, z] of [[0.85, 1.1], [2.15, 1.1], [0.85, 1.9], [2.15, 1.9]]) boxX(x - 0.025, x + 0.025, 0, 0.72, z - 0.025, z + 0.025, M.wood);
-  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.bowl);
-  bowl.scale.y = 0.5; bowl.position.set(1.5, 0.845, 1.5); put(bowl);
-  ball(0.06, 1.45, 0.86, 1.46, std({ color: 0xf08a24, roughness: 0.55 }));
-  ball(0.058, 1.57, 0.86, 1.53, std({ color: 0xb8322a, roughness: 0.35 }));
-  ball(0.055, 1.49, 0.9, 1.57, std({ color: 0xf2d43a, roughness: 0.45 }), {}, 0.8);
-  ball(0.05, 1.56, 0.88, 1.42, std({ color: 0x8bc34a, roughness: 0.35 }));
-  const chair = (cx, cz, backDir) => {
-    boxX(cx - 0.21, cx + 0.21, 0.43, 0.47, cz - 0.21, cz + 0.21, M.chair, { block: true });
-    for (const dx of [-0.18, 0.18]) for (const dz of [-0.18, 0.18]) boxX(cx + dx - 0.018, cx + dx + 0.018, 0, 0.43, cz + dz - 0.018, cz + dz + 0.018, M.chair);
-    const bz = cz + backDir * 0.195;
-    for (const dx of [-0.18, 0.18]) boxX(cx + dx - 0.018, cx + dx + 0.018, 0.47, 0.92, bz - 0.018, bz + 0.018, M.chair);
-    boxX(cx - 0.21, cx + 0.21, 0.8, 0.92, bz - 0.016, bz + 0.016, M.chair, { block: true });
-  };
-  chair(1.5, 0.72, -1); chair(1.5, 2.28, 1);
-
-  // pattumiera col coperchio aperto
-  cyl(0.22, 0.19, 0.56, BIN.x, 0.28, BIN.z, M.bin, {}, 28, true);
-  const junk = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), M.binIn); junk.rotation.x = -Math.PI / 2; junk.position.set(BIN.x, 0.3, BIN.z); put(junk, flat);
-  const lidG = new THREE.Group(); lidG.position.set(BIN.x, 0.57, BIN.z + 0.22); lidG.rotation.x = 1.75; world.add(lidG);
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.025, 28), M.bin); lid.position.set(0, 0, -0.22); lid.castShadow = true; lidG.add(lid); solids.push(lid);
-
-  // porta e battiscopa
-  boxX(R.x - 0.035, R.x, 0, 2.05, 1.7, 2.6, M.door, flat);
-  boxX(R.x - 0.045, R.x - 0.035, 1.12, 1.9, 1.82, 2.48, M.door, flat);
-  boxX(R.x - 0.045, R.x - 0.035, 0.15, 0.95, 1.82, 2.48, M.door, flat);
-  ball(0.035, R.x - 0.08, 1.0, 1.8, M.brass, decoF);
-  boxX(R.x - 0.02, R.x, 0, 2.13, 1.62, 1.7, M.trim, flat); boxX(R.x - 0.02, R.x, 0, 2.13, 2.6, 2.68, M.trim, flat);
-  boxX(R.x - 0.02, R.x, 2.05, 2.13, 1.7, 2.6, M.trim, flat);
-  boxX(-R.x, R.x, 0, 0.09, R.z - 0.015, R.z, M.trim, flat);
-  boxX(-R.x, -R.x + 0.015, 0, 0.09, -2.82, R.z, M.trim, flat);
-  boxX(R.x - 0.015, R.x, 0, 0.09, -2.9, 1.62, M.trim, flat); boxX(R.x - 0.015, R.x, 0, 0.09, 2.68, R.z, M.trim, flat);
-
-  // orologio, mensola con barattoli, quadro
-  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 40), [M.dark, M.dark, M.clock]);
-  face.rotation.x = Math.PI / 2; face.position.set(-0.6, 2.05, R.z - 0.02); put(face, flat);
-  clockHands = [];
-  for (const [len, wid] of [[0.1, 0.014], [0.15, 0.01], [0.16, 0.004]]) {
-    const geom = new THREE.BoxGeometry(wid, len, 0.004); geom.translate(0, len / 2 - 0.02, 0);
-    const h = new THREE.Mesh(geom, len > 0.155 ? std({ color: 0xc0392b }) : M.dark);
-    h.position.set(-0.6, 2.05, R.z - 0.045 - clockHands.length * 0.004); world.add(h); clockHands.push(h);
-  }
-  boxX(0.6, 1.8, 1.5, 1.53, R.z - 0.22, R.z, M.wood, wallB);
-  [[0.8, 0xc98a3a], [1.0, 0x7aa35a], [1.2, 0xd9c7a0]].forEach(([x, c]) => {
-    cyl(0.055, 0.055, 0.16, x, 1.61, R.z - 0.11, std({ color: c, roughness: 0.25 }), flat);
-    cyl(0.058, 0.058, 0.025, x, 1.7, R.z - 0.11, M.brass, flat);
+  btn.disabled = false; btn.textContent = label;
+  const house = gltf.scene;
+  house.updateMatrixWorld(true);
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x9fb6c4, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const meshes = [];
+  house.traverse((o) => {
+    if (!o.isMesh) return;
+    meshes.push(o);
+    if (o.material.emissiveMap) { // muri, pavimenti, mobili: la texture contiene già la luce
+      const map = o.material.emissiveMap; map.anisotropy = ANISO;
+      o.material = new THREE.MeshBasicMaterial({ map, side: o.material.side, toneMapped: false }); // il modello ha facce visibili dai due lati
+      return;
+    }
+    const name = o.material.name;
+    o.material = glass; o.renderOrder = 2;
+    if (name !== 'vidro_ext' || !o.geometry.index) return;
+    // apre un'anta della vetrata davanti al giocatore: toglie i suoi triangoli...
+    const pos = o.geometry.attributes.position, idx = o.geometry.index, keep = [], p = V();
+    const inOpen = (i) => { p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      return Math.abs(p.z - OPEN.z) < 0.03 && p.x > OPEN.x0 - 0.02 && p.x < OPEN.x1 + 0.02 && p.y > OPEN.y0 - 0.02 && p.y < OPEN.y1 + 0.02; };
+    for (let i = 0; i < idx.count; i += 3) {
+      const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+      if (!(inOpen(a) && inOpen(b) && inOpen(c))) keep.push(a, b, c);
+    }
+    o.geometry = o.geometry.clone(); o.geometry.setIndex(keep);
   });
-  cyl(0.07, 0.055, 0.12, 1.55, 1.59, R.z - 0.11, M.pot, flat);
-  ball(0.11, 1.55, 1.72, R.z - 0.11, M.leaf, flat, 0.8);
-  boxX(-R.x, -R.x + 0.03, 1.25, 1.85, 0.1, 0.9, M.wood, flat);
-  const pic = quad(0.7, 0.5, M.painting, [0.7, 0.5], flat); pic.rotation.y = Math.PI / 2; pic.position.set(-R.x + 0.032, 1.55, 0.5);
-
-  // lampadario: unica luce che fa ombre
-  cyl(0.006, 0.006, 0.3, 0, 2.65, 0, M.dark, { solid: false, cast: false });
-  cyl(0.03, 0.26, 0.2, 0, 2.42, 0, M.shade, { solid: false, cast: false }, 32, true);
-  ball(0.05, 0, 2.36, 0, M.bulb, { solid: false, cast: false });
+  { // ...e la fa scorrere dietro quella accanto, con il suo telaio
+    const w = OPEN.x1 - OPEN.x0, h = OPEN.y1 - OPEN.y0, sash = new THREE.Group();
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glass); pane.renderOrder = 2; sash.add(pane);
+    const frame = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.4, metalness: 0.6 });
+    for (const [sx, sy, x, y] of [[w, 0.035, 0, h / 2], [w, 0.035, 0, -h / 2], [0.035, h, w / 2, 0], [0.035, h, -w / 2, 0]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.03), frame); b.position.set(x, y, 0); sash.add(b);
+    }
+    sash.position.set(OPEN.x0 - w + 0.06, (OPEN.y0 + OPEN.y1) / 2, OPEN.z + 0.05);
+    house.add(sash); meshes.push(pane);
+  }
+  house.position.set(-ORIGIN.x, 0, -ORIGIN.z);
+  world.add(house); house.updateMatrixWorld(true);
+  // tutte le superfici in un'unica mesh invisibile con BVH: atterraggi, colpi e urti costano poco
+  const geos = meshes.map((o) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', o.geometry.attributes.position.clone());
+    if (o.geometry.index) g.setIndex(o.geometry.index.clone());
+    return g.applyMatrix4(o.matrixWorld);
+  });
+  const cg = mergeGeometries(geos.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()]))));
+  cg.boundsTree = new MeshBVH(cg);
+  collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  collider.raycast = acceleratedRaycast;
+  solids.push(collider);
 }
-buildKitchen();
+{ // fuori: panorama e prato, si vedono dalla vetrata
+  const pano = new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 14, 64, 1, true),
+    new THREE.MeshBasicMaterial({ map: T.land, side: THREE.BackSide, toneMapped: false }));
+  pano.position.y = 1.6 - 14 * 0.34 + 7; // orizzonte del disegno all'altezza degli occhi
+  // anello e non disco: un vertice proprio sotto il giocatore rovina la profondità su alcune schede grafiche
+  const lawn = new THREE.Mesh(new THREE.RingGeometry(3.2, 30, 64, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.grass, toneMapped: false }));
+  T.grass.repeat.set(30, 30);
+  lawn.position.y = -0.04;
+  world.add(pano, lawn);
+  scene.background = new THREE.Color(0x6ea6dc);
+}
 
-const hemi = new THREE.HemisphereLight(0xfff3e0, 0xd9cab2, 0.45);
-const lamp = new THREE.PointLight(0xffdcaa, 7, 0, 2);
-lamp.position.set(0, 2.3, 0);
-lamp.castShadow = true;
-lamp.shadow.mapSize.set(1024, 1024);
-lamp.shadow.bias = -0.002;
-lamp.shadow.normalBias = 0.01;
-lamp.shadow.camera.near = 0.05; lamp.shadow.camera.far = 10;
-const sun = new THREE.DirectionalLight(0xe6f1ff, 1.2);
-sun.position.set(0.5, 4, -8); sun.target.position.set(0, 0.6, 2);
-world.add(hemi, lamp, sun, sun.target);
-// luce riflessa: la cucina stessa, fotografata una volta all'altezza degli occhi
+// luci solo per mosche, arma ed effetti (la casa è già illuminata nella texture)
+const hemi = new THREE.HemisphereLight(0xf4f1ea, 0xc9b9a3, 1.1);
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.6); // entra dalla vetrata, come nella texture
+sun.position.copy(H(37, 7, -22)); sun.target.position.set(0, 0.5, 0);
+world.add(hemi, sun, sun.target);
+// luce riflessa: la casa stessa, fotografata una volta all'altezza degli occhi
 world.position.y = -EYE; world.updateMatrixWorld(true);
 {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -404,17 +200,16 @@ world.position.y = -EYE; world.updateMatrixWorld(true);
 }
 world.position.y = 0; world.updateMatrixWorld(true);
 // ---------- arma in prima persona ----------
-// Scena a parte disegnata sopra la cucina (non entra nei muri), con le stesse luci e riflessi.
+// Scena a parte disegnata sopra la casa (non entra nei muri), con le stesse luci e riflessi.
 const gunScene = new THREE.Scene();
 gunScene.environment = scene.environment;
 const gunCam = new THREE.PerspectiveCamera(60, 1, 0.01, 5);
 const viewRoot = new THREE.Group(); // segue la testa del giocatore
 const gunPivot = new THREE.Group(); // posa a riposo + rinculo + ricarica + oscillazione
 viewRoot.add(gunPivot); gunScene.add(viewRoot);
-gunScene.add(new THREE.HemisphereLight(0xfff3e0, 0xd9cab2, 0.45));
+gunScene.add(hemi.clone());
 {
-  const l = new THREE.PointLight(0xffdcaa, 7, 0, 2); l.position.copy(lamp.position); gunScene.add(l);
-  const d = new THREE.DirectionalLight(0xe6f1ff, 1.2); d.position.copy(sun.position); d.target.position.copy(sun.target.position);
+  const d = sun.clone(); d.target = new THREE.Object3D(); d.target.position.copy(sun.target.position);
   gunScene.add(d, d.target);
 }
 const MUZZLE = V(0, 0.079, -0.165); // bocca della canna nel modello (metri, origine sull'impugnatura)
@@ -433,7 +228,7 @@ const flashTex = canvasTex(128, 128, (g) => { // fiammata a stella
 const muzzleFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
 muzzleFlash.position.copy(MUZZLE).add(V(0, 0, -0.03)); muzzleFlash.scale.setScalar(0.055); muzzleFlash.visible = false; gunPivot.add(muzzleFlash);
 const gunFlashLight = new THREE.PointLight(0xffb060, 0, 1, 2); gunFlashLight.position.copy(MUZZLE); gunPivot.add(gunFlashLight);
-const shotLight = new THREE.PointLight(0xffb060, 0, 6, 2); scene.add(shotLight); // il lampo illumina la cucina
+const shotLight = new THREE.PointLight(0xffb060, 0, 6, 2); scene.add(shotLight); // il lampo illumina mosche ed effetti
 let gunModel = null, svgGun = false;
 new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
   gunModel = g.scene;
@@ -441,7 +236,7 @@ new GLTFLoader().load('assets/weapons/m9.glb', (g) => {
 }, undefined, () => { svgGun = true; $('#gun').hidden = false; }); // senza modello resta la pistola disegnata
 const gunRest = V();
 // posa a riposo: punto dello schermo dove sta l'impugnatura (-1..1), grandezza, rotazioni
-const GUN = { ax: 0.45, ay: -0.68, size: 0.3, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla cucina
+const GUN = { ax: 0.45, ay: -0.68, size: 0.3, rx: 0.02, ry: 0.5, rz: 0.16, fovK: 0.62 }; // fovK: campo visivo dell'arma rispetto alla casa
 function placeGun() { // stessa grandezza a schermo in verticale e in orizzontale
   gunCam.aspect = camera.aspect; gunCam.fov = camera.fov * GUN.fovK; gunCam.updateProjectionMatrix();
   const th = Math.tan(D2R(gunCam.fov) / 2), d = GUN.size / th;
@@ -468,11 +263,6 @@ function updateGun(dt) {
   if (f > 0) shotLight.position.copy(camera.localToWorld(V(gunRest.x, gunRest.y + 0.08, gunRest.z - 0.2)));
 }
 
-const avoid = blockers.map((m) => {
-  const b = new THREE.Box3().setFromObject(m).expandByScalar(0.04);
-  if (b.min.y < 0.1) b.min.y = -5; // mai spinte sotto il pavimento
-  return b;
-});
 
 // ---------- orientamento: giroscopio o dito ----------
 let gyro = false, gyroQ = null;
@@ -638,26 +428,67 @@ function pickSpot(self) {
   for (let i = 0; i < 14; i++) {
     const yaw = viewYaw() + rand(-spread, spread), pitch = rand(-0.9, 0.95);
     const d = V(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-    ray2.set(eye, d); ray2.far = 12;
+    ray2.set(eye, d); ray2.far = 9;
     const h = ray2.intersectObjects(solids, false)[0];
     if (!h || h.distance < 1.1) continue;
     if (flies.some((f) => f !== self && f.spot && f.spot.p.distanceToSquared(h.point) < 0.09)) continue;
     const n = hitNormal(h, d);
     return { p: h.point.clone(), n, q: surfaceQuat(n, forwardFor(n)) };
   }
-  const a = viewYaw() + rand(-0.6, 0.6), dist = rand(1.5, 2.5);
-  return { p: V(-Math.sin(a) * dist, 0, -Math.cos(a) * dist), n: UP.clone(), q: surfaceQuat(UP, forwardFor(UP)) };
+  const a = viewYaw() + rand(-0.6, 0.6); // ripiego: il pavimento davanti ai piedi
+  ray2.set(eye, V(-Math.sin(a) * 0.6, -0.8, -Math.cos(a) * 0.6).normalize()); ray2.far = 6;
+  const h = ray2.intersectObjects(solids, false)[0];
+  const p = h ? h.point.clone() : V(-Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
+  return { p, n: UP.clone(), q: surfaceQuat(UP, forwardFor(UP)) };
 }
-function airPoint() {
-  const a = viewYaw() + rand(-Math.PI * 0.75, Math.PI * 0.75), d = rand(1.3, 2.6);
-  return V(-Math.sin(a) * d, rand(0.9, 2.2), -Math.cos(a) * d);
+function airPoint() { // un punto in aria attorno al giocatore, lontano dai muri
+  for (let i = 0; i < 10; i++) {
+    const a = viewYaw() + rand(-Math.PI * 0.75, Math.PI * 0.75), d = V(-Math.sin(a), rand(-0.35, 0.45), -Math.cos(a)).normalize();
+    ray2.set(camera.position, d); ray2.far = 3;
+    const h = ray2.intersectObjects(solids, false)[0];
+    const dist = Math.min(rand(1.3, 2.4), h ? h.distance - 0.45 : 9);
+    const q = camera.position.clone().addScaledVector(d, dist);
+    if (dist > 0.8 && inHouse(q)) return q; // non fuori dall'anta aperta
+  }
+  return V(rand(-0.5, 0.5), EYE + 0.6, rand(-0.5, 0.5));
+}
+// la strada è libera da a a b?
+const _seg = V();
+function clearPath(a, b) {
+  _seg.subVectors(b, a); const len = _seg.length();
+  if (len < 0.2) return true;
+  ray2.set(a, _seg.divideScalar(len)); ray2.far = len - 0.1;
+  return !ray2.intersectObjects(solids, false)[0];
+}
+// nuova meta; se un muro è in mezzo passa prima vicino al giocatore, da cui si vede tutto
+function goTo(f, spot) {
+  f.spot = spot; f.flyT = 0; f.via = null;
+  const dest = tmp.copy(spot.p).addScaledVector(spot.n, f.bodyOff);
+  if (!clearPath(f.g.position, dest)) {
+    const d = V(dest.x, 0, dest.z).normalize();
+    f.via = V(d.x * 0.7 + rand(-0.15, 0.15), EYE + rand(-0.25, 0.35), d.z * 0.7 + rand(-0.15, 0.15));
+  }
+}
+// urto contro le superfici della casa: si ferma sul muro e scivola
+const _mv = V();
+function collide(f, from) {
+  const p = f.g.position;
+  _mv.subVectors(p, from); const len = _mv.length();
+  if (len < 1e-5) return;
+  ray2.set(from, _mv.divideScalar(len)); ray2.far = len + 0.06;
+  const h = ray2.intersectObjects(solids, false)[0];
+  if (!h) return;
+  const n = hitNormal(h, _mv);
+  p.copy(h.point).addScaledVector(n, 0.06);
+  const vn = f.vel.dot(n);
+  if (vn < 0) f.vel.addScaledVector(n, -vn * 1.2);
 }
 function groundBelow(p) { // dove cade una mosca colpita
   ray2.set(V(p.x, p.y + 0.02, p.z), V(0, -1, 0)); ray2.far = 4;
   const h = ray2.intersectObjects(solids, false)[0];
   return h ? { y: h.point.y, n: hitNormal(h, V(0, -1, 0)) } : { y: 0, n: UP.clone() };
 }
-const inRoom = (p) => Math.abs(p.x) < R.x - 0.06 && Math.abs(p.z) < R.z - 0.06 && p.y > 0.05 && p.y < R.h - 0.05;
+const inHouse = (p) => p.z > OPEN.z - ORIGIN.z + 0.25; // passata la vetrata
 
 // ---------- effetti ----------
 const fx = []; // { obj, life, max, kind, v }
@@ -777,7 +608,7 @@ function makeFly(kindName, pos) {
   scene.add(g, shadow);
   const f = {
     kind: kindName, K, g, parts, wings, legs, hb, shadow, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(), entry: null,
-    inside: true, landT: 0, flyT: 0, ph: [rand(0, 6), rand(0, 6), rand(0, 6)], fr: [rand(1.5, 2.6), rand(1.2, 2.2), rand(1.7, 3)], flash: 0,
+    inside: true, via: null, landT: 0, flyT: 0, ph: [rand(0, 6), rand(0, 6), rand(0, 6)], fr: [rand(1.5, 2.6), rand(1.2, 2.2), rand(1.7, 3)], flash: 0,
     buzz: makeBuzz(K), spits: 0, turnT: rand(0.4, 1), turn: 0, bodyOff: 0.052 * K.scale, diveT: 0,
   };
   hb.userData = { owner: f };
@@ -803,8 +634,10 @@ function poseLegs(f, mode, t) {
   }
 }
 const tmp = V(), _q = new THREE.Quaternion(), _look = new THREE.Matrix4();
-function steer(f, dest, speed, wiggle, dt) {
+const _from = V();
+function steer(f, dest, speed, wiggle, dt, free = 0) { // free: sotto questa distanza dalla meta niente urti (per posarsi)
   const p = f.g.position;
+  _from.copy(p);
   tmp.subVectors(dest, p);
   const dist = tmp.length();
   const sp = Math.min(speed, dist * 3 + 0.15);
@@ -815,16 +648,7 @@ function steer(f, dest, speed, wiggle, dt) {
   tmp.z += Math.sin(f.t * f.fr[2] * 3 + f.ph[2]) * w;
   f.vel.lerp(tmp, 1 - Math.exp(-dt * 5));
   p.addScaledVector(f.vel, dt);
-  if (f.inside) { // dentro la stanza, attorno ai mobili
-    p.x = clamp(p.x, -R.x + 0.05, R.x - 0.05); p.y = clamp(p.y, 0.05, R.h - 0.05); p.z = clamp(p.z, -R.z + 0.05, R.z - 0.05);
-    for (const b of avoid) {
-      if (!b.containsPoint(p)) continue;
-      const d = [p.x - b.min.x, b.max.x - p.x, p.y - b.min.y, b.max.y - p.y, p.z - b.min.z, b.max.z - p.z];
-      const k = d.indexOf(Math.min(...d));
-      if (k === 0) p.x = b.min.x; else if (k === 1) p.x = b.max.x; else if (k === 2) p.y = b.min.y;
-      else if (k === 3) p.y = b.max.y; else if (k === 4) p.z = b.min.z; else p.z = b.max.z;
-    }
-  }
+  if (f.inside && dist > free) collide(f, _from); // dentro casa: muri, vetri e mobili fermano il volo
   if (f.vel.lengthSq() > 0.01) { // muso nella direzione del volo
     _look.lookAt(tmp.copy(p).add(f.vel), p, UP);
     _q.setFromRotationMatrix(_look);
@@ -839,7 +663,7 @@ function takeOff(f, next) {
   if (next === 'dive') {
     f.state = 'dive'; f.diveT = 0;
     f.dest.set(rand(-0.12, 0.12), EYE + rand(-0.1, 0.05), rand(-0.12, 0.12));
-  } else { f.state = 'fly'; f.flyT = 0; f.spot = pickSpot(f); }
+  } else { f.state = 'fly'; goTo(f, pickSpot(f)); }
 }
 function updateFly(f, dt) {
   f.t += dt;
@@ -847,19 +671,25 @@ function updateFly(f, dt) {
   if (f.flash > 0) { f.flash -= dt; if (f.flash <= 0) setFlash(f, false); }
   let vol = 0;
   switch (f.state) {
-    case 'enter': { // entra dalla finestra o esce dalla pattumiera
+    case 'enter': { // entra dalla finestra aperta, scende dal soppalco o arriva dalla cucina
       const dist = steer(f, f.entry, K.speed, K.wiggle * 0.3, dt);
       poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
       vol = K.vol;
-      if (!f.inside && inRoom(p)) f.inside = true;
-      if (dist < 0.2) { f.state = 'fly'; f.inside = true; f.flyT = 0; }
+      if (!f.inside && inHouse(p)) f.inside = true;
+      if (dist < 0.2) { f.state = 'fly'; f.inside = true; goTo(f, f.spot); }
       break;
     }
     case 'fly': {
       f.flyT += dt;
-      if (f.flyT > 7) { f.spot = pickSpot(f); f.flyT = 0; } // incastrata: cambia meta
+      if (f.flyT > 7) goTo(f, pickSpot(f)); // incastrata: cambia meta
+      if (f.via) { // prima il giro largo, poi la meta
+        if (steer(f, f.via, K.speed, K.wiggle, dt) < 0.3) f.via = null;
+        poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
+        vol = K.vol;
+        break;
+      }
       f.dest.copy(f.spot.p).addScaledVector(f.spot.n, f.bodyOff);
-      const dist = steer(f, f.dest, K.speed, K.wiggle, dt);
+      const dist = steer(f, f.dest, K.speed, K.wiggle, dt, 0.35);
       if (dist < 0.4) f.g.quaternion.slerp(f.spot.q, clamp(1 - dist / 0.4, 0, 1) * 0.5);
       poseWings(f, true, f.t); poseLegs(f, dist < 0.4 ? 'land' : 'fly', f.t);
       vol = K.vol;
@@ -897,7 +727,7 @@ function updateFly(f, dt) {
       const dist = steer(f, f.dest, K.speed * 1.2, K.wiggle, dt);
       poseWings(f, true, f.t); poseLegs(f, 'fly', f.t);
       vol = K.vol;
-      if (dist < 0.25) { f.state = 'fly'; f.flyT = 0; f.spot = pickSpot(f); }
+      if (dist < 0.25) { f.state = 'fly'; goTo(f, pickSpot(f)); }
       break;
     }
     case 'fall': { // colpita: cade a spirale su quello che c'è sotto
@@ -924,7 +754,7 @@ function updateFly(f, dt) {
       break;
     }
   }
-  // ombra di contatto sotto le mosche posate (quella in volo la fa il lampadario)
+  // ombra di contatto sotto le mosche posate
   const sh = f.shadow;
   sh.visible = f.state === 'landed';
   if (sh.visible) {
@@ -976,17 +806,19 @@ function killOrb(o, burstFx) {
   orbs.splice(orbs.indexOf(o), 1);
   if (burstFx) { shards(o.m.position, 0x9fe03a, 6, 1.2); sfx.hit(); hitMarker(); addScore(20); popText('+20'); }
 }
-function spawnFly(kind, fromBin, i = 0) {
-  let start, entry;
-  if (fromBin) {
-    start = V(BIN.x + rand(-0.08, 0.08), 0.36 + i * 0.03, BIN.z + rand(-0.08, 0.08));
-    entry = V(BIN.x + rand(0.1, 0.5), rand(1.0, 1.5), BIN.z - rand(0.3, 0.7));
-  } else {
-    start = V(rand(-0.4, 0.4), rand(1.35, 1.85), -R.z - rand(0.5, 0.9));
-    entry = V(start.x * 0.8 + rand(-0.15, 0.15), start.y + rand(-0.15, 0.15), -R.z + rand(0.6, 1.0));
-  }
+// da dove arrivano (coordinate del modello): partenza e primo punto in casa
+const SOURCES = {
+  window: (i) => { // da fuori, attraverso l'anta aperta
+    const x = rand(OPEN.x0 + 0.25, OPEN.x1 - 0.25), y = rand(OPEN.y0 + 0.4, OPEN.y1 - 0.35);
+    return [H(x, y + i * 0.03, OPEN.z - rand(0.6, 1.0)), H(x + rand(-0.15, 0.15), y + rand(-0.1, 0.1), OPEN.z + rand(0.7, 1.1))];
+  },
+  upstairs: (i) => [H(rand(31.6, 33.4), rand(3.95, 4.25) + i * 0.03, rand(-13.6, -13.1)), H(rand(32.2, 33.6), rand(4.1, 4.5), rand(-16.4, -17.0))],
+  kitchen: (i) => [H(rand(32.2, 33.4), rand(0.95, 1.3) + i * 0.03, rand(-13.6, -13.2)), H(rand(32.3, 33.3), rand(1.1, 1.5), rand(-15.9, -16.3))],
+};
+function spawnFly(kind, from = 'window', i = 0) {
+  const [start, entry] = SOURCES[from](i);
   const f = makeFly(kind, start);
-  f.state = 'enter'; f.entry = entry; f.inside = fromBin; f.spot = pickSpot(f);
+  f.state = 'enter'; f.entry = entry; f.inside = from !== 'window'; f.spot = pickSpot(f);
   return f;
 }
 
@@ -1029,15 +861,16 @@ function startWave(n) {
   queue = [...Array(common).fill('common'), ...Array(big).fill('big'), ...Array(swarms).fill('swarm')].sort(() => Math.random() - 0.5);
   spawnT = 1.4;
   drawHud();
-  banner('Ondata ' + n, n === 1 ? 'Entrano dalla finestra' : n === 2 ? 'Anche dalla pattumiera' : big ? 'Mosconi verdi: sputano acido' : swarms ? 'Sciame di moscerini' : '');
+  banner('Ondata ' + n, n === 1 ? 'Entrano dalla finestra' : n === 2 ? 'Anche dal soppalco, alle tue spalle' : n === 3 ? 'E dalla cucina' : big ? 'Mosconi verdi: sputano acido' : swarms ? 'Sciame di moscerini' : '');
   sfx.wave();
 }
 const alive = () => flies.filter((f) => f.state !== 'fall' && f.state !== 'dead').length;
 function spawnOne() {
   const what = queue.shift();
-  const fromBin = wave >= 2 && Math.random() < (what === 'swarm' ? 0.8 : 0.35);
-  if (what === 'swarm') for (let i = 0; i < 5; i++) spawnFly('tiny', fromBin, i);
-  else spawnFly(what, fromBin);
+  const inside = wave >= 2 && Math.random() < (what === 'swarm' ? 0.8 : 0.4);
+  const from = !inside ? 'window' : wave >= 3 && Math.random() < 0.5 ? 'kitchen' : 'upstairs';
+  if (what === 'swarm') for (let i = 0; i < 5; i++) spawnFly('tiny', from, i);
+  else spawnFly(what, from);
 }
 function clearFlies() {
   for (const f of [...flies]) removeFly(f);
@@ -1121,9 +954,9 @@ function update(dt) {
     o.m.position.addScaledVector(d.divideScalar(len), 2.0 * dt);
   }
 }
-function ambient(dt) { // nel menu qualche mosca gira per la cucina
+function ambient(dt) { // nel menu qualche mosca gira per la casa
   ambT -= dt;
-  if (ambT <= 0 && alive() < 3) { ambT = rand(1.5, 3); spawnFly('common', false); }
+  if (ambT <= 0 && alive() < 3) { ambT = rand(1.5, 3); spawnFly('common'); }
   for (const f of [...flies]) updateFly(f, dt);
 }
 
@@ -1258,10 +1091,6 @@ function frame(now) {
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner.classList.remove('on'); }
   if (hmT > 0) { hmT -= dt; if (hmT <= 0) ui.cross.classList.remove('hit'); }
   if (flashT > 0) { flashT -= dt; if (svgGun) placeFlash(); if (flashT <= 0) ui.flash.classList.remove('on'); }
-  const d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60;
-  clockHands[0].rotation.z = ((d.getHours() % 12) + min / 60) / 12 * Math.PI * 2;
-  clockHands[1].rotation.z = min / 60 * Math.PI * 2;
-  clockHands[2].rotation.z = Math.floor(sec) / 60 * Math.PI * 2;
   updateListener();
   updateArrows();
   updateGun(state === 'pause' ? 0 : dt);
@@ -1274,7 +1103,7 @@ requestAnimationFrame(frame);
 
 if (/[?&]debug\b/.test(location.search)) {
   window.__dbg = {
-    flies, orbs, camera, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
+    flies, orbs, camera, scene, world, settings, solids, V, spawnFly, GUN, placeGun, shotFx(t) { flashT = t; recoil = 1; }, fx: { muzzleFlash, shotLight, gunFlashLight },
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     get state() { return state; }, get hp() { return hp; }, get score() { return score; },
