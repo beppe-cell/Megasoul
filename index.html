@@ -111,13 +111,16 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 /* ---------- menu ---------- */
 .ov{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y;
   padding:calc(var(--st) + 16px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px)}
-.menu{flex-direction:column;background:linear-gradient(180deg,rgba(10,12,16,.55) 0,rgba(10,12,16,0) 26%,rgba(10,12,16,.1) 45%,rgba(10,12,16,.78) 70%,rgba(10,12,16,.95) 100%)}
+.menu{flex-direction:column;background:linear-gradient(180deg,rgba(10,12,16,.6) 0,rgba(10,12,16,.3) 24%,rgba(10,12,16,0) 36%,rgba(10,12,16,0) 70%,rgba(10,12,16,.7) 84%,rgba(10,12,16,.9) 100%)}
+/* sfondo del menu: immagine generata con Gemini; sopra, nel canvas trasparente, la mosca 3D che vola */
+#menuArt{position:fixed;inset:0;background:#0e1014 url(assets/ui/menu-portrait.jpg) 42% 50%/cover no-repeat}
+@media (orientation:landscape){#menuArt{background-image:url(assets/ui/menu-landscape.jpg);background-position:60% 50%}}
 .menu-top{display:flex;justify-content:space-between;gap:8px}
 .menu-main{margin:auto auto 0;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:stretch;padding-top:24px}
-.logo{display:flex;flex-direction:column;align-items:center;margin-bottom:4px}
-.logo svg{width:54px;height:54px;color:var(--amber);filter:drop-shadow(0 3px 10px rgba(0,0,0,.5))}
+.logo{margin:4vh auto 0;text-align:center}
+.logo small{display:block;margin-top:8px;font:700 13px/1 var(--fb);letter-spacing:.32em;text-transform:uppercase;color:rgba(245,243,238,.8);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 h1{margin:2px 0 0;font:800 clamp(52px,15.5vw,84px)/.9 var(--fd);letter-spacing:.03em;white-space:nowrap;text-align:center;text-shadow:0 4px 24px rgba(0,0,0,.55)}
-.tag{margin:10px 0 22px;text-align:center;font:600 16px/1.35 var(--fb);color:var(--amber);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.tag{margin:10px 0 0;text-align:center;font:600 16px/1.35 var(--fb);color:var(--amber);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;border:0;border-radius:18px;
   font:800 24px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase}
 .big svg{width:22px;height:22px}
@@ -163,10 +166,11 @@ h2{margin:0 0 4px;font:800 34px/1.05 var(--fd);letter-spacing:.02em;text-transfo
 .coin-line{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;font:600 14px/1.3 var(--fb);color:var(--amber)}
 .coin-line.lost{color:#ff8a8b}
 h1 span{color:var(--amber)}
-@media (max-height:640px){h1{font-size:52px}.logo svg{width:40px;height:40px}.tag{margin:6px 0 14px}.big{height:54px}.card{padding:16px}}
+@media (max-height:640px){h1{font-size:52px}.logo{margin-top:1vh}.tag{margin:6px 0 0}.big{height:54px}.card{padding:16px}}
 @media (max-height:500px){ /* telefono in orizzontale */
-  .menu-main{padding-top:0;max-width:460px}.logo{flex-direction:row;gap:10px;justify-content:center}.logo svg{width:34px;height:34px}
-  h1{font-size:48px;margin:0}.tag{margin:4px 0 12px;font-size:14px}.big{height:50px;font-size:21px}.sec{height:44px;margin-top:8px}
+  .menu{background:linear-gradient(90deg,rgba(10,12,16,.82) 0,rgba(10,12,16,.55) 34%,rgba(10,12,16,0) 58%),linear-gradient(180deg,rgba(10,12,16,0) 60%,rgba(10,12,16,.6) 100%)}
+  .menu-main{padding-top:0;max-width:400px;margin:auto 0 0}.logo{margin:6px 0 0;width:400px;max-width:100%;text-align:left}.logo small{margin-top:4px}
+  h1{font-size:48px;margin:0;text-align:left}.tag{margin:4px 0 0;font-size:14px;text-align:left}.big{height:50px;font-size:21px}.sec{height:44px;margin-top:8px}
   .note{margin-top:8px}.credits{margin-top:8px}
   .card{max-width:520px;padding:14px 18px;border-radius:20px}h2{font-size:28px}.badge{display:none}
   .stats{margin:10px 0 8px}.stats div{padding:8px 6px}.stats b{font-size:22px;margin-top:4px}.coin-line{margin-bottom:10px}
@@ -192,6 +196,7 @@ h1 span{color:var(--amber)}
   <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
   <symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><circle cx="12" cy="14.5" r="2.4" fill="currentColor"/><path d="M9 12l-1.5-1M15 12l1.5-1M9.2 15.5H7.5M14.8 15.5h1.7"/></symbol>
 </svg>
+<div id="menuArt"></div>
 <canvas id="gl"></canvas>
 <div id="touch"></div>
 
@@ -247,16 +252,14 @@ h1 span{color:var(--amber)}
     <div class="chip glass"><i class="coin-ic"></i><b id="wallet">0</b><small>monete</small></div>
     <div class="chip glass"><svg class="ic" style="color:var(--amber)"><use href="#i-trophy"/></svg><b id="bestTime">–</b><small>record</small></div>
   </div>
+  <div class="logo"><h1><span>FLY</span> KILLER</h1><p class="tag">Due mosche nascoste in casa.<br>Ogni 30 secondi si moltiplicano.</p></div>
   <div class="menu-main">
-    <div class="logo"><svg><use href="#i-fly"/></svg><h1><span>FLY</span> KILLER</h1></div>
-    <p class="tag">Due mosche nascoste in casa. Ogni 30 secondi si moltiplicano.</p>
     <button class="big primary" id="startBtn"><svg><use href="#i-play"/></svg><span class="lbl-btn">Gioca</span></button>
     <div class="menu-row">
       <button class="sec glass" id="howBtn"><svg><use href="#i-help"/></svg>Come si gioca</button>
       <button class="sec glass" id="setBtn"><svg><use href="#i-sliders"/></svg>Impostazioni</button>
     </div>
-    <p class="note" id="installNote" hidden>Per giocare a schermo intero: Condividi → Aggiungi alla schermata Home.</p>
-    <p class="credits">Casa «<a href="https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1" target="_blank" rel="noopener">Duplex</a>» di SrMonteiro e mosca «<a href="https://sketchfab.com/3d-models/housefly-5fe7cbd25f9a446d8bae005893d010dd" target="_blank" rel="noopener">Housefly</a>» di schmoldt.art (Sketchfab), CC BY 4.0.</p>
+    <p class="note" id="installNote" hidden>Schermo intero: Condividi → Aggiungi alla schermata Home</p>
   </div>
 </div>
 
@@ -271,6 +274,7 @@ h1 span{color:var(--amber)}
       <li><span><svg><use href="#i-coin"/></svg></span><span><b>Una moneta</b> per ogni mosca, ma la incassi solo se liberi la casa.</span></li>
     </ul>
     <button class="big primary" id="howClose">Ho capito</button>
+    <p class="credits">Crediti: Casa «<a href="https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1" target="_blank" rel="noopener">Duplex</a>» di SrMonteiro e mosca «<a href="https://sketchfab.com/3d-models/housefly-5fe7cbd25f9a446d8bae005893d010dd" target="_blank" rel="noopener">Housefly</a>» di schmoldt.art (Sketchfab), CC BY 4.0. Suoni CC0 da Freesound e Kenney. Immagini del menu generate con Gemini.</p>
   </div>
 </div>
 

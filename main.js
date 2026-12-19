@@ -26,7 +26,7 @@ const saveSettings = () => store.set('settings', settings);
 
 // ---------- motore ----------
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); // trasparente nel menu: sotto c'è l'immagine
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -292,6 +292,12 @@ function floorAt(x, y, z, reach) { // altezza del pavimento sotto il punto, o nu
   const h = downRay.intersectObject(collider, false)[0];
   return h && Math.abs(h.face.normal.y) > 0.6 ? h.point.y : null;
 }
+let stepPh = 0;
+const roofRay = new THREE.Raycaster(); roofRay.firstHitOnly = true; const _rp = V();
+function underRoof(p) { // dentro casa c'è un soffitto sopra la testa: parquet; fuori, prato
+  roofRay.set(_rp.set(p.x, p.y + 1.7, p.z), UP); roofRay.far = 8;
+  return roofRay.intersectObjects(solids, false).length > 0;
+}
 function updatePlayer(dt) {
   let mx = move.x, my = move.y;
   if (keys.size) {
@@ -327,6 +333,8 @@ function updatePlayer(dt) {
   const r = Math.hypot(p.x, p.z); if (r > 24) { p.x *= 24 / r; p.z *= 24 / r; }
   player.speed = Math.hypot(player.v.x, player.v.z);
   player.walk += dt * player.speed * 4.2;
+  const ph = Math.floor(player.walk / Math.PI); // un passo a ogni abbassamento della testa
+  if (ph !== stepPh) { stepPh = ph; if (player.ground && player.speed > 0.6 && state === 'play') sfx.step(!underRoof(p)); }
   player.eyeY += (p.y - player.eyeY) * (1 - Math.exp(-dt * 16)); // gradini senza scatti
   const bob = Math.abs(Math.sin(player.walk)) * 0.03 * Math.min(1, player.speed / WALK);
   camera.position.set(p.x, player.eyeY + EYE + bob, p.z);
@@ -340,11 +348,17 @@ function resize() {
   const hf = D2R(62); // campo orizzontale voluto, verticale tra 50 e 85 gradi
   camera.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / camera.aspect)), 50, 85);
   camera.updateProjectionMatrix();
+  menuCam.aspect = W / H; menuCam.fov = W > H ? 40 : 52; menuCam.updateProjectionMatrix();
   placeGun();
 }
 window.addEventListener('resize', resize);
 
-// ---------- audio sintetizzato, ronzio posizionato in 3D ----------
+// ---------- audio: effetti registrati (CC0, vedi README), ronzio posizionato in 3D ----------
+// I file si scaricano subito; si decodificano al primo tocco, quando il telefono sblocca l'audio.
+// Se mancano, restano i suoni sintetizzati di riserva.
+const SFX = ['shot', 'casing', 'reload', 'dryfire', 'impact', 'splat', 'steps_wood', 'steps_grass', 'breed', 'win', 'lose', 'buzz', 'tick', 'click'];
+const sndFiles = Promise.all(SFX.map((n) => fetch(`assets/sfx/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)));
+const SND = {}; let sndReady = false;
 let ac = null, master = null, noiseBuf = null;
 function audio() {
   if (!ac) {
@@ -354,6 +368,8 @@ function audio() {
       noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
       const ch = noiseBuf.getChannelData(0);
       for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      sndFiles.then((bufs) => Promise.all(bufs.map((ab, i) => ab && new Promise((ok) => ac.decodeAudioData(ab, (b) => { SND[SFX[i]] = b; ok(); }, () => ok())))))
+        .finally(() => { sndReady = true; });
     } catch { ac = null; }
   }
   if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
@@ -376,38 +392,74 @@ function burst(dur, f0, f1, vol) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.02);
 }
+function panner(ref = 0.8, roll = 1.4) {
+  const p = ac.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'exponential'; p.refDistance = ref; p.rolloffFactor = roll;
+  return p;
+}
+// suona un file: vol, rate (tono), offset/dur (pezzo del file), delay, at (posizione 3D)
+function play(name, { vol = 1, rate = 1, offset = 0, dur, delay = 0, at = null } = {}) {
+  const b = SND[name]; if (!ac || !b) return false;
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
+  let out = s.connect(g);
+  if (at) { const p = panner(); setPos(p, at.x, at.y, at.z); out = out.connect(p); }
+  out.connect(master);
+  const t = ac.currentTime + delay;
+  if (dur) s.start(t, offset, dur); else s.start(t, offset);
+  return true;
+}
+let stepLast = -1;
 const sfx = {
-  shot() { burst(0.14, 4200, 260, 0.45); tone(220, 55, 0.1, 'square', 0.18); },
+  shot() {
+    if (!play('shot', { vol: 0.85, rate: rand(0.95, 1.05) })) { burst(0.14, 4200, 260, 0.45); tone(220, 55, 0.1, 'square', 0.18); }
+    play('casing', { vol: 0.18, rate: rand(0.9, 1.12), delay: rand(0.32, 0.42) });
+  },
+  impact(at) { play('impact', { vol: 0.5, rate: rand(0.85, 1.15), at }); },
   hit() { tone(900, 500, 0.06, 'triangle', 0.18); },
-  kill() { burst(0.22, 2500, 200, 0.35); tone(300, 60, 0.25, 'sawtooth', 0.12); },
-  tick() { tone(1500, 1500, 0.05, 'square', 0.06); },
-  empty() { tone(1600, 1500, 0.03, 'square', 0.08); },
-  reload() { tone(400, 700, 0.08, 'square', 0.08); tone(700, 1000, 0.08, 'square', 0.08, 0.5); },
-  wave() { tone(330, 330, 0.16, 'triangle', 0.16); tone(495, 495, 0.22, 'triangle', 0.16, 0.18); },
+  kill(at) { if (!play('splat', { vol: 0.9, rate: rand(0.9, 1.1), at })) { burst(0.22, 2500, 200, 0.35); tone(300, 60, 0.25, 'sawtooth', 0.12); } },
+  tick() { if (!play('tick', { vol: 0.5 })) tone(1500, 1500, 0.05, 'square', 0.06); },
+  empty() { if (!play('dryfire', { vol: 0.7 })) tone(1600, 1500, 0.03, 'square', 0.08); },
+  reload() { if (!play('reload', { vol: 0.75 })) { tone(400, 700, 0.08, 'square', 0.08); tone(700, 1000, 0.08, 'square', 0.08, 0.5); } },
+  wave() { if (!play('breed', { vol: 0.45 })) { tone(330, 330, 0.16, 'triangle', 0.16); tone(495, 495, 0.22, 'triangle', 0.16, 0.18); } },
+  win() { play('win', { vol: 0.55 }); },
+  lose() { play('lose', { vol: 0.55 }); },
+  click() { play('click', { vol: 0.35 }); },
+  step(grass) { // 6 passi diversi nello stesso file, mai lo stesso due volte di fila
+    let i = Math.floor(Math.random() * 5); if (i >= stepLast) i++; stepLast = i;
+    play(grass ? 'steps_grass' : 'steps_wood', { vol: grass ? 0.3 : 0.26, rate: rand(0.94, 1.06), offset: i * 0.35, dur: 0.33 });
+  },
 };
 const vibrate = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* iOS non vibra */ } };
 function setPos(node, x, y, z) {
   if (node.positionX) { node.positionX.value = x; node.positionY.value = y; node.positionZ.value = z; }
   else if (node.setPosition) node.setPosition(x, y, z);
 }
+// Ronzio di una mosca: la registrazione in loop (tono diverso per ogni mosca), che si sente
+// solo da vicino. Finché i file non sono pronti torna null e si riprova al fotogramma dopo.
 function makeBuzz(K) {
-  if (!ac) return null;
+  if (!ac || (!SND.buzz && !sndReady)) return null;
   try {
+    const g = ac.createGain(); g.gain.value = 0;
+    const p = panner(0.6, 1.6);
+    g.connect(p).connect(master);
+    if (SND.buzz) {
+      const o = ac.createBufferSource(); o.buffer = SND.buzz; o.loop = true; o.loopStart = 0.25; o.loopEnd = 2.75;
+      const rate = rand(0.9, 1.12); o.playbackRate.value = rate;
+      o.connect(g); o.start(0, rand(0.25, 2.7));
+      return { o, g, p, rate };
+    }
     const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = K.base * rand(0.92, 1.08);
     const lfo = ac.createOscillator(); lfo.frequency.value = rand(5, 11);
     const lg = ac.createGain(); lg.gain.value = K.base * 0.07;
     lfo.connect(lg).connect(o.frequency);
     const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = K.base * 3; f.Q.value = 1.1;
-    const g = ac.createGain(); g.gain.value = 0;
-    const p = ac.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 0.5; p.rolloffFactor = 1.3;
-    o.connect(f).connect(g).connect(p).connect(master);
-    o.start(); lfo.start();
-    return { o, lfo, g, p };
+    o.connect(f).connect(g); o.start(); lfo.start();
+    return { o, lfo, g, p, synth: true };
   } catch { return null; }
 }
-function stopBuzz(b) { if (!b) return; try { b.o.stop(); b.lfo.stop(); b.p.disconnect(); } catch { /* già fermo */ } }
+function stopBuzz(b) { if (!b) return; try { b.o.stop(); if (b.lfo) b.lfo.stop(); b.p.disconnect(); } catch { /* già fermo */ } }
 const fwd = V(), upv = V();
-function updateListener() {
+function updateListener(camera) {
   if (!ac) return;
   const L = ac.listener;
   fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); upv.set(0, 1, 0).applyQuaternion(camera.quaternion);
@@ -590,14 +642,13 @@ const mat = {
   hit: new THREE.MeshBasicMaterial({ visible: false }),
 };
 const KINDS = { // r: raggio della sfera colpibile, un po' più grande della mosca; land: secondi posata
-  common: { hp: 1, flap: 70, scale: 1, speed: 1.8, wiggle: 1.2, r: 0.13, base: 230, vol: 0.06, land: [5, 14], body: flyMat.body },
+  common: { hp: 1, flap: 70, scale: 1, speed: 1.8, wiggle: 1.2, r: 0.13, base: 230, vol: 0.55, land: [5, 14], body: flyMat.body },
 };
 const flies = [];
 const targets = []; // mesh colpibili
 const dropTarget = (m) => { const i = targets.indexOf(m); if (i >= 0) targets.splice(i, 1); };
 
-function makeFly(kindName, pos) {
-  const K = KINDS[kindName];
+function makeFlyMesh(K) { // corpo, peli e ali con i perni per il battito
   const g = new THREE.Group();
   const body = new THREE.Mesh(flyGeo.body, K.body), hair = new THREE.Mesh(flyGeo.hair, flyMat.hair);
   g.add(body, hair);
@@ -608,6 +659,11 @@ function makeFly(kindName, pos) {
     w.rotation.order = 'YZX';
     wings.push({ piv, w, s });
   }
+  return { g, body, hair, wings };
+}
+function makeFly(kindName, pos) {
+  const K = KINDS[kindName];
+  const { g, body, hair, wings } = makeFlyMesh(K);
   const hb = new THREE.Mesh(geo.hit, mat.hit); hb.scale.setScalar(K.r / K.scale); g.add(hb);
   g.scale.setScalar(K.scale);
   g.position.copy(pos);
@@ -616,7 +672,7 @@ function makeFly(kindName, pos) {
   const f = {
     kind: kindName, K, g, body, hair, wings, hb, shadow, hp: K.hp, state: 'fly', t: 0, vel: V(), spot: null, dest: V(),
     inside: true, via: null, landT: 0, flyT: 0, ph: [rand(0, 6), rand(0, 6), rand(0, 6)], fr: [rand(1.5, 2.6), rand(1.2, 2.2), rand(1.7, 3)], flash: 0,
-    buzz: makeBuzz(K), turnT: rand(0.4, 1), turn: 0, bodyOff: BODY_UP * K.scale, wOpen: 0, wPh: rand(0, 6),
+    buzz: makeBuzz(K), chirpT: rand(1, 4), chirp: 0, turnT: rand(0.4, 1), turn: 0, bodyOff: BODY_UP * K.scale, wOpen: 0, wPh: rand(0, 6),
   };
   hb.userData = { owner: f };
   targets.push(hb);
@@ -745,9 +801,15 @@ function updateFly(f, dt) {
     sh.quaternion.copy(qFromUp(f.spot.n));
     sh.scale.setScalar(FLY_LEN * 0.9 * K.scale);
   }
+  if (f.state === 'landed') { // posata: ogni tanto un breve ronzio, si sente solo da vicino
+    if ((f.chirpT -= dt) <= 0) { f.chirpT = rand(2.5, 6); f.chirp = rand(0.25, 0.6); }
+    if (f.chirp > 0) { f.chirp -= dt; vol = K.vol * 0.45; }
+  }
+  if (!f.buzz) f.buzz = makeBuzz(K); // i suoni si sbloccano al primo tocco
   if (f.buzz) {
     setPos(f.buzz.p, p.x, p.y, p.z);
-    f.buzz.g.gain.setTargetAtTime(vol, ac.currentTime, 0.05);
+    f.buzz.g.gain.setTargetAtTime(vol * (f.buzz.synth ? 0.11 : 1), ac.currentTime, 0.05);
+    if (!f.buzz.synth) f.buzz.o.playbackRate.setTargetAtTime(f.buzz.rate * (1 + Math.min(0.1, f.vel.length() * 0.03)), ac.currentTime, 0.1);
   }
 }
 function damageFly(f, point) {
@@ -758,7 +820,7 @@ function damageFly(f, point) {
   shards(point, 0x9fc23a, 3, 1);
   if (f.hp > 0) { sfx.hit(); if (f.state === 'landed' || f.state === 'appear') { f.g.scale.setScalar(f.K.scale); takeOff(f); } return; }
   const wasFlying = f.state === 'fly';
-  sfx.kill(); vibrate(30);
+  sfx.kill(f.g.position); vibrate(30);
   dropTarget(f.hb); stopBuzz(f.buzz); f.buzz = null;
   f.state = 'fall'; f.t = 0; f.inside = true;
   f.vel.multiplyScalar(0.25).add(V(0, 0.5, 0));
@@ -832,6 +894,43 @@ function spawnFly(kind = 'common', spot = hiddenSpot()) {
   addFx(puff, 0.4, 'puff');
   return f;
 }
+
+// ---------- menu: una mosca che vola in tondo sopra l'immagine di sfondo ----------
+const menuScene = new THREE.Scene();
+menuScene.environment = scene.environment;
+menuScene.add(new THREE.HemisphereLight(0xf4f1ea, 0x6a5a48, 2.2));
+const menuSun = new THREE.DirectionalLight(0xfff1dc, 3.2); menuSun.position.set(-3, 2.5, 0.5); // dalla vetrata, come nella foto
+const menuFill = new THREE.DirectionalLight(0xdfe8ff, 1.2); menuFill.position.set(2, 0.5, 2); menuScene.add(menuFill);
+menuScene.add(menuSun);
+const menuCam = new THREE.PerspectiveCamera(52, 1, 0.05, 20);
+const menuFly = { K: KINDS.common, wOpen: 1, wPh: 0, a: rand(0, 6), t: 0, vel: V(), buzz: null, ...makeFlyMesh(KINDS.common) };
+menuScene.add(menuFly.g);
+const _mp = V(), _mq = new THREE.Quaternion(), _mm = new THREE.Matrix4(), _mt = V();
+function menuFlyAt(a, t, out) { // giro largo con sbandate; in coordinate di schermo, così resta sempre in vista
+  const d = 1.15 + Math.cos(a) * 0.4; // distanza dalla camera: 0,75-1,55 m
+  const sx = Math.sin(a) * 0.62 + Math.sin(a * 2.7 + 1) * 0.12 + Math.sin(t * 5.3) * 0.02;
+  const sy = 0.12 + Math.sin(a * 1.3) * 0.3 + Math.sin(a * 3.1 + 2) * 0.08 + Math.sin(t * 6.1) * 0.015;
+  const hh = Math.tan(D2R(menuCam.fov / 2)) * d;
+  return out.set(sx * hh * menuCam.aspect, sy * hh, -d);
+}
+function updateMenu(dt) {
+  const f = menuFly; f.t += dt;
+  f.a += dt * (0.8 + 0.4 * Math.sin(f.t * 0.37) + 0.2 * Math.sin(f.t * 1.9)); // ora più svelta, ora più lenta
+  menuFlyAt(f.a, f.t, _mp);
+  f.vel.subVectors(_mp, f.g.position).divideScalar(Math.max(dt, 1e-3));
+  f.g.position.copy(_mp);
+  if (f.vel.lengthSq() > 1e-4) {
+    _mm.lookAt(_mt.copy(_mp).add(f.vel), _mp, UP); _mq.setFromRotationMatrix(_mm);
+    f.g.quaternion.slerp(_mq, 1 - Math.exp(-dt * 8));
+  }
+  poseWings(f, true, dt);
+  if (!f.buzz) f.buzz = makeBuzz(f.K); // si sente dopo il primo tocco
+  if (f.buzz) {
+    setPos(f.buzz.p, _mp.x, _mp.y, _mp.z);
+    f.buzz.g.gain.setTargetAtTime(f.K.vol * 0.7 * (f.buzz.synth ? 0.11 : 1), ac.currentTime, 0.1);
+  }
+}
+function quietMenu() { if (menuFly.buzz) menuFly.buzz.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
 
 // ---------- partita ----------
 let state = 'menu'; // menu | play | pause | over
@@ -913,6 +1012,7 @@ function coinLine(text, lost) {
 function gameOver(win) {
   state = 'over'; releaseAll();
   for (const f of flies) if (f.buzz) f.buzz.g.gain.value = 0;
+  if (win) sfx.win(); else sfx.lose();
   $('#finalScore').textContent = fmt(playT);
   $('#statKills').textContent = kills;
   const sc = $('#statCoins'); sc.textContent = win ? `+${kills}` : String(kills);
@@ -952,7 +1052,7 @@ function shoot() {
   const h = ray.intersectObjects(targets.concat(solids), false)[0];
   if (h) {
     const o = h.object.userData.owner;
-    if (!o) surfaceHit(h.point, hitNormal(h, ray.ray.direction));
+    if (!o) { surfaceHit(h.point, hitNormal(h, ray.ray.direction)); sfx.impact(h.point); }
     else damageFly(o, h.point);
   }
   if (ammo === 0) startReload();
@@ -1067,10 +1167,13 @@ const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform 
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (isIOS && !standalone) $('#installNote').hidden = false;
 
+// il primo tocco sblocca l'audio (anche nel menu, per il ronzio); ogni pulsante fa clic
+document.addEventListener('pointerdown', () => audio(), true);
+document.addEventListener('click', (e) => { audio(); if (e.target.closest('button') && !e.target.closest('.pad')) sfx.click(); }, true);
 $('#startBtn').addEventListener('click', async () => {
   audio(); // l'audio va sbloccato dentro il tocco
   if (settings.control === 'gyro') await askGyro();
-  $('#startOv').hidden = true;
+  $('#startOv').hidden = true; $('#menuArt').hidden = true;
   newGame();
   setTimeout(() => {
     if (state === 'play' && settings.control === 'gyro' && !gyro) hint('Giroscopio non disponibile: mira trascinando il dito.');
@@ -1097,7 +1200,7 @@ $('#menuBtn').addEventListener('click', () => { $('#overOv').hidden = true; toMe
 function toMenu() {
   state = 'menu'; ui.hud.hidden = true;
   clearFlies(); resetPlayer(); menuYaw = viewYaw();
-  redrawAll(); $('#startOv').hidden = false;
+  redrawAll(); $('#startOv').hidden = false; $('#menuArt').hidden = false;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
@@ -1112,11 +1215,13 @@ function frame(now) {
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) ui.banner.classList.remove('on'); }
   if (hmT > 0) { hmT -= dt; if (hmT <= 0) ui.cross.classList.remove('hit'); }
   if (flashT > 0) { flashT -= dt; if (svgGun) placeFlash(); if (flashT <= 0) ui.flash.classList.remove('on'); }
-  updateListener();
+  updateListener(state === 'menu' ? menuCam : camera);
+  if (state === 'menu') { updateMenu(dt); renderer.clear(); renderer.render(menuScene, menuCam); return; }
+  quietMenu();
   updateGun(state === 'pause' ? 0 : dt);
   renderer.clear();
   renderer.render(scene, camera);
-  if (gunModel && state !== 'menu') { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
+  if (gunModel) { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
 }
 resize();
 requestAnimationFrame(frame);
@@ -1127,6 +1232,7 @@ if (/[?&]debug\b/.test(location.search)) {
     aim(v) { const d = v.clone().sub(camera.position); lookYaw = Math.atan2(-d.x, -d.z); lookPitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); },
     look(y, p) { lookYaw = y; lookPitch = p; },
     ray, poseWings, get state() { return state; }, get breed() { return breedT; }, set breed(v) { breedT = v; }, get kills() { return kills; }, hiddenSpot,
+    snd: () => ({ ready: sndReady, ctx: ac && ac.state, loaded: Object.keys(SND).length }), menuFly,
   };
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

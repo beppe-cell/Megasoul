@@ -23,7 +23,8 @@ iPhone (Safari), Android (Chrome) e computer.
 - Ogni mosca abbattuta vale **una moneta**, ma resta "in palio": le monete si incassano solo se
   liberi la casa. Se perdi o esci dalla partita sono perse. Il totale resta salvato sul telefono.
 - Le mosche non attaccano: stanno posate per qualche secondo, poi volano altrove, preferendo i
-  posti che non vedi. In volo si sente il ronzio. Basta un colpo.
+  posti che non vedi. Il ronzio si sente solo da vicino: in volo, e a tratti anche da posate.
+  Basta un colpo.
 - In pausa, "Riprendi dal centro del soggiorno" ti riporta al punto di partenza (se resti incastrato).
 - Arma: pistola Beretta M9, caricatore da 15 colpi.
 
@@ -57,14 +58,30 @@ intero e offline.
   generati con Gemini (Google) per questo gioco. Nel panorama il cielo in alto sfuma in un colore
   unico; nel gioco la foto copre mezzo giro su un cilindro e si ripete specchiata. L'erba è resa
   ripetibile e schiarita come il prato della foto.
+- `assets/sfx/`: effetti sonori, tutti **CC0** (pubblico dominio), tagliati, normalizzati e
+  convertiti in mp3 mono per il gioco. Da Freesound (https://freesound.org/s/<numero>/):
+  - `shot.mp3`: 402789 "Small pistol gunshot indoors" (acidsnowflake);
+  - `casing.mp3`: 210102 "Brass bullet shell casing drop onto concrete" (GrayJoy);
+  - `reload.mp3`: 580869 "Beretta pistol reload" (Physon712), accorciata a 1,3 s;
+  - `dryfire.mp3`: 119168 "handgun-dryfire" (davdud101);
+  - `impact.mp3`: 778028 "Small_Bullet_Very_Soft_Hit_07" (BlondPanda);
+  - `splat.mp3`: 515621 "Splat/Squish 4" (mrickey13);
+  - `steps_wood.mp3`: 426620 "Footsteps on Wood Floor" (mrh4hn), 6 passi;
+  - `steps_grass.mp3`: 521587 "Hiking Boot Footsteps on Grass" (Fission9), 6 passi;
+  - `buzz.mp3`: 352057 "Single House Fly" (Kinoton), 2,5 s in loop;
+  - `breed.mp3`: 709277 "Swarm of insects" (professionalaudioprofessional);
+  - `win.mp3`, `lose.mp3`: 626259 "You've succeeded" e 626260 "You failed" (Rolly-SFX).
+  `tick.mp3` e `click.mp3`: "Interface Sounds" di Kenney (www.kenney.nl, CC0), via OpenGameArt.
+- `assets/ui/menu-portrait.jpg`, `assets/ui/menu-landscape.jpg` e le icone in `icons/`: generate con
+  Gemini (Google) per questo gioco.
 - `assets/weapons/m9.glb`: Beretta M9, convertita dal modello OBJ fornito (texture PBR ridotte a 1024,
   occlusione/ruvidità/metallo in un'unica texture). Origine sull'impugnatura, misure reali in metri,
   canna verso -Z. Posa a schermo regolabile in `GUN` dentro `main.js`.
 
 ## File
 
-- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; effetti generati nel codice,
-  suoni sintetizzati). `sw.js`: offline.
+- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; effetti visivi generati nel codice,
+  suoni registrati con riserva sintetizzata se non si caricano). `sw.js`: offline.
 - `vendor/three.module.min.js`, `vendor/addons/` (GLTFLoader, BufferGeometryUtils): Three.js r160
   (licenza MIT, `vendor/three.LICENSE`).
 - `vendor/three-mesh-bvh.module.js`: three-mesh-bvh 0.7.8 (licenza MIT, `vendor/three-mesh-bvh.LICENSE`).
