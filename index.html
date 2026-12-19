@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Intrusi</title>
-<meta name="description" content="Sparatutto in realtà aumentata per telefono: i nemici escono dal pavimento di casa tua.">
+<meta name="description" content="Sparatutto per telefono: mosche giganti invadono la cucina. Gira il telefono per mirare.">
 <meta name="theme-color" content="#120c1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,8 +23,6 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--ink);font:16px/1.45 var(--font);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
-#bg{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 100%,#3a2456 0%,#1a1128 55%,#0d0914 100%)}
-#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #touch{position:fixed;inset:0}
 [hidden]{display:none!important}
@@ -73,6 +71,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#120c1c;color:var(--in
   border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:18px solid var(--cyan);
   filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}
 #arrows i.sh{border-left-color:var(--orange)}
+#arrows i.dv{border-left-color:var(--red)}
+#pop{position:absolute;left:50%;top:calc(50% - 46px);transform:translate(-50%,0);font-weight:700;font-size:20px;color:var(--orange);
+  text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;white-space:nowrap}
+#pop.on{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:1;transform:translate(-50%,6px)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
 
 /* overlays */
 .ov{position:fixed;inset:0;display:flex;overflow:auto;
@@ -100,13 +103,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--cyan)}
 .score{font-size:52px;font-weight:700;line-height:1;margin:10px 0 4px;color:var(--cyan)}
 button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (max-height:760px){.card{padding:18px 18px}h1{font-size:38px}.lead{margin:6px 0 10px}ol{margin-bottom:10px}.row{margin:8px 0}.warn{margin-bottom:10px}}
-@media (prefers-reduced-motion:reduce){#gun.kick{animation:none}}
+@media (prefers-reduced-motion:reduce){#gun.kick,#pop.on{animation:none}#pop.on{opacity:1}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="bg"></div>
-<video id="cam" playsinline muted autoplay hidden></video>
 <canvas id="gl"></canvas>
 <div id="touch"></div>
 
@@ -124,6 +125,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <path d="M23 6v8M23 32v8M6 23h8M32 23h8" stroke="rgba(255,255,255,.9)"/>
     <path class="hm" d="M13 13l6 6M33 13l-6 6M13 33l6-6M33 33l-6-6" stroke="#fff" stroke-width="2.6"/>
   </svg>
+  <div id="pop"></div>
   <div id="banner"></div>
   <div id="hint" hidden></div>
   <div id="vig"></div>
@@ -149,63 +151,38 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <div class="ov" id="startOv">
   <div class="card">
     <h1>Intrusi<span>.</span></h1>
-    <p class="lead">Sparatutto in realtà aumentata. I nemici escono dal pavimento intorno a te: girati e abbattili prima che ti raggiungano.</p>
+    <p class="lead">Mosche giganti invadono la cucina: entrano dalla finestra, escono dalla pattumiera e si posano dappertutto, anche su muri e soffitto. Abbattile prima che ti arrivino in faccia.</p>
     <ol>
-      <li>Mettiti in un punto libero e <b>resta fermo</b>: ti giri, non cammini.</li>
-      <li>Tieni il telefono davanti a te, all'altezza del petto.</li>
-      <li>Mira col centro dello schermo, tocca per sparare (tieni premuto per raffica).</li>
+      <li>Mira col centro dello schermo: <b>gira il telefono</b> come se guardassi intorno a te.</li>
+      <li>Tocca per sparare, tieni premuto per la raffica.</li>
+      <li>Colpite in volo valgono di più.</li>
     </ol>
     <div class="row">
-      <label for="hStart">Altezza del telefono da terra <output id="hStartOut"></output></label>
-      <input type="range" id="hStart" min="0.8" max="1.9" step="0.05">
+      <label>Comandi</label>
+      <div class="seg" id="ctrlStart"><button data-v="gyro">Giroscopio</button><button data-v="touch">Dito</button></div>
     </div>
-    <div class="row">
-      <label>Spazio di gioco</label>
-      <div class="seg" id="spaceStart">
-        <button data-v="stanza">Stanza</button><button data-v="grande">Grande / aperto</button>
-      </div>
-    </div>
-    <p class="warn">Gioca in un posto sgombro, lontano da scale e strade: guardi lo schermo, non dove sei.</p>
+    <p class="note" style="margin:0 0 14px">Col giroscopio ti giri su te stesso; seduto, trascina il dito di lato per voltarti.</p>
     <button class="big" id="startBtn">Inizia</button>
     <p class="note" id="installNote" hidden>Per giocare a schermo intero: Condividi → Aggiungi alla schermata Home.</p>
-    <p class="note" id="startErr" hidden></p>
   </div>
 </div>
 
 <div class="ov" id="pauseOv" hidden>
   <div class="card">
     <h2>Pausa</h2>
-    <p class="note" style="margin:0 0 6px">Se i nemici scivolano mentre ti giri, regola qui sotto. Accendi la griglia: deve restare incollata al pavimento.</p>
     <div class="row">
-      <label for="hSet">Altezza del telefono <output id="hSetOut"></output></label>
-      <input type="range" id="hSet" min="0.8" max="1.9" step="0.05">
-    </div>
-    <div class="row">
-      <label for="fovSet">Campo visivo della fotocamera <output id="fovSetOut"></output></label>
-      <input type="range" id="fovSet" min="48" max="82" step="1">
-    </div>
-    <div class="row">
-      <label for="latSet">Ritardo dell'immagine <output id="latSetOut"></output></label>
-      <input type="range" id="latSet" min="0" max="200" step="10">
-    </div>
-    <div class="row">
-      <label>Spazio di gioco</label>
-      <div class="seg" id="spaceSet">
-        <button data-v="stanza">Stanza</button><button data-v="grande">Grande / aperto</button>
-      </div>
-    </div>
-    <div class="row">
-      <label>Griglia sul pavimento</label>
-      <div class="seg" id="gridSet"><button data-v="off">Spenta</button><button data-v="on">Accesa</button></div>
+      <label>Comandi</label>
+      <div class="seg" id="ctrlSet"><button data-v="gyro">Giroscopio</button><button data-v="touch">Dito</button></div>
     </div>
     <button class="big" id="resumeBtn">Riprendi</button>
+    <button class="sec" id="centerBtn">Riprendi guardando la finestra</button>
     <button class="sec" id="quitBtn">Esci dalla partita</button>
   </div>
 </div>
 
 <div class="ov" id="overOv" hidden>
   <div class="card">
-    <h2>Ti hanno preso</h2>
+    <h2>Le mosche hanno vinto</h2>
     <div class="score" id="finalScore">0</div>
     <p class="lead" id="finalInfo"></p>
     <button class="big" id="againBtn">Rigioca</button>

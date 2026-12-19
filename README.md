@@ -1,27 +1,27 @@
 # Intrusi
 
-Sparatutto in realtà aumentata per telefono, come web app (PWA): nessuno store, nessun costo.
-La fotocamera posteriore fa da sfondo, il giroscopio orienta la visuale e i nemici escono dal
-pavimento intorno al giocatore. Funziona su iPhone (Safari) e Android (Chrome).
+Sparatutto per telefono, come web app (PWA): nessuno store, nessun costo.
+Mosche giganti invadono una cucina in 3D: entrano dalla finestra, escono dalla pattumiera e si
+posano dappertutto, su pavimento, muri, soffitto, mobili e frutta. Funziona su iPhone (Safari),
+Android (Chrome) e computer.
 
 ## Come si gioca
 
-- Resta fermo in un punto libero e ruota su te stesso: il gioco segue la rotazione del telefono,
-  non gli spostamenti (sul web l'iPhone non dà il tracciamento della posizione).
-- Mira col centro dello schermo, tocca per sparare, tieni premuto per la raffica.
-- Grigi: corrono verso di te e colpiscono da vicino. Arancioni: si fermano e sparano sfere che puoi abbattere.
-- Colpo nell'occhio: doppio danno. Le frecce ai bordi indicano i nemici fuori schermo.
-
-## Calibrazione (menu Pausa)
-
-- **Altezza del telefono**: distanza dal pavimento; se sbagliata i nemici sembrano galleggiare o affondare.
-- **Campo visivo**: se i nemici scivolano quando ti giri, cambia questo valore finché la griglia resta ferma.
-- **Ritardo dell'immagine**: compensa il ritardo della fotocamera (i nemici "anticipano" la rotazione).
-- **Griglia sul pavimento**: accendila per controllare che resti incollata al pavimento reale.
+- Sei al centro della cucina. Mira col centro dello schermo e tocca per sparare; tieni premuto
+  per la raffica.
+- **Comandi: Giroscopio** (predefinito): giri il telefono come se guardassi intorno a te. Da
+  seduto, trascina il dito di lato per voltarti.
+- **Comandi: Dito**: trascina per guardare, tocca per sparare, tieni premuto fermo per la raffica.
+- Sul computer: trascina col mouse, clic o barra spaziatrice per sparare, R ricarica, Esc pausa.
+- Mosca nera: 2 colpi. Moscone verde: 4 colpi, da posato sputa gocce d'acido (abbattile al volo).
+  Moscerini: arrivano a sciami, un colpo basta.
+- Le mosche posate prima o poi si lanciano sulla tua faccia. Colpite in volo valgono 50 punti in
+  più. Le frecce ai bordi indicano le mosche fuori schermo (rosse: in picchiata su di te).
+- In pausa, "Riprendi guardando la finestra" rimette la finestra davanti a te.
 
 ## Pubblicare (serve https)
 
-Fotocamera e giroscopio funzionano solo su https. Gratis:
+Il giroscopio su iPhone funziona solo su https. Gratis:
 
 - **GitHub Pages**: Settings → Pages → Deploy from a branch → scegli il branch e la cartella `/ (root)`.
   Indirizzo: `https://<utente>.github.io/<repo>/`.
@@ -32,7 +32,7 @@ intero e offline.
 
 ## File
 
-- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js). `sw.js`: offline.
+- `index.html`: interfaccia e stile. `main.js`: gioco (Three.js; cucina, texture e suoni sono
+  generati nel codice, nessuna immagine da scaricare). `sw.js`: offline.
 - `vendor/three.module.min.js`: Three.js r160 (licenza MIT, `vendor/three.LICENSE`).
-- Prova sul computer: `python3 -m http.server` e apri `http://localhost:8000/?debug`
-  (senza giroscopio si trascina per guardare).
+- Prova sul computer: `python3 -m http.server` e apri `http://localhost:8000/?debug`.

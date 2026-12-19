@@ -1,5 +1,5 @@
 // Funziona offline: risponde dalla cache e aggiorna in background (stale-while-revalidate).
-const CACHE = 'intrusi-v1';
+const CACHE = 'intrusi-v2';
 const SHELL = ['./', './index.html', './main.js', './manifest.webmanifest', './vendor/three.module.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
