@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { makeRenderer, makeSky, DynShadow, U, litMaterial } from './gfx.js';
 import { World } from './world.js';
 import { loadModels, M, weaponMesh } from './models.js';
-import { Soldier, initRig, clamp, damp, lerp } from './soldier.js';
+import { Soldier, clamp, damp, lerp } from './soldier.js';
+import { initRig } from './pose.js';
 import { ViewModel } from './viewmodel.js';
 import { FX } from './fx.js';
 import { Hud, icons } from './hud.js';
@@ -44,7 +45,7 @@ function portraits() {
 }
 
 // --- sfondo del menu: il borgo, un soldato in primo piano
-function menuScene() { if (!bg) { bg = { s: new Soldier({ suit: SUITS[0], vest: VESTS[0] }), t: 0 }; bg.s.setWeapon('falco'); bg.s.root.position.set(95, world.height(95, 128), 128); } scene.add(bg.s.root); bg.s.root.visible = true; bg.t = 0; U.uZone.value.w = 0; U.uShadowOn.value = 0; vm.set(null); }
+function menuScene() { if (!bg) { const u = me(); bg = { s: new Soldier({ suit: SUITS[u.s], vest: VESTS[u.v], look: u.l, skin: u.f }), t: 0 }; bg.s.setWeapon('falco'); bg.s.root.position.set(95, world.height(95, 128), 128); } scene.add(bg.s.root); bg.s.root.visible = true; bg.t = 0; U.uZone.value.w = 0; U.uShadowOn.value = 0; vm.set(null); }
 function menuFrame(dt) {
   const b = bg, p = b.s.root.position, por = cam.aspect < 1; b.t += dt; U.uTime.value += dt; const A = (por ? 82 : 101) * Math.PI / 180 + Math.sin(b.t * .11) * .05, B = A - (por ? 0 : .20 * Math.min(1.2, cam.aspect / 1.78)), D = por ? 4.4 : 3.1;
   b.s.root.rotation.y = Math.atan2(Math.sin(B), Math.cos(B)) + .38 + Math.sin(b.t * .25) * .05; b.s.update({ v: [0, 0], pitch: Math.sin(b.t * .4) * .03, ground: 1, ads: (b.t % 13) > 9 }, dt); b.s.light(world, p, dt);
@@ -68,7 +69,7 @@ const sv = new THREE.Vector3(); window.__frame = frame;
 // --- partita
 function begin(o) { if (bg) scene.remove(bg.s.root); resetInput(); if (G) G.dispose(); vm.set(null); state = 'game'; show(null); G = new Game({ w: world, scene, cam, vm, fx, hud, opt, ...o }); snd.unlock(); if (!I.touch) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* serve un clic */ } } if (I.touch && document.documentElement.requestFullscreen && !Q.has('nofs')) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }
 function toMenu() { if (G) { G.dispose(); G = null; } hud.stop(); if (net) { try { net.leave(); } catch (e) { /* gia' chiusa */ } net = null; } room = null; resetInput(); if (document.pointerLockElement) document.exitPointerLock(); state = 'menu'; scale = 1; size(); menuScene(); snd.ambient(0, 0, 0); show('menu'); }
-const nick = () => ($('#nick').value.trim() || 'Soldato').slice(0, 14), me = (id) => ({ pid: id, name: nick(), s: opt.s ?? (opt.s = (Math.random() * SUITS.length) | 0), v: opt.v ?? (opt.v = (Math.random() * VESTS.length) | 0) });
+const nick = () => ($('#nick').value.trim() || 'Soldato').slice(0, 14), me = (id) => ({ pid: id, name: nick(), s: opt.s ?? (opt.s = (Math.random() * SUITS.length) | 0), v: opt.v ?? (opt.v = (Math.random() * VESTS.length) | 0), l: opt.l ?? (opt.l = (Math.random() * 4) | 0), f: opt.f ?? (opt.f = (Math.random() * 5) | 0) });
 const lone = () => ({ id: 'me', send() {}, on() {}, onJoin() {}, onLeave() {}, peers: () => [], leave() {} });
 function solo() { snd.unlock(); net = lone(); const seed = Q.has('seed') ? +Q.get('seed') : (Math.random() * 1e9) | 0; begin({ net, host: true, seed, roster: makeRoster([me('me')], seed) }); }
 

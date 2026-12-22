@@ -15,7 +15,7 @@ const MODE = ['plane', 'fall', 'chute', 'ground', 'dead'];
 export const SUITS = [[.36, .40, .24], [.50, .42, .28], [.26, .30, .36], [.40, .40, .40], [.44, .30, .22], [.24, .34, .30]], VESTS = [[.62, .50, .33], [.22, .24, .24], [.36, .38, .26], [.48, .46, .42]];
 const NAMES = ['Corvo', 'Lupo', 'Aspide', 'Grifo', 'Tasso', 'Volpe', 'Falena', 'Mastino', 'Vento', 'Brace', 'Scoglio', 'Ortica', 'Tuono', 'Sale', 'Rovo', 'Cenere', 'Istrice', 'Martora', 'Ghiro', 'Lampo', 'Maestrale', 'Ruggine', 'Spillo', 'Cobalto'];
 export function makeRoster(humans, seed) {
-  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, s: (R() * SUITS.length) | 0, v: (R() * VESTS.length) | 0 }); return out;
+  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, s: (R() * SUITS.length) | 0, v: (R() * VESTS.length) | 0, l: (R() * 4) | 0, f: (R() * 5) | 0 }); return out;
 }
 const wrap = (x) => { x = (x + Math.PI) % (Math.PI * 2); return (x < 0 ? x + Math.PI * 2 : x) - Math.PI; };
 
@@ -25,7 +25,7 @@ export class Game {
     this.items = new Map(); for (const i of makeLoot(this.w.loot, this.seed)) this.items.set(i.id, i); this.fx.setItems(this.items.values());
     const h = this.R() * Math.PI * 2, of = (this.R() - .5) * 110; this.ph = { x: Math.cos(h), z: Math.sin(h), ox: -Math.sin(h) * of, oz: Math.cos(h) * of };
     this.pl = this.roster.map((r, i) => { const p = { i, pid: r.pid, name: r.name, bot: !!r.bot, me: r.pid === this.net.id, x: 0, y: ALT, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, cr: false, ads: false, sprint: false, fire: 0, rel: 0, mode: 'plane', hp: HP, ar: 50, plates: 1, w: [{ k: 'vespa', r: 0, n: 15 }, null], cur: 0, ammo: { leggere: 45, medie: 0, cartucce: 0, pesanti: 0 }, alive: true, kills: 0, dmg: 0, hurtT: -9, buf: [], ph: 0 };
-      p.sol = new Soldier({ suit: SUITS[r.s || 0], vest: VESTS[r.v || 0] }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
+      p.sol = new Soldier({ suit: SUITS[r.s || 0], vest: VESTS[r.v || 0], look: r.l ?? (r.s || 0) + (r.v || 0), skin: r.f ?? (r.s || 0) * 2 + (r.v || 0) }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
     this.me = this.pl.find((p) => p.me); this.B = new Body(this.w); this.B.mode = 'plane'; this.planeM = makePlane(); this.planeM.rotation.y = Math.atan2(-this.ph.x, -this.ph.z); this.scene.add(this.planeM); this.chutes = []; this.camY = EYE; this.rec = [0, 0]; this.shk = 0; this.fov = 72; this.adsK = 0; this.next = 0; this.press = 0; this.bloom = 0; this.plT = 0; this.dip = 0; this.spec = null; this.orbit = [0, .25]; this.near = null; this.wT = 0; this.tick = 0; this.st = 0; this.me.yaw = this.planeM.rotation.y; this.hitT = 9; this.frus = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.stepD = 0; this.lite = 0;
     this.bots = new Bots(this); if (this.host) this.startBots(false); this.bind(); this.hud.start(this);
   }
@@ -71,7 +71,7 @@ export class Game {
   }
   kill(p, by, k, part) { const place = this.alive(); const m = [p.i, by ? by.i : -1, k ? WK.indexOf(k) : -1, part, place]; this.send('kl', m); this.onKill(...m); if (p.bot) this.drop(this.drops(p)); if (this.alive() <= 1) { const w = this.pl.find((q) => q.alive); this.send('end', [w ? w.i : -1]); this.onEnd(w ? w.i : -1); } }
   onKill(i, bi, wi, part, place) {
-    const p = this.pl[i], by = this.pl[bi]; if (!p || !p.alive) return; p.alive = false; p.hp = 0; p.place = place; const air = p.mode !== 'ground'; p.mode = 'dead'; p.deadT = this.t; p.sol.side = 0; p.sol.bk = null; if (by && by !== p) by.kills++; if (air) { p.y = Math.max(this.w.height(p.x, p.z), p.y - 60); }
+    const p = this.pl[i], by = this.pl[bi]; if (!p || !p.alive) return; p.alive = false; p.hp = 0; p.place = place; const air = p.mode !== 'ground'; p.mode = 'dead'; p.deadT = this.t; p.sol.from = by && by !== p ? wrap(Math.atan2(-(by.x - p.x), -(by.z - p.z)) - p.yaw) : undefined; if (by && by !== p) by.kills++; if (air) { p.y = Math.max(this.w.height(p.x, p.z), p.y - 60); }
     if (this.w.height(p.x, p.z) > p.y) p.y = this.w.height(p.x, p.z); this.w.normal(p.x, p.z, a); p.nrm = Math.abs(p.y - this.w.height(p.x, p.z)) < .2 ? a.clone() : null;
     this.hud.kill(p, by, wi >= 0 ? WK[wi] : null, part); if (p.me) { this.send('pk', { add: this.host ? null : this.drops(p) }, this.hostId()); if (this.host) this.drop(this.drops(p)); this.killer = by; this.spec = by && by.alive ? by : null; this.specT = 0; snd.ui.lose(); this.B.mode = 'dead'; this.hud.dead(this, place, by); } else if (this.spec === p) this.spec = by && by.alive ? by : null;
   }
@@ -193,11 +193,12 @@ export class Game {
     for (const p of this.pl) {
       const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(['#d94f30', '#e0a62b', '#3f7fb5', '#4f8f5a'][p.i % 4], '#e9e4d6'); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { this.scene.remove(p.ch); p.ch = null; }
       if (hide) { R.visible = false; continue; } const D = cp.distanceTo(sph.center.set(p.x, p.y + 1, p.z)); sph.radius = p.ch ? 6 : 1.7; const vis = D < 320 && this.frus.intersectsSphere(sph); R.visible = vis || D < 14; if (p.ch) { p.chT += dt; const k = ss(0, .5, p.chT); p.ch.visible = R.visible; p.ch.position.set(p.x, p.y, p.z); p.ch.scale.set(k, lerp(1.25, 1, k), k); p.ch.rotation.set(clamp(-(p.vz * Math.cos(p.yaw) + p.vx * Math.sin(p.yaw)) * -.012, -.2, .2), p.yaw, Math.sin(this.t * 1.1 + p.i) * .05); const u = p.ch.userData.mat.uniforms; u.uUp.value.set(.45, .54, .68); u.uDn.value.set(.42, .38, .32); }
-      if (!R.visible) { if (!p.alive && s.dead < 1) { s.dead = 1; s.need = true; } this.steps(p, dt, D); continue; }
+      if (!R.visible) { if (!p.alive && s.dead < 1) { s.dead = 1; s.skip = s.need = true; } this.steps(p, dt, D); continue; }
       if (D < 70 && (p.alive ? p.mode === 'ground' && !p.air : p.nrm || p.mode === 'ground')) this.fx.contact(p, p.yaw, p.alive ? 1.05 : 1.2, p.alive ? 1.05 : 2.3);
       const e = D / zoom, skip = e > 110 ? 3 : e > 55 ? 2 : 1; p.acc = (p.acc || 0) + dt; R.position.set(p.x, p.y, p.z); if (!(!p.alive && p.nrm)) R.rotation.set(0, p.yaw, 0); else { q4.setFromUnitVectors(a.set(0, 1, 0), p.nrm); R.quaternion.setFromAxisAngle(a, p.yaw).premultiply(q4); }
       s.setLod(e < 13 ? 0 : e < 42 ? 1 : 2); if ((this.fr + p.i) % skip) continue; const k = p.acc; p.acc = 0; if (!p.alive && s.dead >= 1 && !s.need) { continue; } s.need = false; const w = p.me || p.bot && this.host ? p.w[p.cur] && p.w[p.cur].k : p.wk || 'vespa'; s.setWeapon(w); const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), sl = p.mode === 'ground' ? this.feet(p, sn, cs, D) : null;
-      s.update({ v: [p.vx * cs - p.vz * sn, p.vx * sn + p.vz * cs], pitch: p.pitch, crouch: p.cr, sprint: p.sprint, ground: !p.air, ads: p.ads, fire: p.fire > 0, reload: p.rel > 0, mode: p.alive ? p.mode : 'dead', dive: p.dive || 0, foot: sl }, k); s.light(this.w, p, k); this.steps(p, dt, D);
+      if (!p.alive || p.mode !== 'ground' || e > 60) p.wl = undefined; else if ((this.fr + p.i) % 3 === 0 || skip > 1) { const c = Math.cos(p.pitch); p.wl = this.w.ray(p.x, p.y + (p.cr ? .95 : 1.36), p.z, -sn * c, Math.sin(p.pitch), -cs * c, 1.6, null); }
+      s.update({ wall: p.wl, v: [p.vx * cs - p.vz * sn, p.vx * sn + p.vz * cs], pitch: p.pitch, crouch: p.cr, sprint: p.sprint, ground: !p.air, ads: p.ads, fire: p.fire > 0, reload: p.rel > 0, mode: p.alive ? p.mode : 'dead', dive: p.dive || 0, foot: sl }, k); s.light(this.w, p, k); this.steps(p, dt, D);
     }
   }
   feet(p, s, c, D) { if (D > 30 || Math.hypot(p.vx, p.vz) > .5) return null; const h = this.w.height(p.x, p.z); if (Math.abs(h - p.y) > .15) return null; const f = (k) => clamp(this.w.height(p.x + c * k * .13, p.z - s * k * .13) - h, -.2, .2); return [f(1), f(-1)]; }

@@ -1,188 +1,195 @@
-// Soldato in terza persona: scheletro animato per calcolo (passo, mira, salto, caduta, morte) con impugnature esatte.
+// Soldato in terza persona. Gambe, bacino e cadute vengono da clip vere (CC0) riportate sul nostro scheletro; mira, prese e
+// ricarica si calcolano. Alla fine contano solo le rotazioni: le ossa restano sempre attaccate e della stessa lunghezza.
 import * as THREE from 'three';
-import { M, tpWeapon } from './models.js';
+import { M, LOOKS, tpWeapon } from './models.js';
 import { litMaterial } from './gfx.js';
+import { WEAPONS } from './weapons.js';
+import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap } from './pose.js';
+export { clamp, lerp, ss, damp } from './pose.js';
 
-const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion();
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
-export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
-const eu = new THREE.Euler();
-const ypr = (q, y, p, r = 0) => q.setFromEuler(eu.set(p, y, r, 'YXZ'));
-
-// Due ossa: dato spalla e polso trova il gomito, dalla parte di pole.
-const _u = v3(), _p = v3();
-export function twoBone(S, H, l1, l2, pole, E) {
-  _u.subVectors(H, S); let L = _u.length(); _u.divideScalar(L || 1);
-  const mx = (l1 + l2) * .997; if (L > mx) { H.copy(S).addScaledVector(_u, mx); L = mx; }
-  L = Math.max(L, Math.abs(l1 - l2) + .02);
-  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-  _p.copy(pole).addScaledVector(_u, -_p.copy(pole).dot(_u)); if (_p.lengthSq() < 1e-8) _p.set(0, -1, 0); _p.normalize();
-  E.copy(S).addScaledVector(_u, x).addScaledVector(_p, h);
-  return L;
-}
-const _a = v3(), _b = v3(), _q = qt(), _q2 = qt();
-// rotazione minima che porta base*d0 su d1, applicata a base
-export function aimFrom(base, d0, d1, out) { _a.copy(d0).applyQuaternion(base).normalize(); _q.setFromUnitVectors(_a, _b.copy(d1).normalize()); return out.copy(_q).multiply(base); }
-
-const BUTT = { falco: .295, nibbio: .3145, toro: .37, lince: .436, vespa: 0 };
+const BUTT = { falco: .295, nibbio: .3145, toro: .37, lince: .436, vespa: 0 }, SIDES = ['R', 'L'];
+const LONG = { falco: .92, nibbio: 1, toro: .92, lince: .89, vespa: 1 }; // da fuori le armi lunghe sono un filo piu' corte: la mano sinistra ci arriva senza tirarle nel petto
+const BX = .17, BZ = .07; // da dove il calcio comincia a cercare l'appoggio nell'incavo della spalla
+// arma in corsa e contro un muro: giro, alzo, rollio, posizione rispetto alle spalle
+const POSE = { corsa: [.433, -.007, .128, .141, -.099, -.377], corsaP: [-.046, -.304, .093, .008, -.17, -.362], muro: [-.09, 1.35, .75, .11, -.01, -.25], muroP: [.06, 1.24, .09, .09, -.07, -.24] };
+const BLADE = { falco: .78, nibbio: .58, toro: .80, lince: .84, vespa: .10 }; // quanto si girano le spalle: piu' l'arma e' lunga, piu' la spalla sinistra va avanti
+export const SKINS = [[1, 1, 1], [.86, .74, .66], [.60, .44, .36], [.33, .24, .195], [1.06, .97, .90]];
+const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 
 export class Soldier {
   constructor(o = {}) {
-    const S = M.soldier, B = this.B = {};
+    const S = M.soldier, B = this.B = {}; this.N = M.anim.bones; this.pi = this.N.map((n) => this.N.indexOf(S.par[n]));
     this.root = new THREE.Group(); this.name = o.name;
     const bones = S.names.map((n) => { const b = new THREE.Bone(); b.name = n; B[n] = b; return b; });
-    for (const n of S.names) { const p = S.par[n]; B[n].position.copy(S.pos[n]); if (p) { B[n].position.sub(S.pos[p]); B[p].add(B[n]); } }
-    this.root.add(B.hips);
-    this.skel = new THREE.Skeleton(bones, S.inv);
-    this.mat = litMaterial({ ...S.maps, tint: true });
-    if (o.suit) this.mat.uniforms.uSuit.value.set(...o.suit); if (o.vest) this.mat.uniforms.uVest.value.set(...o.vest);
-    this.lods = S.geos.map((g, i) => { const m = new THREE.SkinnedMesh(g, this.mat); m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.visible = i === 0; this.root.add(m); return m; });
+    for (const n of S.names) { const p = S.par[n]; B[n].position.copy(OFF[n]); if (p) B[p].add(B[n]); }
+    this.root.add(B.hips); this.skel = new THREE.Skeleton(bones, S.inv);
+    this.mat = litMaterial({ ...S.maps, tint: true }); const u = this.mat.uniforms; if (o.suit) u.uSuit.value.set(...o.suit); if (o.vest) u.uVest.value.set(...o.vest); u.uSkin.value.set(...SKINS[(o.skin || 0) % SKINS.length]);
+    this.lods = S.looks[(o.look || 0) % LOOKS.length].map((g, i) => { const m = new THREE.SkinnedMesh(g, this.mat); m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.visible = i === 0; this.root.add(m); return m; });
     this.lods[Math.min(1, this.lods.length - 1)].layers.enable(1);
-    this.R = {}; for (const [a, b] of [['hips', 'spine'], ['spine', 'chest'], ['chest', 'neck'], ['neck', 'head'], ...['R', 'L'].flatMap((s) => [['chest', 'clav' + s], ['clav' + s, 'arm' + s], ['arm' + s, 'fore' + s], ['fore' + s, 'hand' + s], ['hips', 'thigh' + s], ['thigh' + s, 'shin' + s], ['shin' + s, 'foot' + s], ['foot' + s, 'toe' + s]])]) this.R[b] = S.pos[b].clone().sub(S.pos[a]);
-    this.P = {}; this.Q = {}; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.P[n] = v3(); this.Q[n] = qt(); }
-    this.ph = 0; this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.dir = 0; this.hy = 0; this.t = Math.random() * 9; this.kick = 0; this.rel = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.flinch = 0;
+    this.P = {}; this.Q = {}; this.help = []; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.Q[n] = qt(); if (this.N.includes(n)) this.P[n] = v3(); else this.help.push(n); }
+    this.mix = new Mix(this.N.length); this.old = this.N.map(qt); this.now = this.N.map(qt); this.oldH = v3(); this.fade = 0; this.fadeT = .2; this.key = '';
+    this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.flinch = 0; this.sl = 0;
+    this.sw = { R: null, L: null }; this.slow = qt(); this.lag = [0, 0]; this.st = [1, 1]; this.fy = null;
     this.gun = new THREE.Group(); this.root.add(this.gun); this.wk = null; this.lod = 0;
-    this.fA = new Map();
   }
   setWeapon(k) {
     if (k === this.wk) return; this.wk = k; this.gun.clear(); this.w = null;
-    if (k) { this.w = tpWeapon(k); this.gun.add(this.w); this.w.traverse((m) => { if (m.isMesh) m.layers.enable(1); }); }
+    if (k) { this.w = tpWeapon(k); this.gun.add(this.w); this.w.traverse((m) => { if (m.isMesh) m.layers.enable(1); }); this.hull = hull(this.w); this.gun.scale.z = LONG[k]; }
     this.fingers(k ? 1 : 0);
   }
   fingers(k) {
     const g = k && this.wk ? M.grips[this.wk] : null;
-    for (const s of ['R', 'L']) for (const f of ['thb', 'idx', 'mid', 'rng', 'pin']) for (let i = 1; i < 4; i++) { const b = this.B[f + i + s]; if (g) b.quaternion.fromArray(g[s][f + i]); else b.quaternion.setFromAxisAngle(Z, (s === 'R' ? -1 : 1) * (f === 'thb' ? .15 : .35)); }
+    for (const s of SIDES) for (const f of ['thb', 'idx', 'mid', 'rng', 'pin']) for (let i = 1; i < 4; i++) { const b = this.B[f + i + s]; if (g) b.quaternion.fromArray(g[s][f + i]); else b.quaternion.setFromAxisAngle(Z, (s === 'R' ? -1 : 1) * (f === 'thb' ? .15 : .35)); }
     this.fk = k;
   }
   setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); }
 
-  // s: { v:[x,z] velocita' nel riferimento del corpo, pitch, crouch, sprint, ground, ads, fire, reload(0..1), mode:'ground'|'fall'|'chute'|'dead', dt }
+  // s: { v:[x,z] velocita' nel riferimento del corpo, pitch, crouch, sprint, ground, ads, fire, reload, mode:'ground'|'fall'|'chute'|'dead', foot, dive }
   update(s, dt) {
-    const { P, Q, R } = this, S = this; this.t += dt;
-    const sp = Math.hypot(s.v[0], s.v[1]); S.sp = damp(S.sp, sp, 12, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 11, dt);
-    S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint ? 1 : 0, 9, dt); S.air = damp(S.air, s.ground ? 0 : 1, 10, dt);
-    S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.kick = damp(S.kick, 0, 14, dt); S.flinch = damp(S.flinch, 0, 9, dt);
-    S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); if (s.mode === 'dead') S.dead = Math.min(1, S.dead + dt / .85); else S.dead = 0;
-    if (S.dead > 0) return this.die();
-    if (S.fall > .5 || S.chute > .5) return this.fly(s, dt);
-    if (!this.fk && this.wk) this.fingers(1);
-    this.gun.visible = !!this.wk;
-    const mv = ss(.15, 1.4, S.sp), sprint = S.run * mv, cr = S.cr;
-    // direzione del passo rispetto al corpo; all'indietro le gambe girano al contrario
-    let a = sp > .2 ? Math.atan2(-s.v[0], -s.v[1]) : 0, back = 1; if (Math.abs(a) > 1.75) { a = a > 0 ? a - Math.PI : a + Math.PI; back = -1; }
-    S.hy = damp(S.hy, clamp(a, -1.1, 1.1) * mv * .85, 9, dt);
-    const step = .40 + .155 * S.sp * (1 - cr * .25), st = lerp(.62, .36, ss(2, 7, S.sp)); S.ph = (S.ph + back * S.sp * dt / (2 * step)) % 1; if (S.ph < 0) S.ph += 1;
-    const ph = S.ph * 6.2832, bob = Math.cos(ph * 2) * lerp(.012, .035, ss(2, 7, S.sp)) * mv;
-    // bacino e tronco
-    const lean = -(S.sp * .022 * (back > 0 ? 1 : -.6) * mv + sprint * .16 + cr * .30), br = Math.sin(this.t * 1.7) * .006;
-    const blade = lerp(-.42, -.18, sprint) * (this.wk === 'vespa' ? .25 : 1);
-    P.hips.set(Math.sin(ph) * .018 * mv, .975 - .035 - mv * .035 - cr * .37 + bob - S.air * .02, cr * .06 + sprint * .03);
-    ypr(Q.hips, S.hy + blade * .45 * (1 - mv * .6) + Math.sin(ph) * .10 * mv, lean * .5, -Math.sin(ph) * .03 * mv);
-    ypr(Q.chest, blade + S.hy * .25 - Math.sin(ph) * (.05 + sprint * .16) * mv, lean + s.pitch * .5 - S.kick * .05 + S.flinch * .25, S.flinch * .1);
-    Q.spine.copy(Q.hips).slerp(Q.chest, .5);
-    const at = (n, p) => P[n].copy(R[n]).applyQuaternion(Q[p]).add(P[p]);
-    at('spine', 'hips'); at('chest', 'spine'); P.chest.y += br; at('neck', 'chest');
-    ypr(Q.head, 0, s.pitch * .85 - .02 - S.ai * .10, -S.ai * (this.wk === 'vespa' ? 0 : .20)); Q.neck.copy(Q.chest).slerp(Q.head, .55); at('head', 'neck');
-    this.legs(step * st, st, mv, cr, S.air, s, a);
-    // arma: calcio nella spalla in mira, bassa quando si cammina, di traverso quando si corre
-    const g = this.gun, G = this.wk && M.grips[this.wk], pis = this.wk === 'vespa';
-    _c.set(0, .205, 0).applyQuaternion(Q.chest).add(P.chest);
-    if (G) {
-      const low = (1 - S.ai) * (1 - sprint);
-      ypr(_qa, 0, s.pitch); g.position.set(pis ? .045 : .092, (pis ? .06 : .035) + S.ai * .045, pis ? -.40 : .012 - BUTT[this.wk]); g.position.y -= low * .045; g.position.z += S.kick * .035;
-      g.position.applyQuaternion(_qa).add(_c);
-      ypr(g.quaternion, low * .10 + S.rel * .15, s.pitch - low * .20 + S.kick * .05 + S.rel * .35, S.rel * -.5);
-      if (sprint > .01) { ypr(_q2, .95 - Math.sin(ph) * .10, -.42 + Math.sin(ph * 2) * .05, .25); if (pis) ypr(_q2, .1, -.9, 0); _d.set(.03 + Math.sin(ph) * .02, -.10, pis ? -.30 : -.24).add(_c); if (!pis) _d.x += .06; g.position.lerp(_d, sprint); g.quaternion.slerp(_q2, sprint); }
-      for (const sd of ['R', 'L']) {
-        const h = G[sd]; H[sd].fromArray(h.pos).applyQuaternion(g.quaternion).add(g.position); HQ[sd].fromArray(h.hand).premultiply(g.quaternion);
-      }
-      if (S.rel > .02) { const w = S.rel * (.5 + .5 * Math.sin(this.t * 7)); _d.set(-.10, -.32, -.12).applyQuaternion(Q.chest).add(_c); H.L.lerp(_d, w * .8); }
-    }
-    for (const sd of ['R', 'L']) {
-      const k = sd === 'R' ? 1 : -1; ypr(Q['clav' + sd], 0, 0).premultiply(Q.chest); at('clav' + sd, 'chest'); at('arm' + sd, 'clav' + sd);
-      if (!G) { H[sd].set(k * (.30 - S.ai * .1), -.44, -.12 - k * Math.sin(ph) * .22 * mv).applyQuaternion(Q.chest).add(_c); _d.copy(H[sd]).sub(P['arm' + sd]).normalize(); HQ[sd].setFromUnitVectors(D0[sd].fore, _d); }
-      else { // la clavicola accompagna la mano lontana
-        _d.copy(H[sd]).sub(P['arm' + sd]); const ex = clamp(_d.length() - .47, 0, .09); if (ex > 0) P['arm' + sd].addScaledVector(_d.normalize(), ex); }
-      this.arm(sd, .55);
-    }
-    this.apply();
+    const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10, dt);
+    S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); S.flinch = damp(S.flinch, 0, 8, dt);
+    S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
+    if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
+    const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : 'g';
+    if (key !== S.key) { if (S.key) { S.fade = 1; S.fadeT = key === 'd' ? .16 : .35; S.now.forEach((q, i) => S.old[i].copy(q)); S.oldH.copy(S.P.hips); } S.key = key; S.dead = 0; S.clip = null; S.sw.R = S.sw.L = null; }
+    if (key === 'd') S.die(dt); else if (key === 'f') S.fly(s, dt); else S.walk(s, dt);
+    S.finish(dt);
   }
-  arm(sd, tw) {
-    const { P, Q } = this, S = P['arm' + sd], E = P['fore' + sd], k = sd === 'R' ? 1 : -1, d = D0[sd];
-    // gomito dove il polso resta dritto, ma sempre in basso e in fuori
-    _d.copy(d.fore).applyQuaternion(HQ[sd]); _e.copy(H[sd]).addScaledVector(_d, -.255).sub(S).normalize().multiplyScalar(1.0);
-    _f.set(k * .55, -1, .25).applyQuaternion(Q.chest).multiplyScalar(.8); _e.add(_f);
-    twoBone(S, H[sd], .285, .2555, _e, E);
-    P['hand' + sd].copy(H[sd]); Q['hand' + sd].copy(HQ[sd]);
-    aimFrom(HQ[sd], d.fore, _d.subVectors(H[sd], E), Q['fore' + sd]);
-    aimFrom(Q.chest, d.arm, _d.subVectors(E, S), Q['arm' + sd]); aimFrom(Q['fore' + sd], d.arm, _d.subVectors(E, S), _q2); Q['arm' + sd].slerp(_q2, tw * .7);
+  at(n, p) { return this.P[n].copy(OFF[n]).applyQuaternion(this.Q[p]).add(this.P[p]); }
+  // posa della miscela di clip -> rotazioni e posizioni globali
+  pose() { const { P, Q, N, pi, mix } = this; for (let i = 0; i < N.length; i++) { const q = Q[N[i]], p = pi[i]; mix.get(i, q); if (p < 0) P[N[i]].set(mix.h[0], mix.h[1], mix.h[2]); else { q.premultiply(Q[N[p]]); this.at(N[i], N[p]); } } }
+
+  walk(s, dt) {
+    const S = this, { P, Q, mix } = S, F = M.anim.fps, C = M.anim.clips; if (!S.fk && S.wk) S.fingers(1); S.gun.visible = !!S.wk; S.sway = 0;
+    // direzione del passo: di lato il bacino si gira, all'indietro le gambe vanno al contrario
+    const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.da += wrap(a - S.da) * (1 - Math.exp(-11 * dt)); S.da = clamp(S.da, -2, 2); }
+    const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9, lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
+    const W = [0, 0, 0, 0], V = ['idle', 'walk', 'run', 'sprint'], sv = [0, C.walk.v, C.run.v, C.sprint.v]; let i = 1; while (i < 3 && v > sv[i]) i++; const u = clamp((v - sv[i - 1]) / (sv[i] - sv[i - 1]), 0, 1); W[i - 1] = 1 - u; W[i] = u;
+    let len = 0, wm = 0; for (let j = 1; j < 4; j++) { len += W[j] * sv[j] * C[V[j]].d; wm += W[j]; } len = wm > .001 ? len / wm : C.walk.v * C.walk.d;
+    const cw = clamp(v / .8, 0, 1), ks = lerp(1, lerp(1, 1.55, ss(.6, 2.3, v)), cr); len = lerp(len, C.cwalk.v * C.cwalk.d * ks, cr);
+    S.ph = (S.ph + S.back * v * dt / len) % 1; if (S.ph < 0) S.ph += 1;
+    mix.clear(); mix.add('idle', S.t * F, W[0] * (1 - cr) * g); for (let j = 1; j < 4; j++) mix.add(V[j], S.ph * C[V[j]].n, W[j] * (1 - cr) * g);
+    mix.add('cidle', S.t * F, (1 - cw) * cr * g); mix.add('cwalk', S.ph * C.cwalk.n, cw * cr * g); mix.add('slide', S.t * F, sl * (1 - air) * (1 - lk)); mix.add('air', S.t * F, air); mix.add('land', (.10 + S.land * 1.5) * F, lk); S.pose();
+    // piedi fermi mentre il corpo si gira: ogni piede fa il suo passo quando resta troppo indietro
+    const ry = S.root.rotation.y, dy = S.fy === null ? 0 : wrap(ry - S.fy); S.fy = ry; const still = (1 - mv) * (1 - air);
+    for (let k = 0; k < 2; k++) { let l = clamp(S.lag[k] - dy, -1.1, 1.1); if (still < .6) l = damp(l, 0, 12, dt); else if (S.st[k] < 1) { const p = S.st[k], n = Math.min(1, p + dt / .26); l *= 1 - (n - p) / Math.max(1 - p, .02); S.st[k] = n; } else if (Math.abs(l) > (k ? .42 : .60) && S.st[1 - k] >= 1) S.st[k] = 0; S.lag[k] = l; }
+    const lag = (S.lag[0] + S.lag[1]) * .5 * still;
+    // piedi: posizione e giro presi dalla clip, poi ruotati verso la direzione di marcia
+    const hx = P.hips.x, hz = P.hips.z, ca = Math.cos(da), sa = Math.sin(da);
+    for (const [k, sd] of SIDES.entries()) {
+      const A = S.fA ||= { R: { a: v3(), k: v3(), f: qt(), t: qt() }, L: { a: v3(), k: v3(), f: qt(), t: qt() } }, f = A[sd], l = da * .80 + S.lag[k] * still; f.a.copy(P['foot' + sd]); f.k.copy(P['shin' + sd]).sub(P['thigh' + sd]).add(P['shin' + sd]).sub(P['foot' + sd]); f.k.y = 0;
+      const lx = f.a.x - hx + (k ? -1 : 1) * mv * (.014 + .022 * Math.abs(Math.sin(da))) * (1 - cr), lz = (f.a.z - hz) * ks; f.a.x = lx * ca + lz * sa; f.a.z = -lx * sa + lz * ca; if (still > .01) f.a.applyAxisAngle(Y, S.lag[k] * still); if (S.st[k] < 1) f.a.y += Math.sin(S.st[k] * Math.PI) * .07 * still; f.a.y += air * (k ? .10 : .20); f.a.z += air * (k ? .10 : -.12);
+      if (s.foot) f.a.y += s.foot[k]; f.k.applyAxisAngle(Y, l); ypr(_q, l, 0); f.f.copy(Q['foot' + sd]).premultiply(_q); f.t.copy(Q['toe' + sd]).premultiply(_q);
+    }
+    // bacino: segue il passo, ma fra bacino e spalle non piu' di un radiante
+    const pis = S.wk === 'vespa', sprint = S.run * mv * (1 - cr) * (1 - sl), blade = lerp(S.wk ? -BLADE[S.wk] : 0, -.12, sprint) + da * .22 + lag * .15, hy = clamp(da * .62 + lag * .55, blade - 1, blade + 1);
+    P.hips.x = 0; P.hips.z = 0; if (s.foot) P.hips.y += Math.min(0, s.foot[0], s.foot[1]) * .8; ypr(_q, hy, 0); Q.hips.premultiply(_q); if (cr > .01) { ypr(_q, hy * .85 - .25, -.12); Q.hips.slerp(_q, cr * .5 * (1 - sl)); }
+    // tronco: segue la mira; dalla clip restano le oscillazioni
+    const G = S.wk && M.grips[S.wk]; _qc.copy(Q.chest); if (S.slow0) S.slow.slerp(_qc, 1 - Math.exp(-2.2 * dt)); else S.slow.copy(_qc); S.slow0 = 1;
+    _q.copy(S.slow).invert().premultiply(_qc); _q2.identity().slerp(_q, .75); limit(_q2, _id, .35);
+    const lean = -(v * .020 * (S.back > 0 ? 1 : -.5) * mv + sprint * .10 + cr * .22 + lk * .25) + sl * .25 + air * .03;
+    ypr(Q.chest, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.flinch * .24, S.flinch * .10).premultiply(_q2);
+    Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
+    ypr(Q.head, 0, s.pitch * .85 - .02 - S.ai * .08, -S.ai * (pis ? 0 : .16)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
+    for (let i = 0; i < 3; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 2 || !S.apart()) break; }
+    const kn = (s.ground && air < .3 ? .088 + (s.foot ? Math.min(s.foot[0], s.foot[1]) : 0) : -9) - Math.min(P.shinR.y, P.shinL.y); if (kn > .003) { for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) P[n].y += kn * 1.15; for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0); } // ginocchio sopra il suolo
+    if (G) S.armed(s, dt, G, pis, sprint); else S.empty(sprint);
   }
-  legs(A, st, mv, cr, air, s, a) {
-    const { P, Q, R } = this;
-    for (const sd of ['R', 'L']) {
-      const k = sd === 'R' ? 1 : -1, p = (this.ph + (k > 0 ? 0 : .5)) % 1; let f, up = 0, tp = 0;
-      if (p < st) { const u = p / st; f = lerp(A, -A, u); tp = u < .15 ? (1 - u / .15) * .30 : u > .7 ? -(u - .7) / .3 * .75 : 0; up = u > .7 ? (u - .7) / .3 * .05 : 0; }
-      else { const u = (p - st) / (1 - st), e = u * u * (3 - 2 * u); f = lerp(-A, A, e); up = .05 * (1 - u) + Math.sin(u * Math.PI) * lerp(.10, .24, ss(2, 7, this.sp)); tp = lerp(-.85, .30, ss(.1, .95, u)); }
-      f *= mv; up *= mv; tp *= mv;
-      const ax = Math.sin(a) * -1, az = -Math.cos(a), w = lerp(.115, .13, cr) * lerp(1, .6, mv * this.run);
-      _d.set(k * w + ax * f, .095 + up, az * f + k * -.0 + (k > 0 ? .09 : -.10) * (1 - mv) * (1 + cr * 1.2));
-      _d.y += air * (k > 0 ? .20 : .10); _d.z += air * (k > 0 ? -.12 : .10); tp -= air * .35;
-      const T = P['thigh' + sd]; T.copy(R['thigh' + sd]).applyQuaternion(Q.hips).add(P.hips);
-      if (s.foot) _d.y += s.foot[k > 0 ? 0 : 1];
-      _e.set(k * (.10 + cr * .28) + Math.sin(-this.hy) * .8, 0, -1);
-      twoBone(T, _d, .4155, .4165, _e, P['shin' + sd]);
-      ypr(_q2, this.hy, 0); aimFrom(_q2, L0[sd].thigh, _f.subVectors(P['shin' + sd], T), Q['thigh' + sd]); aimFrom(Q['thigh' + sd], L0[sd].shin, _f.subVectors(_d, P['shin' + sd]), Q['shin' + sd]);
-      P['foot' + sd].copy(_d); ypr(Q['foot' + sd], this.hy - k * .16, tp); ypr(Q['toe' + sd], this.hy - k * .16, tp < 0 ? tp * .35 : tp);
+  // le gambe non si attraversano: se due punti sono troppo vicini, i piedi si allargano (soprattutto quello sollevato)
+  apart() {
+    const { P } = this, R = this.fA.R, L = this.fA.L; let mx = .004; for (const [a, b, k] of [['R', 'L', 1], ['L', 'R', -1]]) { const T = P['thigh' + a], K = P['shin' + a], A = P['foot' + a];
+      for (const [u, v, t, r] of [[T, K, .55, .083], [T, K, .8, .074], [T, K, 1, .068], [K, A, .4, .066], [K, A, .8, .056], [K, A, 1, .055]]) { _p.lerpVectors(u, v, t); for (const [c, d, r0, r1] of [[P['thigh' + b], P['shin' + b], .094, .068], [P['shin' + b], P['foot' + b], .068, .055]]) {
+        _d.subVectors(d, c); const q = clamp(_e.subVectors(_p, c).dot(_d) / _d.lengthSq(), 0, 1); _e.copy(c).addScaledVector(_d, q); _d.subVectors(_p, _e); const g = r + lerp(r0, r1, q) - _d.length(); if (g > mx) { mx = g; _d.y = 0; _f.copy(_d).multiplyScalar(k); } } } }
+    if (mx <= .004 || _f.lengthSq() < 1e-8) return false; _f.normalize(); const h = clamp((R.a.y - L.a.y) * 4 + .5, .15, .85); R.a.addScaledVector(_f, mx * 1.15 * h); L.a.addScaledVector(_f, -mx * 1.15 * (1 - h)); R.k.addScaledVector(_f, mx * 2); L.k.addScaledVector(_f, -mx * 2); return true;
+  }
+  leg(sd, f, yaw, cr, fl, n = 0) {
+    const { P, Q } = this, k = sd === 'R' ? 1 : -1, T = this.at('thigh' + sd, 'hips'), A = P['foot' + sd].copy(f.a);
+    _e.set(-Math.sin(yaw) + k * (.10 + cr * .22) * Math.cos(yaw), 0, -Math.cos(yaw) - k * (.10 + cr * .22) * Math.sin(yaw)); if (f.k.lengthSq() > 1e-5) _e.addScaledVector(f.k, .8 / Math.max(f.k.length(), .1)); _e.y = .05;
+    const m = LEN.thigh + LEN.shin, a = m * .94, b = m * .985 - a, l = T.distanceTo(A); if (l > a && this.mv > 0) A.sub(T).multiplyScalar(lerp(1, (a + b * (1 - Math.exp((a - l) / b))) / l, this.mv)).add(T); // in moto la gamba non arriva mai dritta di colpo: il ginocchio non scatta
+    twoBone(T, A, LEN.thigh, LEN.shin, _e, P['shin' + sd], _n); hinge(sd, 'thigh', T, P['shin' + sd], _n, Q['thigh' + sd]); hinge(sd, 'shin', P['shin' + sd], A, _n, Q['shin' + sd]);
+    Q['foot' + sd].copy(f.f); limit(Q['foot' + sd], Q['shin' + sd], .95); Q['toe' + sd].copy(f.t); limit(Q['toe' + sd], Q['foot' + sd], .8); this.at('toe' + sd, 'foot' + sd);
+    if (fl !== undefined && n < 3) { const lo = fl - this.sole(sd); if (lo > .003) { f.a.y += lo * 1.2; this.leg(sd, f, yaw, cr, fl, n + 1); } }
+  }
+  // punto piu' basso dello stivale: tacco e punta
+  sole(sd) { const { P, Q } = this, F = 'foot' + sd, T = 'toe' + sd, z = P[F].y, t = P[T].y, a = OFF[T].y, h = M.soldier.pos[F].y; return Math.min(z + _p.set(0, -h, .085).applyQuaternion(Q[F]).y, z + _p.set(0, -h, -.02).applyQuaternion(Q[F]).y, t + _p.set(0, -h - a, -.085).applyQuaternion(Q[T]).y); }
+  // la clavicola ruota verso il braccio (poco), non si allunga
+  clav(sd, H) {
+    const { P, Q } = this, q = Q['clav' + sd]; q.copy(Q.chest); this.at('clav' + sd, 'chest'); _d.copy(OFF['arm' + sd]).applyQuaternion(q).add(P['clav' + sd]); _d.subVectors(H, _d).normalize(); _e.copy(D0[sd].arm).applyQuaternion(q);
+    const a = Math.acos(clamp(_d.dot(_e), -1, 1)), k = clamp((a - .55) * .26, 0, .42); if (k > 0) { _e.cross(_d); if (_e.lengthSq() > 1e-8) q.premultiply(_q.setFromAxisAngle(_e.normalize(), k)); }
+    return this.at('arm' + sd, 'clav' + sd);
+  }
+  // braccio dalla spalla alla mano H; pole null = gomito comodo; free = polso dritto
+  arm(sd, dt, pole, free) {
+    const { P, Q } = this, A = P['arm' + sd], h = P['hand' + sd].copy(H[sd]); if (!pole) pole = elbow(sd, A, h, HQ[sd], Q.chest, this.sw[sd], dt, this.sw);
+    twoBone(A, h, LEN.arm, LEN.fore, pole, P['fore' + sd], _n); hinge(sd, 'arm', A, P['fore' + sd], _n, Q['arm' + sd]); hinge(sd, 'fore', P['fore' + sd], h, _n, Q['fore' + sd]);
+    if (free) Q['hand' + sd].copy(Q['fore' + sd]); else Q['hand' + sd].copy(HQ[sd]); if (free !== undefined && free > 0 && free < 1) Q['hand' + sd].copy(HQ[sd]).slerp(Q['fore' + sd], free);
+  }
+  armed(s, dt, G, pis, sprint) {
+    const S = this, { P, Q } = S, g = S.gun, low = (1 - S.ai) * (1 - sprint); _c.set(0, OFF.armR.y + OFF.clavR.y, 0).applyQuaternion(Q.chest).add(P.chest);
+    const gp = s.pitch - Math.sign(s.pitch) * Math.max(0, Math.abs(s.pitch) - .8) * .4; ypr(_qa, 0, gp); g.position.set(pis ? .040 : BX, ((pis ? .05 : .020) + S.ai * .055) * (1 - .8 * Math.max(0, Math.sin(gp))), pis ? -.43 : BZ - BUTT[S.wk] * LONG[S.wk]); g.position.y -= low * .055; g.position.z += S.kick * .035; g.position.applyQuaternion(_qa).add(_c);
+    ypr(g.quaternion, low * .10 + S.rel * .15, gp - low * .20 + S.kick * .05 + S.rel * .30, S.rel * -.40);
+    if (sprint > .01) { const ph = S.ph * 6.2832; const c = POSE[pis ? 'corsaP' : 'corsa']; ypr(_q2, c[0] - Math.sin(ph) * .07, c[1] + Math.sin(ph * 2) * .04, c[2]); _q2.premultiply(_q.identity().slerp(Q.chest, .6)); _d.set(c[3], c[4], c[5]).applyQuaternion(Q.chest).add(_c); g.position.lerp(_d, sprint); g.quaternion.slerp(_q2, sprint); }
+    // muro davanti: l'arma si alza invece di attraversarlo
+    const far = -this.w.userData.sock.muzzle.z * g.scale.z + (pis ? .43 : BUTT[S.wk] * LONG[S.wk] - .02) + .10; S.blk = damp(S.blk || 0, s.wall === undefined ? 0 : ss(0, 1, (far - s.wall) / .30), 12, dt);
+    if (S.blk > .01) { const c = POSE[pis ? 'muroP' : 'muro']; ypr(_q2, c[0], c[1], c[2]); _d.set(c[3], c[4], c[5]).applyQuaternion(_q.identity().slerp(Q.chest, .5)).add(_c); g.position.lerp(_d, S.blk); g.quaternion.slerp(_q2, S.blk); }
+    // il calcio si appoggia: parte da dietro e scorre in avanti finche' l'arma non e' tutta fuori da giubbotto e spalla
+    setBody(Q.chest, P.chest); _e.set(0, 0, -1).applyQuaternion(g.quaternion).lerp(_d.set(0, 0, -1).applyQuaternion(Q.chest), pis ? 1 : Math.max(sprint, S.blk)).normalize(); let push = 0;
+    for (let i = 0; i < 6; i++) { let m = 0; for (const q of S.hull) m = Math.max(m, inside(_d.copy(q).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position).addScaledVector(_e, push), .003)); if (m < .002) break; push += m * 1.1; }
+    S.push = S.push === undefined ? push : damp(S.push, push, push > S.push ? 40 : 10, dt); g.position.addScaledVector(_e, S.push);
+    // se una mano non ci arriva, e' l'arma ad avvicinarsi
+    const mx = (LEN.arm + LEN.fore) * .985;
+    for (let i = 0; i < 3; i++) for (const sd of SIDES) { S.hold(sd, G); if (sd === 'L' && S.rel > .3) continue; const A = S.clav(sd, H[sd]); _d.subVectors(H[sd], A); const L = _d.length(); if (L > mx) g.position.addScaledVector(_d, -(L - mx) / L); }
+    S.hold('R', G); S.hold('L', G); let away = 0; if (S.rel > .02) away = S.reload(G);
+    for (const sd of SIDES) { S.clav(sd, H[sd]); if (sd === 'L' && away > 0) { S.arm(sd, dt, null, away); } else S.arm(sd, dt, null); }
+  }
+  hold(sd, G) { const h = G[sd], g = this.gun; H[sd].fromArray(h.pos).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position); HQ[sd].fromArray(h.hand).premultiply(g.quaternion); }
+  // la mano sinistra lascia la presa, porta via il caricatore, ne prende uno dal giubbotto, torna
+  reload(G) {
+    const S = this, g = S.gun, w = WEAPONS[S.wk], q = w.shell ? (S.rt % w.reload) / w.reload : clamp(S.rt / w.reload, 0, 1); _f.set(-.085, OFF.armR.y + OFF.clavR.y - .200, 0); _f.z = front(_f.x, _f.y + M.soldier.pos.chest.y) - M.soldier.pos.chest.z - .055; _f.applyQuaternion(S.Q.chest).add(S.P.chest); // tasca sul petto
+    const m = S.mag ||= {}, o = m[S.wk] ||= (() => { const p = M.w[S.wk].parts.find((x) => x.name === 'mag'); return p ? [p.pos.x - .03, p.pos.y - .10, p.pos.z + .03] : [0, -.07, .04]; })(); _d.fromArray(o).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position);
+    let a, b; if (w.shell) { a = ss(.10, .45, q) * (1 - ss(.60, .95, q)); H.L.copy(_d).lerp(_f, a); b = .7; H.L.lerp(_d.fromArray(G.L.pos).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position), 1 - S.rel); }
+    else { const on = ss(.02, .16, q) * (1 - ss(.80, .94, q)); a = ss(.24, .40, q) * (1 - ss(.50, .66, q)); _e.copy(_d).lerp(_f, a); H.L.lerp(_e, on * S.rel); b = on * .8; }
+    return clamp(b * S.rel, 0, .95);
+  }
+  empty(sprint) { // mani libere: braccia lungo i fianchi, oscillano al contrario delle gambe
+    const S = this, { Q } = S, ph = S.ph * 6.2832, mv = ss(.2, 2, S.sp); for (const sd of SIDES) { const k = sd === 'R' ? 1 : -1; _d.set(k * .22, -.47 + sprint * .16, -.10 - k * Math.cos(ph) * -.26 * mv).applyQuaternion(Q.chest); _c.set(0, OFF.armR.y + OFF.clavR.y, 0).applyQuaternion(Q.chest).add(S.P.chest); H[sd].copy(_c).add(_d); S.clav(sd, H[sd]); S.arm(sd, 0, _e.set(k * .5, -.2, 1).applyQuaternion(Q.chest), 1); }
+  }
+  fly(s, dt) { // in caduta: pancia sotto, braccia e gambe aperte; con il paracadute: mani alle cinghie
+    const S = this, { P, Q } = S, c = S.chute, f = S.fall, t = S.t; if (S.fk) S.fingers(0); S.gun.visible = false;
+    const pt = lerp(0, -1.25 - clamp(s.dive || 0, 0, 1) * .2, f), ro = clamp(s.v[0] * .02, -.35, .35), w1 = Math.sin(t * 7.3) * .5 + Math.sin(t * 11.1) * .5;
+    P.hips.set(0, .95, 0); ypr(Q.hips, 0, pt + w1 * .02 * f, -ro); ypr(Q.chest, 0, pt + f * .28, -ro); Q.spine.copy(Q.hips).slerp(Q.chest, .5); ypr(Q.head, 0, pt * .45, 0); limit(Q.head, Q.chest, .9); Q.neck.copy(Q.chest).slerp(Q.head, .5);
+    S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest'); S.at('head', 'neck');
+    for (const sd of SIDES) {
+      const k = sd === 'R' ? 1 : -1, w = Math.sin(t * 8.5 + k * 1.3) * .03 * f, sw = Math.sin(t * 1.3 + k * .6) * .06 * c;
+      _d.set(k * lerp(.13, .33, f), lerp(.50, .24 + w, f), lerp(-.10, .02, f)).applyQuaternion(Q.chest); H[sd].copy(OFF['arm' + sd]).add(OFF['clav' + sd]).applyQuaternion(Q.chest).add(P.chest).add(_d); S.clav(sd, H[sd]);
+      S.arm(sd, dt, _p.set(k, lerp(-.2, -.55, f), lerp(-.7, .15, f)).applyQuaternion(Q.chest), 1);
+      const T = S.at('thigh' + sd, 'hips'), A = P['foot' + sd]; A.set(k * lerp(.03, .16, f), -lerp(.79, .60, f), lerp(.06 + sw + k * .03, .38 + w, f)).applyQuaternion(Q.hips).add(T); _e.set(k * .25, 0, -1).applyQuaternion(Q.hips);
+      twoBone(T, A, LEN.thigh, LEN.shin, _e, P['shin' + sd], _n); hinge(sd, 'thigh', T, P['shin' + sd], _n, Q['thigh' + sd]); hinge(sd, 'shin', P['shin' + sd], A, _n, Q['shin' + sd]); Q['foot' + sd].copy(Q['shin' + sd]).multiply(_q.setFromAxisAngle(X, -.5)); Q['toe' + sd].copy(Q['foot' + sd]); S.at('toe' + sd, 'foot' + sd);
     }
   }
-  fly(s, dt) {
-    const { P, Q, R } = this, c = this.chute, f = this.fall, t = this.t; if (this.fk) this.fingers(0); this.gun.visible = false;
-    const pt = lerp(0, -1.25 - clamp(s.dive || 0, 0, 1) * .2, f), ro = clamp(s.v[0] * .02, -.35, .35);
-    P.hips.set(0, .95, 0); ypr(Q.hips, 0, pt, -ro); ypr(Q.chest, 0, pt + f * .25, -ro); Q.spine.copy(Q.hips).slerp(Q.chest, .5); ypr(Q.head, 0, pt * .35, 0); Q.neck.copy(Q.chest).slerp(Q.head, .5);
-    const at = (n, p) => P[n].copy(R[n]).applyQuaternion(Q[p]).add(P[p]);
-    at('spine', 'hips'); at('chest', 'spine'); at('neck', 'chest'); at('head', 'neck');
-    for (const sd of ['R', 'L']) {
-      const k = sd === 'R' ? 1 : -1, w = Math.sin(t * 9 + k) * .04 * f, sw = Math.sin(t * 1.3 + k * .6) * .07 * c;
-      Q['clav' + sd].copy(Q.chest); at('clav' + sd, 'chest'); at('arm' + sd, 'clav' + sd);
-      _d.set(k * lerp(.10, .40, f), lerp(.50, .10 + w, f), lerp(-.06, .02, f)).applyQuaternion(Q.chest); H[sd].copy(P['arm' + sd]).addScaledVector(_d.normalize(), .47);
-      _e.copy(H[sd]).sub(P['arm' + sd]).normalize(); if (f > .5) _e.applyAxisAngle(Z, k * .5); aimFrom(Q.chest, D0[sd].fore, _e, HQ[sd]); this.arm(sd, .2);
-      const T = P['thigh' + sd]; at('thigh' + sd, 'hips');
-      _d.set(k * lerp(.10, .30, f), -lerp(.76, .66, f), lerp(.10 + sw + k * .04, .32, f)).applyQuaternion(Q.hips).add(T); _e.set(k * .2, 0, -1).applyQuaternion(Q.hips);
-      twoBone(T, _d, .4155, .4165, _e, P['shin' + sd]); aimFrom(Q.hips, L0[sd].thigh, _f.subVectors(P['shin' + sd], T), Q['thigh' + sd]); aimFrom(Q['thigh' + sd], L0[sd].shin, _f.subVectors(_d, P['shin' + sd]), Q['shin' + sd]);
-      P['foot' + sd].copy(_d); _q2.setFromAxisAngle(X, -.5); Q['foot' + sd].copy(Q['shin' + sd]).multiply(_q2); Q['toe' + sd].copy(Q['foot' + sd]);
-    }
-    this.apply();
+  die(dt) { // caduta presa da una clip, scelta secondo da dove arriva il colpo (this.from: angolo rispetto al corpo)
+    const S = this; if (S.fk) S.fingers(0); S.gun.visible = false; if (!S.clip) { const a = S.from ?? (Math.random() < .5 ? 0 : 3), l = Math.random() < .25 ? DIE.any : Math.abs(a) < 1.7 ? DIE.back : DIE.front; S.clip = l[(Math.random() * l.length) | 0]; S.from = undefined; S.dt0 = 0; }
+    const c = M.anim.clips[S.clip]; S.dt0 += dt; S.dead = Math.min(1, S.dt0 * 1.15 / c.d + .0001); if (S.skip) { S.dead = 1; S.fade = S.fluid = 0; S.skip = false; } S.mix.clear(); S.mix.add(S.clip, S.dead * (c.n - 1), 1); S.pose(); for (const sd of SIDES) { limit(S.Q['foot' + sd], S.Q['shin' + sd], .95); limit(S.Q['toe' + sd], S.Q['foot' + sd], .8); S.at('toe' + sd, 'foot' + sd); H[sd].copy(S.P['hand' + sd]); HQ[sd].copy(S.Q['hand' + sd]); _p.copy(S.P['fore' + sd]).sub(S.P['arm' + sd]).addScaledVector(_d.subVectors(H[sd], S.P['arm' + sd]), -.5); S.arm(sd, 0, _p); }
   }
-  die() {
-    const { P, Q, R } = this, t = this.dead, a = ss(0, .55, t), b = ss(.15, .85, t), hit = Math.sin(ss(.75, 1, t) * Math.PI) * .02, k0 = this.side ||= Math.random() < .5 ? 1 : -1, bk = this.bk ??= Math.random() < .65 ? 1 : -1;
-    if (this.fk) this.fingers(0); this.gun.visible = false;
-    P.hips.set(k0 * .08 * b, lerp(.92, .135, a * .55 + b * .45) + hit, bk * .32 * b);
-    const pt = bk * lerp(0, 1.53, b); ypr(Q.hips, k0 * .25 * b, pt * lerp(.55, 1, b), 0); ypr(Q.chest, k0 * .35 * b, pt + bk * (1 - b) * a * -.3, k0 * .10 * b); Q.spine.copy(Q.hips).slerp(Q.chest, .5); ypr(Q.head, k0 * .7 * b, pt * .95 - (1 - b) * a * .4, 0); Q.neck.copy(Q.chest).slerp(Q.head, .5);
-    const at = (n, p) => P[n].copy(R[n]).applyQuaternion(Q[p]).add(P[p]);
-    at('spine', 'hips'); at('chest', 'spine'); at('neck', 'chest'); at('head', 'neck');
-    for (const sd of ['R', 'L']) {
-      const k = sd === 'R' ? 1 : -1, near = k === k0; Q['clav' + sd].copy(Q.chest); at('clav' + sd, 'chest'); at('arm' + sd, 'clav' + sd);
-      _d.set(k * lerp(.25, near ? .42 : .34, b), lerp(-.4, near ? .14 : -.30, b), bk * lerp(-.1, .02, b)).applyQuaternion(Q.chest); H[sd].copy(P['arm' + sd]).addScaledVector(_d.normalize(), .45); H[sd].y = Math.max(H[sd].y, .05 + (1 - b) * .3);
-      _e.copy(H[sd]).sub(P['arm' + sd]).normalize(); aimFrom(Q.chest, D0[sd].fore, _e, HQ[sd]); this.arm(sd, .2);
-      if (P['fore' + sd].y < .05) P['fore' + sd].y = .05;
-      const T = P['thigh' + sd]; at('thigh' + sd, 'hips');
-      _d.set(k * lerp(.12, near ? .26 : .14, b), lerp(-.80, near ? -.66 : -.80, b), 0).applyQuaternion(Q.hips).add(T); _d.y = Math.max(_d.y, .095 - .02 * b); if (b < .5) _d.y = lerp(.095, _d.y, b * 2);
-      _e.set(k * .7, 0, -1).applyQuaternion(Q.hips); _e.y = Math.max(_e.y, .1);
-      twoBone(T, _d, .4155, .4165, _e, P['shin' + sd]); aimFrom(Q.hips, L0[sd].thigh, _f.subVectors(P['shin' + sd], T), Q['thigh' + sd]); aimFrom(Q['thigh' + sd], L0[sd].shin, _f.subVectors(_d, P['shin' + sd]), Q['shin' + sd]);
-      P['foot' + sd].copy(_d); _q2.setFromAxisAngle(Y, -k * .6 * b); Q['foot' + sd].copy(Q['shin' + sd]).multiply(_q2); _q2.setFromAxisAngle(X, -.5 * b); Q['foot' + sd].multiply(_q2); Q['toe' + sd].copy(Q['foot' + sd]);
-    }
-    this.apply();
+  // globali -> rotazioni locali, eventuale sfumatura dalla posa precedente, di nuovo globali, ossa di aiuto
+  finish(dt) {
+    const S = this, { P, Q, N, pi, B, now } = S; for (let i = N.length - 1; i >= 0; i--) now[i].copy(Q[N[i]]); for (let i = N.length - 1; i > 0; i--) now[i].premultiply(_q.copy(Q[N[pi[i]]]).invert());
+    if (S.fade > 0) { S.fade = Math.max(0, S.fade - dt / S.fadeT); const k = S.fade * S.fade * (3 - 2 * S.fade); for (let i = 0; i < N.length; i++) now[i].slerp(S.old[i], k); P.hips.lerp(S.oldH, k); S.fkin(); }
+    if (S.key === 'd') { S.last ||= N.map(qt); if (S.fluid) for (let i = 1; i < N.length; i++) now[i].copy(_q.copy(S.last[i]).slerp(now[i], 1 - Math.exp(-16 * dt))); now.forEach((q, i) => S.last[i].copy(q)); S.fluid = 1; S.fkin(); S.ground(); S.fkin(); } else S.fluid = 0;
+    for (const sd of SIDES) { armHelp(Q, sd, P['arm' + sd], P['fore' + sd], P['hand' + sd]); Q['gro' + sd].copy(Q.hips).slerp(Q['thigh' + sd], .5); Q['kne' + sd].copy(Q['thigh' + sd]).slerp(Q['shin' + sd], .5); }
+    B.hips.position.copy(P.hips); for (let i = 0; i < N.length; i++) B[N[i]].quaternion.copy(now[i]); const par = M.soldier.par; for (const n of S.help) B[n].quaternion.copy(Q[par[n]]).invert().multiply(Q[n]);
   }
-  apply() {
-    const { P, Q, B } = this, par = M.soldier.par;
-    for (const n in P) {
-      const b = B[n], p = par[n];
-      if (!p) { b.position.copy(P[n]); b.quaternion.copy(Q[n]); continue; }
-      _q.copy(Q[p]).invert(); b.quaternion.copy(_q).multiply(Q[n]);
-      // le articolazioni restano attaccate: solo la clavicola puo' allungare la spalla
-      if (n.startsWith('arm')) b.position.copy(P[n]).sub(P[p]).applyQuaternion(_q);
+  fkin() { const { P, Q, N, pi, now } = this; Q.hips.copy(now[0]); for (let i = 1; i < N.length; i++) { Q[N[i]].copy(Q[N[pi[i]]]).multiply(now[i]); this.at(N[i], N[pi[i]]); } }
+  ground() { // a terra niente attraversa il suolo: il corpo si appoggia (anche sullo zaino), poi gambe, braccia e dita tornano giu' o si alzano
+    const S = this, { P, Q, N, now, pi } = S; let up = 0; for (const n in BODY) for (const o of BODY[n]) up = Math.max(up, .01 - P[n].y - _p.copy(o).applyQuaternion(Q[n]).y);
+    if (up > 0) for (const n of N) P[n].y += up;
+    for (const sd of SIDES) {
+      const T = P['thigh' + sd], K = P['shin' + sd], A = P['foot' + sd], lo = S.sole(sd), k = Math.min(K.y - .075, lo - .01); _d.copy(A); if (lo < .005) _d.y += (.01 - lo) * 1.2; else if (up > .02) _d.y -= Math.min(up, Math.max(0, k)) * ss(.45, .15, lo - up); if (Math.abs(_d.y - A.y) > .002) { A.copy(_d); _p.copy(K).sub(T).addScaledVector(_d.subVectors(A, T), -.5); if (K.y < .08) _p.y += .1; twoBone(T, A, LEN.thigh, LEN.shin, _p, K, _n); hinge(sd, 'thigh', T, K, _n, Q['thigh' + sd]); hinge(sd, 'shin', K, A, _n, Q['shin' + sd]); S.at('toe' + sd, 'foot' + sd); }
+      const h = P['hand' + sd], e = P['fore' + sd]; H[sd].copy(h); H[sd].y = Math.max(h.y, .05); _p.copy(e).sub(P['arm' + sd]).addScaledVector(_d.subVectors(h, P['arm' + sd]), -.5); _p.y += .25 * ss(.12, .04, e.y); HQ[sd].copy(Q['hand' + sd]); S.arm(sd, 0, _p);
+      const q = Q['hand' + sd]; limit(q, Q['fore' + sd], 1); _d.copy(D0[sd].fore).applyQuaternion(q); const m = clamp((.03 - h.y) / .17, -1, 1); if (_d.y < m) { _e.crossVectors(_d, Y); if (_e.lengthSq() > 1e-6) q.premultiply(_q.setFromAxisAngle(_e.normalize(), Math.asin(m) - Math.asin(clamp(_d.y, -1, 1)))); }
     }
+    for (let i = N.length - 1; i > 0; i--) now[i].copy(Q[N[i]]).premultiply(_q.copy(Q[N[pi[i]]]).invert());
   }
   light(world, p, dt) {
     const u = this.mat.uniforms; world.probe(_d.set(p.x, p.y + 1.1, p.z), _e, _f);
@@ -194,13 +201,12 @@ export class Soldier {
   muzzle(o) { if (!this.w) return o.setFromMatrixPosition(this.root.matrixWorld).setY(this.root.position.y + 1.4); return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
   dispose() { this.skel.dispose(); this.mat.dispose(); }
 }
-const _c = v3(), _d = v3(), _e = v3(), _f = v3(), _qa = qt(), H = { R: v3(), L: v3() }, HQ = { R: qt(), L: qt() };
-const C = Math.SQRT1_2;
-export const D0 = {}, L0 = {};
-export function initRig() {
-  const p = M.soldier.pos;
-  for (const s of ['R', 'L']) {
-    D0[s] = { arm: p['fore' + s].clone().sub(p['arm' + s]).normalize(), fore: p['hand' + s].clone().sub(p['fore' + s]).normalize() };
-    L0[s] = { thigh: p['shin' + s].clone().sub(p['thigh' + s]).normalize(), shin: p['foot' + s].clone().sub(p['shin' + s]).normalize() };
-  }
+// punti estremi dell'arma, fetta per fetta dal calcio in avanti: servono a tenerla fuori dal giubbotto
+const HULL = {};
+function hull(w) {
+  const m = w.children[0], g = m.geometry; if (HULL[g.uuid]) return HULL[g.uuid]; m.updateMatrix(); const p = g.attributes.position, b = {}, v = v3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); if (v.z < -.12) continue; const k = Math.floor(v.z / .05), a = b[k] ||= [null, null, null, null]; for (let j = 0; j < 4; j++) { const f = (j & 1 ? v.x : -v.x) + (j & 2 ? v.y : -v.y) * 1.01; if (!a[j] || f > a[j][1]) a[j] = [v.clone(), f]; } }
+  return HULL[g.uuid] = Object.values(b).flat().map((x) => x[0]);
 }
+// ingombro del corpo a terra, rispetto all'osso: bacino, petto con zaino, testa
+const V = (x, y, z) => new THREE.Vector3(x, y, z), BODY = { hips: [V(0, 0, .14), V(0, 0, -.13), V(.18, 0, 0), V(-.18, 0, 0)], chest: [V(.12, .02, .27), V(-.12, .02, .27), V(.10, .25, .25), V(-.10, .25, .25), V(.10, .05, -.20), V(-.10, .05, -.20), V(.19, .12, 0), V(-.19, .12, 0)], shinR: [V(0, -.03, -.08)], shinL: [V(0, -.03, -.08)], head: [V(0, .10, .12), V(0, .08, -.13), V(.10, .08, 0), V(-.10, .08, 0), V(0, .22, 0)] };
+const _c = v3(), _d = v3(), _e = v3(), _f = v3(), _n = v3(), _p = v3(), _q = qt(), _q2 = qt(), _qa = qt(), _qc = qt(), _id = qt(), H = { R: v3(), L: v3() }, HQ = { R: qt(), L: qt() };

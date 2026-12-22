@@ -4,15 +4,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { litMaterial } from './gfx.js';
 import { WK } from './weapons.js';
+import { parseAnim } from './pose.js';
 
 const V = window.ASSET_V || '';
-export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null };
+export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null, anim: null };
+// aspetti del soldato: quali pezzi si montano sul corpo
+export const LOOKS = [['corpo', 'head', 'goggles', 'lens', 'helmet', 'zaino'], ['corpo', 'viso', 'glasses', 'helmet'], ['corpo', 'barba', 'glasses', 'cap', 'cuffie', 'scarf', 'zaino'], ['corpo', 'occhi', 'gaiter', 'beanie', 'cuffie']];
 
 export async function loadModels(progress) {
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
   const get = async (n) => { const b = await (await fetch(`assets/models/${n}.glb${V}`)).arrayBuffer(); progress(b.byteLength); return L.parseAsync(b, ''); };
-  const [grips, sol, arms, tp, ...ws] = await Promise.all([fetch(`assets/models/grips.json${V}`).then((r) => r.json()), get('soldier'), get('arms'), get('tp'), ...WK.map(get)]);
-  M.grips = grips;
+  const [grips, anim, sol, arms, tp, ...ws] = await Promise.all([fetch(`assets/models/grips.json${V}`).then((r) => r.json()), fetch(`assets/models/anim.bin${V}`).then((r) => r.arrayBuffer()).then((b) => { progress(b.byteLength); return b; }), get('soldier'), get('arms'), get('tp'), ...WK.map(get)]);
+  M.grips = grips; M.anim = parseAnim(anim);
   const maps = (m) => { for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = 4; } return { map: m.map, normalMap: m.normalMap, orm: m.roughnessMap }; };
   WK.forEach((k, i) => {
     const o = { parts: [], sock: {} };
@@ -35,13 +38,26 @@ export async function loadModels(progress) {
     const pos = {}; g.scene.updateMatrixWorld(true);
     sk.bones.forEach((b) => { names.push(b.name); pos[b.name] = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld); });
     const par = {}; sk.bones.forEach((b) => { par[b.name] = b.parent && b.parent.isBone ? b.parent.name : null; });
-    return { geos: s.map((q) => q.geometry), names, pos, par, inv: sk.boneInverses, maps: maps(s[0].material) };
+    return { geos: s.map((q) => q.geometry), by: Object.fromEntries(s.map((q) => [q.name, q.geometry])), names, pos, par, inv: sk.boneInverses, maps: maps(s[0].material) };
   };
   M.soldier = grab(sol); M.arms = grab(arms);
+  M.soldier.looks = LOOKS.map((l) => [0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`])))); M.soldier.by = M.soldier.geos = null;
   // braccia in prima persona: cio' che pesa su tronco e clavicola segue il braccio del suo lato
-  const a = M.arms, si = a.geos[0].attributes.skinIndex, p = a.geos[0].attributes.position, ix = (n) => a.names.indexOf(n), ok = new Set(a.names.filter((n) => /^(arm|fore|hand|thb|idx|mid|rng|pin)/.test(n)).map(ix));
-  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!ok.has(si.getComponent(i, k))) si.setComponent(i, k, ix(p.getX(i) > 0 ? 'armR' : 'armL'));
+  const a = M.arms, si = a.geos[0].attributes.skinIndex, p = a.geos[0].attributes.position, ix = (n) => a.names.indexOf(n), ok = new Set(a.names.filter((n) => /^(arm|shl|elb|fore|hand|thb|idx|mid|rng|pin)/.test(n)).map(ix));
+  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!ok.has(si.getComponent(i, k))) si.setComponent(i, k, ix(p.getX(i) > 0 ? 'armTR' : 'armTL'));
   return M;
+}
+
+const GET = ['getX', 'getY', 'getZ', 'getW'];
+// unisce piu' pezzi con lo stesso materiale in una geometria sola
+function join(g) {
+  const o = new THREE.BufferGeometry(), n = g.reduce((a, q) => a + q.attributes.position.count, 0), ix = [];
+  for (const [k, c, A, nz] of [['position', 3, Float32Array], ['normal', 3, Int16Array, 32767], ['uv', 2, Uint16Array, 65535], ['skinIndex', 4, Uint8Array], ['skinWeight', 4, Uint8Array, 255]]) {
+    const a = new A(n * c); let i = 0; for (const q of g) { const s = q.attributes[k]; for (let v = 0; v < s.count; v++) for (let j = 0; j < c; j++) { const x = s[GET[j]](v); a[i++] = nz ? Math.round(x * nz) : x; } }
+    if (k === 'skinWeight') for (let v = 0; v < a.length; v += 4) a[v] += 255 - a[v] - a[v + 1] - a[v + 2] - a[v + 3]; // la somma resta esatta
+    o.setAttribute(k, new THREE.BufferAttribute(a, c, !!nz));
+  }
+  let b = 0; for (const q of g) { const s = q.index.array; for (let i = 0; i < s.length; i++) ix.push(s[i] + b); b += q.attributes.position.count; } o.setIndex(ix); return o;
 }
 
 // arma completa (prima persona): gruppo con le parti mobili raggiungibili per nome

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { M, weaponMesh } from './models.js';
 import { litMaterial } from './gfx.js';
-import { twoBone, aimFrom, damp, clamp, lerp, ss, D0 } from './soldier.js';
+import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, D0, LEN } from './pose.js';
 import { WEAPONS } from './weapons.js';
 
 const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
@@ -20,11 +20,12 @@ export class ViewModel {
     this.gun = new THREE.Group(); this.rig.add(this.gun);
     const A = M.arms, B = this.B = {}; const bones = A.names.map((n) => { const b = new THREE.Bone(); b.name = n; B[n] = b; return b; });
     this.keep = bones;
-    for (const n of A.names) { if (!/^(arm|fore|hand|thb|idx|mid|rng|pin)/.test(n)) continue; const f = /^(thb|idx|mid|rng|pin)/.test(n), p = f ? A.par[n] : null; if (p) { B[n].position.copy(A.pos[n]).sub(A.pos[p]); B[p].add(B[n]); } else this.rig.add(B[n]); }
+    for (const n of A.names) { if (!/^(arm|shl|elb|fore|hand|thb|idx|mid|rng|pin)/.test(n)) continue; const f = /^(thb|idx|mid|rng|pin)/.test(n), p = f ? A.par[n] : null; if (p) { B[n].position.copy(A.pos[n]).sub(A.pos[p]); B[p].add(B[n]); } else this.rig.add(B[n]); }
     for (const b of bones) if (!b.parent) this.rig.add(b);
     this.mat = litMaterial({ ...A.maps, tint: true, fp: true });
     this.arms = new THREE.SkinnedMesh(A.geos[0], this.mat); this.arms.bind(new THREE.Skeleton(bones, A.inv), new THREE.Matrix4()); this.arms.frustumCulled = false; this.rig.add(this.arms);
     this.cache = {}; this.wk = null; this.sway = new THREE.Vector2(); this.ads = 0; this.t = 0; this.run = 0; this.eq = 0; this.k = { z: 0, p: 0, y: 0, r: 0, vz: 0, vp: 0, vy: 0, vr: 0 }; this.rel = -1; this.air = 0; this.land = 0; this.bob = 0; this.shot = 9; this.plate = 0; this.slide = 0; this.wall = 0;
+    this.QA = {}; for (const s of ['R', 'L']) for (const n of ['clav', 'shl', 'armT', 'armM', 'arm', 'elb', 'fore', 'foreM', 'foreT', 'hand']) this.QA[n + s] = qt();
     this.H = { R: v3(), L: v3() }; this.HQ = { R: qt(), L: qt() };
     const g = new THREE.PlaneGeometry(1, 1); this.flash = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 }, s: { value: 0 } },
       vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -108,14 +109,15 @@ export class ViewModel {
       H.applyQuaternion(g.quaternion).add(g.position); Q.premultiply(g.quaternion);
       // il gomito sta dove il polso e' quasi dritto; la spalla e' fuori campo e segue
       const u = _a.copy(D0[s].fore).applyQuaternion(Q), d = _d; d.copy(u).negate(); const pis = this.wk === 'vespa'; _b.set(k * .30, pis ? -.95 : -.62, pis ? .50 : .72).normalize(); d.lerp(_b, pis ? .62 : .52).normalize();
-      const E = _e.copy(H).addScaledVector(d, .2555), Sx = _f.set(k * .24, pis ? -.62 : -.36, .20).sub(E).normalize().multiplyScalar(.285).add(E);
-      B['hand' + s].position.copy(H); B['hand' + s].quaternion.copy(Q);
-      aimFrom(Q, D0[s].fore, _c.subVectors(H, E), B['fore' + s].quaternion); B['fore' + s].position.copy(E);
-      aimFrom(B['fore' + s].quaternion, D0[s].arm, _c.subVectors(E, Sx), B['arm' + s].quaternion); B['arm' + s].position.copy(Sx);
+      const E = _e.copy(H).addScaledVector(d, LEN.fore), Sx = _f.set(k * .24, pis ? -.62 : -.36, .20).sub(E).normalize().multiplyScalar(LEN.arm).add(E), q = this.QA;
+      // gomito a cerniera vera, torsione del polso spalmata lungo l'avambraccio
+      _c.subVectors(H, Sx).normalize(); _n.subVectors(E, Sx); _n.addScaledVector(_c, -_n.dot(_c)); if (_n.lengthSq() < 1e-6) _n.set(k * .3, -1, 0); _n.normalize().cross(_c);
+      q['hand' + s].copy(Q); hinge(s, 'arm', Sx, E, _n, q['arm' + s]); hinge(s, 'fore', E, H, _n, q['fore' + s]); q['clav' + s].identity(); armHelp(q, s, Sx, E, H);
+      for (const [n, p] of [['shl', Sx], ['armT', Sx], ['armM', Sx], ['arm', Sx], ['elb', E], ['fore', E], ['foreM', E], ['foreT', E], ['hand', H]]) { B[n + s].position.copy(p); B[n + s].quaternion.copy(q[n + s]); }
       this['wr' + s] = u.angleTo(_c.subVectors(H, E)) * 57.3;
     }
   }
   light(up, dn, sun) { for (const m of [this.mat, this.w && this.w.userData.mats.body, this.w && this.w.userData.mats.glass]) if (m) { m.uniforms.uUp.value.copy(up); m.uniforms.uDn.value.copy(dn); m.uniforms.uSun.value = sun; } }
   muzzle(o) { return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
 }
-const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _f = v3(), _q = qt(), _q2 = qt(), _off = v3(), _rp = v3();
+const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _f = v3(), _q = qt(), _q2 = qt(), _off = v3(), _rp = v3(), _n = v3();

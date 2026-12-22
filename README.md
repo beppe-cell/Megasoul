@@ -19,6 +19,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/bots.js` | avversari: percorsi, vista, udito, scontro |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, cielo, mare, piante |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
+| `js/pose.js` | scheletro: gambe e braccia a due ossa, gomiti comodi, ossa di aiuto, clip di movimento, ingombro del busto |
 | `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
 | `js/physics.js`, `js/input.js` | movimento e collisioni; tocco, tastiera e mouse |
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
@@ -28,6 +29,12 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
+
+## Il soldato
+
+`tools/blender/corpo.py` parte dal corpo umano CC0 di MakeHuman e lo adatta allo scheletro del gioco. `stoffa.py` ci posa sopra la tuta simulata, `soldier.py` modella il resto del vestiario, `volto.py` i lineamenti. `rig.py` crea il modello leggero (`low`), cuoce le texture (`bake`, `fine`) e i livelli di dettaglio (`livelli`). `anim.py` riporta sullo scheletro le clip CC0 di Quaternius e Mesh2Motion e scrive `assets/models/anim.bin`.
+
+Dalle clip vengono solo rotazioni: le ossa non si allungano e non si staccano mai. Mira, prese, ricarica e appoggio dei piedi si calcolano in `js/soldier.js`.
 
 ## Provare in locale
 

@@ -383,7 +383,7 @@ export function litMaterial(o = {}) {
     uniforms: {
       ...U, uMap: { value: o.map || null }, uNor: { value: o.normalMap || null }, uOrm: { value: o.orm || null },
       uUp: { value: new THREE.Vector3(.5, .55, .65) }, uDn: { value: new THREE.Vector3(.25, .22, .2) }, uSun: { value: 1 },
-      uSuit: { value: new THREE.Vector3(.36, .40, .24) }, uVest: { value: new THREE.Vector3(.62, .50, .33) }, uColor: { value: new THREE.Color(o.color ?? 0xffffff) },
+      uSuit: { value: new THREE.Vector3(.36, .40, .24) }, uVest: { value: new THREE.Vector3(.62, .50, .33) }, uSkin: { value: new THREE.Vector3(1, 1, 1) }, uColor: { value: new THREE.Color(o.color ?? 0xffffff) },
       uRM: { value: new THREE.Vector2(o.roughness ?? .6, o.metalness ?? 0) }, uGlow: { value: new THREE.Vector3() }, uHurt: { value: 0 },
     },
     vertexShader: /* glsl */`
@@ -408,7 +408,7 @@ export function litMaterial(o = {}) {
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uMap, uNor, uOrm; uniform vec3 uUp, uDn, uSunCol, uSuit, uVest, uColor, uGlow; uniform float uSun, uHurt; uniform vec2 uRM;
+      uniform sampler2D uMap, uNor, uOrm; uniform vec3 uUp, uDn, uSunCol, uSuit, uVest, uSkin, uColor, uGlow; uniform float uSun, uHurt; uniform vec2 uRM;
       varying vec2 vUv; varying vec3 vW, vN, vC;
       ${FINISH}
       void main() {
@@ -426,10 +426,12 @@ export function litMaterial(o = {}) {
           N = normalize(T * (t.x * sc) - B * (t.y * sc) + N * t.z);
         #endif
         #ifdef TINT
-          // il canale blu dice quale stoffa e': 0 niente, 1/3 tuta, 2/3 giubbotto, 1 lente
-          float k = me * 3.0; me = 0.0;
-          alb *= mix(vec3(1.0), uSuit * 2.0, max(0.0, 1.0 - abs(k - 1.0) * 2.0)) * mix(vec3(1.0), uVest * 1.7, max(0.0, 1.0 - abs(k - 2.0) * 2.0));
-          if (k > 2.6) { ro = .08; me = .6; }
+          // il canale blu dice che cosa e': 0 niente, 1/4 tuta, 1/2 giubbotto, 3/4 lente, 1 pelle
+          float k = me * 4.0; me = 0.0;
+          #define IS(n) smoothstep(0.55, 0.35, abs(k - n))
+          float skin = IS(4.0);
+          alb *= mix(vec3(1.0), uSuit * 2.0, IS(1.0)) * mix(vec3(1.0), uVest * 1.7, IS(2.0)) * mix(vec3(1.0), uSkin, skin);
+          if (abs(k - 3.0) < 0.4) { ro = .08; me = .6; }
         #endif
         float nl = max(dot(N, uSunDir), 0.0), nv = max(dot(N, V), 1e-3);
         vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
@@ -438,7 +440,12 @@ export function litMaterial(o = {}) {
         float gk = a * .5; float G = 1.0 / ((nl * (1.0 - gk) + gk) * (nv * (1.0 - gk) + gk) * 4.0);
         vec3 sp = F * min(a2 / (3.14159 * dn * dn) * G, 24.0);
         vec3 amb = mix(uDn, uUp, N.y * .5 + .5);
-        vec3 c = alb * (1.0 - me) * (amb * ao + uSunCol * nl * uSun) + sp * uSunCol * 3.14159 * nl * uSun * .8;
+        vec3 df = vec3(nl);
+        #ifdef TINT
+          // pelle: la luce filtra un po' oltre il bordo dell'ombra, piu' rossa
+          vec3 ws = vec3(.22, .09, .05) * skin; df = max((vec3(dot(N, uSunDir)) + ws) / ((1.0 + ws) * (1.0 + ws)), 0.0);
+        #endif
+        vec3 c = alb * (1.0 - me) * (amb * ao + uSunCol * df * uSun) + sp * uSunCol * 3.14159 * nl * uSun * .8;
         vec3 R = reflect(-V, N);
         vec3 env = skyAt(R, ro * 7.0);
         float occ = clamp(dot(mix(uDn, uUp, R.y * .5 + .5), vec3(.33)) / .55, 0.0, 1.3);

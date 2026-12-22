@@ -1,5 +1,5 @@
 // Comprime i modelli per il web: texture in WebP, geometria quantizzata e codificata con meshopt.
-// uso: node pack-models.mjs <cartella sorgente> <cartella uscita>
+// uso: node pack-models.mjs <cartella sorgente> <cartella uscita> [solo questi nomi, separati da virgola: falco, tp, soldier, arms...]
 import { NodeIO, Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { reorder, quantize, prune, dedup, weld, mergeDocuments, unpartition } from '@gltf-transform/functions';
@@ -7,7 +7,8 @@ import { MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import fs from 'node:fs';
 
-const [src, out] = process.argv.slice(2);
+const [src, out, only] = process.argv.slice(2);
+const want = (n) => !only || only.split(',').includes(n);
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 const WEAPONS = ['falco', 'nibbio', 'vespa', 'toro', 'lince'];
@@ -37,15 +38,15 @@ async function save(doc, name, pattern = /.*/) {
 }
 
 fs.mkdirSync(out, { recursive: true });
-for (const w of WEAPONS) {
+for (const w of WEAPONS.filter(want)) {
   const doc = await io.read(`${src}/${w}.glb`);
   await textures(doc, w, doc.getRoot().listMaterials().find((m) => m.getName() === w));
   await save(doc, w);
 }
 // tutte le armi viste da fuori in un solo file
 const tp = new Document();
-for (const w of WEAPONS) mergeDocuments(tp, await io.read(`${src}/${w}_tp.glb`));
-{
+if (want('tp')) for (const w of WEAPONS) mergeDocuments(tp, await io.read(`${src}/${w}_tp.glb`));
+if (want('tp')) {
   const r = tp.getRoot(), scene = tp.createScene('tp');
   const scenes = r.listScenes().filter((s) => s !== scene);
   scenes.forEach((s, i) => {
@@ -59,8 +60,8 @@ for (const w of WEAPONS) mergeDocuments(tp, await io.read(`${src}/${w}_tp.glb`))
   for (const mesh of r.listMeshes()) for (const p of mesh.listPrimitives()) p.setMaterial(m[0]);
   await save(tp, 'tp');
 }
-for (const n of ['soldier', 'arms']) {
+for (const n of ['soldier', 'arms'].filter(want)) {
   const doc = await io.read(`${src}/${n}.glb`);
-  await textures(doc, n, doc.getRoot().listMaterials()[0]);
+  await textures(doc, n, doc.getRoot().listMaterials()[0], ...(n === 'soldier' ? [2048, 1024] : []));
   await save(doc, n, /^(?!POSITION|JOINTS|WEIGHTS)/);   // la pelle resta in metri: niente scala nascosta nelle ossa
 }
