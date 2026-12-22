@@ -16,7 +16,8 @@ LW, LH = 4096, 2048
 HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
 IMAX = 1.6                    # tetto della luce indiretta, codificata come radice
-DMAX = 3.2 / math.pi
+DMAX = 3.7 / math.pi              # SUN_POW di bakeworld.py
+SHADE = 1.35                  # luce del cielo alzata: chi gioca deve vedere anche in ombra
 
 
 def save(a, name, q):
@@ -49,10 +50,22 @@ def smooth(a, ids, n):
     return a
 
 
+def clean(l, ids, sig=.45):
+    """Toglie le macchie del rumore: medie sempre piu' larghe, solo fra texel dello stesso riquadro e di luce simile. Gli angoli bui restano."""
+    ok = ids > 0; g = np.log(l + .01)
+    for st, sg in ((1, sig), (2, sig), (4, sig * .7)):
+        s = g * 4; w = np.full(ids.shape, 4, np.float32)
+        for dy, dx, k in ((0, 1, 2), (0, -1, 2), (1, 0, 2), (-1, 0, 2), (1, 1, 1), (1, -1, 1), (-1, 1, 1), (-1, -1, 1)):
+            q = np.roll(g, (dy * st, dx * st), (0, 1)); f = np.exp(-((q - g) / sg) ** 2) * (np.roll(ids, (dy * st, dx * st), (0, 1)) == ids) * k
+            s += q * f; w += f
+        g = np.where(ok, s / w, g)
+    return np.exp(g) - .01
+
+
 def load(t, k):
     a = np.load(f'{D}/bake_{t}_{k}.npy').astype(np.float32)
     if k == 'I2':                      # il cielo limpido e' molto blu: l'occhio in ombra lo corregge in parte
-        l = a[..., :3] @ np.array((.3, .59, .11), np.float32); a[..., :3] = l[..., None] + (a[..., :3] - l[..., None]) * .62
+        l = a[..., :3] @ np.array((.3, .59, .11), np.float32); a[..., :3] = (l[..., None] + (a[..., :3] - l[..., None]) * .5) * SHADE
     return a[..., :3], a[..., 3] > 0
 
 
@@ -62,7 +75,22 @@ for i, (x, y, w, h) in enumerate(L['rects']): ids[y:y + h, x:x + w] = i + 1
 d, m = load('static', 'D')
 i1, _ = load('static', 'I1'); i2, _ = load('static', 'I2')
 ids = ids * m
-ind = smooth(i1 + i2, ids, 3)
+# i texel sepolti in un altro muro sono neri: non si vedono, ma sporcherebbero i vicini. Si riempiono dal resto del riquadro.
+ind = i1 + i2; lit = (ind @ np.array((.3, .59, .11), np.float32) > .012) | (d[..., 0] > .01); v = np.concatenate([ind, d[..., :1]], -1) * lit[..., None]; ok = lit & (ids > 0)
+for _ in range(24):
+    s = np.zeros_like(v); w = np.zeros(ids.shape, np.float32)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        k = np.roll(ok, (dy, dx), (0, 1)) & (np.roll(ids, (dy, dx), (0, 1)) == ids); s += np.roll(v, (dy, dx), (0, 1)) * k[..., None]; w += k
+    e = ~ok & (ids > 0) & (w > 0)
+    if not e.any(): break
+    v[e] = s[e] / w[e][:, None]; ok |= e
+print('texel sepolti', round(float((~lit & (ids > 0)).sum() / (ids > 0).sum()), 3), 'rimasti', int((~ok & (ids > 0)).sum()))
+v[~ok] = (.11, .10, .085, 0)      # riquadri tutti sepolti: penombra, mai nero pieno
+ind = np.where(lit[..., None], ind, v[..., :3])
+ind = smooth(ind, ids, 3)
+# il rumore di colore si vede piu' di quello di luce: la tinta si media su un raggio piu' largo
+LUM = np.array((.3, .59, .11), np.float32)
+l = np.maximum(clean(ind @ LUM, ids), 1e-4)[..., None]; wide = smooth(ind, ids, 14); ind = wide / np.maximum(wide @ LUM, 1e-4)[..., None] * l
 ind = fill(ind, m, 3); d = fill(d[..., :1], m, 3)
 save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'lm_i', 84)
 save((d / DMAX)[..., 0], 'lm_d', 82)

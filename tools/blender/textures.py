@@ -80,7 +80,6 @@ def t_brick():
     c = mixc(c, (.70, .50, .38), (b < .15) * .6)
     c = c * (0.80 + 0.35 * n[..., None])
     c = mixc(flat((.66, .62, .56)) * (.85 + .25 * f[..., None]), c, m)
-    c = mixc(c, (.74, .71, .66), st(fbm(5, 4), .60, .76) * .35)
     return c, m * (0.75 + .15 * a) + n * .22 + f * .12, 0.010, 0.92 - .06 * m
 
 
@@ -101,12 +100,14 @@ def t_parquet():
 
 
 def t_tile():
-    m, a, b, fu, fv = rows(8, 8, shift=0, seed=13, gap=.028)
+    # cotto a mano: mattonelle 20x40 sfalsate, ognuna con il suo tono e i bordi consumati
+    m, a, b, fu, fv = rows(8, 4, shift=.5, seed=13, gap=.016, gy=.032)
     n, f = fbm(10, 4), fbm(70, 2)
-    c = flat((.690, .455, .345)) * (.80 + .30 * a[..., None]) * (.86 + .24 * n[..., None])
-    c = mixc(flat((.60, .56, .50)), c, m)
-    w = st(fbm(4, 5), .52, .78)
-    return mixc(c, (.50, .42, .36), w * .30), m * .8 + f * .06 + a * .08, 0.004, .52 + .25 * w
+    c = flat((.655, .425, .300)) * (.74 + .40 * a[..., None]) * (.82 + .32 * n[..., None]) * (.94 + .12 * f[..., None])
+    c = mixc(c, (.50, .285, .20), (b > .78) * .45)
+    c = mixc(c, (.76, .59, .43), (b < .14) * .45)
+    c = mixc(flat((.50, .455, .40)), c, m)
+    return c, m * .8 + f * .10 + a * .10 + n * .15, 0.004, .72 + .14 * n
 
 
 def t_paint():
@@ -151,8 +152,8 @@ def t_tar():
     f, n = fbm(120, 2), fbm(5, 5)
     seam = 1 - st(np.abs(((xx * 3) % 1) - .5) / .012, .6, 1.4)
     c = flat((.335, .330, .325)) * (.78 + .30 * n[..., None]) * (.80 + .40 * f[..., None])
-    p = st(fbm(4, 4), .60, .70)
-    return mixc(c, (.46, .44, .40), p * .5) * (1 - .25 * seam[..., None]), f * .5 + seam * .4, 0.007, .94 - .1 * p
+    p = st(fbm(9, 4), .55, .75)
+    return mixc(c, (.40, .385, .36), p * .22) * (1 - .25 * seam[..., None]), f * .5 + seam * .4, 0.007, .94 - .1 * p
 
 
 def t_hay():
@@ -286,7 +287,7 @@ def mirror_light(c, n, x0, k):
 
 def t_rooftile():
     c = mirror_light(close(load('rooftile')), 10, 50 / 102.4, 1.0)
-    return photo(match(even(c, .25, 9), '945D40', .5), relief('rooftile', 1.4), .55, .86)
+    return photo(match(even(c, .25, 9), '945D40', .5), relief('rooftile', 1.4), .55, .78)
 
 
 def t_corrug():
@@ -349,11 +350,11 @@ def t_dirt():
 
 def t_asphalt():
     c = close(load('asphalt')); l = c @ LUM
-    return photo(match(even(c, .5, 60), '5C5A58', .6), bands(l, (.9, 1), (2.2, 1.2), (6, .4)), .22, .88)
+    return photo(match(even(c, .5, 60), '5C5A58', .6), bands(l, (.9, 1), (2.2, 1.2), (6, .4)), .22, .80)
 
 
 def t_cobble():
-    h = relief('cobble'); return photo(match(close(load('cobble')), '71685C', .5), h, .42, .92 - .14 * st(h, .3, .55))
+    h = relief('cobble'); return photo(match(close(load('cobble')), '71685C', .5), h, .42, .95 - .38 * st(h, .3, .55))      # pietre lucidate dal passo, fughe opache
 
 
 def t_sand():
@@ -415,6 +416,16 @@ def leaves(out):
     return im
 
 
+# Superfici grigie: la compressione ETC1S sporca i grigi appena tinti con blocchetti rosa e verdi.
+# Si salva il grigio puro e la tinta media la rimette lo shader (TONE in js/gfx.js). 1 = la ruggine resta a colori.
+NEUTRAL = {'plaster': 0, 'concrete': 0, 'asphalt': 0, 'tar': 0, 'paint': 0, 'fabric': 0, 'metal': 1, 'wood': 1, 'corrug': 1}
+
+
+def neutral(c, keep):
+    m = c.reshape(-1, 3).mean(0); t = m / (m @ LUM); g = c / t; l = (g @ LUM)[..., None]
+    return np.clip(l + (g - l) * (rusty(c)[..., None] if keep else 0), 0, 1), t
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -435,6 +446,8 @@ if __name__ == '__main__':
             c = np.clip(c * ao[..., None], 0, 1)
         print(f'{name:9s} pendenza {math.sqrt(float((dx * dx + dy * dy).mean())):.3f}  medio #' + ''.join('%02X' % int(v * 255) for v in c.reshape(-1, 3).mean(0)))
         mean[name] = c.reshape(-1, 3).mean(0)
+        if name in NEUTRAL:
+            c, t = neutral(c, NEUTRAL[name]); print('          TONE', name, [round(float(v) ** 2.2, 3) for v in t])
         C.append(c[::-1]); Q.append(np.stack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.clip(ro, 0, 1)], -1)[::-1])
     u8 = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     for (name, (i, _)), c, q in zip(LAYERS.items(), C, Q):

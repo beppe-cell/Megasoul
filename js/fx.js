@@ -4,7 +4,7 @@ import { litMaterial, U, FINISH } from './gfx.js';
 import { tpWeapon } from './models.js';
 import { RARITY } from './weapons.js';
 
-const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), q = new THREE.Quaternion(), Zp = new THREE.Vector3(0, 0, 1), Yp = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
+const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Zp = new THREE.Vector3(0, 0, 1), Yp = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
 
 export class FX {
   constructor(scene, world) {
@@ -21,6 +21,11 @@ export class FX {
     // fori
     const D = this.D = 90; this.di = 0; this.dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 v; void main() { float r = length(v), t = atan(v.y, v.x); float e = .42 + .10 * sin(t * 5.0) + .07 * sin(t * 11.0 + 1.0); float k = 1.0 - smoothstep(.0, e, r), h = 1.0 - smoothstep(.12, .24, r); gl_FragColor = vec4(mix(vec3(.30, .28, .26), vec3(.02), h), max(k * .75, h)); }' }), D);
     this.dm.count = 0; this.dm.frustumCulled = false; this.dm.renderOrder = 6; this.g.add(this.dm);
+    // ombra di contatto sotto i soldati: un disco morbido per ognuno, in un solo disegno
+    this.cs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 v; void main() { float k = 1.0 - dot(v, v); if (k <= 0.0) discard; gl_FragColor = vec4(.015, .015, .025, k * k * .66); }' }), 24);
+    this.cs.count = 0; this.cs.frustumCulled = false; this.cs.renderOrder = 5; this.g.add(this.cs);
     // bossoli
     this.sh = []; const bg = new THREE.CylinderGeometry(.0032, .0032, .015, 6); this.smat = litMaterial({ color: 0xa8752c, roughness: .38, metalness: .9 }); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(bg, this.smat); m.visible = false; m.userData = { v: v3(), w: v3(), t: 0 }; this.g.add(m); this.sh.push(m); } this.si = 0;
     this.items(); this.wall();
@@ -33,6 +38,13 @@ export class FX {
     b.copy(n).multiplyScalar(.7); this.part(p, b, cl, .10, .7, -.2, .38, .45); if (near) { b.copy(n).multiplyScalar(1.4); this.part(p, b, cl, .07, .5, 0, .35, .5); }
     if (surf === 'ferro') for (let i = 0; i < 6; i++) { b.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(5).addScaledVector(n, 3); this.part(p, b, [2.2, 1.5, .6], .012, .22 + Math.random() * .15, 9, 2); }
     if (surf !== 'terra') { const i = this.di++ % this.D; q.setFromUnitVectors(Zp, n); a.copy(p).addScaledVector(n, .004); M4.compose(a, q, c.setScalar(.055 + Math.random() * .03)); this.dm.setMatrixAt(i, M4); this.dm.count = Math.min(this.D, this.di); this.dm.instanceMatrix.needsUpdate = true; }
+  }
+  // yaw e misure del disco: tondo in piedi, lungo per chi e' a terra
+  contact(p, yaw, w, l) {
+    const i = this.cs.count, h = this.w.height(p.x, p.z), e = .25; if (i >= 24) return;
+    if (Math.abs(h - p.y) < .15) c.set(this.w.height(p.x - e, p.z) - this.w.height(p.x + e, p.z), 2 * e, this.w.height(p.x, p.z - e) - this.w.height(p.x, p.z + e)).normalize(); else c.copy(Yp);
+    q.setFromUnitVectors(Zp, c); a.set(p.x, p.y, p.z).addScaledVector(c, .015); q2.setFromAxisAngle(Zp, yaw); q.multiply(q2);
+    M4.compose(a, q, b.set(w, l, 1)); this.cs.setMatrixAt(i, M4); this.cs.count = i + 1; this.cs.instanceMatrix.needsUpdate = true;
   }
   hit(p, d, armor) { const cl = armor ? [.55, .75, 1.0] : [.55, .06, .04]; for (let i = 0; i < 7; i++) { b.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.4).addScaledVector(d, armor ? -1.6 : 1.2); this.part(p, b, cl, armor ? .014 : .025, .25 + Math.random() * .2, 5, armor ? 2 : .8); } this.part(p, b.set(0, .2, 0), cl, .09, .35, 0, .35, .4); }
   dust(p, k = 1) { for (let i = 0; i < 6 * k; i++) { const t = Math.random() * 6.28; b.set(Math.cos(t), .4 + Math.random() * .4, Math.sin(t)).multiplyScalar(1.6); this.part(p, b, [.55, .50, .42], .18, .6 + Math.random() * .3, 0, .28, .6); } }

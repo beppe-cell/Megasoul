@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { worldMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH } from './gfx.js';
+import { worldMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING } from './gfx.js';
 
 const V = window.ASSET_V || '', LAYERS = 22;
 const url = (f) => `assets/world/${f}${V}`;
 
-async function image(f, onp) {
+async function image(f, onp, w) {
   const b = await (await fetch(url(f))).blob(); onp(b.size);
-  return createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  return createImageBitmap(b, { ...(w ? { resizeWidth: w, resizeHeight: w, resizeQuality: 'medium' } : {}), imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 function pixels(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -71,7 +71,7 @@ export class World {
     const col = Array.from({ length: LAYERS }, (_, i) => fetch(url(`tex/${String(i).padStart(2, '0')}.ktx2`)).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }));
     const [bin, wn, lv, lmi, lmd, tri, trd, trs, prb] = await Promise.all([
       fetch(url('world.bin')).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }),
-      ...['world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes'].map((f) => image(f + '.webp', onp))]);
+      ...['world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes'].map((f) => image(f + '.webp', onp, f === 'tr_d' && (this.q.tex < 1024 || renderer.capabilities.maxTextureSize < 4096) ? 2048 : 0))]);
     const hl = new Uint32Array(bin, 0, 2)[1];
     const man = this.man = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 8, hl)));
     const base = 8 + hl, raw = new Uint8Array(bin);
@@ -87,10 +87,13 @@ export class World {
     const u32 = (a) => new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2), f32 = (a) => new Float32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
     this.half = man.half; this.hn = man.hn; this.cell = man.cell;
     const q = this.q, an = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy());
-    const T = await compressed(col, q.tex, an, renderer), Nn = q.normals ? await layers(wn, 512, false, an) : null;
+    const T = await compressed(col, q.tex, an, renderer), Nn = q.normals ? await layers(wn, 512, false, Math.min(an, 2)) : null;
     this.names = Object.keys(man.layers);
+    const hs = get('hm'), H = this.H = new Float32Array(new Int16Array(hs.buffer, hs.byteOffset, hs.byteLength >> 1)).map((x) => x / 100);
+    const hh = new Uint16Array(H.length); for (let i = 0; i < H.length; i++) hh[i] = THREE.DataUtils.toHalfFloat(H[i]);
+    const ht = new THREE.DataTexture(hh, this.hn, this.hn, THREE.RedFormat, THREE.HalfFloatType); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.needsUpdate = true;
     // --- strutture
-    const mat = worldMaterial(T, Nn, tex2d(lmi), tex2d(lmd, { red: true }), man.imax, q);
+    const mat = worldMaterial(T, Nn, tex2d(lmi), tex2d(lmd, { red: true }), man.imax, man.layers, ht, man.half, q);
     this.chunks = [];
     for (const c of man.chunks) {
       const [, , , n, st] = man.dir[c.v], src = get(c.v), g = new THREE.BufferGeometry();
@@ -115,11 +118,8 @@ export class World {
       this.group.add(m); this.chunks.push(m);
     }
     // --- terreno
-    const hs = get('hm'), H = this.H = new Float32Array(new Int16Array(hs.buffer, hs.byteOffset, hs.byteLength >> 1)).map((x) => x / 100);
     this.terrain(terrainMaterial(T, Nn, tex2d(trs), tex2d(tri), tex2d(trd, { red: true }), man.imax, man.layers, man.half, q));
     // --- mare
-    const hh = new Uint16Array(H.length); for (let i = 0; i < H.length; i++) hh[i] = THREE.DataUtils.toHalfFloat(H[i]);
-    const ht = new THREE.DataTexture(hh, this.hn, this.hn, THREE.RedFormat, THREE.HalfFloatType); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.needsUpdate = true;
     const sea = this.sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400, 1, 1).rotateX(-Math.PI / 2), seaMaterial(ht, this.half)); sea.renderOrder = 11; sea.frustumCulled = false; this.group.add(sea);
     this.plants(get, f32, u32, lv);
     // --- sonde di luce
@@ -194,14 +194,29 @@ export class World {
         }`,
       fragmentShader: /* glsl */`
         uniform sampler2D uMap; uniform vec3 uSunCol; varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
-        ${FINISH}
+        ${FINISH}${TILING}
+        float bark(vec2 u) {
+          u.x += (vn(u * vec2(.35, .6)) - .5) * 1.3;
+          float g = 1.0 - abs(vn(u) * 2.0 - 1.0), f = 1.0 - abs(vn(u * vec2(2.3, 1.7) + 9.0) * 2.0 - 1.0);
+          return clamp(1.15 - smoothstep(.55, 1.0, g) * .85 - smoothstep(.6, 1.0, f) * .35 - vn(u * 6.0) * .25, 0.0, 1.0);
+        }
         void main() {
-          vec3 a = vC.rgb; float tr = 0.0;
-          if (vC.a > .5) { vec4 t = texture2D(uMap, vUv); if (t.a < .42) discard; a *= t.rgb; a = mix(vec3(dot(a, vec3(.3, .6, .1))), a, .80) * vec3(.86, .80, .74); tr = 1.0; }
-          else a *= .72 + .28 * sin(vUv.x * 9.0 + sin(vUv.y * 7.0) * 2.0);
-          vec3 n = normalize(vN); float nl = dot(n, uSunDir), v = max(dot(normalize(vW - cameraPosition), uSunDir), 0.0);
-          float d = mix(max(nl, 0.0), clamp(nl * .55 + .45, 0.0, 1.0), tr);
-          vec3 c = a * (vL * (.62 + .38 * n.y) + uSunCol * d * vS + uSunCol * vec3(.9, 1.1, .35) * tr * pow(v, 4.0) * .55 * vS);
+          vec3 a = vC.rgb, n = normalize(vN), V = normalize(vW - cameraPosition); float tr = 0.0, sp = 0.0;
+          if (vC.a > .5) {
+            vec4 t = texture2D(uMap, vUv); if (t.a < .42) discard;
+            a *= t.rgb; a = mix(vec3(dot(a, vec3(.3, .6, .1))), a, .86) * vec3(.90, .84, .74); tr = 1.0;
+          } else {
+            // corteccia: placche allungate con solchi scuri; la pendenza si misura su due campioni vicini
+            vec2 u = vec2(vUv.x * 9.0, vUv.y * 8.0); vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0), n) + 1e-4);
+            float h = bark(u), hx = bark(u + vec2(.12, 0.0)), hy = bark(u + vec2(0.0, .12)), k = 1.0 - smoothstep(12.0, 45.0, distance(vW, cameraPosition));
+            a *= mix(vec3(.22, .20, .20), vec3(.86, .80, .78), h) * (.72 + .5 * vn(vW.xz * .9 + vW.y * .35));
+            n = normalize(n - (T * (hx - h) + vec3(0.0, .6, 0.0) * (hy - h)) * 2.2 * k);
+          }
+          float nl = dot(n, uSunDir), v = max(dot(V, uSunDir), 0.0);
+          float d = mix(max(nl, 0.0), pow(clamp((nl + .45) / 1.45, 0.0, 1.0), 1.5), tr);
+          // dentro la chioma la luce del cielo cala: la parte bassa resta piu' scura e fredda
+          vec3 c = a * (vL * mix(.62 + .38 * n.y, .50 + .50 * smoothstep(-.6, .9, n.y), tr) + uSunCol * d * vS
+                 + uSunCol * vec3(.80, 1.05, .28) * tr * (pow(v, 3.0) * .75 + max(-nl, 0.0) * .16) * vS);
           gl_FragColor = vec4(tone(fogged(c, vW)), 1.0);
         }`,
     });
@@ -245,7 +260,7 @@ export class World {
   // visibilita' per distanza, una volta per fotogramma
   cull(cam, k = 1) {
     const p = cam.position;
-    for (const m of this.chunks) { const u = m.userData; m.visible = !u.d || p.distanceTo(u.c) - u.r < this.q.detail * k; }
+    for (const m of this.chunks) { const u = m.userData; const d = p.distanceTo(u.c) - u.r; m.visible = !u.d || d < this.q.detail * k; m.renderOrder = Math.max(d + u.r * .6, 0) * .001; }      // dal piu' vicino: i muri coprono e il resto non si calcola
     for (const m of this.trees) { const u = m.userData, d = p.distanceTo(u.c) - u.r, near = d < this.q.lod * k * (u.ty === 3 ? .7 : 1); m.visible = (u.l === 0 ? near : !near) && (u.ty !== 3 || d < 170 * k); }
   }
 

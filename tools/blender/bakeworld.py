@@ -13,10 +13,9 @@ D = sys.argv[1]
 MODE = sys.argv[2]
 HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
-SUN_EL, SUN_AZ = math.radians(38), math.radians(222)      # verso da cui viene il sole, dal nord in senso orario: sud-ovest
+SUN_EL, SUN_AZ = math.radians(32), math.radians(222)      # verso da cui viene il sole, dal nord in senso orario: sud-ovest
 SUN_DIR = np.array((math.sin(SUN_AZ) * math.cos(SUN_EL), math.cos(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_EL)))
-SUN_COL, SUN_POW = (1.0, .86, .68), 3.2
-SKY = (.50, .66, .92)
+SUN_COL, SUN_POW = (1.0, .81, .58), 3.7
 NL = len(LAYERS)
 
 W = np.load(f'{D}/world.npz')
@@ -190,15 +189,28 @@ def light(sun=True, sky=True):
     bg = n.nodes['Background']
     if not sky:
         bg.inputs[1].default_value = 0; return
-    # cielo: chiaro all'orizzonte, blu allo zenit, caldo verso il sole
-    tc = n.nodes.new('ShaderNodeTexCoord'); sep = n.nodes.new('ShaderNodeSeparateXYZ'); n.links.new(tc.outputs['Generated'], sep.inputs[0])
-    r = n.nodes.new('ShaderNodeValToRGB'); n.links.new(sep.outputs[2], r.inputs[0])
-    e = r.color_ramp.elements
-    e[0].position = 0; e[0].color = (.30, .30, .28, 1)
-    e[1].position = 1; e[1].color = (.20, .38, .80, 1)
-    for p, c in ((.005, (.98, .90, .78, 1)), (.12, (.72, .80, .90, 1)), (.45, (.36, .55, .88, 1))):
-        q = e.new(p); q.color = c
-    n.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
+    # lo stesso cielo disegnato in js/gfx.js (skyBase), senza nuvole
+    im = bpy.data.images.new('sky', 512, 256, float_buffer=True, is_data=True)
+    ph, th = np.meshgrid((.5 - (np.arange(512) + .5) / 512) * 2 * math.pi, ((np.arange(256) + .5) / 256 - .5) * math.pi)
+    c = sky_base(np.stack([np.cos(ph) * np.cos(th), np.sin(ph) * np.cos(th), np.sin(th)], -1))
+    im.pixels.foreach_set(np.concatenate([c, np.ones_like(c[..., :1])], 2).astype(np.float32).ravel())
+    e = n.nodes.new('ShaderNodeTexEnvironment'); e.image = im
+    n.links.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
+
+
+def sky_base(d):
+    """Colore del cielo (z in alto): caldo verso il sole, azzurro dalla parte opposta."""
+    st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))[..., None]
+    v = lambda *a: np.array(a, np.float64)
+    z = np.maximum(d[..., 2], 0)
+    h = np.hypot(d[..., 0], d[..., 1]) + 1e-6
+    k = (.5 + .5 * (d[..., 0] * SUN_DIR[0] + d[..., 1] * SUN_DIR[1]) / h / math.cos(SUN_EL)) ** 3
+    hor = v(.60, .71, .86) + (v(1.08, .86, .62) - v(.60, .71, .86)) * k[..., None]
+    c = hor + (v(.27, .49, .86) - hor) * (1 - np.exp(-z * 5.5))[..., None]
+    c = c + (v(.11, .26, .62) - c) * st(z, .22, 1.0)
+    s = np.maximum(d @ SUN_DIR, 0)
+    c = c + v(1.0, .72, .42) * (s ** 8 * .22 + s ** 64 * .5)[..., None]
+    return np.where((d[..., 2] < 0)[..., None], v(.31, .29, .25), c)
 
 
 def lamps():
@@ -301,7 +313,7 @@ def bake():
     st = static(False, lm); tr = terrain(); plants()
     light(sun=kind != 'I2', sky=kind == 'I2')
     if kind == 'I2': lamps()
-    w, h, o = {'static': (LW, LH, st), 'terrain': (2048 if kind == 'D' else 1024, 2048 if kind == 'D' else 1024, tr), 'probes': (0, 0, None)}[target]
+    w, h, o = {'static': (LW, LH, st), 'terrain': (4096 if kind == 'D' else 1024, 4096 if kind == 'D' else 1024, tr), 'probes': (0, 0, None)}[target]
     if target == 'probes': o, w, h = probes()
     im = bpy.data.images.new('bake', w, h, alpha=True, float_buffer=True, is_data=True)
     m = o.data.materials[0]
