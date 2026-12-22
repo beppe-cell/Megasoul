@@ -93,7 +93,7 @@ const WEAR = {
 };
 const SIZE = { plaster: 3, brick: 2, concrete: 3, planks: 2, rooftile: 2, corrug: 2, parquet: 2, tile: 1.6, wood: 1.5, stone: 2.4, metal: 2, fabric: 1, crate: 1.2, tar: 3, hay: 1.4, grass: 4, dirt: 4, asphalt: 4, cobble: 2.4, sand: 4, rock: 5, paint: 2 };   // metri per foto
 // tinta delle superfici salvate in grigio puro (valori stampati da tools/blender/textures.py)
-const TONE = { plaster: [1.039, .997, .916], concrete: [1.051, .997, .884], asphalt: [1.047, .992, .92], fabric: [1.024, .999, .944], tar: [1.029, .994, .956],
+const TONE = { plaster: [1.039, .997, .916], concrete: [1.051, .997, .884], asphalt: [1.047, .992, .92], fabric: [1.008, 1.003, .96], tar: [1.012, 1.002, .957],
   paint: [1.003, 1.003, .979], corrug: [1.032, .994, .945], wood: [1.046, .999, .885], metal: [1.029, .996, .943] };
 export const TILING = /* glsl */`
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

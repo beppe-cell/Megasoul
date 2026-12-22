@@ -5,7 +5,7 @@ import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { worldMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING } from './gfx.js';
 
-const V = window.ASSET_V || '', LAYERS = 22;
+const V = window.ASSET_V || '', LAYERS = 23;      // l'ultimo strato e' la corteccia dei tronchi
 const url = (f) => `assets/world/${f}${V}`;
 
 async function image(f, onp, w) {
@@ -121,7 +121,7 @@ export class World {
     this.terrain(terrainMaterial(T, Nn, tex2d(trs), tex2d(tri), tex2d(trd, { red: true }), man.imax, man.layers, man.half, q));
     // --- mare
     const sea = this.sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400, 1, 1).rotateX(-Math.PI / 2), seaMaterial(ht, this.half)); sea.renderOrder = 11; sea.frustumCulled = false; this.group.add(sea);
-    this.plants(get, f32, u32, lv);
+    this.plants(get, f32, u32, lv, T, Nn);
     // --- sonde di luce
     const pp = pixels(prb), np = man.probes.n; this.prN = np; this.prZ = man.probes.z; this.pr = pp; this.prW = np * 2; this.imax = man.imax;
     // --- collisioni
@@ -177,10 +177,10 @@ export class World {
     far.renderOrder = 6; far.frustumCulled = false; this.group.add(far);
   }
 
-  plants(get, f32, u32, lv) {
+  plants(get, f32, u32, lv, tex, nrm) {
     const t = tex2d(lv, { mip: true, srgb: true }); t.anisotropy = 4;
     const mat = this.leaf = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, uniforms: { ...U, uMap: { value: t }, uLmI: { value: null }, uLmD: { value: null }, uHalf: { value: this.half } },
+      side: THREE.DoubleSide, defines: { BARK: LAYERS - 1, ...(nrm ? { NRM: 1 } : {}) }, uniforms: { ...U, uMap: { value: t }, uTex: { value: tex }, uNrm: { value: nrm } },
       vertexShader: /* glsl */`
         attribute vec4 aC; attribute vec4 aP; attribute vec2 aQ; attribute vec4 aL; uniform float uTime;
         varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
@@ -189,28 +189,28 @@ export class World {
           vec3 p = R * position * aP.w; float lf = aC.a;
           float w = lf * (position.y * .012 + .012);
           p.x += sin(uTime * 1.3 + aP.x * .7 + position.y * .9 + position.x) * w; p.z += cos(uTime * 1.05 + aP.z * .6 + position.z * 1.3) * w;
-          vec4 q = vec4(p + aP.xyz, 1.0); vW = q.xyz; vN = R * normal; vUv = vec2(uv.x, 1.0 - uv.y); vC = aC; vL = aL.rgb; vS = aL.a;
+          vec4 q = vec4(p + aP.xyz, 1.0); vW = q.xyz; vN = R * normal; vC = aC;
+          // tronco: una foto a giro, un po' avvitata perche' le placche non si ripetano in colonna; ogni pianta parte da un punto diverso
+          vUv = lf > .5 ? vec2(uv.x, 1.0 - uv.y) : vec2(uv.x * .5 + uv.y * .36, -uv.y * 1.7) + fract(aP.xz * vec2(.37, .71)); vL = aL.rgb; vS = aL.a;
           gl_Position = projectionMatrix * viewMatrix * q;
         }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D uMap; uniform vec3 uSunCol; varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
+        precision highp sampler2DArray;
+        uniform sampler2D uMap; uniform sampler2DArray uTex, uNrm; uniform vec3 uSunCol; varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
         ${FINISH}${TILING}
-        float bark(vec2 u) {
-          u.x += (vn(u * vec2(.35, .6)) - .5) * 1.3;
-          float g = 1.0 - abs(vn(u) * 2.0 - 1.0), f = 1.0 - abs(vn(u * vec2(2.3, 1.7) + 9.0) * 2.0 - 1.0);
-          return clamp(1.15 - smoothstep(.55, 1.0, g) * .85 - smoothstep(.6, 1.0, f) * .35 - vn(u * 6.0) * .25, 0.0, 1.0);
-        }
         void main() {
           vec3 a = vC.rgb, n = normalize(vN), V = normalize(vW - cameraPosition); float tr = 0.0, sp = 0.0;
           if (vC.a > .5) {
             vec4 t = texture2D(uMap, vUv); if (t.a < .42) discard;
             a *= t.rgb; a = mix(vec3(dot(a, vec3(.3, .6, .1))), a, .86) * vec3(.90, .84, .74); tr = 1.0;
           } else {
-            // corteccia: placche allungate con solchi scuri; la pendenza si misura su due campioni vicini
-            vec2 u = vec2(vUv.x * 9.0, vUv.y * 8.0); vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0), n) + 1e-4);
-            float h = bark(u), hx = bark(u + vec2(.12, 0.0)), hy = bark(u + vec2(0.0, .12)), k = 1.0 - smoothstep(12.0, 45.0, distance(vW, cameraPosition));
-            a *= mix(vec3(.22, .20, .20), vec3(.86, .80, .78), h) * (.72 + .5 * vn(vW.xz * .9 + vW.y * .35));
-            n = normalize(n - (T * (hx - h) + vec3(0.0, .6, 0.0) * (hy - h)) * 2.2 * k);
+            // la foto divisa per il suo colore medio: la tinta la da' la specie
+            vec3 b = vec3(vUv, float(BARK));
+            a *= texture(uTex, b).rgb * vec3(3.5, 4.8, 6.4) * (.72 + .5 * vn(vW.xz * .9 + vW.y * .35));
+            #ifdef NRM
+              vec2 g = (texture(uNrm, b).rg * 2.0 - 1.0) * (1.0 - smoothstep(.010, .028, max(length(dFdx(vUv)), length(dFdy(vUv)))));
+              n = normalize(n + (normalize(cross(vec3(0.0, 1.0, 0.0), n) + 1e-4) * g.x + vec3(0.0, 1.0, 0.0) * g.y) * 1.25);
+            #endif
           }
           float nl = dot(n, uSunDir), v = max(dot(V, uSunDir), 0.0);
           float d = mix(max(nl, 0.0), pow(clamp((nl + .45) / 1.45, 0.0, 1.0), 1.5), tr);

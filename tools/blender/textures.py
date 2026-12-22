@@ -1,4 +1,4 @@
-"""Texture piastrellabili della mappa: colore + (normale xy, ruvidita'). Quattordici da foto, le altre generate in numpy.
+"""Texture piastrellabili della mappa: colore + (normale xy, ruvidita'). Tutte da foto, tranne la vernice liscia generata in numpy.
 
 uso: python textures.py <uscita> [lato=1024]   ->  cNN.png, nNN.png (poi tools/node/pack-textures.mjs), leaves.webp, foglio di controllo
 """
@@ -6,8 +6,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.ndimage import zoom, gaussian_filter, gaussian_filter1d, minimum_filter, binary_dilation, label, find_objects, sum as ndsum
-from scipy.spatial import cKDTree
-from PIL import Image, ImageDraw
+from PIL import Image
 from build import LAYERS
 
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 1024
@@ -33,81 +32,13 @@ def fbm(f, o=5, g=0.5, fy=None):
     return s / t
 
 
-def cells(n, seed=3, jitter=1.0, ax=1.0):
-    r = np.random.default_rng(seed)
-    p = r.random((n, 2)) if jitter >= 1 else None
-    q = np.stack([xx.ravel(), yy.ravel()], 1)
-    t = cKDTree(np.mod(p, 1.0), boxsize=1.0)
-    d, i = t.query(q, k=2)
-    return d[:, 0].reshape(N, N) * math.sqrt(n), d[:, 1].reshape(N, N) * math.sqrt(n), i[:, 0].reshape(N, N)
-
-
 def st(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
 
 
-def mixc(c, d, f):
-    return c * (1 - f[..., None]) + np.asarray(d, np.float32) * f[..., None]
-
-
 def flat(c):
     return np.ones((N, N, 3), np.float32) * np.asarray(c, np.float32)
-
-
-def rows(ny, nx, shift=0.5, seed=1, gap=0.06, gy=None, rnd=0.0):
-    """Mattoni o assi: ritorna maschera (1 dentro), identita' casuale, coordinate locali."""
-    r = np.random.default_rng(seed)
-    j = np.floor(yy * ny).astype(int)
-    off = (j % 2) * shift + r.random(ny)[j % ny] * rnd
-    u = xx * nx + off
-    i = np.floor(u).astype(int) % nx
-    fu, fv = u - np.floor(u), yy * ny - j
-    gy = gy or gap * ny / nx
-    ex = np.minimum(fu, 1 - fu) / gap
-    ey = np.minimum(fv, 1 - fv) / gy
-    m = np.minimum(ex, ey)
-    ident = r.random((ny, nx))[j, i]
-    id2 = r.random((ny, nx))[j, i]
-    return st(m, 0.5, 1.5), ident, id2, fu, fv
-
-
-def t_brick():
-    m, a, b, fu, fv = rows(26, 8, gap=0.045, gy=0.15, seed=2)
-    n, f = fbm(16, 4), fbm(80, 2)
-    c = flat((.60, .335, .245)) * (0.74 + 0.46 * a[..., None])
-    c = mixc(c, (.42, .26, .22), (b > .82) * .7)
-    c = mixc(c, (.70, .50, .38), (b < .15) * .6)
-    c = c * (0.80 + 0.35 * n[..., None])
-    c = mixc(flat((.66, .62, .56)) * (.85 + .25 * f[..., None]), c, m)
-    return c, m * (0.75 + .15 * a) + n * .22 + f * .12, 0.010, 0.92 - .06 * m
-
-
-def grain(fy, seed):
-    w = fbm(3, 3) * .10
-    g = zoom(np.random.default_rng(seed).random((fy, 6)), (N / fy, N / 6), order=3, mode='grid-wrap', grid_mode=True)
-    g2 = zoom(np.random.default_rng(seed + 1).random((min(fy * 2, N), 14)), (N / min(fy * 2, N), N / 14), order=1, mode='grid-wrap', grid_mode=True)
-    return np.clip(g * .65 + g2 * .35, 0, 1)
-
-
-def t_parquet():
-    m, a, b, fu, fv = rows(20, 4, shift=.5, seed=12, gap=.010, gy=.035, rnd=1)
-    g = grain(200, 8)
-    c = flat((.505, .325, .195)) * (.72 + .50 * a[..., None]) * (.78 + .38 * g[..., None])
-    w = st(fbm(5, 4), .5, .75)
-    c = mixc(c * (.45 + .55 * m[..., None]), (.42, .33, .25), w * .35)
-    return c, m * .6 + g * .10, 0.003, .42 + .30 * w + .06 * g
-
-
-def t_tile():
-    # cotto a mano: mattonelle 20x40 sfalsate, ognuna con il suo tono e i bordi consumati
-    m, a, b, fu, fv = rows(8, 4, shift=.5, seed=13, gap=.016, gy=.032)
-    n, f = fbm(10, 4), fbm(70, 2)
-    c = flat((.655, .425, .300)) * (.74 + .40 * a[..., None]) * (.82 + .32 * n[..., None]) * (.94 + .12 * f[..., None])
-    c = mixc(c, (.50, .285, .20), (b > .78) * .45)
-    c = mixc(c, (.76, .59, .43), (b < .14) * .45)
-    c = mixc(flat((.50, .455, .40)), c, m)
-    return c, m * .8 + f * .10 + a * .10 + n * .15, 0.004, .72 + .14 * n
 
 
 def t_paint():
@@ -115,77 +46,6 @@ def t_paint():
     drip = fbm(26, 4, fy=3)
     c = flat((.90, .90, .89)) * (.90 + .13 * n[..., None]) * (.95 + .07 * drip[..., None])
     return c, f * .12 + n * .2, 0.0015, .34 + .22 * n
-
-
-def t_fabric():
-    k = 64
-    a, b = np.sin(2 * math.pi * xx * k), np.sin(2 * math.pi * yy * k)
-    chk = (np.floor(xx * k * 2) + np.floor(yy * k * 2)) % 2
-    h = np.where(chk > 0, np.abs(a), np.abs(b))
-    n = fbm(5, 5)
-    fold = fbm(4, 3)
-    return flat((.80, .79, .77)) * (.80 + .18 * h[..., None]) * (.82 + .28 * n[..., None]), h * .15 + fold * .9, 0.010, .95 + 0 * n
-
-
-def t_crate():
-    m, a, b, fu, fv = rows(6, 1, shift=0, seed=33, gap=.002, gy=.035)
-    g = grain(180, 18)
-    e = np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy))
-    fr = 1 - st(e, .088, .096)
-    dg = 1 - st(np.abs((xx - yy)) / 1.414, .045, .050)
-    fr = np.maximum(fr, dg)
-    line = np.maximum(1 - st(np.abs(e - .092) / .006, .4, 1.4), (1 - st(np.abs(np.abs(xx - yy) / 1.414 - .0475) / .005, .4, 1.4)) * (e > .09))
-    gv = grain(160, 19).T
-    side = (np.minimum(xx, 1 - xx) < .092) & (np.minimum(yy, 1 - yy) > np.minimum(xx, 1 - xx))
-    gg = np.where(side, gv, g)
-    c = flat((.640, .490, .320)) * (.74 + .34 * a[..., None]) * (.74 + .44 * gg[..., None])
-    c = mixc(c, flat((.70, .55, .37)) * (.72 + .46 * gg[..., None]), fr)
-    c = c * (1 - .6 * line[..., None]) * (.55 + .45 * np.maximum(m, fr)[..., None])
-    nail = 0
-    for u in (.045, .955):
-        for v in (.12, .30, .5, .70, .88):
-            nail = np.maximum(nail, 1 - st(np.hypot(xx - u, yy - v) / .008, .6, 1.2))
-    return mixc(c, (.18, .16, .15), nail), fr * .7 + np.maximum(m, fr) * .25 + gg * .08, 0.022, .80 + 0 * g
-
-
-def t_tar():
-    f, n = fbm(120, 2), fbm(5, 5)
-    seam = 1 - st(np.abs(((xx * 3) % 1) - .5) / .012, .6, 1.4)
-    c = flat((.335, .330, .325)) * (.78 + .30 * n[..., None]) * (.80 + .40 * f[..., None])
-    p = st(fbm(9, 4), .55, .75)
-    return mixc(c, (.40, .385, .36), p * .22) * (1 - .25 * seam[..., None]), f * .5 + seam * .4, 0.007, .94 - .1 * p
-
-
-def t_hay():
-    im = Image.new('L', (N * 2, N * 2), 60)
-    d = ImageDraw.Draw(im)
-    r = np.random.default_rng(41)
-    M = N * 2
-    for _ in range(5200):
-        x, y, a, l = r.random() * M, r.random() * M, r.normal(0, .55), r.uniform(.05, .16) * M
-        v = int(r.integers(70, 255))
-        for ox in (-M, 0, M):
-            for oy in (-M, 0, M):
-                if -l < x + ox < M and -l < y + oy < M + l:
-                    d.line([x + ox, y + oy, x + ox + math.cos(a) * l, y + oy + math.sin(a) * l], fill=v, width=3)
-    g = np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255
-    n = fbm(4, 4)
-    return flat((.860, .715, .395)) * (.42 + .72 * g[..., None]) * (.84 + .28 * n[..., None]), g, 0.022, .95 + 0 * g
-
-
-def blades(seed, count, lo, hi, spread):
-    M = N * 2
-    im = Image.new('L', (M, M), 40)
-    d = ImageDraw.Draw(im)
-    r = np.random.default_rng(seed)
-    for _ in range(count):
-        x, y, a, l = r.random() * M, r.random() * M, -math.pi / 2 + r.normal(0, spread), r.uniform(.012, .035) * M
-        v = int(r.integers(lo, hi))
-        for ox in (-M, 0, M):
-            for oy in (-M, 0, M):
-                if -l < x + ox < M + l and -l < y + oy < M + l:
-                    d.line([x + ox, y + oy, x + ox + math.cos(a) * l, y + oy + math.sin(a) * l], fill=v, width=2)
-    return np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255
 
 
 # ---------------------------------------------------------------- superfici da foto
@@ -372,6 +232,40 @@ def t_rock():
 
 
 
+def t_brick():
+    return photo(match(close(load('brick')), '8F6451', .55), relief('brick', 1.0), .46, .92)
+
+
+def t_tile():
+    # cotto a mano, lucidato dal passo: la mattonella riflette piu' della fuga
+    h = relief('tile', 1.2); return photo(match(close(load('tile')), '986549', .6), h, .24, .94 - .16 * st(h, .25, .55))
+
+
+def t_parquet():
+    c = close(load('parquet')); l = c @ LUM
+    return photo(match(even(c, .3, 70), '764C2F', .6), bands(l, (1.0, 1), (2.5, .8)), .13, .60 + .16 * st(G(l, N / 200), .28, .46))
+
+
+def t_crate():                         # una faccia intera: i bordi non si toccano
+    return photo(match(load('crate'), '8F6F49', .6), relief('crate', 1.0), .34, .84)
+
+
+def t_tar():
+    c = close(load('tar')); return photo(match(even(c, .55, 50), '51504E', .4), bands(c @ LUM, (.9, 1), (3, .8)), .20, .93)
+
+
+def t_fabric():
+    c = close(load('fabric')); return photo(match(even(c, .75, 14), 'B0AFAC', .5), bands(c @ LUM, (.8, 1), (9, .5)), .17, .95)
+
+
+def t_hay():
+    c = close(load('hay')); return photo(match(even(c, .3, 60), '987F46', .6), bands(c @ LUM, (1.0, .8), (3, 1.2), (8, 1)), .46, .95)
+
+
+def t_bark():                          # i tronchi la moltiplicano per il colore della specie: vedi plants() in js/world.js
+    return photo(match(close(load('bark')), '6E5E52', .7), relief('bark', 1.6), .60, .95)
+
+
 def leaves(out):
     """Atlante 2x2 con alfa: chioma larga, cipresso, erba, olivo. Ritaglio da fondo magenta."""
     im = np.asarray(Image.open(f'{SRC}/leaves.jpg').convert('RGB'), np.float32) / 255
@@ -430,12 +324,13 @@ if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     C, Q, mean = [], [], {}
+    LAYERS = {**LAYERS, 'bark': (len(LAYERS), 1.0)}                 # in coda: serve ai tronchi, non alla mappa
     only = sys.argv[3].split(',') if len(sys.argv) > 3 else None    # prova veloce di poche texture
     if only: LAYERS = {k: v for k, v in LAYERS.items() if k in only}
     for name, (i, size) in LAYERS.items():
         c, h, amp, ro = globals()['t_' + name]()
         foto = os.path.exists(f'{SRC}/{name}.jpg')
-        s = amp if foto else amp * N / size * (.3 if name == 'hay' else 1)
+        s = amp if foto else amp * N / size
         dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5 * s
         dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5 * s
         n = np.stack([-dx, -dy, np.ones_like(dx)], -1)
