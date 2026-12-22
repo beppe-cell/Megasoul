@@ -1,16 +1,16 @@
-"""Texture piastrellabili della mappa, generate in numpy: colore + (normale xy, ruvidita').
+"""Texture piastrellabili della mappa: colore + (normale xy, ruvidita'). Quattordici da foto, le altre generate in numpy.
 
-uso: python textures.py <uscita> [lato=512]   ->  world_c.webp, world_n.webp, leaves.webp, foglio di controllo
+uso: python textures.py <uscita> [lato=1024]   ->  cNN.png, nNN.png (poi tools/node/pack-textures.mjs), leaves.webp, foglio di controllo
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from scipy.ndimage import zoom, gaussian_filter
+from scipy.ndimage import zoom, gaussian_filter, gaussian_filter1d, minimum_filter, binary_dilation, label, find_objects, sum as ndsum
 from scipy.spatial import cKDTree
 from PIL import Image, ImageDraw
 from build import LAYERS
 
-N = int(sys.argv[2]) if len(sys.argv) > 2 else 512
+N = int(sys.argv[2]) if len(sys.argv) > 2 else 1024
 yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N   # y = verso v
 rng = np.random.default_rng(11)
 
@@ -72,16 +72,6 @@ def rows(ny, nx, shift=0.5, seed=1, gap=0.06, gy=None, rnd=0.0):
     return st(m, 0.5, 1.5), ident, id2, fu, fv
 
 
-def t_plaster():
-    big, mid, fine = fbm(3, 5), fbm(12, 4), fbm(90, 2)
-    d1, d2, _ = cells(9, 5)
-    crack = (1 - st(d2 - d1, 0.0, 0.016)) * st(fbm(4, 3), 0.55, 0.66)
-    h = mid * 0.5 + fine * 0.35 - crack * 0.5
-    c = flat((.875, .860, .830)) * (0.90 + 0.17 * big[..., None]) * (0.96 + 0.08 * fine[..., None])
-    c = mixc(c, (.62, .57, .50), st(big, .60, .80) * .30 + crack * .5)
-    return c, h, 0.006, 0.90 - 0.08 * mid
-
-
 def t_brick():
     m, a, b, fu, fv = rows(26, 8, gap=0.045, gy=0.15, seed=2)
     n, f = fbm(16, 4), fbm(80, 2)
@@ -94,75 +84,11 @@ def t_brick():
     return c, m * (0.75 + .15 * a) + n * .22 + f * .12, 0.010, 0.92 - .06 * m
 
 
-def t_concrete():
-    big, mid, fine = fbm(3, 6), fbm(14, 4), fbm(110, 2)
-    d, _, _ = cells(420, 8)
-    r = np.random.default_rng(4)
-    pores = 1 - st(d, 0.06, 0.13)
-    seam = np.minimum(np.abs(((yy * 2) % 1) - .5) / .0065, 9)
-    seam = 1 - st(seam, .6, 1.4)
-    c = flat((.60, .59, .565)) * (.80 + .36 * big[..., None]) * (.95 + .1 * fine[..., None])
-    c = mixc(c, (.36, .35, .33), pores * .5 + seam * .45)
-    streak = st(pn(40, 2) * .6 + pn(90, 3) * .4, .56, .80) * st(big, .4, .7)
-    c = mixc(c, (.42, .40, .37), streak * .38)
-    return c, mid * .45 + fine * .3 - pores * .5 - seam * .7, 0.007, .86 - .1 * big
-
-
 def grain(fy, seed):
     w = fbm(3, 3) * .10
     g = zoom(np.random.default_rng(seed).random((fy, 6)), (N / fy, N / 6), order=3, mode='grid-wrap', grid_mode=True)
     g2 = zoom(np.random.default_rng(seed + 1).random((min(fy * 2, N), 14)), (N / min(fy * 2, N), N / 14), order=1, mode='grid-wrap', grid_mode=True)
     return np.clip(g * .65 + g2 * .35, 0, 1)
-
-
-def t_planks():
-    m, a, b, fu, fv = rows(12, 1, shift=0.37, seed=6, gap=.004, gy=.05, rnd=1)
-    g = grain(170, 5)
-    c = flat((.585, .445, .315)) * (.70 + .52 * a[..., None]) * (.74 + .46 * g[..., None])
-    c = mixc(c, (.50, .48, .45), st(fbm(4, 4), .45, .75) * .55)
-    nail = np.zeros((N, N), np.float32)
-    for k in (.03, .97, .47, .53):
-        nail = np.maximum(nail, 1 - st(np.hypot((fu - k) * 24, (fv - .5) * 1.0) / .09, .7, 1.2))
-    c = mixc(c * (.35 + .65 * m[..., None]), (.16, .14, .13), nail)
-    return c, m * .8 + g * .22 + a * .15, 0.010, .82 - .08 * g
-
-
-def t_rooftile():
-    nx, ny = 10, 5
-    i = np.floor(xx * nx).astype(int)
-    fu = xx * nx - i
-    v = yy * ny + (i % 2) * .5
-    j = np.floor(v).astype(int) % ny
-    fv = v - np.floor(v)
-    r = np.random.default_rng(9)
-    a, b = r.random((ny, nx))[j, i], r.random((ny, nx))[j, i]
-    cover = i % 2 == 0
-    arc = np.sqrt(np.clip(1 - (2 * fu - 1) ** 2, 0, 1))
-    h = np.where(cover, arc, 1 - arc) * .5 + .5 * cover
-    lip = 1 - st(fv, .0, .035)
-    h = h * .82 + (1 - fv) * .20 - lip * .10
-    n, f = fbm(10, 4), fbm(80, 2)
-    c = flat((.735, .425, .285)) * (.72 + .42 * a[..., None]) * (.82 + .30 * n[..., None])
-    c = mixc(c, (.80, .62, .46), (b > .75) * .45)
-    c = mixc(c, (.40, .28, .22), (b < .2) * .4 + lip * .45)
-    c = c * np.where(cover, 1.0, .58 + .30 * np.abs(2 * fu - 1))[..., None]
-    c = mixc(c, (.52, .52, .40), st(fbm(6, 5), .60, .78) * .45)
-    return c, h + f * .05, 0.055, .86 + 0 * f
-
-
-def t_corrug():
-    k = 14
-    s = np.sin(2 * math.pi * xx * k)
-    n, f = fbm(6, 5), fbm(70, 2)
-    h = np.tanh(s * 1.6) * .5 + .5
-    c = flat((.80, .80, .79)) * (.84 + .20 * h[..., None]) * (.88 + .18 * n[..., None])
-    streak = pn(56, 3)
-    rust = st(n * .6 + streak * .4, .60, .72)
-    seam = 1 - st(np.abs(yy - .5) / .006, .5, 1.5)
-    rust = np.clip(rust + seam * .35, 0, 1)
-    c = mixc(c, (.42, .25, .16), rust * .62)
-    bolt = 1 - st(np.hypot(((xx * k / 2) % 1 - .625) * 2 / k * 2, ((yy + .06) % .5) - .03) / .008, .6, 1.2)
-    return mixc(c, (.35, .34, .33), bolt * .8), h * .9 + bolt * .2 - seam * .2, 0.020, .48 + .34 * rust
 
 
 def t_parquet():
@@ -181,58 +107,6 @@ def t_tile():
     c = mixc(flat((.60, .56, .50)), c, m)
     w = st(fbm(4, 5), .52, .78)
     return mixc(c, (.50, .42, .36), w * .30), m * .8 + f * .06 + a * .08, 0.004, .52 + .25 * w
-
-
-def t_wood():
-    g = grain(150, 15)
-    n = fbm(5, 5)
-    chip = st(fbm(18, 4), .66, .72)
-    c = flat((.84, .83, .80)) * (.88 + .16 * g[..., None]) * (.90 + .14 * n[..., None])
-    return mixc(c, (.50, .39, .28), chip * .75), g * .25 - chip * .4, 0.003, .62 + .16 * chip
-
-
-def t_stone():
-    r = np.random.default_rng(21)
-    ny, pts = 11, []
-    for j in range(ny):
-        k = r.integers(6, 9)
-        for i in range(k):
-            pts.append(((i + r.random() * .5 + (j % 2) * .5) / k, (j + .5 + r.uniform(-.16, .16)) / ny))
-    p = np.mod(np.array(pts), 1.0)
-    wx = xx + (fbm(8, 3) - .5) * .02
-    wy = yy + (fbm(8, 3) - .5) * .02
-    q = np.stack([np.mod(wx, 1).ravel(), np.mod(wy, 1).ravel()], 1)
-    q = np.clip(q, 0, 1 - 1e-7)
-    d, i = cKDTree(p * [1, 1], boxsize=1.0).query(q, k=2)
-    e = ((d[:, 1] - d[:, 0]) * 11).reshape(N, N)
-    i = i[:, 0].reshape(N, N)
-    m = st(e, .05, .24)
-    dome = st(e, .0, .7)
-    a, b = r.random(len(p))[i], r.random(len(p))[i]
-    n, f = fbm(14, 5), fbm(80, 2)
-    c = flat((.655, .605, .520)) * (.70 + .46 * a[..., None]) * (.76 + .40 * n[..., None])
-    c = mixc(c, (.60, .52, .42), (b > .7) * .5)
-    c = mixc(flat((.60, .56, .49)) * (.80 + .3 * f[..., None]), c, m)
-    c = mixc(c, (.42, .45, .32), st(fbm(5, 5), .62, .80) * .40)
-    return c * (.72 + .28 * m[..., None]), dome * .8 + n * .30 + f * .08, 0.030, .92 + 0 * f
-
-
-def t_metal():
-    n, f = fbm(5, 5), fbm(90, 2)
-    scr = np.zeros((N, N), np.float32)
-    im = Image.new('L', (N, N))
-    d = ImageDraw.Draw(im)
-    r = np.random.default_rng(31)
-    for _ in range(70):
-        x, y, a, l = r.random() * N, r.random() * N, r.random() * 6.28, r.random() * N * .12
-        d.line([x, y, x + math.cos(a) * l, y + math.sin(a) * l], fill=int(r.integers(60, 200)))
-    scr = np.asarray(im, np.float32) / 255
-    rust = st(fbm(7, 6), .625, .70)
-    halo = st(fbm(7, 6), .55, .70)
-    c = flat((.82, .82, .81)) * (.90 + .14 * n[..., None])
-    c = mixc(c, (.60, .60, .60), scr * .5)
-    c = mixc(c, (.40, .23, .14), rust * .8)
-    return c, f * .15 - rust * .4 - scr * .2, 0.003, .44 + .40 * rust + .08 * n
 
 
 def t_paint():
@@ -313,120 +187,231 @@ def blades(seed, count, lo, hi, spread):
     return np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255
 
 
+# ---------------------------------------------------------------- superfici da foto
+# In tools/textures: colore (1024 px, gia' ripetibile) e, dove serve, rilievo "_h". Qui le immagini sono
+# dritte (riga 0 in alto); photo() le capovolge alla fine per seguire il verso v delle altre texture.
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'textures')
+G = lambda a, s: gaussian_filter(a, (s, s) + (0,) * (a.ndim - 2), mode='wrap')
+LUM = np.array([.30, .59, .11], np.float32)
+py, px = np.mgrid[0:N, 0:N].astype(np.float32) / N
+
+
+def load(name, gray=False):
+    im = Image.open(f'{SRC}/{name}.jpg').convert('L' if gray else 'RGB')
+    if im.size[0] != N: im = im.resize((N, N), Image.LANCZOS)
+    return np.asarray(im, np.float32) / 255
+
+
+def close(a, axes=(0, 1), w=14):
+    """Chiude il salto di tono fra i due bordi opposti, senza toccare il disegno."""
+    a = a.copy(); w = max(2, w * N // 1024)
+    for ax in axes:
+        b = np.moveaxis(a, ax, 0)
+        d = gaussian_filter1d(b[0] - b[-1], 5 * N / 1024, axis=0, mode='wrap')
+        for k in range(w):
+            f = .5 * (1 - (k + .5) / w)
+            b[k] -= d * f; b[-1 - k] += d * f
+    return a
+
+
+def match(c, hexa, chroma=1.0):
+    """Porta il colore medio su quello usato per cuocere la luce."""
+    t = np.array([int(hexa[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
+    m = c.reshape(-1, 3).mean(0)
+    g = t / m; l = (t @ LUM) / (m @ LUM)
+    return np.clip(c * (l + (g - l) * chroma), 0, 1)
+
+
+def even(c, k, s):
+    """Attenua le chiazze larghe e le ombre di scatto: k 0..1, s raggio in pixel."""
+    l = G(c @ LUM, s * N / 1024)
+    return c * ((l.mean() / np.maximum(l, .05)) ** k)[..., None]
+
+
+def bands(l, *bw):
+    """Rilievo dalla luminosita', a bande di larghezza (pixel, peso)."""
+    h = 0
+    for s, w in bw:
+        b = G(l, s * N / 1024) - G(l, s * 3 * N / 1024)
+        h = h + b / (b.std() + 1e-6) * w
+    return h
+
+
+def relief(name, s=.8):
+    return G(close(load(name + '_h', True)), s * N / 1024)
+
+
+def photo(c, h, slope, ro):
+    """slope = pendenza media del rilievo: decide quanto si vede, qualunque sia la scala di h."""
+    gx, gy = np.roll(h, -1, 1) - np.roll(h, 1, 1), np.roll(h, -1, 0) - np.roll(h, 1, 0)
+    k = slope / (math.sqrt(float((gx * gx + gy * gy).mean())) * .5 + 1e-9)
+    ro = np.broadcast_to(np.asarray(ro, np.float32), h.shape)
+    return c[::-1], h[::-1], k, ro[::-1]
+
+
+def rusty(c):
+    """0 vernice o zinco, 1 ruggine o legno nudo: si riconosce dalla tinta calda."""
+    return st(G(c[..., 0] - c[..., 2], N / 1024), .10, .26)
+
+
+def t_plaster():
+    c = close(load('plaster')); l = c @ LUM
+    return photo(match(even(c, .45, 60), 'D7D3CB'), bands(l, (1.0, 1), (3, 1.4), (10, 1)), .13, .90)
+
+
+def t_concrete():
+    c = close(load('concrete')); l = c @ LUM
+    return photo(match(even(c, .35, 70), '96938D', .6), bands(l, (.9, 1), (2.5, 1.2), (9, .8)), .15, .86)
+
+
+def t_planks():
+    c = close(load('planks'), (0,)); h = G(load('planks_h', True), .7 * N / 1024)
+    # dove cambia l'asse fra bordo destro e sinistro manca la fuga: si aggiunge
+    row = np.floor(py * 12).astype(int) % 2 == 0
+    gap = row * (1 - st(np.minimum(px, 1 - px) * 1024, .8, 2.4))
+    c, h = c * (1 - .82 * gap[..., None]), h * (1 - .9 * gap)
+    return photo(match(c, '7D654E', .55), h, .26, .84)
+
+
+def mirror_light(c, n, x0, k):
+    """Toglie la luce laterale su n elementi verticali uguali: la rende simmetrica rispetto alla cresta x0."""
+    l = G(c @ LUM, 1.5 * N / 1024).mean(0); u = np.arange(N) / N * n - x0; m = 64
+    p = np.zeros(m); w = np.zeros(m); b = np.floor((u % 1) * m).astype(int)
+    np.add.at(p, b, l); np.add.at(w, b, 1); p = gaussian_filter1d(p / np.maximum(w, 1), 1.2, mode='wrap')
+    q = np.roll(p[::-1], 1); sym = ((p + q) / 2 / p) ** k
+    x = (u % 1) * m - .5
+    g = np.interp(x, np.arange(-1, m + 1), np.concatenate([sym[-1:], sym, sym[:1]]))
+    return c * g[None, :, None]
+
+
+def t_rooftile():
+    c = mirror_light(close(load('rooftile')), 10, 50 / 102.4, 1.0)
+    return photo(match(even(c, .25, 9), '945D40', .5), relief('rooftile', 1.4), .55, .86)
+
+
+def t_corrug():
+    c = load('corrug'); r = rusty(c); c = close(c)
+    # la foto ha una giunta verticale fra due riquadri: si ripete il lato buono
+    cr = 70 / 73.14
+    c = mirror_light(c, 14, cr, 1.0)
+    l = G(c @ LUM, 2.0 * N / 1024).mean(0)
+    c = c * (((l.mean() / l) ** .55)[None, :, None])
+    wave = np.cos((px * 14 - cr) * 2 * math.pi) * .5 + .5
+    lap = 1 - st(np.abs(py * 1024 - 513), 1.5, 5)
+    return photo(match(c, 'B1AEAA'), G(wave, 1) - lap * .25 + bands(c @ LUM, (1.2, 1)) * .012, .62, .46 + .36 * r)
+
+
+def t_wood():
+    c = close(load('wood')); r = rusty(c); l = c @ LUM
+    return photo(match(even(c, .4, 60), 'BEBAB1', .8), bands(l, (1.0, 1), (2.5, 1)) - r * 1.5, .11, .60 + .20 * r)
+
+
+def t_stone():
+    c = close(load('stone')); return photo(match(c, '887E6A', .45), relief('stone'), .50, .92)
+
+
+def thin(c, keep, seed):
+    """Toglie una parte delle macchie: ogni macchia scelta e' coperta con vernice pulita presa altrove nella foto."""
+    r = np.random.default_rng(seed)
+    d = np.clip(G(c, 40 * N / 1024) @ LUM - c @ LUM, 0, 1) + np.clip(c[..., 0] - c[..., 2] - .05, 0, 1)
+    dirty = binary_dilation(d > .10, iterations=max(1, 4 * N // 1024))
+    lab, n = label(binary_dilation(dirty & (d > .12), iterations=max(1, 7 * N // 1024)))
+    out = c.copy(); bad = ndsum(dirty, lab, np.arange(1, n + 1))
+    for i, box in enumerate(find_objects(lab), 1):
+        if bad[i - 1] < 60 * (N / 1024) ** 2 or r.random() < keep: continue
+        y0, y1, x0, x1 = box[0].start, box[0].stop, box[1].start, box[1].stop
+        if y0 == 0 or x0 == 0 or y1 == N or x1 == N: continue
+        best = None
+        for _ in range(400):
+            oy, ox = r.integers(0, N, 2)
+            iy, ix = np.ix_((np.arange(y0, y1) + oy) % N, (np.arange(x0, x1) + ox) % N)
+            e = dirty[iy, ix].mean() * 4 + np.abs(c[iy, ix].mean((0, 1)) - np.median(c[y0:y1, x0:x1], (0, 1))).mean()
+            if best is None or e < best[0]: best = (e, iy, ix)
+        m = gaussian_filter((lab[y0:y1, x0:x1] == i).astype(np.float32), 3 * N / 1024)[..., None]
+        out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - np.minimum(1, m * 1.6)) + c[best[1], best[2]] * np.minimum(1, m * 1.6)
+    return out
+
+
+def t_metal():
+    c = thin(close(load('metal')), .34, 4); r = rusty(c); l = c @ LUM
+    return photo(match(even(c, .3, 80), 'C1BDB9', .7), bands(l, (1.0, .8), (2.5, .6)) - r * 1.2, .07, .42 + .42 * r)
+
+
 def t_grass():
-    g = blades(51, 26000, 60, 255, .9)
-    n, k = fbm(4, 5), fbm(7, 4)
-    c = flat((.400, .445, .205)) * (.46 + .74 * g[..., None])
-    c = mixc(c, flat((.620, .560, .310)) * (.50 + .66 * g[..., None]), st(n, .42, .68) * .72)
-    c = mixc(c, (.40, .33, .23), st(k, .62, .78) * .55)
-    return c, g * .8 + n * .5, 0.030, .96 + 0 * g
+    c = close(load('grass')); l = c @ LUM
+    return photo(match(even(c, .5, 45), '5A5F2E', .75), bands(l, (.8, 1), (2, 1.3), (7, 1)), .34, .95)
 
 
 def t_dirt():
-    n, f = fbm(5, 6), fbm(100, 2)
-    d, _, i = cells(700, 61)
-    r = np.random.default_rng(62)
-    sz = r.random(700)[i]
-    peb = (1 - st(d, .16, .30)) * (sz > .55)
-    c = flat((.560, .455, .335)) * (.72 + .46 * n[..., None]) * (.88 + .22 * f[..., None])
-    c = mixc(c, flat((.62, .57, .50)) * (.7 + .5 * sz[..., None]), peb * .85)
-    return c, n * .6 + peb * .4 + f * .2, 0.030, .95 + 0 * n
+    c = close(load('dirt')); l = c @ LUM
+    return photo(match(even(c, .5, 60), '887054', .7), bands(l, (1.0, .8), (3, 1.3), (8, .8)), .26, .95)
 
 
 def t_asphalt():
-    d, _, i = cells(5200, 71)
-    r = np.random.default_rng(72)
-    s = r.random(5200)[i]
-    n, big = fbm(6, 5), fbm(2, 5)
-    ag = (1 - st(d, .25, .48))
-    d1, d2, _ = cells(8, 73)
-    e = (d2 - d1) + (fbm(20, 3) - .5) * .06
-    crack = (1 - st(np.abs(e), .004, .020)) * st(big, .48, .60)
-    c = flat((.365, .360, .355)) * (.78 + .32 * n[..., None])
-    c = mixc(c, flat((.50, .49, .47)) * (.45 + .85 * s[..., None]), ag * .55)
-    c = mixc(c, (.13, .13, .13), crack * .85)
-    return c, ag * .35 - crack * 1.0 + n * .2, 0.009, .90 + 0 * n
+    c = close(load('asphalt')); l = c @ LUM
+    return photo(match(even(c, .5, 60), '5C5A58', .6), bands(l, (.9, 1), (2.2, 1.2), (6, .4)), .22, .88)
 
 
 def t_cobble():
-    m, a, b, fu, fv = rows(20, 16, shift=.5, seed=81, gap=.085, gy=.10, rnd=.3)
-    dome = np.minimum(1, (np.minimum(fu, 1 - fu) * 3.2)) * np.minimum(1, np.minimum(fv, 1 - fv) * 3.2)
-    n, f = fbm(8, 5), fbm(90, 2)
-    c = flat((.565, .535, .490)) * (.66 + .52 * a[..., None]) * (.80 + .32 * n[..., None])
-    c = mixc(c, (.52, .43, .36), (b > .75) * .5)
-    c = mixc(flat((.42, .37, .30)) * (.8 + .3 * f[..., None]), c, m)
-    return c, m * .5 + dome * .5 + f * .08, 0.020, .80 + .12 * (1 - m)
+    h = relief('cobble'); return photo(match(close(load('cobble')), '71685C', .5), h, .42, .92 - .14 * st(h, .3, .55))
 
 
 def t_sand():
-    n, f = fbm(4, 5), fbm(130, 1)
-    rip = np.sin(2 * math.pi * (yy * 16 + (fbm(3, 3) - .5) * 5)) * .5 + .5
-    c = flat((.835, .735, .560)) * (.84 + .20 * n[..., None]) * (.93 + .12 * f[..., None]) * (.95 + .07 * rip[..., None])
-    return c, rip * .55 + n * .5 + f * .1, 0.022, .95 + 0 * n
+    c = close(load('sand')); l = c @ LUM
+    # la luce viene dall'alto della foto: la luminosita' e' la pendenza, l'altezza si ottiene integrando
+    f, fx = np.fft.fftfreq(N)[:, None], np.fft.fftfreq(N)[None, :]
+    F = np.fft.fft2(G(l, 2.5 * N / 1024) - l.mean()); D = 2j * math.pi * f
+    h = np.real(np.fft.ifft2(F * np.conj(D) / (np.abs(D) ** 2 + (2 * math.pi * fx * .5) ** 2 + (2 * math.pi / 260) ** 2)))
+    h = h / h.std() + bands(l, (1.0, 1)) * .05
+    return photo(match(even(c, .62, 7), 'C1AA82', .7), h, .17, .95)
 
 
 def t_rock():
-    a = 1 - np.abs(2 * fbm(4, 6, .55) - 1)
-    b = 1 - np.abs(2 * fbm(6, 6, .55, fy=14) - 1)
-    f, n = fbm(100, 2), fbm(3, 5)
-    h = a * .55 + b * .55
-    c = flat((.600, .555, .490)) * (.50 + .55 * h[..., None]) * (.84 + .28 * n[..., None]) * (.94 + .1 * f[..., None])
-    c = mixc(c, (.44, .45, .33), st(fbm(5, 5), .60, .78) * .40)
-    return c, h, 0.12, .92 + 0 * n
+    c = close(load('rock')); return photo(match(c, '8A8170', .6), relief('rock', 1.0), .55, .92)
+
 
 
 def leaves(out):
-    """Atlante 2x2 con alfa: chioma larga, cipresso, erba, olivo."""
-    S, K = 512, 3
-    M = S * K
+    """Atlante 2x2 con alfa: chioma larga, cipresso, erba, olivo. Ritaglio da fondo magenta."""
+    im = np.asarray(Image.open(f'{SRC}/leaves.jpg').convert('RGB'), np.float32) / 255
+    H = im.shape[0] // 2
+    S = 512
     at = np.zeros((S * 2, S * 2, 4), np.float32)
-
-    def tile(ix, iy, fn, bg):
-        im = Image.new('RGBA', (M, M), (0, 0, 0, 0))
-        fn(ImageDraw.Draw(im), np.random.default_rng(100 + ix + iy * 2))
-        a = np.asarray(im.resize((S, S), Image.LANCZOS), np.float32) / 255
-        # colore di fondo sotto l'alfa: niente aloni scuri nei mip
-        al = a[..., 3:4]
-        rgb = np.where(al > .02, a[..., :3] / np.maximum(al, .02) * np.minimum(1, al * 50), 0)
-        col = np.where(al > .35, a[..., :3], np.array(bg, np.float32))
-        at[iy * S:(iy + 1) * S, ix * S:(ix + 1) * S] = np.concatenate([col, al], -1)
-
-    def leaf(d, x, y, a, l, w, c):
-        ca, sa = math.cos(a), math.sin(a)
-        p = [(0, 0), (.25, .75), (.5, 1), (.78, .62), (1, 0), (.78, -.62), (.5, -1), (.25, -.75)]
-        q = [(x + u * l * ca - v * w * sa, y + u * l * sa + v * w * ca) for u, v in p]
-        d.polygon(q, fill=(*c, 255))
-        k = tuple(int(v * .80) for v in c)
-        d.polygon([q[0], q[1], q[2], q[3], q[4]], fill=(*k, 255))
-
-    def shade(r, base, lo=.55, hi=1.15):
-        k = r.uniform(lo, hi)
-        return tuple(int(min(255, max(0, v * k + r.normal(0, 5)))) for v in base)
-
-    def blob(d, r, n, base, l, w, R=.46):
-        for i in range(n):
-            t = i / n
-            a, q = r.random() * 6.283, math.sqrt(r.random()) * R
-            wob = 1 + .22 * math.sin(a * 5 + 1) + .12 * math.sin(a * 9)
-            x, y = M * (.5 + math.cos(a) * q * wob * .92), M * (.5 + math.sin(a) * q * wob * .92)
-            c = shade(r, base, .42 + .45 * t, .62 + .62 * t)
-            leaf(d, x, y, a + r.normal(0, .8), l * M * r.uniform(.7, 1.2), w * M * r.uniform(.8, 1.2), c)
-    tile(0, 0, lambda d, r: blob(d, r, 1100, (104, 128, 52), .075, .020), (.25, .32, .13))
-    tile(1, 0, lambda d, r: blob(d, r, 2100, (62, 88, 44), .060, .008, .45), (.15, .22, .11))
-    tile(1, 1, lambda d, r: blob(d, r, 1500, (138, 146, 98), .070, .010), (.34, .37, .24))
-
-    def tuft(d, r):
-        for i in range(210):
-            x = M * r.uniform(.12, .88)
-            h = M * r.uniform(.35, .95) * (1 - abs(x / M - .5) * .9)
-            b = r.normal(0, .16) * h
-            w = M * r.uniform(.004, .009)
-            c = shade(r, (150, 146, 74) if r.random() < .45 else (112, 128, 54), .60, 1.15)
-            pts = [(x - w, M), (x - w * .8 + b * .3, M - h * .5), (x + b, M - h), (x + w * .8 + b * .3, M - h * .5), (x + w, M)]
-            d.polygon(pts, fill=(*c, 255))
-    tile(0, 1, tuft, (.42, .43, .22))
+    # riquadro -> (margine laterale, base a terra, altezza, colore medio, tetto di rosso e di blu rispetto al verde)
+    for (ix, iy), (pad, ground, tall, tone, lr, lb) in {(0, 0): (.0, False, 1, (83, 102, 41), 1.0, .72), (1, 0): (.0, False, 1, (47, 67, 33), .90, .78),
+                                                      (0, 1): (.01, True, .86, (111, 117, 53), 1.12, .70), (1, 1): (.0, False, 1, (106, 112, 75), 1.02, .88)}.items():
+        c = im[iy * H:(iy + 1) * H, ix * H:(ix + 1) * H]
+        r, g, b = c[..., 0], c[..., 1], c[..., 2]
+        mag = np.minimum(r, b) - g                       # 1 sul fondo, negativo sulle foglie
+        al = 1 - st(mag, .10, .62)
+        # Vicino al bordo il magenta sporca la tinta (JPEG): la tinta viene dalle foglie interne piu' vicine,
+        # il disegno dal canale verde, che nel magenta vale zero.
+        c = np.stack([np.minimum(r, g * lr), g, np.minimum(b, g * lb)], -1)
+        core = (minimum_filter(al, 7) > .97) & (mag < .0)
+        w = core.astype(np.float32)[..., None]; near, nw = 0, 0
+        for q, e in ((3, 1), (8, .05), (25, .002), (80, 1e-5)):
+            near = near + gaussian_filter(c * w, (q, q, 0)) * e; nw = nw + gaussian_filter(w, (q, q, 0)) * e
+        near = near / np.maximum(nw, 1e-9)
+        lum = np.clip(g / np.maximum(al, .25) / np.maximum(near[..., 1], .02), .35, 1.9)[..., None]
+        soft = gaussian_filter(core.astype(np.float32), 1.5)[..., None]
+        rgb = np.clip(c * soft + near * lum * (1 - soft), 0, 1)
+        m = rgb[al > .6].mean(0); rgb = np.clip(rgb * (1 + (np.array(tone) / 255 / m - 1) * .8), 0, 1)
+        ys, xs = np.where(al > .5)
+        x0, x1 = np.percentile(xs, [.05, 99.95]); y0, y1 = np.percentile(ys, [.02, 99.98])
+        if ground: y1 = y1 - 7            # via la riga scura del taglio a terra
+        # sotto l'alfa resta il colore delle foglie vicine: niente aloni nei livelli lontani
+        rgb = rgb + (near - rgb) * (1 - st(al, .2, .8))[..., None]
+        W = int(round(S * (1 - 2 * pad)))
+        box = (float(x0), float(y0), float(x1 + 1), float(y1 + 1))
+        Hh = int(round(S * tall)) if ground else W
+        res = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((W, Hh), Image.LANCZOS, box=box))
+        t = np.stack([res(rgb[..., i]) for i in range(3)] + [res(al)], -1)
+        X, Y = ix * S + (S - W) // 2, iy * S + (S - Hh)
+        bg = rgb[al > .9].mean(0)
+        at[iy * S:(iy + 1) * S, ix * S:(ix + 1) * S, :3] = bg
+        at[Y:Y + Hh, X:X + W] = t
     im = Image.fromarray((np.clip(at, 0, 1) * 255 + .5).astype(np.uint8))
-    im.save(f'{out}/leaves.webp', quality=88, method=6, exact=True)
+    im.save(f'{out}/leaves.webp', quality=90, method=6, exact=True)
     return im
 
 
@@ -434,21 +419,26 @@ if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     C, Q, mean = [], [], {}
+    only = sys.argv[3].split(',') if len(sys.argv) > 3 else None    # prova veloce di poche texture
+    if only: LAYERS = {k: v for k, v in LAYERS.items() if k in only}
     for name, (i, size) in LAYERS.items():
         c, h, amp, ro = globals()['t_' + name]()
-        s = amp * N / size
+        foto = os.path.exists(f'{SRC}/{name}.jpg')
+        s = amp if foto else amp * N / size * (.3 if name == 'hay' else 1)
         dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5 * s
         dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5 * s
         n = np.stack([-dx, -dy, np.ones_like(dx)], -1)
         n /= np.linalg.norm(n, axis=-1, keepdims=True)
         # occlusione locale nel colore
-        ao = np.clip(1 - (gaussian_filter(h, N / 90, mode='wrap') - h) * .9 * min(1, amp * 60), .55, 1.08)
-        c = np.clip(c * ao[..., None], 0, 1)
+        if not foto:
+            ao = np.clip(1 - (gaussian_filter(h, N / 90, mode='wrap') - h) * .9 * min(1, amp * 60), .55, 1.08)
+            c = np.clip(c * ao[..., None], 0, 1)
+        print(f'{name:9s} pendenza {math.sqrt(float((dx * dx + dy * dy).mean())):.3f}  medio #' + ''.join('%02X' % int(v * 255) for v in c.reshape(-1, 3).mean(0)))
         mean[name] = c.reshape(-1, 3).mean(0)
         C.append(c[::-1]); Q.append(np.stack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.clip(ro, 0, 1)], -1)[::-1])
     u8 = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
-    u8(np.concatenate(C)).save(f'{out}/world_c.webp', quality=82, method=6)
-    u8(np.concatenate(Q)).save(f'{out}/world_n.webp', quality=86, method=6)
+    for (name, (i, _)), c, q in zip(LAYERS.items(), C, Q):
+        u8(c).save(f'{out}/c{i:02d}.png', compress_level=1); u8(q).save(f'{out}/n{i:02d}.png', compress_level=1)
     np.savez(f'{out}/means.npz', **mean)
     lv = leaves(out)
     k = 7
@@ -462,5 +452,4 @@ if __name__ == '__main__':
         sh[y * 256:(y + 1) * 256, x * 256:(x + 1) * 256] = np.asarray(u8(im).resize((256, 256), Image.LANCZOS)) / 255
     u8(sh).save(f'{out}/tex_sheet.png')
     bg = Image.new('RGBA', lv.size, (120, 150, 190, 255)); bg.alpha_composite(lv); bg.convert('RGB').resize((768, 768)).save(f'{out}/leaves_sheet.png')
-    for f in ('world_c', 'world_n', 'leaves'):
-        print(f, os.path.getsize(f'{out}/{f}.webp') // 1024, 'KB')
+    print('leaves', os.path.getsize(f'{out}/leaves.webp') // 1024, 'KB')

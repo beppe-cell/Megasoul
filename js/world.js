@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { worldMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH } from './gfx.js';
 
-const V = window.ASSET_V || '';
+const V = window.ASSET_V || '', LAYERS = 22;
 const url = (f) => `assets/world/${f}${V}`;
 
 async function image(f, onp) {
@@ -23,6 +24,25 @@ function tex2d(img, o = {}) {
   if (o.srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
   return t;
+}
+// Colori delle superfici: un KTX2 per strato, uniti in un solo array che resta compresso in memoria video.
+// size sceglie quanti livelli grandi saltare (telefoni lenti).
+async function compressed(files, size, aniso, renderer) {
+  const l = new KTX2Loader().setTranscoderPath('vendor/three/addons/libs/basis/').detectSupport(renderer);
+  try {
+    const T = await Promise.all(files.map(async (f) => l._createTexture(await f)));
+    if (T[0].format === THREE.RGBAFormat) size = Math.min(size, 512);   // scheda senza formati compressi: si risparmia memoria
+    const skip = Math.max(0, T[0].mipmaps.findIndex((m) => m.width <= size)), mips = [];
+    for (let k = skip; k < T[0].mipmaps.length; k++) {
+      const { width, height, data: d0 } = T[0].mipmaps[k], data = new Uint8Array(d0.byteLength * T.length);
+      T.forEach((t, i) => { const d = t.mipmaps[k].data; data.set(new Uint8Array(d.buffer, d.byteOffset, d.byteLength), i * d0.byteLength); });
+      mips.push({ data, width, height });
+    }
+    const t = new THREE.CompressedArrayTexture(mips, mips[0].width, mips[0].height, T.length, T[0].format, T[0].type);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    t.anisotropy = aniso; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+    return t;
+  } finally { l.dispose(); }
 }
 // striscia verticale di N strati quadrati -> array di texture
 async function layers(img, size, srgb, aniso) {
@@ -48,9 +68,10 @@ export class World {
   async load(renderer, progress) {
     await MeshoptDecoder.ready;
     let got = 0; const onp = (n) => { got += n; progress(got); };
-    const [bin, wc, wn, lv, lmi, lmd, tri, trd, trs, prb] = await Promise.all([
+    const col = Array.from({ length: LAYERS }, (_, i) => fetch(url(`tex/${String(i).padStart(2, '0')}.ktx2`)).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }));
+    const [bin, wn, lv, lmi, lmd, tri, trd, trs, prb] = await Promise.all([
       fetch(url('world.bin')).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }),
-      ...['world_c', 'world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes'].map((f) => image(f + '.webp', onp))]);
+      ...['world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes'].map((f) => image(f + '.webp', onp))]);
     const hl = new Uint32Array(bin, 0, 2)[1];
     const man = this.man = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 8, hl)));
     const base = 8 + hl, raw = new Uint8Array(bin);
@@ -66,8 +87,7 @@ export class World {
     const u32 = (a) => new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2), f32 = (a) => new Float32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
     this.half = man.half; this.hn = man.hn; this.cell = man.cell;
     const q = this.q, an = Math.min(q.aniso, renderer.capabilities.getMaxAnisotropy());
-    const ts = q.tex;
-    const T = await layers(wc, ts, true, an), Nn = q.normals ? await layers(wn, ts, false, an) : null;
+    const T = await compressed(col, q.tex, an, renderer), Nn = q.normals ? await layers(wn, 512, false, an) : null;
     this.names = Object.keys(man.layers);
     // --- strutture
     const mat = worldMaterial(T, Nn, tex2d(lmi), tex2d(lmd, { red: true }), man.imax, q);

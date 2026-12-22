@@ -24,7 +24,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
-| `tools/node` | compressione dei modelli e della mappa |
+| `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
+| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
 

@@ -110,12 +110,14 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q) {
       varying vec3 vW, vN;
       ${FINISH}${SHADOW}${ZONE}
       vec3 alb; vec3 nr; vec2 dx, dy; float far;
+      float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
       void lay(int l, float s, float w) {
         if (w < .02) return;
         vec2 u = vW.xz / s;
         // da lontano la trama sfuma nel colore medio: niente ripetizioni a scacchiera
         vec3 c = textureGrad(uTex, vec3(u, float(l)), dx / s, dy / s).rgb;
-        alb += mix(c, textureLod(uTex, vec3(u, float(l)), 7.0).rgb, far) * w;
+        alb += mix(c, textureLod(uTex, vec3(u, float(l)), 8.0).rgb, far) * w;
         #ifdef NRM
           vec3 t = textureGrad(uNrm, vec3(u, float(l)), dx / s, dy / s).rgb;
           nr += vec3(t.xy * 2.0 - 1.0, t.z) * w;
@@ -137,8 +139,9 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q) {
         float tw = wg + w1 + s.g + s.b + sand * (1.0 - hard) + rock;
         alb /= tw; nr /= tw;
         // chiazze larghe: rompono la ripetizione dell'erba
-        float m = texture(uTex, vec3(vW.zx / 61.0, float(GRASS))).g + texture(uTex, vec3(vW.xz / 23.0, float(DIRT))).g;
-        alb *= mix(1.0, .55 + m * .95, .75 * (wg + w1 * .5));
+        float m = vn(vW.xz * .055) * .64 + vn(vW.zx * .19 + 7.3) * .36;
+        float dry = smoothstep(.52, .76, m) * wg / tw;
+        alb *= mix(vec3(1.0), vec3(1.38, 1.12, .92), dry) * mix(1.0, .66 + m * .62, (wg + w1 * .6) / tw);
         // riga di mezzeria consumata non serve: la strada e' vecchia
         vec3 ind = texture(uLmI, q).rgb; ind = ind * ind * uImax;
         float dir = texture(uLmD, q).r, k = 1.0;

@@ -19,7 +19,7 @@ const err = (t) => { const e = $('#err'); e.textContent = t; e.hidden = false; }
 $('#ver').textContent = window.VER || '';
 
 const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, vol: .8, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));
-const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 256, aniso: 2, detail: 32, lod: 22, px: 1, sh: false }, { n: 'Media', aa: true, normals: true, tex: 256, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true }, { n: 'Alta', aa: true, normals: true, tex: 512, aniso: 8, detail: 75, lod: 50, px: 2, sh: true }];
+const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, aniso: 2, detail: 32, lod: 22, px: 1, sh: false }, { n: 'Media', aa: true, normals: true, tex: 1024, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 75, lod: 50, px: 2, sh: true }];
 const q = { ...QL[clamp(opt.q | 0, 0, 2)] }; if (Q.has('q')) Object.assign(q, QL[+Q.get('q')]); if (Q.has('px')) q.px = +Q.get('px');
 
 const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null;
@@ -29,7 +29,7 @@ const show = (id) => { for (const s of document.querySelectorAll('section')) if 
 const playing = () => state === 'game' && !document.querySelector('section.on:not(#load)');
 
 (async () => {
-  const TOT = 12.2e6; let got = 0; const pr = (n) => { got += n; $('.bar i').style.width = Math.min(96, got / TOT * 100) + '%'; };
+  const TOT = 16.8e6; let got = 0; const pr = (n) => { got += n; $('.bar i').style.width = Math.min(96, got / TOT * 100) + '%'; };
   const msg = $('#lmsg'); let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); msg.textContent = 'Accendo le luci'; await new Promise((r) => setTimeout(r, 20));
   initRig(); scene.add(world.group); world.lightPlants(); scene.add(makeSky(R)); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(im, world.half); hud.show = show; hud.pads = world.man.pads; portraits(); size(); menuScene();
   ui(); initInput({ playing, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); show('menu'); state = 'menu'; document.body.classList.add('ready'); $('.bar i').style.width = '100%'; $('#load').classList.add('out'); setTimeout(() => $('#load').classList.remove('on'), 550);
