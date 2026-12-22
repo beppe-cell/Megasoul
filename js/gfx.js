@@ -12,7 +12,8 @@ export const U = {
   uSunDir: { value: SUN_DIR }, uSunCol: { value: SUN_COL }, uTime: { value: 0 },
   uFog: { value: new THREE.Vector4(0.56, 0.68, 0.85, 0.00105) }, uFogSun: { value: new THREE.Vector3(1.12, 0.86, 0.58) },
   uExpo: { value: 1.12 }, uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
-  uSky: { value: null }, uSkyK: { value: 1 }, uZone: { value: new THREE.Vector4(0, 0, 9999, 0) },
+  uSky: { value: null }, uSkyK: { value: 1 }, uFl: { value: new THREE.Vector4(0, 0, 0, 0) },   // uFl: vampata piu' vicina, posto e forza
+  uZone: { value: new THREE.Vector4(0, 0, 9999, 0) },
   uNoi: { value: noiseTex() },
 };
 
@@ -37,7 +38,8 @@ function noiseTex() {
 
 // Chiusura comune: nebbia, esposizione, curva filmica, tinta finale.
 export const FINISH = /* glsl */`
-uniform vec4 uFog; uniform vec3 uFogSun; uniform float uExpo, uSkyK; uniform vec3 uSunDir; uniform samplerCube uSky;
+uniform vec4 uFog, uFl; uniform vec3 uFogSun; uniform float uExpo, uSkyK; uniform vec3 uSunDir; uniform samplerCube uSky;
+vec3 lampo(vec3 p, vec3 n) { if (uFl.w <= 0.0) return vec3(0.0); vec3 l = uFl.xyz - p; float d = dot(l, l) + .02; return vec3(1.0, .64, .32) * uFl.w * (max(dot(n, l) * inversesqrt(d), 0.0) * .8 + .2) / (d + .35); }
 vec3 skyAt(vec3 d, float l) { vec3 c = textureLod(uSky, d, l * uSkyK).rgb; return c * c * 2.25; }
 vec3 fogged(vec3 c, vec3 wp) {
   vec3 v = wp - cameraPosition; float d = length(v); v /= d;
@@ -192,7 +194,7 @@ export function worldMaterial(tex, nrm, lmI, lmD, imax, L, H, half, q) {
           ind *= 1.0 + dot(n - N, vec3(.25, .85, .1)) * .9;          // in ombra il rilievo si legge dalla luce del cielo
         #endif
         float nl = max(dot(n, uSunDir), 0.0), sh = vis > .01 ? dynShadow(vW) : 1.0, r = clamp(t.z, .12, 1.0);
-        vec3 c = alb * (ind + uSunCol * vis * nl * sh);
+        vec3 c = alb * (ind + uSunCol * vis * nl * sh + lampo(vW, n));
         #ifdef NRM
           if (vis > .01) c += uSunCol * glint(n, V, r) * vis * sh;
           c += mirror(n, V, r, ind);
@@ -268,7 +270,7 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q) {
         #endif
         alb *= mix(1.0, .55, wet); r = mix(r, .3, wet * .8);
         float sh = vis > .01 ? dynShadow(vW) : 1.0;
-        vec3 c = alb * (ind + uSunCol * vis * max(dot(n, uSunDir), 0.0) * sh);
+        vec3 c = alb * (ind + uSunCol * vis * max(dot(n, uSunDir), 0.0) * sh + lampo(vW, n));
         #ifdef NRM
           c += (uSunCol * glint(n, V, r) * vis * sh + mirror(n, V, r, ind)) * (1.0 - .75 * wg / tw);
         #endif
@@ -445,7 +447,11 @@ export function litMaterial(o = {}) {
           // pelle: la luce filtra un po' oltre il bordo dell'ombra, piu' rossa
           vec3 ws = vec3(.22, .09, .05) * skin; df = max((vec3(dot(N, uSunDir)) + ws) / ((1.0 + ws) * (1.0 + ws)), 0.0);
         #endif
-        vec3 c = alb * (1.0 - me) * (amb * ao + uSunCol * df * uSun) + sp * uSunCol * 3.14159 * nl * uSun * .8;
+        vec3 lm = lampo(vW, N);
+        #ifdef FP
+          lm *= .55;
+        #endif
+        vec3 c = (alb * (1.0 - me) + F0 * me * .5) * lm + alb * (1.0 - me) * (amb * ao + uSunCol * df * uSun) + sp * uSunCol * 3.14159 * nl * uSun * .8;
         vec3 R = reflect(-V, N);
         vec3 env = skyAt(R, ro * 7.0);
         float occ = clamp(dot(mix(uDn, uUp, R.y * .5 + .5), vec3(.33)) / .55, 0.0, 1.3);

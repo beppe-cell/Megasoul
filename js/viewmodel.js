@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { M, weaponMesh } from './models.js';
 import { litMaterial } from './gfx.js';
-import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, D0, LEN } from './pose.js';
+import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, molla, spinta, D0, LEN } from './pose.js';
 import { WEAPONS } from './weapons.js';
 
 const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
@@ -12,7 +12,7 @@ const POSE = {
   falco: { hip: [.102, -.124, -.318], eye: .19 }, nibbio: { hip: [.100, -.122, -.315], eye: .20 }, toro: { hip: [.102, -.114, -.335], eye: .12 },
   lince: { hip: [.112, -.132, -.335], eye: .09 }, vespa: { hip: [.060, -.105, -.455], eye: .44 },
 };
-const F = ['thb', 'idx', 'mid', 'rng', 'pin'];
+const F = ['thb', 'idx', 'mid', 'rng', 'pin'], RAD = Math.PI / 180;
 
 export class ViewModel {
   constructor() {
@@ -24,13 +24,21 @@ export class ViewModel {
     for (const b of bones) if (!b.parent) this.rig.add(b);
     this.mat = litMaterial({ ...A.maps, tint: true, fp: true });
     this.arms = new THREE.SkinnedMesh(A.geos[0], this.mat); this.arms.bind(new THREE.Skeleton(bones, A.inv), new THREE.Matrix4()); this.arms.frustumCulled = false; this.rig.add(this.arms);
-    this.cache = {}; this.wk = null; this.sway = new THREE.Vector2(); this.ads = 0; this.t = 0; this.run = 0; this.eq = 0; this.k = { z: 0, p: 0, y: 0, r: 0, vz: 0, vp: 0, vy: 0, vr: 0 }; this.rel = -1; this.air = 0; this.land = 0; this.bob = 0; this.shot = 9; this.plate = 0; this.slide = 0; this.wall = 0;
+    this.cache = {}; this.wk = null; this.sway = new THREE.Vector2(); this.ads = 0; this.t = 0; this.run = 0; this.eq = 0; this.k = { z: 0, p: 0, y: 0, r: 0, vz: 0, vp: 0, vy: 0, vr: 0 }; this.kw = 36; this.heat = 0; this.lato = 1; this.fl = 0; this.rel = -1; this.air = 0; this.land = 0; this.bob = 0; this.shot = 9; this.plate = 0; this.slide = 0; this.wall = 0;
     this.QA = {}; for (const s of ['R', 'L']) for (const n of ['clav', 'shl', 'armT', 'armM', 'arm', 'elb', 'fore', 'foreM', 'foreT', 'hand']) this.QA[n + s] = qt();
     this.H = { R: v3(), L: v3() }; this.HQ = { R: qt(), L: qt() };
-    const g = new THREE.PlaneGeometry(1, 1); this.flash = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 }, s: { value: 0 } },
-      vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float a, s; varying vec2 v; void main() { float r = length(v), t = atan(v.y, v.x) + s; float f = .45 + .4 * abs(cos(t * 2.5)) + .15 * sin(t * 7.0 + s * 9.0); float k = pow(max(0.0, 1.0 - r / f), 1.6); vec3 c = mix(vec3(1.0, .45, .12), vec3(1.0, .95, .75), k); gl_FragColor = vec4(c * k * 2.2 * a, 1.0); }' }));
-    this.flash.visible = false; this.gun.add(this.flash); this.flash.renderOrder = 9;
+    // vampata: stella vista di fronte e due lingue incrociate lungo la canna, stesso materiale
+    const g = new THREE.PlaneGeometry(1, 1); this.flash = new THREE.Group(); this.fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 }, s: { value: 0 }, n: { value: 5 } },
+      vertexShader: 'attribute float jet; varying vec2 v; varying float j; void main() { j = jet; v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float a, s, n; varying vec2 v; varying float j;
+        float h(float x) { return fract(sin(x * 91.7 + s * 13.1) * 43758.5); } float ns(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(i), h(i + 1.0), f); }
+        void main() {
+          float k, q;
+          if (j < .5) { float r = length(v), t = atan(v.y, v.x); float lob = pow(abs(cos(t * n * .5 + s)), 2.5), f = (.30 + .62 * lob) * (.62 + .5 * ns(t * 4.0 + 20.0)); k = max(0.0, 1.0 - r / f); q = exp(-r * r * 26.0); }
+          else { float x = v.x * .5 + .5, y = abs(v.y), w = (.16 + .5 * sin(min(1.0, x * 1.5) * 3.14159)) * (1.0 - x) * (.7 + .6 * ns(x * 7.0 + s)); k = max(0.0, 1.0 - y / max(w, .001)) * smoothstep(1.0, .55, x + .25 * ns(x * 11.0)); q = k * k * (1.0 - x) * .8; }
+          vec3 c = vec3(1.0, .36, .07) * k * 1.3 + vec3(1.0, .74, .34) * k * k * 1.6 + vec3(1.0, .95, .82) * q * 2.4; gl_FragColor = vec4(c * a, 1.0); }` });
+    const jt = (geo, v) => geo.setAttribute('jet', new THREE.BufferAttribute(new Float32Array(4).fill(v), 1)); this.star = new THREE.Mesh(jt(g.clone(), 0), this.fm); this.flash.add(this.star); this.jets = [0, 1].map((i) => { const m = new THREE.Mesh(jt(g.clone().translate(.5, 0, 0).rotateX(i * Math.PI / 2).rotateY(Math.PI / 2), 1), this.fm); this.flash.add(m); return m; });
+    for (const m of this.flash.children) m.renderOrder = 9; this.flash.visible = false; this.gun.add(this.flash);
     this.dot = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 } },
       vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform float a; varying vec2 v; void main() { float r = length(v); float k = (1.0 - smoothstep(.12, .22, r)) + pow(max(0.0, 1.0 - r), 3.0) * .5; gl_FragColor = vec4(vec3(1.0, .10, .05) * k * a, 1.0); }' }));
@@ -44,9 +52,10 @@ export class ViewModel {
     const m = this.w.userData.sock.muzzle; this.flash.position.copy(m); this.flash.position.z -= .05;
   }
   fire(k) {
-    const w = WEAPONS[this.wk], h = { falco: 1, nibbio: .75, toro: 2.6, lince: 3, vespa: 1.35 }[this.wk]; this.shot = 0;
-    const q = this.k; q.vz += 1.9 * h; q.vp += (this.wk === 'vespa' ? 9 : 3.6) * h; q.vy += (Math.random() - .5) * 3 * h; q.vr += (Math.random() - .5) * 7 * h;
-    this.flash.material.uniforms.s.value = Math.random() * 9; this.flash.scale.setScalar((this.wk === 'toro' ? .30 : this.wk === 'vespa' ? .14 : .20) * (.8 + Math.random() * .5) * (this.ads > .6 ? .55 : 1));
+    const f = WEAPONS[this.wk].feel, q = this.k, c = () => Math.random() - .5, w = this.kw = f.w; this.shot = 0; this.heat = Math.min(1, this.heat + f.p * .07); this.lato = -this.lato;
+    q.vz += spinta(f.z * (.9 + Math.random() * .2), w); q.vp += spinta(f.p * RAD * (.85 + Math.random() * .3), w); q.vy += spinta(f.p * RAD * .45 * c(), w); q.vr += spinta(f.r * RAD * (this.lato * .55 + c() * .8), w);
+    const S = { falco: [.26, .30, 5], nibbio: [.19, .20, 6], toro: [.46, .52, 3], lince: [.50, .60, 4], vespa: [.18, .20, 3] }[this.wk], j = .8 + Math.random() * .45, a = this.ads > .6 ? .6 : 1; this.fl = 1; this.fm.uniforms.s.value = Math.random() * 9; this.fm.uniforms.n.value = S[2];
+    this.star.scale.setScalar(S[0] * j * a); for (const m of this.jets) m.scale.set(S[1] * .55 * j * a, S[1] * .55 * j * a, S[1] * j);
   }
   reload(t) { this.rel = 0; this.relT = t; }
   // c: { ads 0..1, sprint, speed, ground, look:[dx,dy], pitch, crouch, plate }
@@ -58,12 +67,12 @@ export class ViewModel {
     S.sway.x = damp(S.sway.x, clamp(c.look[0] * 4, -.09, .09), 9, dt); S.sway.y = damp(S.sway.y, clamp(c.look[1] * 4, -.07, .07), 9, dt);
     if (c.speed > .3 && c.ground) S.bob += dt * (3.6 + c.speed * 1.15);
     // molle del rinculo
-    for (const [x, v, s, d] of [['z', 'vz', 260, 22], ['p', 'vp', 230, 19], ['y', 'vy', 200, 17], ['r', 'vr', 180, 15]]) { const n = Math.min(3, Math.ceil(dt / .008)); for (let i = 0; i < n; i++) { const h = dt / n; k[v] += (-s * k[x] - d * k[v]) * h; k[x] += k[v] * h; } }
+    molla(k, ['z', 'p', 'y', 'r'], this.kw, dt); S.heat = damp(S.heat, 0, 3.5, dt); const kp = k.p * lerp(1, .30, a), tr = S.heat * Math.min(1, S.shot < .2 ? 1 : 0);
     const g = this.gun, st = this.w.userData.sock.sight, mv = clamp(c.speed / 6, 0, 1) * (c.ground ? 1 : .2), h = 1 - a * .92, r = S.run * (1 - a), e = 1 - (1 - S.eq) ** 3, b = S.bob;
     const nar = aspect < 1 ? .62 : 1;
     g.position.set(p.hip[0] * nar, p.hip[1], p.hip[2]); const ax = -st.x, ay = -st.y, az = -p.eye - st.z; g.position.lerp(_a.set(ax, ay, az), ss(0, 1, a));
-    g.position.x += Math.sin(b) * .011 * mv * h - S.sway.x * .10 * h; g.position.y += -Math.abs(Math.cos(b)) * .013 * mv * h + Math.sin(S.t * 1.6) * .0016 * h + S.sway.y * .07 * h - S.air * .012 * h; g.position.z += k.z * .050 * lerp(1, .7, a);
-    ypr(g.quaternion, .045 * h + S.sway.x * lerp(.9, .25, a) + k.y * .010 * h, S.sway.y * lerp(.6, .2, a) + k.p * .030 * lerp(1, .28, a) + Math.sin(S.t * 1.6 + .6) * .003 * h, S.sway.x * .8 * h + k.r * .011 * h + Math.sin(b) * .012 * mv * h);
+    g.position.x += Math.sin(b) * .011 * mv * h - S.sway.x * .10 * h; g.position.y += -Math.abs(Math.cos(b)) * .013 * mv * h + Math.sin(S.t * 1.6) * .0016 * h + S.sway.y * .07 * h - S.air * .012 * h; g.position.z += k.z * lerp(1, .62, a); g.position.y += kp * .045 + Math.sin(S.t * 83) * .0011 * tr * lerp(1, .4, a); g.position.x += Math.sin(S.t * 67 + 1) * .0011 * tr * lerp(1, .4, a);
+    ypr(g.quaternion, .045 * h + S.sway.x * lerp(.9, .25, a) + k.y * lerp(1, .22, a), S.sway.y * lerp(.6, .2, a) + kp + Math.sin(S.t * 1.6 + .6) * .003 * h, S.sway.x * .8 * h + k.r * lerp(1, .35, a) + Math.sin(b) * .012 * mv * h);
     // corsa: arma di traverso sul petto; cambio arma: sale dal basso
     if (r > .01) { ypr(_q, this.wk === 'vespa' ? .25 : .80, this.wk === 'vespa' ? .35 : -.18, this.wk === 'vespa' ? .1 : .42); _q2.identity().slerp(_q, r); g.quaternion.multiply(_q2); g.position.x += r * (.005 + Math.sin(b) * .022); g.position.y += r * (.010 - Math.abs(Math.cos(b)) * .025); g.position.z += r * -.02; g.position.x += r * .03; }
     if (S.slide > .01) { ypr(_q, 0, 0, .35 * S.slide * h); g.quaternion.multiply(_q); }
@@ -73,13 +82,13 @@ export class ViewModel {
     this.handles();
     this.rig.position.copy(cam.position); this.rig.quaternion.copy(cam.quaternion); this.rig.updateMatrixWorld(true);
     this.cam.position.copy(cam.position); this.cam.quaternion.copy(cam.quaternion); this.cam.updateMatrixWorld();
-    const f = this.flash; f.visible = this.shot < .045 && !(w.scope && a > .8); f.material.uniforms.a.value = f.visible ? 1 : 0; f.quaternion.copy(g.quaternion).invert();
-    const rd = this.wk === 'falco' || this.wk === 'nibbio'; this.dot.visible = rd && a > .55; if (rd) { _a.copy(st).applyQuaternion(g.quaternion).add(g.position); this.dot.position.set(_a.x * .0, _a.y * 0, -1).add(_b.set(k.y * .0006, k.p * .0012, 0)); this.dot.material.uniforms.a.value = ss(.55, .9, a); }
+    const f = this.flash; f.visible = this.fl > .05 && !(w.scope && a > .8); this.fm.uniforms.a.value = this.fl * this.fl; this.star.quaternion.copy(g.quaternion).invert(); f.scale.setScalar(1.25 - this.fl * .25); this.fl = Math.max(0, this.fl - dt / .055);
+    const rd = this.wk === 'falco' || this.wk === 'nibbio'; this.dot.visible = rd && a > .55; if (rd) { _a.copy(st).applyQuaternion(g.quaternion).add(g.position); this.dot.position.set(_a.x * .0, _a.y * 0, -1).add(_b.set(-k.y * .11, kp * .5, 0)); this.dot.material.uniforms.a.value = ss(.55, .9, a); }
   }
   // ricarica e parti mobili; la mano sinistra si stacca, prende il caricatore, torna
   anim(dt, c) {
     const part = this.w.userData.part, wk = this.wk, at = (n, x, y, z) => { const o = part[n]; if (o) o.position.copy(o.userData.home).add(_a.set(x, y, z)); };
-    const fire = this.shot < .12 ? Math.sin(Math.min(1, this.shot / .09) * Math.PI) : 0; this.L = _off.set(0, 0, 0); this.Lr = 0; this.Rr = 0; this.Rm = null; this.tilt = null;
+    const Tf = wk === 'nibbio' ? .052 : .075, fire = this.shot < Tf ? Math.sin(this.shot / Tf * Math.PI) : 0; this.L = _off.set(0, 0, 0); this.Lr = 0; this.Rr = 0; this.Rm = null; this.tilt = null;
     let mg = 0, bolt = 0, off = 0; const g = this.gun;
     if (this.rel >= 0) {
       this.rel += dt / this.relT; const t = this.rel; if (t >= 1) this.rel = -1;

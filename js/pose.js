@@ -6,6 +6,10 @@ export const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion();
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// Molla per rinculo e contraccolpi: sale in due fotogrammi, torna in quattro volte tanto. `spinta` da' la velocita' che porta al picco voluto.
+const SM = .85, PK = 2.445;
+export const spinta = (picco, w) => picco * w * PK;
+export function molla(k, assi, w, dt) { const n = Math.max(1, Math.ceil(dt / .004)), h = Math.min(dt, .05) / n; for (const x of assi) { const v = 'v' + x; for (let i = 0; i < n; i++) { k[v] += (-w * w * k[x] - 2 * SM * w * k[v]) * h; k[x] += k[v] * h; } } }
 const eu = new THREE.Euler();
 export const ypr = (q, y, p, r = 0) => q.setFromEuler(eu.set(p, y, r, 'YXZ'));
 const _a = v3(), _b = v3(), _c = v3(), _q = qt(), _m = new THREE.Matrix4();

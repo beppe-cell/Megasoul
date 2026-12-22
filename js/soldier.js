@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { M, LOOKS, tpWeapon } from './models.js';
 import { litMaterial } from './gfx.js';
 import { WEAPONS } from './weapons.js';
-import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap } from './pose.js';
+import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap, molla, spinta } from './pose.js';
 export { clamp, lerp, ss, damp } from './pose.js';
 
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -29,7 +29,7 @@ export class Soldier {
     this.lods[Math.min(1, this.lods.length - 1)].layers.enable(1);
     this.P = {}; this.Q = {}; this.help = []; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.Q[n] = qt(); if (this.N.includes(n)) this.P[n] = v3(); else this.help.push(n); }
     this.mix = new Mix(this.N.length); this.old = this.N.map(qt); this.now = this.N.map(qt); this.oldH = v3(); this.fade = 0; this.fadeT = .2; this.key = '';
-    this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.flinch = 0; this.sl = 0;
+    this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.fq = qt(); this.cl = { p: 0, r: 0, y: 0, h: 0, vp: 0, vr: 0, vy: 0, vh: 0 }; this.sl = 0;
     this.sw = { R: null, L: null }; this.slow = qt(); this.lag = [0, 0]; this.st = [1, 1]; this.fy = null;
     this.gun = new THREE.Group(); this.root.add(this.gun); this.wk = null; this.lod = 0;
   }
@@ -45,10 +45,13 @@ export class Soldier {
   }
   setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); }
 
+  // proiettile addosso: da = lato da cui arriva rispetto a dove guarda (0 davanti), testa, forza
+  urto(da, testa, f) { const c = this.cl, k = Math.max(0, 1 - Math.hypot(c.p, c.r) / .26), q = Math.min(1.3, f) * k; c.vp += spinta(Math.cos(da) * (testa ? .09 : .16) * q, 15); c.vr += spinta(-Math.sin(da) * .13 * q, 15); c.vy += spinta((Math.random() < .5 ? -1 : 1) * .12 * q, 15); if (testa) c.vh += spinta(Math.cos(da) * .34 * Math.min(1.2, f) * Math.max(0, 1 - Math.abs(c.h) / .5), 20); }
+
   // s: { v:[x,z] velocita' nel riferimento del corpo, pitch, crouch, sprint, ground, ads, fire, reload, mode:'ground'|'fall'|'chute'|'dead', foot, dive }
   update(s, dt) {
     const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10, dt);
-    S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); S.flinch = damp(S.flinch, 0, 8, dt);
+    S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); molla(S.cl, ['p', 'r', 'y'], 15, dt); molla(S.cl, ['h'], 20, dt); S.cl.p = clamp(S.cl.p, -.24, .24); S.cl.r = clamp(S.cl.r, -.18, .18); S.cl.y = clamp(S.cl.y, -.16, .16);
     S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
     if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
     const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : 'g';
@@ -89,9 +92,9 @@ export class Soldier {
     const G = S.wk && M.grips[S.wk]; _qc.copy(Q.chest); if (S.slow0) S.slow.slerp(_qc, 1 - Math.exp(-2.2 * dt)); else S.slow.copy(_qc); S.slow0 = 1;
     _q.copy(S.slow).invert().premultiply(_qc); _q2.identity().slerp(_q, .75); limit(_q2, _id, .35);
     const lean = -(v * .020 * (S.back > 0 ? 1 : -.5) * mv + sprint * .10 + cr * .22 + lk * .25) + sl * .25 + air * .03;
-    ypr(Q.chest, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.flinch * .24, S.flinch * .10).premultiply(_q2);
+    ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); S.fq.premultiply(Q.chest);
     Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
-    ypr(Q.head, 0, s.pitch * .85 - .02 - S.ai * .08, -S.ai * (pis ? 0 : .16)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
+    ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
     for (let i = 0; i < 3; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 2 || !S.apart()) break; }
     const kn = (s.ground && air < .3 ? .088 + (s.foot ? Math.min(s.foot[0], s.foot[1]) : 0) : -9) - Math.min(P.shinR.y, P.shinL.y); if (kn > .003) { for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) P[n].y += kn * 1.15; for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0); } // ginocchio sopra il suolo
     if (G) S.armed(s, dt, G, pis, sprint); else S.empty(sprint);
@@ -127,8 +130,8 @@ export class Soldier {
   }
   armed(s, dt, G, pis, sprint) {
     const S = this, { P, Q } = S, g = S.gun, low = (1 - S.ai) * (1 - sprint); _c.set(0, OFF.armR.y + OFF.clavR.y, 0).applyQuaternion(Q.chest).add(P.chest);
-    const gp = s.pitch - Math.sign(s.pitch) * Math.max(0, Math.abs(s.pitch) - .8) * .4; ypr(_qa, 0, gp); g.position.set(pis ? .040 : BX, ((pis ? .05 : .020) + S.ai * .055) * (1 - .8 * Math.max(0, Math.sin(gp))), pis ? -.43 : BZ - BUTT[S.wk] * LONG[S.wk]); g.position.y -= low * .055; g.position.z += S.kick * .035; g.position.applyQuaternion(_qa).add(_c);
-    ypr(g.quaternion, low * .10 + S.rel * .15, gp - low * .20 + S.kick * .05 + S.rel * .30, S.rel * -.40);
+    const gp = s.pitch - Math.sign(s.pitch) * Math.max(0, Math.abs(s.pitch) - .8) * .4; ypr(_qa, 0, gp); g.position.set(pis ? .040 : BX, ((pis ? .05 : .020) + S.ai * .055) * (1 - .8 * Math.max(0, Math.sin(gp))), pis ? -.43 : BZ - BUTT[S.wk] * LONG[S.wk]); g.position.y -= low * .055; g.position.z += S.kick * .035; g.position.applyQuaternion(_qa).applyQuaternion(S.fq).add(_c); // il contraccolpo (fq) porta con se' anche l'arma
+    ypr(g.quaternion, low * .10 + S.rel * .15, gp - low * .20 + S.kick * .05 + S.rel * .30, S.rel * -.40).premultiply(S.fq);
     if (sprint > .01) { const ph = S.ph * 6.2832; const c = POSE[pis ? 'corsaP' : 'corsa']; ypr(_q2, c[0] - Math.sin(ph) * .07, c[1] + Math.sin(ph * 2) * .04, c[2]); _q2.premultiply(_q.identity().slerp(Q.chest, .6)); _d.set(c[3], c[4], c[5]).applyQuaternion(Q.chest).add(_c); g.position.lerp(_d, sprint); g.quaternion.slerp(_q2, sprint); }
     // muro davanti: l'arma si alza invece di attraversarlo
     const far = -this.w.userData.sock.muzzle.z * g.scale.z + (pis ? .43 : BUTT[S.wk] * LONG[S.wk] - .02) + .10; S.blk = damp(S.blk || 0, s.wall === undefined ? 0 : ss(0, 1, (far - s.wall) / .30), 12, dt);
