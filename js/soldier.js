@@ -8,12 +8,12 @@ import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBo
 export { clamp, lerp, ss, damp } from './pose.js';
 
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
-const BUTT = { falco: .295, nibbio: .3145, toro: .37, lince: .436, vespa: 0 }, SIDES = ['R', 'L'];
-const LONG = { falco: .92, nibbio: 1, toro: .92, lince: .89, vespa: 1 }; // da fuori le armi lunghe sono un filo piu' corte: la mano sinistra ci arriva senza tirarle nel petto
-const BX = .17, BZ = .07; // da dove il calcio comincia a cercare l'appoggio nell'incavo della spalla
+const col = (i) => Object.fromEntries(Object.entries(WEAPONS).map(([k, w]) => [k, w.tp[i]])), SIDES = ['R', 'L'];
+const BUTT = col(0), LONG = col(1); // distanza del calcio; e da fuori le armi lunghe sono un filo piu' corte: la mano sinistra ci arriva senza tirarle nel petto
+const MAG0 = [0, -.07, .04], BX = .17, BZ = .07; // da dove il calcio comincia a cercare l'appoggio nell'incavo della spalla
 // arma in corsa e contro un muro: giro, alzo, rollio, posizione rispetto alle spalle
 const POSE = { corsa: [.433, -.007, .128, .141, -.099, -.377], corsaP: [-.046, -.304, .093, .008, -.17, -.362], muro: [-.09, 1.35, .75, .11, -.01, -.25], muroP: [.06, 1.24, .09, .09, -.07, -.24] };
-const BLADE = { falco: .78, nibbio: .58, toro: .80, lince: .84, vespa: .10 }; // quanto si girano le spalle: piu' l'arma e' lunga, piu' la spalla sinistra va avanti
+const BLADE = col(2); // quanto si girano le spalle: piu' l'arma e' lunga, piu' la spalla sinistra va avanti
 export const SKINS = [[1, 1, 1], [.86, .74, .66], [.60, .44, .36], [.33, .24, .195], [1.06, .97, .90]];
 const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 
@@ -86,7 +86,7 @@ export class Soldier {
       if (s.foot) f.a.y += s.foot[k]; f.k.applyAxisAngle(Y, l); ypr(_q, l, 0); f.f.copy(Q['foot' + sd]).premultiply(_q); f.t.copy(Q['toe' + sd]).premultiply(_q);
     }
     // bacino: segue il passo, ma fra bacino e spalle non piu' di un radiante
-    const pis = S.wk === 'vespa', sprint = S.run * mv * (1 - cr) * (1 - sl), blade = lerp(S.wk ? -BLADE[S.wk] : 0, -.12, sprint) + da * .22 + lag * .15, hy = clamp(da * .62 + lag * .55, blade - 1, blade + 1);
+    const pis = !!S.wk && !!WEAPONS[S.wk].pistol, sprint = S.run * mv * (1 - cr) * (1 - sl), blade = lerp(S.wk ? -BLADE[S.wk] : 0, -.12, sprint) + da * .22 + lag * .15, hy = clamp(da * .62 + lag * .55, blade - 1, blade + 1);
     P.hips.x = 0; P.hips.z = 0; if (s.foot) P.hips.y += Math.min(0, s.foot[0], s.foot[1]) * .8; ypr(_q, hy, 0); Q.hips.premultiply(_q); if (cr > .01) { ypr(_q, hy * .85 - .25, -.12); Q.hips.slerp(_q, cr * .5 * (1 - sl)); }
     // tronco: segue la mira; dalla clip restano le oscillazioni
     const G = S.wk && M.grips[S.wk]; _qc.copy(Q.chest); if (S.slow0) S.slow.slerp(_qc, 1 - Math.exp(-2.2 * dt)); else S.slow.copy(_qc); S.slow0 = 1;
@@ -147,10 +147,11 @@ export class Soldier {
     for (const sd of SIDES) { S.clav(sd, H[sd]); if (sd === 'L' && away > 0) { S.arm(sd, dt, null, away); } else S.arm(sd, dt, null); }
   }
   hold(sd, G) { const h = G[sd], g = this.gun; H[sd].fromArray(h.pos).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position); HQ[sd].fromArray(h.hand).premultiply(g.quaternion); }
+  // G.mag: dove va la mano per il caricatore, il tamburo o le canne aperte
   // la mano sinistra lascia la presa, porta via il caricatore, ne prende uno dal giubbotto, torna
   reload(G) {
     const S = this, g = S.gun, w = WEAPONS[S.wk], q = w.shell ? (S.rt % w.reload) / w.reload : clamp(S.rt / w.reload, 0, 1); _f.set(-.085, OFF.armR.y + OFF.clavR.y - .200, 0); _f.z = front(_f.x, _f.y + M.soldier.pos.chest.y) - M.soldier.pos.chest.z - .055; _f.applyQuaternion(S.Q.chest).add(S.P.chest); // tasca sul petto
-    const m = S.mag ||= {}, o = m[S.wk] ||= (() => { const p = M.w[S.wk].parts.find((x) => x.name === 'mag'); return p ? [p.pos.x - .03, p.pos.y - .10, p.pos.z + .03] : [0, -.07, .04]; })(); _d.fromArray(o).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position);
+    _d.fromArray(G.mag || MAG0).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position);
     let a, b; if (w.shell) { a = ss(.10, .45, q) * (1 - ss(.60, .95, q)); H.L.copy(_d).lerp(_f, a); b = .7; H.L.lerp(_d.fromArray(G.L.pos).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position), 1 - S.rel); }
     else { const on = ss(.02, .16, q) * (1 - ss(.80, .94, q)); a = ss(.24, .40, q) * (1 - ss(.50, .66, q)); _e.copy(_d).lerp(_f, a); H.L.lerp(_e, on * S.rel); b = on * .8; }
     return clamp(b * S.rel, 0, .95);

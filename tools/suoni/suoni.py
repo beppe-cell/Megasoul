@@ -78,6 +78,15 @@ ARMI = {
     'vespa': dict(tau=0.060, meta=(-20, -10, -6.5, -5.5, -7, -8, -10, -13, -19), vampa=(.036, (1, 1, .9, .7)), v=['1911/A_42P', 'Walther PPQ/X_39P'], m=['1911/A_34P', 'Walther PPQ/X_31P'], basso=(155, 62, .042, .018), kb=.78, corpo=(290, 4.5), aria=(3800, 3.0), d=2.4, l=.28, coda=1.6, cl=6500, tono=.97),
     'toro': dict(tau=0.092, meta=(-10, -7, -5.5, -6.5, -8, -9.5, -12, -15, -21), vampa=(.075, (1.2, 1, .8, .6)), v=['Nova/O_21P', 'CD/H_21P'], m=['Nova/O_17P', 'Mossberg/N_26P'], basso=(110, 40, .095, .035), kb=1.05, corpo=(200, 5.0), aria=(2900, 2.5), d=3.4, l=.50, coda=2.3, cl=5200, tono=.92),
     'lince': dict(tau=0.11, meta=(-9, -7, -6, -7, -8, -9, -11, -13, -18), vampa=(.085, (1.1, 1, .9, .8)), v=['Tikka/W_29P', 'Springfield'], m=['Tikka/W_24P', 'Mosin Nagant/M_26P'], basso=(120, 36, .120, .030), kb=1.05, corpo=(190, 4.5), aria=(3100, 4.0), d=3.2, l=.55, coda=3.0, cl=5600, tono=.95),
+    'vipera': dict(tau=0.047, meta=(-17, -10, -7, -6, -6.5, -7.5, -9.5, -12, -17), vampa=(.036, (.9, 1, .95, .8)), v=['SKS/U_19P', 'AR-15/D_32P'], m=['SKS/U_14P', 'AR-15/D_24P'], basso=(150, 58, .042, .018), kb=.78, corpo=(300, 4.5), aria=(3700, 3.5), d=2.6, l=.26, coda=1.8, cl=6800, tono=1.08),
+    'orso': dict(tau=0.062, meta=(-12, -7.5, -5.5, -6, -7.5, -9, -11.5, -14, -20), vampa=(.052, (1.2, 1, .9, .7)), v=['AK-47/C_28P', 'Tikka/W_29P'], m=['AK-47/C_31P', 'Tikka/W_24P'], basso=(120, 44, .062, .024), kb=1.0, corpo=(215, 5.0), aria=(3000, 3.0), d=3.0, l=.34, coda=2.1, cl=5800, tono=.88),
+    'airone': dict(tau=0.084, meta=(-12, -8, -6, -6.5, -7.5, -8.5, -10.5, -12.5, -18), vampa=(.062, (1.1, 1, .9, .8)), v=['SKS/U_19P', 'Tikka/W_29P'], m=['SKS/U_14P', 'Mosin Nagant/M_26P'], basso=(128, 42, .080, .026), kb=.95, corpo=(230, 4.5), aria=(3300, 4.0), d=3.0, l=.44, coda=2.6, cl=6000, tono=1.02),
+    'ariete': dict(tau=0.080, meta=(-13, -8, -6, -6, -7, -8, -10, -12.5, -18), vampa=(.058, (1.1, 1, .9, .8)), v=['Smith & Wesson 642/V_27P', '1911/A_42P'], m=['Smith & Wesson 642/V_22P', 'Ruger Single Six/S_11P'], basso=(140, 44, .078, .026), kb=1.0, corpo=(225, 5.0), aria=(3500, 4.0), d=3.1, l=.42, coda=2.4, cl=6000, tono=.84),
+    'cinghiale': dict(tau=0.108, meta=(-8.5, -6, -5.5, -6.5, -8.5, -10, -12.5, -15.5, -21), vampa=(.092, (1.3, 1, .8, .6)), v=['Model 12/K_22P', 'Nova/O_21P'], m=['Model 12/K_17P', 'Mossberg/N_26P'], basso=(102, 35, .115, .040), kb=1.12, corpo=(180, 5.0), aria=(2700, 2.5), d=3.6, l=.58, coda=2.7, cl=4800, tono=.86),
+    # silenziata: soffio sordo e il battito dell'otturatore, che altrimenti lo scoppio coprirebbe
+    'gufo': dict(tau=0.030, meta=(-30, -15, -8, -5.5, -5.5, -7.5, -10, -13, -19), vampa=(.020, (.8, 1, .8, .35)), v=['Savage 10 .300 Blackout/T_27P', 'Ruger Mark III/R_35P'], m=['Savage 10 .300 Blackout/T_17P', 'Ruger Mark III/R_30P'], basso=(190, 95, .020, .010), kb=.42, corpo=(420, 4.0), aria=(2600, 2.0), d=1.7, l=.19, coda=.7, cl=3200, tono=.92, clac=(1180, .042)),
+    # lanciagranate: la carica e' piccola, si sente il tubo vuoto
+    'riccio': dict(tau=0.072, meta=(-14, -5.5, -4.5, -6, -9.5, -13, -17, -21, -27), vampa=(.060, (1.3, 1, .4, .15)), v=['Model 12/K_17P', 'Nova/O_17P'], m=['Model 12/K_22P', 'Mossberg/N_26P'], basso=(205, 62, .080, .030), kb=1.5, corpo=(240, 6.0), aria=(1800, 1.0), d=2.4, l=.36, coda=.9, cl=2400, tono=.80, clac=(520, .010)),
 }
 def ricampiona(x, r): n = int(x.shape[-1] / r); i = np.arange(n) * r; return np.interp(i, np.arange(x.shape[-1]), x)
 def sparo(k, spari, out):
@@ -91,6 +100,7 @@ def sparo(k, spari, out):
         a = norma(V[i % len(V)][i % 2]); b = norma(M[(i + 1) % len(M)][0]); r = A['tono'] * (1 + (i - 1) * .018); a, b = ricampiona(a, r), ricampiona(b, r)
         x = metti((lungo(a, A['l'] + .1), 1, 0), (lungo(b, A['l'] + .1), .8, 0), (vampa(*A['vampa']), .95, .0004)); x = hp(x, 45); f, g = A['corpo']; x = campana(x, f, g); x = campana(x, *A['aria'])
         x = norma(comprime(norma(x), -20, 3.5, .003, .075)); x = metti((x, 1, 0), (colpo_basso(*A['basso']), A['kb'] * .62, .0010), (hp(fruscio(.0022), 2500), .5, 0)); x = lungo(x, A['l'])
+        if 'clac' in A: f, d = A['clac']; x = lungo(metti((x, 1, 0), (norma(metti((modi([f, f * 1.63, f * 2.71, f * 4.1], [.016, .012, .008, .005], [1, .7, .5, .35]), 1, 0), (hp(fruscio(.0025), 1800), .8, 0))), .42, d)), A['l'])
         for _ in range(3): x = tetto(intona(x, A['meta'], 6), A['d'])
         x = chiudi(sagoma(x, A['tau']), A['l'] * .55, A['l']); scrivi(os.path.join(out, f'{k}_{i + 1}.mp3'), norma(x, .94), 112); fatti += 1
     # coda: la ripresa lontana senza il suo scoppio, piu' l'eco diffusa dell'isola; compressa perche' si senta sotto la raffica
@@ -115,6 +125,17 @@ def colpi(nome, imp, out):
         for i in range(4):
             x = metti((tac(2600 + i * 250), .75, 0), (botta(i), .85, .001), (campana(carne(i), 1500, 4), .55, .002), (colpo_basso(230 - i * 12, 95, .030, .016, 2.2), .55, .001)); x = intona(campana(hp(x, 70), 420, 3), (-30, -9, -5, -5.5, -8, -7.5, -9, -11, -16), 8)
             S(f'corpo_{i + 1}', chiudi(sagoma(tetto(comprime(norma(x), -16, 3, .0015, .05), 2.4), .062, .9), .10, .22))
+    if nome == 'boato':                           # granata: schianto, palla d'aria bassa, calcinacci che ricadono
+        sasso = norma(q('qub7/qubodupImpact/qubodupImpactStone.flac')); sasso = sasso[attacchi(sasso)[0]:]
+        for i in range(2):
+            x = metti((vampa(.17, (1.4, 1.1, .8, .45)), 1.2, 0), (hp(fruscio(.005), 1800), .9, 0), (ricampiona(sasso, .34 + i * .05), .8, .002), (colpo_basso(98 - i * 8, 27, .30, .075, 2.6), 1.25, .001)); x = norma(comprime(norma(x), -20, 3.2, .004, .12)); x = tetto(intona(hp(x, 26), (-5, -5, -6, -7.5, -10, -12, -14.5, -17, -22), 6), 3.2)
+            x = sagoma(lungo(x, 1.5), .30, .8); det = [(norma(ricampiona(sasso, R.uniform(.9, 1.9))) * R.uniform(.3, 1), .17 * np.exp(-t * 1.2), t) for t in np.sort(R.uniform(.22, 1.05, 11))]; x = lungo(metti((x, 1, 0), *det), 1.5); S(f'boato_{i + 1}', chiudi(tetto(x, 1.4), .9, 1.5), 112)
+        n = n_(4.2); t = np.arange(n) / SR; o = []
+        for c in range(2):
+            z = lp(R.normal(size=n), 420) * 3 * np.exp(-t / .75) + bp(R.normal(size=n), 300, 1800) * .8 * np.exp(-t / .32); z *= np.minimum(1, t / .06)
+            for d, g in ((.12, 1.2), (.27, 1.0), (.46, .8), (.78, .6), (1.3, .35)): j = n_(d * (1 + R.uniform(-.1, .1))); m = min(n - j, n_(.5)); w = np.arange(m) / SR; z[j:j + m] += lp(R.normal(size=m), 900) * 2.4 * np.minimum(1, w / .03) * np.exp(-w / .11) * g
+            o.append(hp(z, 32))
+        o = np.stack(o); S('boato_c', chiudi(tetto(comprime(o / np.abs(o).max(), -22, 2.4, .01, .25), 1.5, .9), 2.2, 4.2), 112)
     if nome == 'testa':                           # testa: elmo che suona, osso, tonfo corto
         for i in range(2):
             k = 1 + i * .05; din = modi([1720 * k, 2630 * k, 3910 * k, 5480 * k, 7350 * k], [.085, .11, .070, .045, .025], [.55, 1, .7, .45, .3]); x = metti((tac(4200, .003), 1, 0), (din, .50, .0005), (botta(0, 1.25), .75, .001), (carne(i), .45, .003), (colpo_basso(260, 110, .030, .012, 2.4), .5, .001)); x = intona(hp(x, 70), (-32, -12, -7, -8, -10, -7, -4.5, -8, -14), 8)
@@ -160,6 +181,6 @@ def uno(a): return sparo(*a[1:]) if a[0] == 's' else colpi(*a[1:])
 
 if __name__ == '__main__':
     spari, imp, out = sys.argv[1:4]; solo = set(sys.argv[4:]); os.makedirs(out, exist_ok=True)
-    L = [('s', k, spari, out) for k in ARMI] + [('c', n, imp, out) for n in ('corpo', 'testa', 'corazza', 'rotta', 'uccide', 'preso', 'muri', 'ferri')]
+    L = [('s', k, spari, out) for k in ARMI] + [('c', n, imp, out) for n in ('corpo', 'boato', 'testa', 'corazza', 'rotta', 'uccide', 'preso', 'muri', 'ferri')]
     with Pool(4) as p:
         for n in p.imap_unordered(uno, [x for x in L if not solo or x[1] in solo]): print(n, flush=True)

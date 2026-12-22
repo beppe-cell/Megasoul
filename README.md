@@ -7,7 +7,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 ## Come funziona
 
 - Lancio dall'aereo, caduta libera, paracadute, bottino, zona che si stringe in sei fasi. Una partita dura circa cinque minuti.
-- Cinque armi (Falco 27, Nibbio 9, Toro 12, Lince 50, Vespa 45), quattro rarità, tre piastre di corazza.
+- Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
+- Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
@@ -21,12 +22,14 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
 | `js/pose.js` | scheletro: gambe e braccia a due ossa, gomiti comodi, ossa di aiuto, clip di movimento, ingombro del busto |
 | `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
-| `js/physics.js`, `js/input.js` | movimento e collisioni; tocco, tastiera e mouse |
+| `js/physics.js`, `js/input.js` | movimento e collisioni; tastiera, mouse e opzioni dei comandi |
+| `js/touch.js` | comandi a tocco, disposizione dei tasti e suo editor, giroscopio |
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
+| `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
-| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2) |
+| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.

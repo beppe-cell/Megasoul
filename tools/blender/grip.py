@@ -14,7 +14,9 @@ from soldier import JOINTS, FJ, FR, HR, WR
 
 SRC, OUT = sys.argv[1:3]
 LOOK = sys.argv[sys.argv.index('--look') + 1] if '--look' in sys.argv else None
-NAMES = [a for a in sys.argv[3:] if a in ('falco', 'nibbio', 'vespa', 'toro', 'lince')] or ['falco', 'nibbio', 'vespa', 'toro', 'lince']
+ALL = ('falco', 'nibbio', 'vespa', 'toro', 'lince', 'vipera', 'orso', 'airone', 'gufo', 'ariete', 'cinghiale', 'riccio')
+NAMES = [a for a in sys.argv[3:] if a in ALL] or list(ALL)
+PISTOLE = ('vespa', 'ariete')                               # si tengono a due mani, la sinistra a coppa sulla destra
 WR = np.array(WR)
 FN = ('thb', 'idx', 'mid', 'rng', 'pin')
 # dita in coordinate della mano (u verso le dita, w lato pollice, n dorso), mano destra
@@ -77,6 +79,7 @@ def weapon(name):
                 P.append(p); I.append(acc(pr['indices']).reshape(-1, 3).astype(int) + n0); n0 += len(p)
             if nd['name'] == 'trigger': S['trigger'] = P[-1]
         else: S[nd['name']] = t
+        if nd['name'] in ('mag', 'cyl', 'barrel'): S['parte'] = (nd['name'], np.array(nd.get('translation', (0, 0, 0)), float))
     return np.concatenate(P), np.concatenate(I), S
 
 
@@ -162,7 +165,7 @@ def solve_right(name, P, I, S):
                 if i - st > best[1] - best[0]: best = (st, i)
                 st = None
         return (ys[best[0]] + ys[best[1] - 1]) / 2, ys[best[0]] - ys[best[1] - 1]
-    dz = .018 if name != 'vespa' else .014
+    dz = .018 if name not in PISTOLE else .014
     (y1, d1), (y0, d0) = mid(g[2] + dz), mid(g[2] - dz)
     ax = np.array((0, y1 - y0, 2 * dz)); ax /= np.linalg.norm(ax)
     if name == 'toro': ax = np.array((0, .42, .9)); ax /= np.linalg.norm(ax)
@@ -271,7 +274,7 @@ def solve_left(name, P, I, S, right):
     s = S['support'] * (-1, 1, 1)
     s[1] = SUP.get(name, s[1])
     X = np.array((-1.0, 1, 1))
-    if name == 'vespa':
+    if name in PISTOLE:
         # a coppa davanti alla destra: le dita sopra quelle dell'altra mano
         C.caps = [(a * X, b * X, r) for a, b, r in right['caps']]
         for p, r in PALM: 
@@ -352,7 +355,7 @@ def look(name, P, I, right, left):
         Rw['hand' + s], Tw['hand' + s] = d['hand'], d['pos']
         # avambraccio e braccio plausibili, solo per la vista
         fw = d['pos']; k = 1 if s == 'R' else -1
-        sh = np.array((.17 * k, -.20, (.50 if name == 'vespa' else .34) if s == 'R' else (.50 if name == 'vespa' else .20)))
+        sh = np.array((.17 * k, -.20, (.50 if name in PISTOLE else .34) if s == 'R' else (.50 if name in PISTOLE else .20)))
         a, b_ = .285, .256
         D_ = fw - sh; L = np.linalg.norm(D_); L = min(L, a + b_ - .004); u = D_ / np.linalg.norm(D_)
         x = (a * a - b_ * b_ + L * L) / (2 * L); h = math.sqrt(max(0, a * a - x * x))
@@ -414,5 +417,7 @@ if __name__ == '__main__':
         print(n, 'sinistra', mm(l))
         br, bl = bones(r, False), bones(l, True)
         R[n] = {s: {k: ([round(float(x), 5) for x in v] if k == 'pos' else quat(v)) for k, v in d.items()} for s, d in (('R', br), ('L', bl))}
+        # dove va la sinistra per ricaricare, vista da fuori: caricatore, tamburo o culatta delle canne
+        if 'parte' in S: k, p = S['parte']; R[n]['mag'] = [round(float(x), 4) for x in p + {'mag': (-.03, -.10, .03), 'cyl': (-.05, -.04, .05), 'barrel': (-.05, -.03, .10)}[k]]
         if LOOK: look(n, P, I, br, bl)
     json.dump(R, open(OUT, 'w'))

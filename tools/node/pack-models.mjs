@@ -11,7 +11,7 @@ const [src, out, only] = process.argv.slice(2);
 const want = (n) => !only || only.split(',').includes(n);
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-const WEAPONS = ['falco', 'nibbio', 'vespa', 'toro', 'lince'];
+const WEAPONS = ['falco', 'nibbio', 'vespa', 'toro', 'lince', 'vipera', 'orso', 'airone', 'gufo', 'ariete', 'cinghiale', 'riccio'];
 
 // l'occlusione cotta e' fisicamente giusta ma troppo cupa in gioco: la si alza sul canale rosso
 async function orm(file, size) {
@@ -41,6 +41,8 @@ fs.mkdirSync(out, { recursive: true });
 for (const w of WEAPONS.filter(want)) {
   const doc = await io.read(`${src}/${w}.glb`);
   await textures(doc, w, doc.getRoot().listMaterials().find((m) => m.getName() === w));
+  // la quantizzazione sposta i nodi al centro del pezzo: il perno vero resta scritto a parte
+  for (const n of doc.getRoot().listNodes()) if (n.getMesh()) n.setExtras({ perno: n.getTranslation().map((x) => +x.toFixed(5)) });
   await save(doc, w);
 }
 // tutte le armi viste da fuori in un solo file

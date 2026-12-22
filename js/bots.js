@@ -1,6 +1,6 @@
 // Avversari guidati dal computer: percorso sul grafo, bottino, zona, vista, udito, scontro. Girano solo su chi ospita.
 import * as THREE from 'three';
-import { WEAPONS, damageAt, magSize, PLATES, PLATE, HP } from './weapons.js';
+import { WEAPONS, AMMO, damageAt, magSize, reloadT, PLATES, PLATE, HP } from './weapons.js';
 import { clamp, damp, lerp } from './soldier.js';
 
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
@@ -41,8 +41,8 @@ export class Bots {
     // --- vista e udito
     if ((B.see -= dt) < 0) {
       B.see = .22 + Math.random() * .12; let bs = null, bd = 1e9; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); a.set(p.x, p.y + (p.cr ? 1.05 : 1.6), p.z);
-      for (const q of G.pl) { if (q === p || !q.alive || q.mode === 'plane' || q.mode === 'fall') continue; const dx = q.x - p.x, dz = q.z - p.z, D = Math.hypot(dx, dz); const hu = q.me || q.pid; const mx = (q.fire > 0 ? 130 : q.cr ? 55 : 90) * (hu ? 1 : .55); if (D > mx) continue; const f = (dx * fx + dz * fz) / (D || 1); if (f < .25 && D > 5 && q !== B.tgt) continue;
-        b.set(q.x, q.y + (q.cr ? .9 : 1.35), q.z); const k = D * (q === B.tgt ? .6 : 1) * (q.fire > 0 ? .7 : 1); if (k < bd && w.clear(a, b)) { bd = k; bs = q; } }
+      for (const q of G.pl) { if (q === p || !q.alive || q.mode === 'plane' || q.mode === 'fall') continue; const dx = q.x - p.x, dz = q.z - p.z, D = Math.hypot(dx, dz); const hu = q.me || q.pid; const sp0 = q.fire > 0 && !q.muto, mx = (sp0 ? 130 : q.cr ? 55 : 90) * (hu ? 1 : .55); if (D > mx) continue; const f = (dx * fx + dz * fz) / (D || 1); if (f < .25 && D > 5 && q !== B.tgt) continue;
+        b.set(q.x, q.y + (q.cr ? .9 : 1.35), q.z); const k = D * (q === B.tgt ? .6 : 1) * (sp0 ? .7 : 1); if (k < bd && w.clear(a, b)) { bd = k; bs = q; } }
       if (bs) { if (B.tgt !== bs || t - B.seen > 2) { B.react = lerp(.75, .28, B.s) + bd * .004 + Math.random() * .2; B.err = lerp(3.4, 1.9, B.s); } B.tgt = bs; B.seen = t; B.know = [bs.x, bs.y, bs.z]; B.vis = true; } else B.vis = false;
       if (B.tgt && (!B.tgt.alive || t - B.seen > 9)) { B.tgt = null; B.goal = null; }
     }
@@ -57,10 +57,10 @@ export class Bots {
       if (B.vis) {
         B.know = [T.x, T.y, T.z]; B.react -= dt; p.ads = D > 9; B.err = damp(B.err, lerp(1.25, .62, B.s) + Math.hypot(T.vx, T.vz) * .10 + (T.air ? .4 : 0), 1.1 + B.s, dt);
         const aim = Math.abs(((face - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-        if (B.react < 0 && aim < .16 && B.cool <= 0 && !(p.rel > 0) && B.heal <= 0) { if (W.n > 0) this.shoot(p, T, D, W, wp, B); else this.reload(p, W, wp); }
+        if (B.react < 0 && aim < .16 && B.cool <= 0 && !(p.rel > 0) && B.heal <= 0) { if (wp.nade && D < 9) this.altra(p); else if (W.n > 0) this.shoot(p, T, D, W, wp, B); else this.reload(p, W, wp); }
         // movimento in combattimento: passi di lato, cerca la sua distanza
         if ((B.strT -= dt) < 0) { B.strT = .5 + Math.random() * 1.1; B.str = Math.random() < .28 ? 0 : Math.random() < .5 ? -1 : 1; p.cr = D > 14 && Math.random() < .3 * B.s; }
-        const want = { toro: 7, nibbio: 13, vespa: 14, falco: 30, lince: 70 }[W.k], ap = D > want * 1.5 ? 1 : D < want * .45 ? -1 : 0; mx = (-dz * B.str + dx * ap) / (D || 1); mz = (dx * B.str + dz * ap) / (D || 1); sp = p.cr ? 1.9 : 3.3; this.free(p, mx, mz, sp, dt); B.path = null;
+        const want = wp.bot[0], ap = D > want * 1.5 ? 1 : D < want * .45 ? -1 : 0; mx = (-dz * B.str + dx * ap) / (D || 1); mz = (dx * B.str + dz * ap) / (D || 1); sp = p.cr ? 1.9 : 3.3; this.free(p, mx, mz, sp, dt); B.path = null;
       } else { p.cr = false; if (W.n < magSize(W) * .4 && !(p.rel > 0)) this.reload(p, W, wp); if (!B.path && this.budget > 0 && t - B.seen > .8) this.go(p, B.know[0], B.know[1], B.know[2]); this.walk(p, 4.4, dt); face = B.path ? null : face; }
     } else {
       p.cr = false; if (W && W.n < magSize(W) * .6 && !(p.rel > 0)) this.reload(p, W, WEAPONS[W.k]);
@@ -84,14 +84,21 @@ export class Bots {
     const nx = p.x + mx * .5, nz = p.z + mz * .5, r = w.ray(nx, p.y + .9, nz, 0, -1, 0, 2.2, null); if (r > 1.7 || r < .35) { p.b.str *= -1; p.vx = p.vz = 0; return; }
     p.vx = damp(p.vx, mx * sp, 8, dt); p.vz = damp(p.vz, mz * sp, 8, dt); p.x += p.vx * dt; p.z += p.vz * dt; p.y = damp(p.y, this.floor(p, p.y), 16, dt);
   }
-  reload(p, W, wp) { if (p.ammo[wp.ammo] <= 0) { const o = 1 - p.cur; if (p.w[o] && (p.w[o].n > 0 || p.ammo[WEAPONS[p.w[o].k].ammo] > 0)) p.cur = o; else p.ammo[wp.ammo] += 12; return; } p.rel = wp.shell ? wp.reload * 3.5 : wp.reload * 1.15; }
+  reload(p, W, wp) { if (p.ammo[wp.ammo] <= 0) { const o = 1 - p.cur; if (p.w[o] && (p.w[o].n > 0 || p.ammo[WEAPONS[p.w[o].k].ammo] > 0)) p.cur = o; else p.ammo[wp.ammo] += Math.min(12, AMMO[wp.ammo].box); return; } p.rel = wp.shell ? wp.reload * 3.5 : reloadT(W) * 1.15; }
+  altra(p) { const o = 1 - p.cur, w = p.w[o]; if (w && (w.n > 0 || p.ammo[WEAPONS[w.k].ammo] > 0)) { p.cur = o; p.b.cool = .5; } else { p.b.str ||= 1; p.b.cool = .3; } }
   shoot(p, T, D, W, wp, B) {
-    W.n--; const G = this.G; B.burst++; B.cool = 60 / wp.rpm * (wp.auto ? 1 : 1.35 + (1 - B.s)); if (wp.auto && B.burst > 4 + B.s * 5 + Math.random() * 5) { B.burst = 0; B.cool = .28 + Math.random() * .45; } p.fire = .15;
+    W.n--; const G = this.G; B.burst++; B.cool = 60 / wp.rpm * (wp.auto ? 1 : 1.35 + (1 - B.s)); if (wp.burst) { if (B.burst % wp.burst === 0) B.cool = wp.gap * (1.1 + (1 - B.s) + Math.random() * .4); } else if (wp.auto && B.burst > (wp.steady ? 12 : 4) + B.s * 5 + Math.random() * 5) { B.burst = 0; B.cool = .28 + Math.random() * .45; } p.fire = .15; if (wp.nade) { this.lancia(p, T, D, W, wp, B); if (W.n <= 0) this.reload(p, W, wp); return; }
     // colpo: errore angolare contro la sagoma apparente del bersaglio
     const err = B.err * (wp.pellets ? 1.5 : 1) * (p.cr ? .85 : 1), n = wp.pellets || 1, hits = []; let dmg = 0, head = false; a.set(p.x, p.y + (p.cr ? 1.05 : 1.5), p.z); const ends = [];
     const pr = clamp(.27 / (D * Math.tan(err * .0349) + .27), 0, .92) * (T.pid || T.me ? clamp(.5 + G.t / 200, .5, .85) : .34) * (T.sprint ? .8 : 1);
     for (let i = 0; i < n; i++) { const h = Math.random() < pr; b.set(T.x, T.y + (T.cr ? .75 : 1.15), T.z); if (h) { const hd = Math.random() < .07 + B.s * .07; head ||= hd; dmg += damageAt(W.k, W.r, D, hd); b.x += (Math.random() - .5) * .2; b.y += (Math.random() - .5) * .4; } else { d.set(Math.random() - .5, (Math.random() - .5) * .8, Math.random() - .5).normalize().multiplyScalar(.5 + D * Math.tan(err * .035) * (.6 + Math.random())); b.add(d); } if (i < 3 || h) { d.subVectors(b, a); const L = d.length(); d.divideScalar(L); if (!h) { const r = this.w.ray(a.x, a.y, a.z, d.x, d.y, d.z, 220, G.H); b.copy(a).addScaledVector(d, r); } ends.push([b.x, b.y, b.z, h ? 1 : 0]); } }
-    G.shotFx(p, W.k, a, ends, true); this.hear(p.x, p.z, 75, p); if (dmg > 0) G.damage(p, T, dmg * .86, head ? 'head' : 'body', W.k); if (W.n <= 0) this.reload(p, W, wp);
+    G.shotFx(p, W.k, a, ends, true); this.hear(p.x, p.z, wp.quiet || 75, p); if (dmg > 0) G.damage(p, T, dmg * .86, head ? 'head' : 'body', W.k); if (W.n <= 0) this.reload(p, W, wp);
+  }
+  // granata: alza la mira quanto serve per cadere vicino al bersaglio, con l'errore del bot
+  lancia(p, T, D, W, wp, B) {
+    const N = wp.nade, e = D * Math.tan(B.err * .035) * .9, v2 = N.v * N.v; a.set(p.x, p.y + (p.cr ? 1.05 : 1.5), p.z); b.set(T.x + T.vx * D / N.v * .7 + (Math.random() - .5) * e, T.y + .3, T.z + T.vz * D / N.v * .7 + (Math.random() - .5) * e).sub(a);
+    const d2 = Math.max(1, Math.hypot(b.x, b.z)), k = v2 * v2 - N.g * (N.g * d2 * d2 + 2 * b.y * v2), th = k > 0 ? Math.atan((v2 - Math.sqrt(k)) / (N.g * d2)) : .7, c = Math.cos(th) * N.v; d.set(b.x / d2 * c, Math.sin(th) * N.v, b.z / d2 * c);
+    this.G.launch(p, W, a, d); this.hear(p.x, p.z, 60, p);
   }
   think(p, t) {
     const B = p.b, G = this.G, W = p.w[p.cur], best = p.w[1] ? 1 : 0; if (!B.tgt && p.cur !== best && p.w[best] && (p.w[best].n > 0 || p.ammo[WEAPONS[p.w[best].k].ammo] > 0)) p.cur = best;

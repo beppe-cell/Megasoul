@@ -34,7 +34,7 @@ export class FX {
     const giro = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r * .85e-3, y * .85e-3)), 12), oro = this.smat = litMaterial({ color: 0xc4ab7c, roughness: .30, metalness: 1 }), ros = this.sros = litMaterial({ color: 0x9c1c14, roughness: .55, metalness: 0 });
     const BG = { fucile: [[0, -20], [4.6, -20], [4.6, -18.6], [3.9, -18.2], [3.9, -17], [4.6, -16.4], [4.4, 10], [3.1, 14], [3.1, 20], [2.6, 20], [2.6, 12]], pistola: [[0, -9], [4.7, -9], [4.7, -7.9], [4, -7.5], [4, -6.6], [4.7, -6], [4.6, 9], [4, 9], [4, 0]] }; this.bg = { f: giro(BG.fucile), p: giro(BG.pistola), c: giro([[0, -28], [10.6, -28], [10.6, -26.6], [9.7, -26.2], [9.7, -12]]), cr: giro([[9.6, -12], [9.6, 26], [8.4, 28], [8, 22]]) };
     this.sh = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(this.bg.f, oro); m.add(new THREE.Mesh(this.bg.cr, ros)); m.visible = false; m.userData = { v: v3(), w: v3(), t: 0 }; this.g.add(m); this.sh.push(m); } this.si = 0;
-    this.items(); this.wall();
+    this.globi(); this.items(); this.wall();
   }
   tracer(from, to) { const d = from.distanceTo(to); if (d < 3) return; if (this.tr.length >= this.T) this.tr.shift(); this.tr.push({ o: from.clone(), d: to.clone().sub(from).divideScalar(d), l: d, t: 0, v: Math.max(260, d / .35) }); }
   part(p, v, col, s, life, g = 0, a = .7, gr = 0) { const i = this.pi = (this.pi + 1) % this.N; this.pt[i] = { p: p.clone(), v: v.clone(), c: col, s, l: life, t: 0, g, a, gr }; }
@@ -68,9 +68,54 @@ export class FX {
   // fumo di canna: scivola in avanti e sale
   fumo(p, d, k) { for (let i = 0; i < k; i++) { b.copy(d).multiplyScalar(1.2 + i * 1.1 + Math.random()); b.y += .25; b.x += (Math.random() - .5) * .5; b.z += (Math.random() - .5) * .5; this.part(p, b, [.66, .64, .61], .035, .45 + Math.random() * .35, -.5, Math.min(.30, .13 + k * .05), .42); } }
   dust(p, k = 1) { for (let i = 0; i < 6 * k; i++) { const t = Math.random() * 6.28; b.set(Math.cos(t), .4 + Math.random() * .4, Math.sin(t)).multiplyScalar(1.6); this.part(p, b, [.55, .50, .42], .18, .6 + Math.random() * .3, 0, .28, .6); } }
-  casing(p, r, k) { const m = this.sh[this.si++ % this.sh.length], u = m.userData, t = k === 'toro'; m.geometry = t ? this.bg.c : k === 'vespa' || k === 'nibbio' ? this.bg.p : this.bg.f; m.children[0].visible = t; m.rotation.set(Math.random() - .5, Math.random() * 6, 1.57 + Math.random() - .5); m.visible = true; m.position.copy(p); u.v.copy(r).multiplyScalar(1.8 + Math.random() * .8); u.v.y += 1.6 + Math.random() * .6; u.w.set(6 + Math.random() * 16, 8 + Math.random() * 14, 0); u.t = 1.3; }
+  // k: f fucile, p pistola, m revolver, c cartuccia rossa, g bossolo della granata
+  casing(p, r, k) { const m = this.sh[this.si++ % this.sh.length], u = m.userData, t = k === 'c'; m.geometry = t ? this.bg.c : k === 'f' ? this.bg.f : this.bg.p; m.children[0].visible = t; m.scale.setScalar(k === 'm' ? 1.35 : k === 'g' ? 4 : 1); m.rotation.set(Math.random() - .5, Math.random() * 6, 1.57 + Math.random() - .5); m.visible = true; m.position.copy(p); u.v.copy(r).multiplyScalar(1.8 + Math.random() * .8); if (r.y > -.2) u.v.y += 1.6 + Math.random() * .6; u.w.set(6 + Math.random() * 16, 8 + Math.random() * 14, 0); u.t = 1.3; }
+  // granate in volo: pochi modelli riusati
+  granate(l, dt) {
+    if (!this.gr) { const g = (pr) => new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), 14).rotateX(-Math.PI / 2); this.gr = [0, 1, 2, 3, 4, 5].map(() => { const m = new THREE.Group(); m.add(new THREE.Mesh(g([[0, -.034], [.021, -.034], [.021, .010], [.0195, .012]]), this.smat), new THREE.Mesh(g([[.0205, .010], [.019, .022], [.012, .034], [0, .039]]), this.sros)); m.visible = false; this.g.add(m); return m; }); }
+    for (let i = 0; i < this.gr.length; i++) { const m = this.gr[i], n = l[l.length - 1 - i]; m.visible = !!n && !n.fermo; if (!m.visible) continue; m.position.copy(n.x); if (n.o) m.position.addScaledVector(n.o, Math.exp(-n.t * 7)); m.lookAt(a.copy(n.v).add(m.position)); m.scale.setScalar(1.25); }
+  }
+  // Scoppio: globi di fuoco che diventano fumo, anello di polvere, scintille e terra. I globi sono quadrati rivolti all'occhio con rumore dentro, tutti in un solo disegno.
+  globi() {
+    const N = this.gN = 66, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
+    this.gA = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage); this.gB = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', this.gA); g.setAttribute('aK', this.gB); g.instanceCount = 0; this.gl = [];
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: 'attribute vec4 aP, aK; varying vec2 v; varying vec4 k; void main() { k = aK; float c = cos(aK.w), s = sin(aK.w); v = uv * 2.0 - 1.0; vec4 p = viewMatrix * vec4(aP.xyz, 1.0); p.xy += mat2(c, s, -s, c) * position.xy * aP.w * 2.0; p.z += min(aP.w * .95, max(0.0, -p.z - .6)); gl_Position = projectionMatrix * p; }',
+      fragmentShader: `varying vec2 v; varying vec4 k;
+        float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float ru(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+        void main() {
+          float r = dot(v, v), t = k.x; if (r > 1.0) discard;
+          if (k.y > 2.5) { float f = pow(1.0 - r, 3.0) * (1.0 - t); gl_FragColor = vec4(vec3(1.0, .80, .52) * f, f * .25); return; }
+          vec2 p = v * 1.7 + k.z; float n = ru(p + t * .5) * .55 + ru(p * 2.3 - t * .7) * .30 + ru(p * 4.9) * .15;
+          float d = smoothstep(.0, k.y < .5 ? .55 : .85, 1.0 - r + (n - .55) * 1.4 - t * t * .6) * (1.0 - smoothstep(.55, 1.0, t)); float top = .72 + .42 * n + .16 * v.y;
+          if (k.y > 1.5) { gl_FragColor = vec4(vec3(.56, .50, .41) * top, 1.0) * d * .62; return; }
+          vec3 c = vec3(.32, .30, .285) * top * (1.0 + .6 * t); float a = d * .88;
+          if (k.y < .5) { float e = (1.0 - r * .75) * (1.35 - t * 2.3) + (n - .5) * 1.5; c = mix(c * .6, vec3(.80, .20, .03), smoothstep(.10, .42, e)); c = mix(c, vec3(1.0, .52, .12), smoothstep(.38, .72, e)); c = mix(c, vec3(1.0, .90, .62), smoothstep(.72, 1.25, e)); a = d; }
+          gl_FragColor = vec4(c, 1.0) * a;
+        }` });
+    this.gm = new THREE.Mesh(g, m); this.gm.frustumCulled = false; this.gm.renderOrder = 21; this.g.add(this.gm);
+  }
+  globo(p, v, tipo, r0, r1, life, wait = 0, su = 0) { if (this.gl.length >= this.gN) this.gl.shift(); this.gl.push({ p: p.clone(), v: v.clone(), k: tipo, r0, r1, l: life, t: -wait, su, s: Math.random() * 50, a: Math.random() * 6.28, w: (Math.random() - .5) * .9 }); }
+  scoppio(p, n, D) {
+    const k = D < 60 ? 1 : .6, R = Math.random, P = c.copy(p).addScaledVector(n, .35).clone(), dir = (s, u) => b.set(R() - .5, R() - .5, R() - .5).normalize().multiplyScalar(s).addScaledVector(n, u);
+    // fumo che resta e sale, polvere bassa tutt'intorno, poi il fuoco davanti e il lampo
+    for (let i = 0; i < 6 * k; i++) this.globo(P, dir(1.0 + R() * 1.1, .5 + R() * .6), 1, .7, 1.9 + R() * .9, 1.8 + R() * 1.0, .10 + R() * .08, .55 + R() * .45);
+    for (let i = 0; i < 9 * k; i++) { const t = (i + R()) / (9 * k) * 6.283; b.set(Math.cos(t), .10 + R() * .1, Math.sin(t)).multiplyScalar(5 + R() * 2.5).addScaledVector(n, .5); this.globo(p, b, 2, .35, 1.1 + R() * .5, .8 + R() * .5); }
+    for (let i = 0; i < 9 * k; i++) this.globo(P, dir(3.4 + R() * 3.2, 1.4 + R()), 0, .45 + R() * .2, 1.2 + R() * .7, .50 + R() * .35, R() * .05, .8);
+    this.globo(P, b.set(0, 0, 0), 3, 3.2, 4.6, .11);
+    for (let i = 0; i < 16 * k; i++) this.part(p, dir(7 + R() * 9, 3 + R() * 3), [1, .66 + R() * .2, .24], .018 + R() * .016, .30 + R() * .5, 12, 2);
+    for (let i = 0; i < 20 * k; i++) this.part(p, dir(4 + R() * 6, 4 + R() * 3), [.17, .14, .11], .025 + R() * .04, .6 + R() * .8, 12, .95);
+    this.segno(p, n, 2.2 + R() * .6, 0);
+  }
+  updGlobi(dt) {
+    const l = this.gl, A = this.gA, B = this.gB; let n = 0; for (let i = l.length - 1; i >= 0; i--) { l[i].t += dt; if (l[i].t >= l[i].l) l.splice(i, 1); }
+    for (const o of l) { if (o.t < 0) continue; const f = o.t / o.l, e = 1 - (1 - f) ** 3; o.v.multiplyScalar(Math.exp(-dt * 4.2)); o.v.y += o.su * dt * 2; o.p.addScaledVector(o.v, dt); A.setXYZW(n, o.p.x, o.p.y, o.p.z, o.r0 + (o.r1 - o.r0) * e); B.setXYZW(n, f, o.k, o.s, o.a + o.w * o.t); n++; }
+    this.gm.geometry.instanceCount = n; this.gm.visible = n > 0; if (n) { A.needsUpdate = true; B.needsUpdate = true; }
+  }
   light(p) { if ((this.lt = (this.lt || 0) + 1) % 20) return; this.w.probe(p, a, b); for (const m of [this.smat, this.sros]) { m.uniforms.uUp.value.copy(a); m.uniforms.uDn.value.copy(b); } }
   update(dt, cam) {
+    this.updGlobi(dt);
     const T = this.tr; for (let i = T.length - 1; i >= 0; i--) { T[i].t += dt; if (T[i].t * T[i].v - 9 > T[i].l) T.splice(i, 1); }
     for (let i = 0; i < this.T; i++) { const t = T[i], k = i * 12; if (!t) { this.tp.fill(0, k, k + 12); continue; } const h = Math.min(t.l, t.t * t.v), s = Math.max(0, h - 9 - t.v * .008); a.copy(t.o).addScaledVector(t.d, s); b.copy(t.o).addScaledVector(t.d, h); c.copy(b).sub(cam.position).cross(t.d).normalize(); const w = .010 + b.distanceTo(cam.position) * .0011, w0 = .010 + a.distanceTo(cam.position) * .0011; this.tp.set([a.x - c.x * w0, a.y - c.y * w0, a.z - c.z * w0, a.x + c.x * w0, a.y + c.y * w0, a.z + c.z * w0, b.x - c.x * w, b.y - c.y * w, b.z - c.z * w, b.x + c.x * w, b.y + c.y * w, b.z + c.z * w], k); }
     this.tm.geometry.attributes.position.needsUpdate = true; this.tm.visible = T.length > 0;
@@ -85,7 +130,7 @@ export class FX {
     const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
     const merge = (l) => { const P = [], N = [], C = [], I = []; let o = 0; for (const [g, col] of l) { const p = g.attributes.position, n = g.attributes.normal, cl = new THREE.Color(col).convertSRGBToLinear(); for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); C.push(cl.r, cl.g, cl.b, 1); } for (const i of g.index.array) I.push(i + o); o += p.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g; };
     const can = (col, st) => merge([[box(.26, .15, .15, 0, .075), col], [box(.27, .035, .16, 0, .155), col], [box(.05, .02, .17, 0, .13), '#22262a'], [box(.14, .012, .02, 0, .185), '#22262a'], [box(.262, .05, .152, 0, .07), st]]);
-    this.geo = { leggere: can('#4d5a3a', '#d9b23a'), medie: can('#4d5a3a', '#59b05a'), cartucce: can('#5b4634', '#c8452e'), pesanti: can('#3d464e', '#3d8fd0'),
+    this.geo = { leggere: can('#4d5a3a', '#d9b23a'), medie: can('#4d5a3a', '#59b05a'), cartucce: can('#5b4634', '#c8452e'), pesanti: can('#3d464e', '#3d8fd0'), granate: can('#33383a', '#e8792b'),
       p: merge([[box(.25, .30, .025, 0, .16, 0), '#2f6f9e'], [box(.21, .26, .03, 0, .16, .002), '#3f8cc2'], [box(.10, .04, .034, 0, .25, .002), '#dfe9ef'], [box(.27, .02, .05, 0, .01), '#20272c']]) };
     this.ring = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   }
@@ -115,7 +160,7 @@ export class FX {
     this.wl = new THREE.Mesh(g, this.wm); this.wl.frustumCulled = false; this.wl.renderOrder = 15; this.wl.visible = false; this.g.add(this.wl);
   }
   zone(z, on) { this.wl.visible = on; U.uZone.value.set(z.x, z.z, Math.max(z.r, .01), on ? 1 : 0); this.wl.position.set(z.x, -4, z.z); this.wl.scale.set(Math.max(z.r, .1), 95, Math.max(z.r, .1)); }
-  clear() { this.tr.length = 0; this.pt.fill(null); this.di = 0; this.dm.count = 0; for (const g of this.vis.values()) { g.visible = false; (this.pool[g.userData.k] ||= []).push(g); } this.vis.clear(); this.it.clear(); this.wl.visible = false; U.uZone.value.w = 0; }
+  clear() { this.tr.length = 0; this.gl.length = 0; this.pt.fill(null); this.di = 0; this.dm.count = 0; for (const g of this.vis.values()) { g.visible = false; (this.pool[g.userData.k] ||= []).push(g); } this.vis.clear(); this.it.clear(); this.wl.visible = false; U.uZone.value.w = 0; }
 }
 
 const col = (g, c) => { const n = g.attributes.position.count, A = new Float32Array(n * 4), k = new THREE.Color(c).convertSRGBToLinear(); for (let i = 0; i < n; i++) A.set([k.r, k.g, k.b, 1], i * 4); g.setAttribute('color', new THREE.BufferAttribute(A, 4)); return g; };

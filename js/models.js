@@ -11,21 +11,12 @@ export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null, anim: 
 // aspetti del soldato: quali pezzi si montano sul corpo
 export const LOOKS = [['corpo', 'head', 'goggles', 'lens', 'helmet', 'zaino'], ['corpo', 'viso', 'glasses', 'helmet'], ['corpo', 'barba', 'glasses', 'cap', 'cuffie', 'scarf', 'zaino'], ['corpo', 'occhi', 'gaiter', 'beanie', 'cuffie']];
 
+const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+const maps = (m) => { for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = 4; } return { map: m.map, normalMap: m.normalMap, orm: m.roughnessMap }; };
 export async function loadModels(progress) {
-  const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
   const get = async (n) => { const b = await (await fetch(`assets/models/${n}.glb${V}`)).arrayBuffer(); progress(b.byteLength); return L.parseAsync(b, ''); };
-  const [grips, anim, sol, arms, tp, ...ws] = await Promise.all([fetch(`assets/models/grips.json${V}`).then((r) => r.json()), fetch(`assets/models/anim.bin${V}`).then((r) => r.arrayBuffer()).then((b) => { progress(b.byteLength); return b; }), get('soldier'), get('arms'), get('tp'), ...WK.map(get)]);
+  const [grips, anim, sol, arms, tp] = await Promise.all([fetch(`assets/models/grips.json${V}`).then((r) => r.json()), fetch(`assets/models/anim.bin${V}`).then((r) => r.arrayBuffer()).then((b) => { progress(b.byteLength); return b; }), get('soldier'), get('arms'), get('tp')]);
   M.grips = grips; M.anim = parseAnim(anim);
-  const maps = (m) => { for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = 4; } return { map: m.map, normalMap: m.normalMap, orm: m.roughnessMap }; };
-  WK.forEach((k, i) => {
-    const o = { parts: [], sock: {} };
-    for (const n of ws[i].scene.children) {
-      const c = n.isMesh ? [n] : n.children.filter((q) => q.isMesh);
-      if (!n.isMesh && !c.length) { o.sock[n.name] = n.position.clone(); continue; }
-      for (const q of c.length ? c : [n]) o.parts.push({ name: n.name.replace(/_\d+$/, ''), geo: q.geometry, pos: n.position.clone(), scale: n.scale.clone(), mat: q.material.name === 'glass' ? null : maps(q.material) });
-    }
-    M.w[k] = o;
-  });
   for (const g of tp.scene.children) {
     const o = { sock: {} };
     for (const n of g.children) if (n.isMesh) { o.geo = n.geometry; o.pos = n.position.clone(); o.scale = n.scale.clone(); } else o.sock[n.name.replace(/_\d+$/, '')] = n.position.clone();
@@ -60,6 +51,25 @@ function join(g) {
   let b = 0; for (const q of g) { const s = q.index.array; for (let i = 0; i < s.length; i++) ix.push(s[i] + b); b += q.attributes.position.count; } o.setIndex(ix); return o;
 }
 
+// Armi viste da vicino: dodici modelli con le loro texture sono troppi da tenere aperti su un telefono. I file si scaricano in sottofondo,
+// il modello si apre quando l'arma va in mano e si chiude quando non serve piu'.
+const bytes = {}, open = {};
+export const fetchWeapon = (k) => bytes[k] ||= fetch(`assets/models/${k}.glb${V}`).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete bytes[k]; throw e; });
+export async function fetchAll() { for (const k of WK) await fetchWeapon(k).catch(() => {}); }
+export const loadWeapon = (k) => open[k] ||= fetchWeapon(k).then((b) => L.parseAsync(b, '')).then((f) => {
+  const o = { parts: [], sock: {} };
+  for (const n of f.scene.children) {
+    const c = n.isMesh ? [n] : n.children.filter((q) => q.isMesh);
+    if (!n.isMesh && !c.length) { o.sock[n.name] = n.position.clone(); continue; }
+    for (const q of c.length ? c : [n]) o.parts.push({ name: n.name.replace(/_\d+$/, ''), geo: q.geometry, pos: n.position.clone(), perno: n.userData.perno ? new THREE.Vector3().fromArray(n.userData.perno) : n.position.clone(), scale: n.scale.clone(), mat: q.material.name === 'glass' ? null : maps(q.material) });
+  }
+  return M.w[k] = o;
+}).catch((e) => { delete open[k]; throw e; });
+export function closeWeapon(k) {
+  const o = M.w[k]; if (!o) return; delete M.w[k]; delete open[k]; const T = new Set(); for (const p of o.parts) { p.geo.dispose(); if (p.mat) for (const t of Object.values(p.mat)) if (t) T.add(t); }
+  for (const t of T) { t.dispose(); if (t.image && t.image.close) t.image.close(); } for (const g of Object.values(o.mats || {})) for (const m of Object.values(g)) m.dispose();
+}
+
 // arma completa (prima persona): gruppo con le parti mobili raggiungibili per nome
 export function weaponMesh(k, fp) {
   const d = M.w[k], g = new THREE.Group(); g.userData = { k, sock: d.sock, part: {} };
@@ -67,8 +77,8 @@ export function weaponMesh(k, fp) {
   const mats = d.mats[key] ||= { body: litMaterial({ ...d.parts.find((p) => p.mat).mat, fp }), glass: litMaterial({ glass: true, fp, roughness: .05 }) };
   for (const p of d.parts) {
     const h = g.userData.part[p.name] ||= g.add(new THREE.Group()).children[g.children.length - 1];
-    if (!h.userData.home) { h.position.copy(p.pos); h.userData.home = p.pos.clone(); h.name = p.name; }
-    const m = new THREE.Mesh(p.geo, p.mat ? mats.body : mats.glass); m.scale.copy(p.scale); if (!p.mat) m.renderOrder = 3; h.add(m);
+    if (!h.userData.home) { h.position.copy(p.perno); h.userData.home = p.perno.clone(); h.userData.mid = p.pos.clone(); h.name = p.name; } // home: il perno; mid: il centro del pezzo, dove lo si afferra
+    const m = new THREE.Mesh(p.geo, p.mat ? mats.body : mats.glass); m.scale.copy(p.scale); m.position.subVectors(p.pos, p.perno); if (!p.mat) m.renderOrder = 3; h.add(m);
   }
   g.userData.mats = mats;
   return g;

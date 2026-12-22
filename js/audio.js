@@ -1,10 +1,10 @@
 // Suoni. Spari, colpi e meccanica sono campioni montati a strati da tools/suoni/suoni.py; passi, vento e avvisi sono sintetizzati.
 // Catena: spari e mondo in due canali che si abbassano quando un colpo va a segno, poi un limitatore; la conferma del colpo passa sopra a tutto.
-import { WK } from './weapons.js';
+import { WK, WEAPONS } from './weapons.js';
 const V = window.ASSET_V || ''; let C = null, out, sp, hb, rev, noise, amb; const B = {}, code = new Map(); export const A = { vol: .8, L: [0, 0, 0], yaw: 0 };
-const G = { falco: [.80, .145], nibbio: [.72, .115], vespa: [.98, .20], toro: [1.35, .34], lince: [1.45, .46] };   // volume del colpo e della coda
+const G = { falco: [.80, .145], vipera: [.86, .16], orso: [.92, .17], nibbio: [.72, .115], gufo: [.52, .035], vespa: [.98, .20], ariete: [1.32, .36], toro: [1.35, .34], cinghiale: [1.48, .40], airone: [1.16, .32], lince: [1.45, .46], riccio: [.95, .10] };   // volume del colpo e della coda
 const NOMI = [...WK.flatMap((k) => [k + '_1', k + '_2', k + '_3', k + '_c']), 'corpo_1', 'corpo_2', 'corpo_3', 'corpo_4', 'testa_1', 'testa_2', 'corazza_1', 'corazza_2', 'corazza_3', 'rotta', 'uccide', 'uccide_t', 'preso_1', 'preso_2',
-  'muro_1', 'muro_2', 'legno_1', 'legno_2', 'ferro_1', 'ferro_2', 'terra_1', 'terra_2', 'fischio_1', 'fischio_2', 'scatto_1', 'scatto_2', 'scatto_3', 'pompa', 'leva', 'bossolo_1', 'bossolo_2'];
+  'muro_1', 'muro_2', 'legno_1', 'legno_2', 'ferro_1', 'ferro_2', 'terra_1', 'terra_2', 'fischio_1', 'fischio_2', 'scatto_1', 'scatto_2', 'scatto_3', 'pompa', 'leva', 'bossolo_1', 'bossolo_2', 'boato_1', 'boato_2', 'boato_c'];
 const rn = (a, b) => a + Math.random() * (b - a), un = (n, k) => `${n}_${1 + (Math.random() * k | 0)}`;
 
 export function unlock() {
@@ -33,10 +33,15 @@ function tone(g, pan, f, f2, d, t = 0, type = 'sine', lp) { if (!C || g < .003) 
 
 // Sparo. p null = il mio. Una coda sola per tiratore: la nuova spegne la vecchia, cosi' la raffica e' netta e l'ultimo colpo rimbomba.
 export function shot(k, p, inside, chi = 0) {
-  if (!C) return; const q = place(p, 26); if (q.g < .03) return; const far = Math.min(1, q.d / 130), t = p ? q.d / 700 : 0, [g, c] = G[k], v = p ? q.g * 1.1 : 1, lp = p ? 18000 * Math.pow(1 - far * .93, 2) + 500 : 0, tono = rn(.975, 1.025);
+  if (!C) return; const wp = WEAPONS[k], q = place(p, wp.quiet ? 5 : 26); if (q.g < .03 || (p && wp.quiet && q.d > wp.quiet * 2.6)) return; const far = Math.min(1, q.d / 130), t = p ? q.d / 700 : 0, [g, c] = G[k], v = p ? q.g * 1.1 : 1, lp = p ? 18000 * Math.pow(1 - far * .93, 2) + 500 : 0, tono = rn(.975, 1.025);
   if (far < .92) play(un(k, 3), g * v * (1 - far * .75), { r: tono, t, pan: q.pan, lp, wet: inside ? .55 : 0, to: sp });
   const old = code.get(chi); if (old) old.gain.setTargetAtTime(0, C.currentTime + t, .028); const n = play(k + '_c', c * v * (inside ? .30 : 1) * (1 + far * .9), { r: tono, t: t + .012, pan: q.pan * .6, lp: p ? lp * 1.3 : 0, to: sp }); if (n) code.set(chi, n); else code.delete(chi);
-  if (!p) { giu(out, .5, 0, .06); if (k === 'toro') play('pompa', .30, { t: .27, r: rn(.98, 1.03) }); else if (k === 'lince') play('leva', .30, { t: .33, r: .8 }); }
+  if (!p) { giu(out, .5, 0, .06); if (wp.mech === 'shell') play('pompa', .30, { t: .27, r: rn(.98, 1.03) }); else if (wp.mech === 'lever') play('leva', .30, { t: .33, r: .8 }); }
+}
+// Granata: botto secco vicino, tuono lungo da lontano; chi e' a pochi metri sente il mondo ovattarsi per un attimo
+export function scoppio(p) {
+  if (!C) return; const q = place(p, 34), far = Math.min(1, q.d / 160), t = q.d / 700, lp = 18000 * Math.pow(1 - far * .92, 2) + 420; if (far < .95) play(un('boato', 2), 1.7 * q.g * (1 - far * .7), { r: rn(.94, 1.06), t, pan: q.pan, lp, to: hb });
+  play('boato_c', .85 * q.g * (1 + far), { r: rn(.94, 1.04), t: t + .02, pan: q.pan * .5, lp: lp * 1.2, to: sp }); if (q.d < 16) { const k = 1 - q.d / 16; giu(sp, 1 - .6 * k, t + .05, .25 + k * .5); giu(out, 1 - .75 * k, t + .05, .25 + k * .8); }
 }
 // Colpo a segno. n = colpi di fila su quel bersaglio: ognuno un filo piu' acuto. Il mio sparo si abbassa un istante per farlo sentire.
 export function segno(o, d = 0, n = 0) {
@@ -55,7 +60,15 @@ export function casing(sf, g = 1) { play(un('bossolo', 2), (sf === 'terra' || sf
 export function whiz(p) { const q = place(p, 5); nz(.5 * q.g, q.pan, 5200, 4, .008, .10, 0, 'bandpass', 0, 1800); nz(.35 * q.g, q.pan, 2600, 1, .001, .03); }
 export function step(sf, p, run, me) { if (!C) return; const q = place(p, 6), g = (me ? .13 : .34 * q.g) * (run ? 1.35 : 1); if (g < .012) return; const f = { muro: [1500, 1.2], legno: [620, 2], ferro: [1900, 3], terra: [420, .8], acqua: [900, .7] }[sf] || [900, 1]; nz(g, q.pan, f[0] * (.85 + Math.random() * .3), f[1], .004, .07); tone(g * .7, q.pan, 95, 48, .06); if (sf === 'ferro') tone(g * .25, q.pan, 720 + Math.random() * 200, 640, .12, 0, 'triangle'); if (sf === 'acqua') nz(g, q.pan, 2300, .6, .02, .18); }
 const seq = (l) => l.forEach(([t, n, g, r]) => play('scatto_' + n, g, { t, r: r * rn(.97, 1.03), pan: .12 }));
-export function reload(k, t) { if (!C) return; if (k === 'toro') return seq([[t * .35, 3, .30, 1], [t * .5, 1, .42, .9]]); if (k === 'lince') { seq([[t * .24, 1, .36, 1.1], [t * .58, 2, .46, 1], [t * .76, 1, .40, .9], [t * .97, 2, .44, 1.1]]); return; } const p = k === 'vespa' ? 1.2 : 1; seq([[t * .23, 3, .38, p], [t * .27, 1, .22, .8 * p], [t * .58, 2, .50, p], [t * .61, 3, .24, .8 * p], [t * .84, 1, .40, p], [t * .91, 2, .52, 1.12 * p]]); }
+export function reload(k, t) {
+  if (!C) return; const w = WEAPONS[k], p = w.pistol ? 1.2 : w.quiet ? 1.12 : k === 'orso' ? .82 : 1;
+  if (w.mech === 'shell') return seq([[t * .35, 3, .30, 1], [t * .5, 1, .42, .9]]);
+  if (w.mech === 'lever') return seq([[t * .24, 1, .36, 1.1], [t * .58, 2, .46, 1], [t * .76, 1, .40, .9], [t * .97, 2, .44, 1.1]]);
+  if (w.mech === 'cyl') { seq([[t * .11, 1, .44, 1.25], [t * .29, 3, .40, 1.1], [t * .62, 3, .34, .95], [t * .69, 1, .36, 1.05], [t * .84, 2, .56, 1.2]]); for (let i = 0; i < 4; i++) play(un('bossolo', 2), .16, { t: t * .40 + .30 + i * .05, r: rn(.8, .95), pan: rn(-.2, .3) }); return; }
+  if (w.mech === 'open') { const b = w.nade ? .74 : .92; return seq([[t * .08, 2, .52, b], [t * .11, 1, .30, b * .8], [t * .24, 3, .36, b], [t * .66, 1, .46, b * .85], [t * .70, 3, .26, b], [t * .89, 2, .68, b * .82]]); }
+  if (w.mech === 'belt') { seq([[t * .10, 1, .44, .9], [t * .19, 3, .34, .8], [t * .26, 1, .36, .7], [t * .57, 2, .56, .72], [t * .73, 2, .62, .86]]); play('leva', .42, { t: t * .83, r: .78 }); return; }
+  seq([[t * .23, 3, .38, p], [t * .27, 1, .22, .8 * p], [t * .58, 2, .50, p], [t * .61, 3, .24, .8 * p], [t * .84, 1, .40, p], [t * .91, 2, .52, 1.12 * p]]);
+}
 export const ui = { click: () => { nz(.10, 0, 3200, 2, .001, .03); tone(.05, 0, 880, 660, .05); }, take: () => { nz(.16, 0, 1500, 2, .003, .06); tone(.09, 0, 620, 930, .09, .02); }, plate: () => { play('corazza_2', .38, { r: .85 }); play('scatto_2', .34, { t: .13 }); }, dry: () => play('scatto_3', .42, { r: 1.35, pan: .1 }), siren: () => { for (let i = 0; i < 3; i++) { tone(.13, 0, 430, 640, .5, i * 1.0, 'sawtooth', 1300); tone(.13, 0, 640, 430, .48, i * 1.0 + .5, 'sawtooth', 1300); } }, open: () => { nz(.5, 0, 600, .6, .03, .5, 0, 'lowpass'); tone(.2, 0, 90, 50, .25); }, land: (v) => { nz(.2 + v * .02, 0, 300, .7, .003, .16, 0, 'lowpass'); tone(.2 + v * .02, 0, 85, 42, .14); }, win: () => { [523, 659, 784, 1046].forEach((f, i) => { tone(.20, 0, f, f, .5, i * .13, 'triangle'); tone(.10, 0, f / 2, f / 2, .7, i * .13); }); }, lose: () => { [392, 330, 262].forEach((f, i) => tone(.18, 0, f, f * .98, .5, i * .2, 'triangle')); } };
 // sottofondo: vento, mare, motore dell'aereo; w vento 0..1, s mare 0..1, m motore 0..1
 export function ambient(w, s, m) {
