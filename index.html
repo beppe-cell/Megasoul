@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ultima Zona</title>
+<meta name="description" content="Battle royale in prima persona, 16 in campo, si vince da soli. Nel browser.">
+<meta name="theme-color" content="#12171a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css?v=1.0.0">
+<script>window.ASSET_V = '?v=1.0.0'; window.VER = '1.0.0';</script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/", "three-mesh-bvh": "./vendor/three-mesh-bvh.js",
+  "./js/audio.js": "./js/audio.js?v=1.0.0", "./js/bots.js": "./js/bots.js?v=1.0.0", "./js/fx.js": "./js/fx.js?v=1.0.0", "./js/game.js": "./js/game.js?v=1.0.0", "./js/gfx.js": "./js/gfx.js?v=1.0.0", "./js/hud.js": "./js/hud.js?v=1.0.0", "./js/input.js": "./js/input.js?v=1.0.0", "./js/main.js": "./js/main.js?v=1.0.0", "./js/models.js": "./js/models.js?v=1.0.0", "./js/net.js": "./js/net.js?v=1.0.0", "./js/physics.js": "./js/physics.js?v=1.0.0", "./js/soldier.js": "./js/soldier.js?v=1.0.0", "./js/viewmodel.js": "./js/viewmodel.js?v=1.0.0", "./js/weapons.js": "./js/weapons.js?v=1.0.0", "./js/world.js": "./js/world.js?v=1.0.0"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="stick"></div><div id="look"></div>
+  <div id="base"><i></i><b id="knob"></b></div>
+  <div id="scope" hidden><i></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hm"><i></i><i></i><i></i><i></i></div>
+  <div id="dirs"></div><div id="vig"></div><div id="gas"></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="comp"><canvas id="cmp" width="440" height="44"></canvas></div>
+  <div id="stat"><span id="zt"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>0:00</b></span><span id="al"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/></svg><b>16</b></span><span id="kc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><b>0</b></span></div>
+  <div id="banner"></div><div id="feed"></div><div id="notes"></div>
+  <div id="alt" hidden><b></b><span></span></div>
+  <div id="life"><div id="arm"><i></i><i></i><i></i></div><div id="hp"><i></i><em></em></div><small id="hpn"></small></div>
+  <div id="guns"><button class="gun" id="g0"><img alt=""><span></span></button><button class="gun" id="g1"><img alt=""><span></span></button><div id="ammo"><b>0</b><span>0</span></div></div>
+  <div id="prompt" hidden><button id="bUse"><img alt=""><span><b></b><small></small></span><em>E</em></button></div>
+  <button id="bDrop" hidden>Lanciati<em>Spazio</em></button>
+  <div id="prog" hidden><i></i><span></span></div>
+  <div id="tb">
+    <button class="btn" id="bFire"><svg viewBox="0 0 24 24"><path d="M9 21V10c0-4 1.500-6.500 3-8 1.500 1.500 3 4 3 8v11zM9 17h6"/></svg></button>
+    <button class="btn" id="bFireL"><svg viewBox="0 0 24 24"><path d="M9 21V10c0-4 1.500-6.500 3-8 1.500 1.500 3 4 3 8v11zM9 17h6"/></svg></button>
+    <button class="btn" id="bAds"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+    <button class="btn" id="bJump"><svg viewBox="0 0 24 24"><path d="M5 13l7-7 7 7M5 20l7-7 7 7"/></svg></button>
+    <button class="btn" id="bCrouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M4 19h16"/></svg></button>
+    <button class="btn" id="bReload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg></button>
+    <button class="btn" id="bPlate"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 4v9l-4 5H8l-4-5V7zM12 8v7M8.500 11.500h7"/></svg><b></b></button>
+  </div>
+</div>
+<div id="top" hidden><button id="gPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="gMap" aria-label="Mappa"></button></div>
+<div id="big" hidden><canvas id="bigc" width="1024" height="1024"></canvas><button id="bMap">Chiudi</button></div>
+
+<main id="ui">
+  <section id="load" class="on"><div class="mark"></div><h1>Ultima Zona</h1><div class="bar"><i></i></div><p id="lmsg">Carico la mappa</p></section>
+  <section id="menu">
+    <header><h1>Ultima<br>Zona</h1><p>Sedici atterrano. Ne resta uno.</p></header>
+    <label class="name"><span>Nome</span><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <nav><button class="go" id="mSolo">Gioca subito<small>contro 15 avversari</small></button><button id="mHost">Crea stanza<small>amici con un codice</small></button><div class="join"><input id="code" maxlength="5" placeholder="CODICE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="mJoin">Entra</button></div></nav>
+    <footer><button id="mArs">Arsenale</button><button id="mSet">Impostazioni</button><button id="mHelp">Comandi</button><span id="ver"></span></footer>
+  </section>
+  <section id="room"><h2>Stanza</h2><div id="rcode"><b></b><button id="rCopy">Copia link</button></div><ul id="rlist"></ul><p id="rmsg"></p><div class="row"><button class="go" id="rGo">Inizia</button><button id="rBack">Esci</button></div></section>
+  <section id="ars" class="wide"><h2>Arsenale</h2><div id="cards"></div><div class="row"><button class="back">Indietro</button></div></section>
+  <section id="set"><h2>Impostazioni</h2><div id="opts"></div><div class="row"><button class="back">Indietro</button></div></section>
+  <section id="help"><h2>Comandi</h2><div id="helpt"></div><div class="row"><button class="back">Indietro</button></div></section>
+  <section id="pause"><h2>Pausa</h2><p>La partita continua.</p><div class="col"><button class="go" id="pGo">Riprendi</button><button id="pSet">Impostazioni</button><button id="pQuit">Abbandona</button></div></section>
+  <section id="over"><small id="oTop"></small><h2 id="oPl"></h2><p id="oBy"></p><dl id="oSt"></dl><div class="row"><button class="go" id="oWatch">Guarda la partita</button><button id="oMenu">Torna al menu</button></div></section>
+</main>
+<div id="specbar" hidden><button id="sPrev" aria-label="Precedente">&#8249;</button><span>Stai guardando<b></b></span><button id="sNext" aria-label="Successivo">&#8250;</button><button id="sQuit">Esci</button></div>
+<div id="err" hidden></div>
+<script type="module">import './js/main.js';</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+// La partita: chi ospita decide danni, bottino, zona e morti; ogni giocatore muove se stesso.
+import * as THREE from 'three';
+import { WEAPONS, WK, AMMO, RARITY, HP, PLATE, PLATES, magSize, damageAt, makeLoot, makeZone, zoneAt, rng } from './weapons.js';
+import { Soldier, clamp, damp, lerp, ss } from './soldier.js';
+import { Body, hitPlayer, EYE, EYEC, ALT } from './physics.js';
+import { Bots } from './bots.js';
+import { makeChute, makePlane } from './fx.js';
+import { I, S as OPT, drain } from './input.js';
+import * as snd from './audio.js';
+import { U } from './gfx.js';
+
+const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), d = v3(), o = v3(), up = v3(), dn = v3(), q4 = new THREE.Quaternion(), eu = new THREE.Euler();
+export const NP = 16, CARRY = 4, ZT0 = 24;
+const MODE = ['plane', 'fall', 'chute', 'ground', 'dead'];
+export const SUITS = [[.36, .40, .24], [.50, .42, .28], [.26, .30, .36], [.40, .40, .40], [.44, .30, .22], [.24, .34, .30]], VESTS = [[.62, .50, .33], [.22, .24, .24], [.36, .38, .26], [.48, .46, .42]];
+const NAMES = ['Corvo', 'Lupo', 'Aspide', 'Grifo', 'Tasso', 'Volpe', 'Falena', 'Mastino', 'Vento', 'Brace', 'Scoglio', 'Ortica', 'Tuono', 'Sale', 'Rovo', 'Cenere', 'Istrice', 'Martora', 'Ghiro', 'Lampo', 'Maestrale', 'Ruggine', 'Spillo', 'Cobalto'];
+export function makeRoster(humans, seed) {
+  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, s: (R() * SUITS.length) | 0, v: (R() * VESTS.length) | 0 }); return out;
+}
+const wrap = (x) => { x = (x + Math.PI) % (Math.PI * 2); return (x < 0 ? x + Math.PI * 2 : x) - Math.PI; };
+
+export class Game {
+  constructor(o) {
+    Object.assign(this, o); const G = this; this.t = -1.5; this.H = { p: v3(), n: v3() }; this.R = rng(this.seed); this.zone = makeZone(this.seed, (x, z) => this.w.height(x, z)); this.z = zoneAt(this.zone, 0); this.over = false; this.zi = -1; this.nid = 10000; this.ev = []; this.feed = [];
+    this.items = new Map(); for (const i of makeLoot(this.w.loot, this.seed)) this.items.set(i.id, i); this.fx.setItems(this.items.values());
+    const h = this.R() * Math.PI * 2, of = (this.R() - .5) * 110; this.ph = { x: Math.cos(h), z: Math.sin(h), ox: -Math.sin(h) * of, oz: Math.cos(h) * of };
+    this.pl = this.roster.map((r, i) => { const p = { i, pid: r.pid, name: r.name, bot: !!r.bot, me: r.pid === this.net.id, x: 0, y: ALT, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, cr: false, ads: false, sprint: false, fire: 0, rel: 0, mode: 'plane', hp: HP, ar: 50, plates: 1, w: [{ k: 'vespa', r: 0, n: 15 }, null], cur: 0, ammo: { leggere: 45, medie: 0, cartucce: 0, pesanti: 0 }, alive: true, kills: 0, dmg: 0, hurtT: -9, buf: [], ph: 0 };
+      p.sol = new Soldier({ suit: SUITS[r.s || 0], vest: VESTS[r.v || 0] }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
+    this.me = this.pl.find((p) => p.me); this.B = new Body(this.w); this.B.mode = 'plane'; this.planeM = makePlane(); this.planeM.rotation.y = Math.atan2(-this.ph.x, -this.ph.z); this.scene.add(this.planeM); this.chutes = []; this.camY = EYE; this.rec = [0, 0]; this.shk = 0; this.fov = 72; this.adsK = 0; this.next = 0; this.press = 0; this.bloom = 0; this.plT = 0; this.dip = 0; this.spec = null; this.orbit = [0, .25]; this.near = null; this.wT = 0; this.tick = 0; this.st = 0; this.me.yaw = this.planeM.rotation.y; this.hitT = 9; this.frus = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.stepD = 0; this.lite = 0;
+    this.bots = new Bots(this); if (this.host) this.startBots(false); this.bind(); this.hud.start(this);
+  }
+  startBots(mid) {
+    const pads = Object.values(this.w.man.pads), L = this.w.loot; for (const p of this.pl) if (p.bot && !p.b) { let s; for (let i = 0; i < 30; i++) { s = L[(Math.random() * L.length) | 0]; const pr = this.along(s[0], s[2]); if (Math.abs(pr.d) < 150) break; } const n = this.w.nearNode(s[0], s[1], s[2]), N = this.w.nn; this.bots.add(p, [N[n * 4], N[n * 4 + 1], N[n * 4 + 2]]); if (mid) { p.rel = 0; p.buf.length = 0; if (p.mode === 'fall' || p.mode === 'chute') { Object.assign(p.b, { t0: this.t, f: [p.x, p.y, p.z], T: 7 }); } } }
+  }
+  along(x, z) { const s = this.ph; return { t: (x - s.ox) * s.x + (z - s.oz) * s.z, d: -(x - s.ox) * s.z + (z - s.oz) * s.x }; }
+  plane(t) { const s = -285 + 41 * t; return { x: this.ph.ox + this.ph.x * s, y: ALT, z: this.ph.oz + this.ph.z * s, s, end: s > 122 }; }
+  alive() { let n = 0; for (const p of this.pl) if (p.alive) n++; return n; }
+
+  // --- rete
+  bind() {
+    const N = this.net, H = this.H_ = {}, on = (k, f) => { N.on(k, (m, from) => { if (this.dead_) return; f(m, from); }); }; const P = (from) => this.pl.find((p) => p.pid === from);
+    on('st', (m, f) => { const p = P(f); if (p && !p.me) this.recv(p, m); }); on('bs', (m, f) => { if (this.host) return; for (let k = 0; k + 11 <= m.length; k += 11) { const p = this.pl[m[k]]; if (p) this.recv(p, m.slice(k + 1, k + 11)); } });
+    on('sh', (m) => { const p = this.pl[m[0]]; if (!p || p.me) return; const e = []; for (let i = 5; i < m.length; i += 4) e.push([m[i], m[i + 1], m[i + 2], m[i + 3]]); a.set(m[2], m[3], m[4]); this.shotFx(p, WK[m[1]], a, e, false); if (this.host) this.bots.hear(p.x, p.z, 75, p); });
+    on('hit', (m, f) => { const p = P(f); if (this.host && p && p.alive) this.apply(p, this.pl[m[0]], Math.min(m[1], 420), m[2], WK[m[3]]); });
+    on('hp', (m) => { if (!this.host) this.onHp(...m); }); on('kl', (m) => { if (!this.host) this.onKill(...m); }); on('end', (m) => { if (!this.host) this.onEnd(m[0]); });
+    on('pk', (m, f) => { const p = P(f); if (!this.host || !p) return; if (m.id) { const i = this.items.get(m.id); if (i && p.alive && Math.hypot(i.x - p.x, i.z - p.z) < 6) this.take(p, i); } if (m.add) this.drop(m.add); });
+    on('lt', (m) => { if (this.host) return; if (m.d) for (const i of m.d) this.items.delete(i); if (m.a) for (const i of m.a) this.items.set(i.id, i); this.fx.setItems(this.items.values()); if (m.to === this.me.i && m.it) this.got(m.it); });
+    on('rq', (m, f) => { const p = P(f); if (!this.host || !p) return; if (m[0] === 'pl') this.plate(p, true); if (m[0] === 'self') this.apply(null, p, Math.min(100, m[1]), 'fall', null); });
+    on('iv', (m, f) => { const p = P(f); if (p) { p.w = m.w; p.ammo = m.ammo; p.plates = m.plates; } }); on('tm', (m) => { if (this.host) return; const e = m[0] - this.t; this.t += Math.abs(e) > .6 ? e : e * .15; });
+    N.onLeave((id) => { const p = P(id); if (this.dead_ || !p) return; p.gone = true; this.hud.note(`${p.name} ha lasciato la partita`); const h = this.pl.filter((q) => q.pid && !q.gone).sort((x, y) => x.i - y.i)[0]; if (h && h.me && !this.host) { this.host = true; this.startBots(true); this.hud.note('Ora ospiti tu la partita'); } if (this.host && p.alive) this.kill(p, null, null, 'left'); });
+  }
+  send(k, m, to) { this.net.send(k, m, to); }
+  pack(p) { const r = (x, n) => Math.round(x * n) / n; return [r(p.x, 100), r(p.y, 100), r(p.z, 100), r(p.yaw, 1000), r(p.pitch, 1000), r(p.vx, 10), r(p.vz, 10), (p.cr ? 1 : 0) | (p.ads ? 2 : 0) | (p.sprint ? 4 : 0) | (p.air ? 8 : 0) | (p.rel > 0 ? 16 : 0), MODE.indexOf(p.mode), p.w[p.cur] ? WK.indexOf(p.w[p.cur].k) : -1]; }
+  recv(p, m) { if (!p.alive) return; p.buf.push([performance.now(), ...m]); if (p.buf.length > 20) p.buf.shift(); p.hot = true; }
+  interp(p, dt) {
+    const B = p.buf, now = performance.now() - 125; if (!B.length) return; let i = B.length - 1; while (i > 0 && B[i][0] > now) i--; const A = B[i], C = B[Math.min(i + 1, B.length - 1)], k = C === A ? 1 : clamp((now - A[0]) / (C[0] - A[0]), 0, 1);
+    const ex = C === A ? clamp((now - A[0]) / 1000, 0, .25) : 0; p.x = lerp(A[1], C[1], k) + C[6] * ex; p.y = lerp(A[2], C[2], k); p.z = lerp(A[3], C[3], k) + C[7] * ex; p.yaw = A[4] + wrap(C[4] - A[4]) * k; p.pitch = lerp(A[5], C[5], k); p.vx = C[6]; p.vz = C[7]; const f = C[8]; p.cr = !!(f & 1); p.ads = !!(f & 2); p.sprint = !!(f & 4); p.air = !!(f & 8); p.rel = f & 16 ? 1 : 0; if (p.alive) p.mode = MODE[C[9]]; p.wk = C[10] >= 0 ? WK[C[10]] : null; if (i > 2) B.splice(0, i - 1);
+  }
+
+  // --- danni e morti (solo chi ospita decide)
+  damage(from, to, dmg, part, k) { if (this.host) this.apply(from, to, dmg, part, k); else this.send('hit', [to.i, Math.round(dmg * 10) / 10, part, WK.indexOf(k)], this.hostId()); }
+  hostId() { const h = this.pl.filter((q) => q.pid && !q.gone).sort((x, y) => x.i - y.i)[0]; return h && h.pid; }
+  apply(from, to, dmg, part, k) {
+    if (!to || !to.alive || this.over || this.t < 3) return; let h = dmg, abs = 0; if (part !== 'zone' && part !== 'fall') { abs = Math.min(to.ar, dmg); h = dmg - abs; } const ar = Math.round((to.ar - abs) * 10) / 10, hp = Math.max(0, Math.round((to.hp - h) * 10) / 10); if (from) from.dmgOut = (from.dmgOut || 0) + Math.min(dmg, to.hp + to.ar);
+    const m = [to.i, hp, ar, from ? from.i : -1, part, Math.round(dmg)]; this.send('hp', m); this.onHp(...m); if (to.bot) this.bots.hurt(to, from); if (hp <= 0) this.kill(to, from, k, part);
+  }
+  onHp(i, hp, ar, fi, part, dmg) {
+    const p = this.pl[i], f = this.pl[fi]; if (!p) return; const brk = Math.ceil(ar / PLATE) < Math.ceil(p.ar / PLATE) && dmg > 0; p.hp = hp; p.ar = ar; if (dmg > 0) { p.hurtT = this.t; p.sol.flinch = 1; }
+    if (p.me && dmg > 0) { this.shk = Math.min(1, this.shk + .25 + dmg / 90); snd.ui.hurt(); if (brk) snd.ui.brk(); this.hud.hurt(f && f !== p ? Math.atan2(-(f.x - p.x), -(f.z - p.z)) : null, dmg, part); this.plT = 0; }
+    if (f && f.me && dmg > 0 && p !== f) { this.hud.hit(part === 'head', ar > 0, brk, hp <= 0, dmg, p); hp <= 0 ? snd.ui.kill() : brk ? snd.ui.brk() : ar > 0 ? snd.ui.armor() : snd.ui.hit(part === 'head'); }
+  }
+  kill(p, by, k, part) { const place = this.alive(); const m = [p.i, by ? by.i : -1, k ? WK.indexOf(k) : -1, part, place]; this.send('kl', m); this.onKill(...m); if (p.bot) this.drop(this.drops(p)); if (this.alive() <= 1) { const w = this.pl.find((q) => q.alive); this.send('end', [w ? w.i : -1]); this.onEnd(w ? w.i : -1); } }
+  onKill(i, bi, wi, part, place) {
+    const p = this.pl[i], by = this.pl[bi]; if (!p || !p.alive) return; p.alive = false; p.hp = 0; p.place = place; const air = p.mode !== 'ground'; p.mode = 'dead'; p.deadT = this.t; p.sol.side = 0; p.sol.bk = null; if (by && by !== p) by.kills++; if (air) { p.y = Math.max(this.w.height(p.x, p.z), p.y - 60); }
+    if (this.w.height(p.x, p.z) > p.y) p.y = this.w.height(p.x, p.z); this.w.normal(p.x, p.z, a); p.nrm = Math.abs(p.y - this.w.height(p.x, p.z)) < .2 ? a.clone() : null;
+    this.hud.kill(p, by, wi >= 0 ? WK[wi] : null, part); if (p.me) { this.send('pk', { add: this.host ? null : this.drops(p) }, this.hostId()); if (this.host) this.drop(this.drops(p)); this.killer = by; this.spec = by && by.alive ? by : null; this.specT = 0; snd.ui.lose(); this.B.mode = 'dead'; this.hud.dead(this, place, by); } else if (this.spec === p) this.spec = by && by.alive ? by : null;
+  }
+  onEnd(i) { if (this.over) return; this.over = true; this.win = this.pl[i]; this.endT = this.t; const me = this.me; if (this.win === me) { me.place = 1; snd.ui.win(); } this.hud.end(this, this.win); }
+  drops(p) { const l = [], at = (i, n) => { const q = i / n * 6.28, r = .55; const x = p.x + Math.cos(q) * r, z = p.z + Math.sin(q) * r, h = this.w.ray(x, p.y + .8, z, 0, -1, 0, 6, null); const ok = !this.w.blocked(p.x, p.y + .5, p.z, Math.cos(q), 0, Math.sin(q), r + .15); return { x: ok ? x : p.x, y: ok && h < 5.9 ? p.y + .8 - h : p.y, z: ok ? z : p.z, a: Math.random() * 6.28 }; }; const L = []; for (const w of p.w) if (w && !(w.k === 'vespa' && w.r === 0)) L.push({ t: 'w', k: w.k, r: w.r, n: w.n }); for (const k in p.ammo) if (p.ammo[k] > 0) L.push({ t: 'a', k, n: Math.min(p.ammo[k], AMMO[k].box * 2) }); L.push({ t: 'p', n: Math.max(1, Math.min(2, p.plates)) }); L.forEach((i, j) => l.push({ ...i, ...at(j, L.length) })); return l; }
+  drop(l) { if (!l || !l.length || !this.host) return; for (const i of l) { i.id = this.nid++; this.items.set(i.id, i); } this.send('lt', { a: l }); this.fx.setItems(this.items.values()); }
+
+  // --- oggetti
+  worth(p, i) { // quanto serve a p: usato dai bot
+    if (i.t === 'p') return p.plates < CARRY ? (p.ar < 100 ? 3 : 1.2) : 0; const use = p.w.filter(Boolean).map((w) => WEAPONS[w.k].ammo); if (i.t === 'a') return use.includes(i.k) && p.ammo[i.k] < AMMO[i.k].max * .5 ? 1.2 : 0;
+    const val = (w) => ({ vespa: 1, toro: 2.4, nibbio: 3, falco: 3.6, lince: 2.6 }[w.k] + w.r * .7); if (!p.w[1]) return val(i) * 2.2; return Math.max(0, val(i) - val(p.w[1]) - .5) * 1.6;
+  }
+  can(p, i) { if (i.t === 'p') return p.plates < CARRY; if (i.t === 'a') return p.ammo[i.k] < AMMO[i.k].max; return true; }
+  take(p, i, slot) { // chi ospita: toglie l'oggetto e lo da' a p
+    if (!this.items.delete(i.id)) return; this.send('lt', { d: [i.id], to: p.i, it: i }); this.fx.setItems(this.items.values()); if (p.me) this.got(i); else if (p.bot) { const r = this.give(p, i); if (r) this.drop([r]); } }
+  give(p, i) { const at = { x: p.x, y: p.y + .02, z: p.z, a: Math.random() * 6 };
+    if (i.t === 'a') { const n = Math.min(i.n, AMMO[i.k].max - p.ammo[i.k]); p.ammo[i.k] += n; return i.n > n ? { ...i, n: i.n - n } : null; } if (i.t === 'p') { const n = Math.min(i.n, CARRY - p.plates); p.plates += n; return i.n > n ? { ...i, n: i.n - n } : null; }
+    const w = { k: i.k, r: i.r, n: i.n }, am = WEAPONS[i.k].ammo; if (p.ammo[am] < AMMO[am].box) p.ammo[am] += AMMO[am].box; if (!p.w[1]) { p.w[1] = w; p.cur = 1; return null; } const s = p.bot ? 1 : p.cur, old = p.w[s]; p.w[s] = w; p.rel = 0; return { t: 'w', k: old.k, r: old.r, n: old.n, ...at }; }
+  got(i) { const m = this.me, c0 = m.cur, k0 = m.w[c0] && m.w[c0].k, r = this.give(m, i); snd.ui.take(); this.hud.took(i); if (r) { if (this.host) this.drop([r]); else this.send('pk', { add: [r] }, this.hostId()); } if (m.cur !== c0 || m.w[m.cur].k !== k0) this.equip(); this.inv(); this.wait = 0; }
+  inv() { const m = this.me; this.send('iv', { w: m.w, ammo: m.ammo, plates: m.plates }); }
+  ask(i) { if (this.host) this.take(this.me, i); else if (!(this.wait > this.t)) { this.wait = this.t + .5; this.send('pk', { id: i.id }, this.hostId()); } }
+  auto(p) { // raccolta automatica dei bot
+    if ((p.aT = (p.aT || 0) - 1) > 0) return; p.aT = 14; for (const i of this.items.values()) if (Math.abs(i.x - p.x) < 1.3 && Math.abs(i.z - p.z) < 1.3 && Math.abs(i.y - p.y) < 1.5 && this.worth(p, i) > .3) { this.take(p, i); break; } }
+  plate(p, free) { if (!p.alive || p.ar >= PLATE * PLATES || (!free && p.plates <= 0)) return; if (!free) p.plates--; p.ar = Math.min(PLATE * PLATES, p.ar + PLATE); const m = [p.i, p.hp, p.ar, -1, 'plate', 0]; this.send('hp', m); }
+  equip() { const m = this.me, w = m.w[m.cur]; m.rel = 0; this.plT = 0; this.vm.set(w ? w.k : null); this.next = this.t + .32; }
+  swap(i) { const m = this.me, n = i ?? 1 - m.cur; if (n === m.cur || !m.w[n]) return; m.cur = n; this.equip(); snd.ui.click(); }
+
+  // --- spari visti da tutti
+  shotFx(p, k, from, ends, send) {
+    const m = p.sol, cam = this.cam.position; p.fire = .18; m.kick = 1; const vis = m.root.visible && !p.me; if (vis) { m.gun.updateWorldMatrix(true, false); m.muzzle(o); } else o.copy(from); const dist = o.distanceTo(cam);
+    snd.shot(k, p.me ? null : o, false); for (const e of ends) { b.set(e[0], e[1], e[2]); if (dist < 230) this.fx.tracer(o, b); if (!e[3] && b.distanceTo(cam) < 60) { d.copy(b).sub(from).normalize(); const r = this.w.ray(b.x - d.x * .5, b.y - d.y * .5, b.z - d.z * .5, d.x, d.y, d.z, 1.2, this.H); if (this.H.hit) this.fx.impact(this.H.p, this.H.n, this.w.surf(this.H.layer), false); }
+      const L = c.copy(b).sub(from).length(); c.divideScalar(L); const tt = clamp(d.copy(cam).sub(from).dot(c), 0, L); d.copy(from).addScaledVector(c, tt); if (tt > 4 && !p.me && d.distanceTo(cam) < 2.6 && !this.spec) snd.whiz(d); }
+    if (dist < 120 && vis) this.fx.part(o, d.set(0, 0, 0), [3.2, 2.2, 1.0], .16, .05, 0, 2);
+    if (send) { const r = (x) => Math.round(x * 100) / 100; this.send('sh', [p.i, WK.indexOf(k), r(from.x), r(from.y), r(from.z), ...ends.flatMap((e) => [r(e[0]), r(e[1]), r(e[2]), e[3]])]); }
+  }
+  shoot() {
+    const m = this.me, W = m.w[m.cur], wp = WEAPONS[W.k], cam = this.cam; W.n--; this.next = this.t + 60 / wp.rpm; const ads = this.adsK, sp = Math.hypot(this.B.v.x, this.B.v.z);
+    const dv = (lerp(wp.hip, wp.ads, ss(.2, 1, ads)) + (this.bloom + sp * .16 * (1 - ads * .75) + (this.B.g ? 0 : 2.2)) * (wp.pellets ? .3 : 1)) * (m.cr ? .75 : 1) * Math.PI / 180; const n = wp.pellets || 1, ends = [], hits = new Map();
+    a.copy(cam.position); for (let i = 0; i < n; i++) { const r = Math.sqrt(Math.random()) * dv * .5, t = Math.random() * 6.283; d.set(Math.cos(t) * Math.tan(r), Math.sin(t) * Math.tan(r), -1).normalize().applyQuaternion(cam.quaternion); let L = this.w.ray(a.x, a.y, a.z, d.x, d.y, d.z, 450, this.H), hp = null, part; for (const p of this.pl) { if (p.me || !p.alive || p.mode === 'plane') continue; const h = hitPlayer(a, d, p, L); if (h) { L = h.d; hp = p; part = h.part; } }
+      b.copy(a).addScaledVector(d, L); if (hp) { const g = hits.get(hp) || { dmg: 0, head: false, p: b.clone() }; g.dmg += damageAt(W.k, W.r, L, part === 'head') * (part === 'leg' ? .8 : 1); g.head ||= part === 'head'; hits.set(hp, g); this.fx.hit(b, d, hp.ar > 0); } else if (this.H.hit) this.fx.impact(this.H.p, this.H.n, this.w.surf(this.H.layer), L < 25); if (i < 4) ends.push([b.x, b.y, b.z, hp ? 1 : 0]); }
+    this.vm.muzzle(o); for (const e of ends) this.fx.tracer(o, c.set(e[0], e[1], e[2])); m.fire = .18; const r = (x) => Math.round(x * 100) / 100; this.send('sh', [m.i, WK.indexOf(W.k), r(a.x), r(a.y), r(a.z), ...ends.flatMap((e) => [r(e[0]), r(e[1]), r(e[2]), e[3]])]);
+    if (this.host) this.bots.hear(m.x, m.z, 80, m); for (const [p, g] of hits) this.damage(m, p, g.dmg, g.head ? 'head' : 'body', W.k);
+    snd.shot(W.k, null, !this.sunny); this.vm.fire(); const kk = lerp(1, .72, ads) * (m.cr ? .8 : 1) * (I.touch ? .72 : 1); this.rec[0] += wp.kick[0] * kk * .0175; this.rec[1] += (Math.random() - .5 + Math.sin(this.t * 2.1) * .35) * wp.kick[1] * kk * .035; this.bloom = Math.min(3.2, this.bloom + wp.bloom * 3); this.shk = Math.min(.8, this.shk + (wp.pellets || wp.scope ? .30 : .055)); if (wp.scope) this.scoped = 0;
+    if (navigator.vibrate && I.touch && this.opt.vibra) navigator.vibrate(wp.pellets || wp.scope ? 35 : 10); if (!wp.pellets && !wp.scope) this.eject = .02; else this.eject = wp.pellets ? .30 : .45; if (W.n <= 0) this.autoR = this.t + .35;
+  }
+  reload() { const m = this.me, W = m.w[m.cur]; if (!W || m.rel > 0 || this.plT > 0) return; const wp = WEAPONS[W.k]; if (W.n >= magSize(W) || m.ammo[wp.ammo] <= 0) return; m.rel = wp.reload; this.vm.reload(wp.reload); snd.reload(W.k, wp.reload); }
+
+  // --- un fotogramma
+  update(dt) {
+    this.t += dt; const t = this.t, m = this.me; U.uTime.value = t; this.press = Math.max(0, this.press - dt);
+    this.z = zoneAt(this.zone, t - ZT0); if (t > ZT0 && this.z.i !== this.zi) { this.zi = this.z.i; this.zm = false; this.hud.zone(this.z, 'new'); } if (t > ZT0 && this.z.moving && !this.zm) { this.zm = true; snd.ui.siren(); this.hud.zone(this.z, 'move'); } this.fx.zone(this.z, t > ZT0 && (this.z.i > 0 || this.z.moving));
+    if (this.host) this.hostTick(dt); for (const p of this.pl) if (!p.me && p.alive && (!this.host || !p.bot)) this.interp(p, dt);
+    for (const p of this.pl) if (p.fire > 0) p.fire -= dt;
+    if (m.alive) this.self(dt); else this.ghost(dt);
+    this.planeUpd(dt); this.bodies(dt); this.fx.showItems(this.cam.position, dt); this.fx.light(this.cam.position); this.fx.update(dt, this.cam); this.netTick(dt);
+    const H = this.cam.position.y - this.w.height(this.cam.position.x, this.cam.position.z), fl = m.alive && m.mode === 'fall', sea = clamp(1 - Math.abs(this.w.height(this.cam.position.x, this.cam.position.z) + .5) / 9, 0, 1); snd.listen(this.cam.position, this.camYaw || 0); const pd = this.planeM.visible ? this.planeM.position.distanceTo(this.cam.position) : 999; snd.ambient(fl ? 1 : m.mode === 'chute' ? .55 : .10 + clamp(H / 60, 0, .25), sea * .8, clamp(1 - pd / 190, 0, 1));
+  }
+  hostTick(dt) {
+    this.bots.update(dt); this.rg = (this.rg || 0) + dt; if (this.rg > .25) { const k = this.rg; this.rg = 0; for (const p of this.pl) if (p.alive && p.hp < HP && this.t - p.hurtT > 5.5) { p.hp = Math.min(HP, p.hp + 22 * k); if (!p.bot) this.send('hp', [p.i, Math.round(p.hp * 10) / 10, p.ar, -1, 'heal', 0]); } }
+    if (this.t > ZT0 && (this.zt = (this.zt || 0) + dt) > 1) { this.zt = 0; for (const p of this.pl) if (p.alive && p.mode === 'ground' && Math.hypot(p.x - this.z.x, p.z - this.z.z) > this.z.r) this.apply(null, p, this.z.dmg, 'zone', null); }
+  }
+  netTick(dt) { if ((this.st += dt) < .066) return; this.st = 0; const m = this.me; if (m.alive) this.send('st', this.pack(m)); if (this.host) { this.tick++; const l = []; for (const p of this.pl) if (p.bot && p.alive) l.push(p.i, ...this.pack(p)); if (l.length) this.send('bs', l); if (this.tick % 15 === 0) this.send('tm', [this.t]); } }
+
+  planeUpd(dt) { const P = this.planeM, q = this.plane(this.t); P.visible = this.t < 24; if (!P.visible) return; P.position.set(q.x, q.y + Math.sin(this.t * .8) * .4, q.z); P.rotation.z = Math.sin(this.t * .5) * .02; for (const h of P.userData.props) h.rotation.z += dt * 40; const u = P.userData.mat.uniforms; u.uUp.value.set(.42, .52, .68); u.uDn.value.set(.30, .30, .26); }
+
+  self(dt) {
+    const m = this.me, B = this.B, cam = this.cam, t = this.t; let ev = drain();
+    // visuale, con aiuto alla mira al tocco
+    let sens = lerp(1, OPT.adsSens * (this.wp && this.wp.scope ? .42 : .8), this.adsK), lx = I.lx * sens, ly = I.ly * sens * (OPT.inv ? -1 : 1); I.lx = I.ly = 0; this.look = [lx, ly];
+    if (I.touch && OPT.assist && m.mode === 'ground') { const h = this.assist(dt); if (h) { lx *= h.slow; ly *= h.slow; m.yaw += h.dy; m.pitch += h.dp; } }
+    m.yaw = wrap(m.yaw - lx); m.pitch = clamp(m.pitch - ly, -1.45, 1.42);
+    const s = Math.sin(m.yaw), c0 = Math.cos(m.yaw), fx = -s * I.my + c0 * I.mx, fz = -c0 * I.my - s * I.mx;
+    if (m.mode === 'plane') { const q = this.plane(t); m.x = q.x; m.y = q.y; m.z = q.z; if ((ev.some((e) => e === 'use' || e === 'space' || e === 'press') || I.jump) && t > .8 || q.end) { m.mode = 'fall'; B.mode = 'fall'; B.p.set(q.x, q.y - 4, q.z); B.v.set(this.ph.x * 24, -6, this.ph.z * 24); snd.ui.open(); I.jump = false; I.crouch = false; } this.fly(dt, 26, 7); return; }
+    if (m.mode === 'fall' || m.mode === 'chute') {
+      const dive = clamp(-m.pitch - .55, 0, 1) * I.my; B.step({ x: fx, z: fz, dive }, dt); m.x = B.p.x; m.y = B.p.y; m.z = B.p.z; m.vx = B.v.x; m.vz = B.v.z; m.mode = B.mode; m.dive = dive; if (B.opened) { B.opened = false; snd.ui.open(); this.shk = .5; } if (B.landed) { B.landed = false; snd.ui.land(6); this.fx.dust(B.p, 1.5); this.dip = .22; this.equip(); I.fire = false; }
+      if (m.mode !== 'ground') { this.fly(dt, m.mode === 'chute' ? 7.5 : 5.2, m.mode === 'chute' ? 2.6 : 1.4); return; } }
+    // --- a terra
+    const W = m.w[m.cur], wp = this.wp = W ? WEAPONS[W.k] : null; for (const e of ev) { if (e === 'press') this.press = .18; else if (e === 'reload') this.reload(); else if (e === 'swap') this.swap(); else if (e === 'w0') this.swap(0); else if (e === 'w1') this.swap(1); else if (e === 'use' && this.near) this.ask(this.near); else if (e === 'plate' && m.ar <= PLATE * (PLATES - 1) + 49 && m.ar < PLATE * PLATES && m.plates > 0 && this.plT <= 0) { this.plT = 1.35; m.rel = 0; this.vm.rel = -1; snd.ui.plate(); } }
+    const firing = (I.fire || this.press > 0) && this.plT <= 0, ads = I.ads && this.plT <= 0 && !(m.rel > 0 && wp && !wp.shell); const run = I.sprint && I.my > .3 && !firing && !ads && this.plT <= 0 && !I.crouch; if (I.sprint && I.crouch && !this.wasC && B.g) { /* scivolata: la decide il corpo */ }
+    const spd = (run ? 6.7 : m.cr ? 2.5 : 4.7) * (wp ? wp.move : 1.05) * lerp(1, .62, this.adsK) * (this.plT > 0 ? .62 : 1) * (B.wet ? .55 : 1); const jump = I.jump && !this.jw; this.jw = I.jump; if (jump && I.crouch) { I.crouch = false; } B.step({ x: fx, z: fz, sprint: I.sprint || this.runK > .5, crouch: I.crouch, jump: jump && !(I.crouch), speed: spd }, dt);
+    if (B.fallV) { const v = B.fallV; B.fallV = 0; if (v > 3) { snd.ui.land(v); this.dip = Math.min(.3, v * .018); if (v > 13.5) { const h = (v - 13.5) * 9; if (this.host) this.apply(null, m, h, 'fall', null); else this.send('rq', ['self', h], this.hostId()); } } }
+    m.x = B.p.x; m.y = B.p.y; m.z = B.p.z; m.vx = B.v.x; m.vz = B.v.z; m.cr = B.cr; m.air = !B.g; m.ads = ads; const sp = Math.hypot(m.vx, m.vz); m.sprint = run && sp > 5; this.runK = damp(this.runK || 0, run ? 1 : 0, 10, dt);
+    // passi
+    if (B.g && sp > 1 && !(B.slide > 0)) { this.stepD += sp * dt; if (this.stepD > (m.sprint ? 2.3 : m.cr ? 1.5 : 1.95)) { this.stepD = 0; snd.step(B.wet ? 'acqua' : this.under(m), null, m.sprint, true); if (this.host && !m.cr) this.bots.hear(m.x, m.z, m.sprint ? 17 : 9, m); } }
+    // mira, ricarica, piastre
+    this.adsK = clamp(this.adsK + (ads ? 1 : -1) * dt / (wp ? wp.adsT : .2), 0, 1); this.bloom = Math.max(0, this.bloom - dt * (firing ? 2.2 : 7));
+    if (m.rel > 0) { m.rel -= dt; if (wp.shell && firing && W.n > 0) m.rel = 0; else if (m.rel <= 0) { const n = wp.shell ? 1 : Math.min(magSize(W) - W.n, m.ammo[wp.ammo]); W.n += n; m.ammo[wp.ammo] -= n; m.rel = 0; this.inv(); if (wp.shell && W.n < magSize(W) && m.ammo[wp.ammo] > 0) this.reload(); } }
+    if (this.plT > 0) { if ((this.plT -= dt) <= 0) { m.plates--; if (this.host) { this.plate(m, true); } else this.send('rq', ['pl'], this.hostId()); snd.ui.plate(); this.inv(); } }
+    if (this.autoR && t > this.autoR) { this.autoR = 0; if (W && W.n <= 0) { if (m.ammo[wp.ammo] > 0) this.reload(); else if (m.w[1 - m.cur] && (m.w[1 - m.cur].n > 0)) this.swap(); } }
+    if (firing && W && t >= this.next && this.runK < .35 && !(m.rel > 0)) { if (W.n > 0) { this.shoot(); if (!wp.auto && !I.fire) this.press = 0; } else { snd.ui.dry(); this.next = t + .3; this.press = 0; if (m.ammo[wp.ammo] > 0) this.reload(); } }
+    if (this.eject > 0 && (this.eject -= dt) <= 0 && this.vm.w) { this.eject = 0; a.copy(this.vm.w.userData.sock.eject || a.set(0, 0, 0)).applyMatrix4(this.vm.gun.matrixWorld); this.fx.casing(a, b.set(1, 0, 0).applyQuaternion(cam.quaternion)); }
+    this.loot(dt);
+    // --- occhio
+    const eye = lerp(EYE, EYEC, clamp((1.78 - B.h) / .56, 0, 1)); this.camY = damp(this.camY, eye, 18, dt); this.dip = damp(this.dip, 0, 7, dt); const rx = this.rec[0] * (1 - Math.exp(-28 * dt)), ry = this.rec[1] * (1 - Math.exp(-28 * dt)); this.rec[0] -= rx; this.rec[1] -= ry; m.pitch = clamp(m.pitch + rx, -1.45, 1.42); m.yaw += ry; this.back = (this.back || 0) + rx; const bk = this.back * (1 - Math.exp(-(firing ? .8 : 5) * dt)); this.back -= bk; m.pitch -= bk * .55;
+    this.shk = damp(this.shk, 0, 7, dt); const bob = B.g ? sp / 6 : 0; this.bp = (this.bp || 0) + dt * (3.6 + sp * 1.15); this.ey = damp(this.ey ?? B.p.y, B.p.y, Math.abs((this.ey ?? B.p.y) - B.p.y) > .6 ? 60 : 24, dt);
+    cam.position.set(m.x + Math.cos(m.yaw) * Math.sin(this.bp) * .018 * bob, this.ey + this.camY - this.dip - Math.abs(Math.cos(this.bp)) * .030 * bob, m.z - Math.sin(m.yaw) * Math.sin(this.bp) * .018 * bob);
+    const k = this.shk * .02; cam.quaternion.setFromEuler(eu.set(m.pitch + (Math.random() - .5) * k, m.yaw + (Math.random() - .5) * k, (Math.random() - .5) * k * 1.4 + (B.slide > 0 ? .05 : 0) - I.mx * .008, 'YXZ')); this.camYaw = m.yaw;
+    const asp = cam.aspect, base = asp < 1 ? 86 : 70, z = wp ? wp.zoom * (asp < 1 ? 1.25 : 1) : base; this.scoped = wp && wp.scope && this.adsK > .85; const e = ss(0, 1, this.adsK), f = wp && wp.scope ? (this.scoped ? z : lerp(base, 50, e)) : lerp(base, z, e); this.fov = wp && wp.scope && this.scoped ? f : damp(this.fov > 100 || this.fov < 20 ? base : this.fov, f + this.runK * 6 + (B.slide > 0 ? 6 : 0), 22, dt); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+    // luce sulle mani
+    if ((this.lite -= dt) < 0) { this.lite = .1; this.sunny = this.w.sunVis(cam.position); } this.w.probe(cam.position, up, dn); this.lu ||= up.clone(); this.ld ||= dn.clone(); this.lu.lerp(up, 1 - Math.exp(-8 * dt)); this.ld.lerp(dn, 1 - Math.exp(-8 * dt)); this.ls = damp(this.ls ?? 1, this.sunny, 10, dt);
+    this.vm.update({ ads: this.adsK, sprint: m.sprint && this.runK > .3, speed: sp, ground: B.g, look: this.look, pitch: m.pitch, slide: B.slide > 0, plate: this.plT > 0, shells: wp && wp.shell && m.rel > 0 }, dt, cam, cam.aspect); this.vm.light(this.lu, this.ld, this.ls);
+  }
+  under(p) { const r = this.w.ray(p.x, p.y + .4, p.z, 0, -1, 0, 1, this.H); return r < 1 ? this.w.surf(this.H.layer) : 'terra'; }
+  assist(dt) { // rallenta la visuale vicino a un nemico e lo segue appena
+    const m = this.me, cam = this.cam; let bp = null, ba = .075; a.set(0, 0, -1).applyQuaternion(cam.quaternion); for (const p of this.pl) { if (p.me || !p.alive || p.mode !== 'ground') continue; b.set(p.x, p.y + (p.cr ? .8 : 1.2), p.z).sub(cam.position); const D = b.length(); if (D > 75) continue; const an = Math.acos(clamp(b.dot(a) / D, -1, 1)); if (an < ba * clamp(14 / D, .5, 1.8)) { ba = an; bp = p; } }
+    if (!bp || ((this.asT = (this.asT || 0) - dt) < 0 && (this.asT = .15, this.asV = this.w.clear(cam.position, c.set(bp.x, bp.y + 1.2, bp.z)), !this.asV)) || !this.asV) return null; const D = Math.hypot(bp.x - m.x, bp.z - m.z), ty = Math.atan2(-(bp.x - m.x), -(bp.z - m.z)), tp = Math.atan2(bp.y + (bp.cr ? .8 : 1.2) - cam.position.y, D), g = (I.fire || I.ads ? 2.6 : .9) * dt; return { slow: .58, dy: wrap(ty - m.yaw) * g, dp: (tp - m.pitch) * g * .7 };
+  }
+  loot(dt) { // munizioni e piastre da sole; le armi si scambiano col tasto
+    if ((this.lT = (this.lT || 0) - dt) > 0) return; this.lT = .12; const m = this.me; let bi = null, bd = 2.3; a.set(-Math.sin(m.yaw), 0, -Math.cos(m.yaw)); for (const i of this.items.values()) { const dx = i.x - m.x, dz = i.z - m.z; if (Math.abs(dx) > 2.4 || Math.abs(dz) > 2.4 || Math.abs(i.y - m.y) > 1.6) continue; const D = Math.hypot(dx, dz); if (i.t !== 'w' && D < 1.35 && this.can(m, i)) { this.ask(i); return; } if (i.t === 'w') { if (!m.w[1] && D < 1.35) { this.ask(i); return; } const k = D * (1.5 - (dx * a.x + dz * a.z) / (D || 1) * .5); if (k < bd) { bd = k; bi = i; } } } this.near = bi; }
+  // terza persona in aereo, caduta e paracadute
+  fly(dt, dist, h) { const m = this.me, cam = this.cam; this.fd = damp(this.fd ?? dist, dist, 3, dt); this.fh = damp(this.fh ?? h, h, 3, dt); const p = clamp(m.pitch - .22, -1.2, .7); a.set(-Math.sin(m.yaw) * Math.cos(p), Math.sin(p), -Math.cos(m.yaw) * Math.cos(p)); b.set(m.x, m.y + (m.mode === 'plane' ? 2 : 1.2), m.z); const r = m.mode === 'plane' ? this.fd : Math.min(this.fd, this.w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, this.fd + .4, null) - .4); cam.position.copy(b).addScaledVector(a, -r); cam.position.y = Math.max(cam.position.y + this.fh * .25, this.w.height(cam.position.x, cam.position.z) + .4); this.shk = damp(this.shk, 0, 5, dt); const k = this.shk * .03 + (m.mode === 'fall' ? .0025 : 0); cam.quaternion.setFromEuler(eu.set(p + .02 + (Math.random() - .5) * k, m.yaw + (Math.random() - .5) * k, 0, 'YXZ')); this.camYaw = m.yaw; const f = damp(this.fov, m.mode === 'fall' ? 84 : 72, 4, dt); this.fov = f; cam.fov = f * (cam.aspect < 1 ? 1.15 : 1); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  ghost(dt) { // dopo la morte: si guarda chi e' rimasto
+    const cam = this.cam; for (const e of drain()) { if (e === 'press' || e === 'swap' || e === 'use') this.nextSpec(1); } this.specT = (this.specT || 0) + dt; this.orbit[0] -= I.lx; this.orbit[1] = clamp(this.orbit[1] + I.ly, -.3, 1.2); I.lx = I.ly = 0; if ((!this.spec || !this.spec.alive) && this.specT > 2.2 && !this.over) this.nextSpec(1); const s = this.spec && this.specT > 2.2 ? this.spec : this.over && this.win ? this.win : this.me; const dead = s === this.me && !s.alive; if (dead) this.orbit[0] += dt * .25;
+    const yaw = (dead ? 0 : s.yaw) + this.orbit[0], p = this.orbit[1] + (dead ? .25 : 0); this.sy = this.sLast === s ? this.sy + wrap(yaw - this.sy) * (1 - Math.exp(-7 * dt)) : yaw; this.sLast = s; a.set(-Math.sin(this.sy) * Math.cos(p), -Math.sin(p), -Math.cos(this.sy) * Math.cos(p)); b.set(s.x, s.y + (dead ? .6 : 1.5), s.z); const D = dead ? 3.6 : 3.1, r = Math.min(D, this.w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, D + .3, null) - .3); cam.position.copy(b).addScaledVector(a, -Math.max(.4, r)); cam.position.y = Math.max(cam.position.y, this.w.height(cam.position.x, cam.position.z) + .25); cam.quaternion.setFromEuler(eu.set(-p, this.sy, 0, 'YXZ')); this.camYaw = this.sy; if (Math.abs(cam.fov - 66) > .1) { cam.fov = 66; cam.updateProjectionMatrix(); } this.fov = 66; cam.updateMatrixWorld(); }
+  nextSpec(k) { const l = this.pl.filter((p) => p.alive); if (!l.length) return; const i = l.indexOf(this.spec); this.spec = l[(i + k + l.length) % l.length]; this.orbit = [0, .25]; this.hud.watch(this.spec); }
+
+  bodies(dt) {
+    const cam = this.cam, cp = cam.position; this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.frus.setFromProjectionMatrix(this.m4); this.fr = (this.fr || 0) + 1; const sph = this.sph ||= new THREE.Sphere(); const zoom = 70 / cam.fov;
+    for (const p of this.pl) {
+      const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(['#d94f30', '#e0a62b', '#3f7fb5', '#4f8f5a'][p.i % 4], '#e9e4d6'); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { this.scene.remove(p.ch); p.ch = null; }
+      if (hide) { R.visible = false; continue; } const D = cp.distanceTo(sph.center.set(p.x, p.y + 1, p.z)); sph.radius = p.ch ? 6 : 1.7; const vis = D < 320 && this.frus.intersectsSphere(sph); R.visible = vis || D < 14; if (p.ch) { p.chT += dt; const k = ss(0, .5, p.chT); p.ch.visible = R.visible; p.ch.position.set(p.x, p.y, p.z); p.ch.scale.set(k, lerp(1.25, 1, k), k); p.ch.rotation.set(clamp(-(p.vz * Math.cos(p.yaw) + p.vx * Math.sin(p.yaw)) * -.012, -.2, .2), p.yaw, Math.sin(this.t * 1.1 + p.i) * .05); const u = p.ch.userData.mat.uniforms; u.uUp.value.set(.45, .54, .68); u.uDn.value.set(.42, .38, .32); }
+      if (!R.visible) { if (!p.alive && s.dead < 1) { s.dead = 1; s.need = true; } this.steps(p, dt, D); continue; }
+      const e = D / zoom, skip = e > 110 ? 3 : e > 55 ? 2 : 1; p.acc = (p.acc || 0) + dt; R.position.set(p.x, p.y, p.z); if (!(!p.alive && p.nrm)) R.rotation.set(0, p.yaw, 0); else { q4.setFromUnitVectors(a.set(0, 1, 0), p.nrm); R.quaternion.setFromAxisAngle(a, p.yaw).premultiply(q4); }
+      s.setLod(e < 13 ? 0 : e < 42 ? 1 : 2); if ((this.fr + p.i) % skip) continue; const k = p.acc; p.acc = 0; if (!p.alive && s.dead >= 1 && !s.need) { continue; } s.need = false; const w = p.me || p.bot && this.host ? p.w[p.cur] && p.w[p.cur].k : p.wk || 'vespa'; s.setWeapon(w); const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), sl = p.mode === 'ground' ? this.feet(p, sn, cs, D) : null;
+      s.update({ v: [p.vx * cs - p.vz * sn, p.vx * sn + p.vz * cs], pitch: p.pitch, crouch: p.cr, sprint: p.sprint, ground: !p.air, ads: p.ads, fire: p.fire > 0, reload: p.rel > 0, mode: p.alive ? p.mode : 'dead', dive: p.dive || 0, foot: sl }, k); s.light(this.w, p, k); this.steps(p, dt, D);
+    }
+  }
+  feet(p, s, c, D) { if (D > 30 || Math.hypot(p.vx, p.vz) > .5) return null; const h = this.w.height(p.x, p.z); if (Math.abs(h - p.y) > .15) return null; const f = (k) => clamp(this.w.height(p.x + c * k * .13, p.z - s * k * .13) - h, -.2, .2); return [f(1), f(-1)]; }
+  steps(p, dt, D) { if (p.me || !p.alive || D > 24 || p.mode !== 'ground') return; const v = Math.hypot(p.vx, p.vz); if (v < 1 || p.cr) return; p.sd = (p.sd || 0) + v * dt; if (p.sd > 2) { p.sd = 0; snd.step(this.under(p), p, v > 5.4, false); } }
+  dispose() { this.dead_ = true; for (const p of this.pl) { this.scene.remove(p.sol.root); p.sol.dispose(); if (p.ch) this.scene.remove(p.ch); } this.scene.remove(this.planeM); this.fx.clear(); }
+}

@@ -1,0 +1,104 @@
+// Avvio: caricamento, menu, stanze, ciclo di disegno, qualita' adattiva.
+import * as THREE from 'three';
+import { makeRenderer, makeSky, DynShadow, U, litMaterial } from './gfx.js';
+import { World } from './world.js';
+import { loadModels, M, weaponMesh } from './models.js';
+import { Soldier, initRig, clamp, damp, lerp } from './soldier.js';
+import { ViewModel } from './viewmodel.js';
+import { FX } from './fx.js';
+import { Hud, icons } from './hud.js';
+import { Game, makeRoster, SUITS, VESTS, NP } from './game.js';
+import { WEAPONS, WK, RARITY } from './weapons.js';
+import { I, S as OPT, initInput, resetInput, act } from './input.js';
+import { createNet, makeCode } from './net.js';
+import * as snd from './audio.js';
+
+const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
+const store = { get(k, d) { try { const v = localStorage.getItem('uz-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('uz-' + k, JSON.stringify(v)); } catch (e) { /* senza memoria va lo stesso */ } } };
+const err = (t) => { const e = $('#err'); e.textContent = t; e.hidden = false; }; addEventListener('error', (e) => { if (!document.body.classList.contains('ready')) err('Qualcosa non va: ' + (e.message || 'caricamento interrotto') + '. Ricarica la pagina.'); }); addEventListener('unhandledrejection', (e) => { console.error(e.reason); if (!document.body.classList.contains('ready')) err('Caricamento interrotto. Controlla la rete e ricarica la pagina.'); });
+$('#ver').textContent = window.VER || '';
+
+const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, vol: .8, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));
+const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 256, aniso: 2, detail: 32, lod: 22, px: 1, sh: false }, { n: 'Media', aa: true, normals: true, tex: 256, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true }, { n: 'Alta', aa: true, normals: true, tex: 512, aniso: 8, detail: 75, lod: 50, px: 2, sh: true }];
+const q = { ...QL[clamp(opt.q | 0, 0, 2)] }; if (Q.has('q')) Object.assign(q, QL[+Q.get('q')]); if (Q.has('px')) q.px = +Q.get('px');
+
+const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null;
+function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, q.px) * scale); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (fx) fx.pm.material.uniforms.uH.value = R.domElement.height * .5; } addEventListener('resize', size); size();
+
+const show = (id) => { for (const s of document.querySelectorAll('section')) if (s.id !== 'load') s.classList.toggle('on', s.id === id); };
+const playing = () => state === 'game' && !document.querySelector('section.on:not(#load)');
+
+(async () => {
+  const TOT = 12.2e6; let got = 0; const pr = (n) => { got += n; $('.bar i').style.width = Math.min(96, got / TOT * 100) + '%'; };
+  const msg = $('#lmsg'); let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); msg.textContent = 'Accendo le luci'; await new Promise((r) => setTimeout(r, 20));
+  initRig(); scene.add(world.group); world.lightPlants(); scene.add(makeSky(R)); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(im, world.half); hud.show = show; hud.pads = world.man.pads; portraits(); size(); menuScene();
+  ui(); initInput({ playing, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); show('menu'); state = 'menu'; document.body.classList.add('ready'); $('.bar i').style.width = '100%'; $('#load').classList.add('out'); setTimeout(() => $('#load').classList.remove('on'), 550);
+  const c = (Q.get('s') || '').toUpperCase(); if (c.length === 5) { $('#code').value = c; if (Q.has('auto')) join(c, false); } if (Q.has('solo')) solo(); Object.assign(window, { __uz: { get G() { return G; }, world, cam, R, vm, fx, hud, U, THREE, I, OPT, act, scene, info: () => R.info.render } }); requestAnimationFrame(loop);
+})();
+
+// icone delle armi: le disegna il motore stesso, una volta
+function portraits() {
+  const W = 512, H = 208, rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 }), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 10), px = new Uint8Array(W * H * 4), cvs = document.createElement('canvas'), x = cvs.getContext('2d'); cvs.width = W; cvs.height = H; const box = new THREE.Box3(), sz = new THREE.Vector3(), ce = new THREE.Vector3();
+  for (const k of WK) { const w = weaponMesh(k, true); for (const m of Object.values(w.userData.mats)) { m.uniforms.uUp.value.set(1.0, 1.02, 1.05); m.uniforms.uDn.value.set(.5, .48, .45); } s.add(w); w.updateMatrixWorld(true); box.setFromObject(w); box.getSize(sz); box.getCenter(ce); const h = Math.max(sz.z / 2 / (W / H), sz.y / 2) * 1.06; c.left = -h * W / H; c.right = -c.left; c.top = h; c.bottom = -h; c.updateProjectionMatrix(); c.position.set(ce.x - 3, ce.y, ce.z); c.lookAt(ce); R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(s, c); R.readRenderTargetPixels(rt, 0, 0, W, H, px); R.setRenderTarget(null); s.remove(w); const d = x.createImageData(W, H); for (let y = 0; y < H; y++) d.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); x.putImageData(d, 0, 0); icons[k] = cvs.toDataURL('image/webp', .85); }
+  rt.dispose();
+}
+
+// --- sfondo del menu: il borgo, un soldato in primo piano
+function menuScene() { if (!bg) { bg = { s: new Soldier({ suit: SUITS[0], vest: VESTS[0] }), t: 0 }; bg.s.setWeapon('falco'); bg.s.root.position.set(95, world.height(95, 128), 128); } scene.add(bg.s.root); bg.s.root.visible = true; bg.t = 0; U.uZone.value.w = 0; U.uShadowOn.value = 0; vm.set(null); }
+function menuFrame(dt) {
+  const b = bg, p = b.s.root.position, por = cam.aspect < 1; b.t += dt; U.uTime.value += dt; const A = (por ? 82 : 101) * Math.PI / 180 + Math.sin(b.t * .11) * .05, B = A - (por ? 0 : .20 * Math.min(1.2, cam.aspect / 1.78)), D = por ? 4.4 : 3.1;
+  b.s.root.rotation.y = Math.atan2(Math.sin(B), Math.cos(B)) + .38 + Math.sin(b.t * .25) * .05; b.s.update({ v: [0, 0], pitch: Math.sin(b.t * .4) * .03, ground: 1, ads: (b.t % 13) > 9 }, dt); b.s.light(world, p, dt);
+  cam.position.set(p.x - Math.sin(B) * D, p.y + 1.38, p.z - Math.cos(B) * D); cam.position.y = Math.max(cam.position.y, world.height(cam.position.x, cam.position.z) + .5); cam.lookAt(cam.position.x + Math.sin(A) * 5, cam.position.y + (por ? -.95 : .05), cam.position.z + Math.cos(A) * 5); if (cam.fov !== 48) { cam.fov = 48; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+}
+
+// --- ciclo
+let acc = 0, frames = 0, slow = 0;
+function loop(t) {
+  requestAnimationFrame(loop); let dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (document.hidden && !Q.has('bgrun')) return; frame(dt);
+  // qualita' adattiva: se non regge i 50 fotogrammi abbassa la risoluzione, poi la rialza
+  acc += dt; frames++; if (acc > 1.5) { const f = frames / acc; acc = frames = 0; if (state === 'game' && !Q.has('px')) { const o = scale; if (f < 48 && scale > .55) scale = Math.max(.55, scale * (f < 32 ? .8 : .9)); else if (f > 57 && scale < 1) { if (++slow > 3) { scale = Math.min(1, scale * 1.06); slow = 0; } } else slow = 0; if (o !== scale) size(); } }
+}
+function frame(dt) {
+  if (G) { G.update(dt); hud.update(dt); } else if (bg) menuFrame(dt); world.cull(cam, clamp(70 / cam.fov, .8, 3.2)); R.info.reset();
+  if (shadow) { let on = !G; if (G) for (const p of G.pl) if (p.sol.root.visible && p.sol.root.position.distanceToSquared(cam.position) < 900) { on = true; break; } if (on) { cam.getWorldDirection(sv).setY(0).normalize().multiplyScalar(G ? 12 : 2).add(cam.position); sv.y = Math.max(world.height(sv.x, sv.z), cam.position.y - 6); shadow.render(R, scene, sv); } else U.uShadowOn.value = 0; }
+  R.setClearColor(0x9fb4c4, 1); R.clear(); R.render(scene, cam); if (G && G.me.alive && G.me.mode === 'ground' && vm.w && !G.scoped) { R.clearDepth(); R.render(vm.scene, vm.cam); }
+}
+const sv = new THREE.Vector3(); window.__frame = frame;
+
+// --- partita
+function begin(o) { if (bg) scene.remove(bg.s.root); resetInput(); if (G) G.dispose(); vm.set(null); state = 'game'; show(null); G = new Game({ w: world, scene, cam, vm, fx, hud, opt, ...o }); snd.unlock(); if (!I.touch) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* serve un clic */ } } if (I.touch && document.documentElement.requestFullscreen && !Q.has('nofs')) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }
+function toMenu() { if (G) { G.dispose(); G = null; } hud.stop(); if (net) { try { net.leave(); } catch (e) { /* gia' chiusa */ } net = null; } room = null; resetInput(); if (document.pointerLockElement) document.exitPointerLock(); state = 'menu'; scale = 1; size(); menuScene(); snd.ambient(0, 0, 0); show('menu'); }
+const nick = () => ($('#nick').value.trim() || 'Soldato').slice(0, 14), me = (id) => ({ pid: id, name: nick(), s: opt.s ?? (opt.s = (Math.random() * SUITS.length) | 0), v: opt.v ?? (opt.v = (Math.random() * VESTS.length) | 0) });
+const lone = () => ({ id: 'me', send() {}, on() {}, onJoin() {}, onLeave() {}, peers: () => [], leave() {} });
+function solo() { snd.unlock(); net = lone(); const seed = Q.has('seed') ? +Q.get('seed') : (Math.random() * 1e9) | 0; begin({ net, host: true, seed, roster: makeRoster([me('me')], seed) }); }
+
+// --- stanza
+async function join(code, host) {
+  snd.unlock(); show('room'); $('#rcode b').textContent = code; $('#rlist').textContent = ''; $('#rGo').hidden = !host; $('#rmsg').textContent = host ? 'Dai il codice ai tuoi amici. I posti vuoti li prendono i bot.' : 'Cerco la stanza…'; const r = room = { code, host, pl: new Map(), on: true };
+  try { net = await createNet(code, Q.get('net') || 'p2p'); } catch (e) { console.error(e); $('#rmsg').textContent = 'Rete non disponibile. Riprova tra poco.'; return; } if (room !== r) { net.leave(); return; } const N = net; r.pl.set(N.id, me(N.id)); const draw = () => { const u = $('#rlist'); u.textContent = ''; for (const p of r.pl.values()) { const l = document.createElement('li'); l.textContent = p.name; if (p.pid === N.id) l.className = 'me'; u.appendChild(l); } }; draw();
+  const hi = (to) => N.send('hi', me(N.id), to); N.onJoin((id) => { if (room === r) hi(id); }); N.onLeave((id) => { r.pl.delete(id); if (room === r && !G) { draw(); if (r.hid === id) $('#rmsg').textContent = 'Chi ospitava è uscito.'; } });
+  N.on('hi', (m, f) => { if (!m || typeof m !== 'object') return; if (r.pl.size >= NP) return; r.pl.set(f, { pid: f, name: String(m.name || 'Soldato').slice(0, 14), s: m.s | 0, v: m.v | 0 }); if (!G) draw(); if (r.host) N.send('lb', { host: N.id, run: !!G && !G.over }, f); });
+  N.on('lb', (m, f) => { r.hid = f; if (!r.host && !G) $('#rmsg').textContent = m.run ? 'Partita in corso: entri alla prossima.' : 'Dentro. Si parte quando chi ospita preme Inizia.'; });
+  N.on('go', (m) => { if (r.host || room !== r || !Array.isArray(m.roster) || !m.roster.some((p) => p.pid === N.id)) return; begin({ net: N, host: false, seed: m.seed, roster: m.roster }); }); hi();
+}
+function goRoom() { if (!room || !net || !room.host) return; const seed = (Math.random() * 1e9) | 0, roster = makeRoster([...room.pl.values()].slice(0, NP), seed); net.send('go', { seed, roster }); begin({ net, host: true, seed, roster }); }
+
+// --- menu
+function ui() {
+  const nk = $('#nick'); nk.value = store.get('nick', ''); nk.placeholder = 'Soldato'; nk.onchange = () => store.set('nick', nk.value.trim()); document.addEventListener('click', (e) => { if (e.target.closest('button')) snd.ui.click(); }); document.addEventListener('pointerdown', () => snd.unlock(), { passive: true });
+  $('#mSolo').onclick = solo; $('#mHost').onclick = () => join(makeCode(), true); const jn = () => { const c = $('#code').value.trim().toUpperCase(); if (c.length === 5) join(c, false); else { $('#code').focus(); $('#code').placeholder = '5 LETTERE'; } }; $('#mJoin').onclick = jn; $('#code').onkeydown = (e) => { if (e.key === 'Enter') jn(); };
+  $('#rGo').onclick = goRoom; $('#rBack').onclick = toMenu; $('#rCopy').onclick = () => { const u = `${location.origin}${location.pathname}?s=${room.code}`; if (navigator.share && I.touch) navigator.share({ title: 'Ultima Zona', url: u }).catch(() => {}); else navigator.clipboard.writeText(u).then(() => { $('#rCopy').textContent = 'Copiato'; setTimeout(() => { $('#rCopy').textContent = 'Copia link'; }, 1500); }).catch(() => {}); };
+  $('#mArs').onclick = () => { arsenal(); show('ars'); }; $('#mSet').onclick = () => { opts(); show('set'); }; $('#mHelp').onclick = () => { help(); show('help'); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => show(state === 'game' ? 'pause' : 'menu');
+  $('#pGo').onclick = () => { show(null); if (!I.touch) cv.requestPointerLock(); }; $('#pSet').onclick = () => { opts(); show('set'); }; $('#pQuit').onclick = toMenu; $('#oMenu').onclick = toMenu; $('#oWatch').onclick = () => { show(null); G.specT = 9; if (!G.spec || !G.spec.alive) G.nextSpec(1); hud.watch(G.spec); $('#specbar').hidden = false; }; $('#sPrev').onclick = () => G.nextSpec(-1); $('#sNext').onclick = () => G.nextSpec(1); $('#sQuit').onclick = toMenu;
+  for (const [id, i] of [['#g0', 0], ['#g1', 1]]) $(id).addEventListener(mobile ? 'touchstart' : 'click', (e) => { e.preventDefault(); e.stopPropagation(); act('w' + i); }, { passive: false });
+  const pump = () => { if (state === 'game' && G) { const l = I.q; for (let i = l.length - 1; i >= 0; i--) { const a = l[i]; if (a === 'pause' || a === 'unlock') { l.splice(i, 1); if (playing()) { if (!$('#big').hidden) hud.toggleMap(); else { show('pause'); I.fire = false; if (document.pointerLockElement) document.exitPointerLock(); } } } else if (a === 'map') { l.splice(i, 1); hud.toggleMap(); } } } requestAnimationFrame(pump); }; pump();
+}
+function arsenal() { const b = $('#cards'); if (b.children.length) return; const bar = (n, v) => `<li>${n}<i style="--v:${Math.round(clamp(v, .04, 1) * 100)}%"></i></li>`; b.innerHTML = WK.map((k) => { const w = WEAPONS[k]; return `<div class="card"><img src="${icons[k]}" alt=""><h3>${w.n}<small>${w.t}</small></h3><ul>${bar('Danno', w.dmg * (w.pellets || 1) / 135)}${bar('Cadenza', w.rpm / 900)}${bar('Portata', w.r1 / 260)}${bar('Controllo', 1 - w.kick[0] / 4.4)}${bar('Rapidità', 1.25 - w.adsT * 3)}</ul><p>${w.pro}.</p><p class="c">${w.con}.</p></div>`; }).join(''); }
+function opts() {
+  const b = $('#opts'); b.textContent = ''; const row = (t, n) => { const d = document.createElement('div'); d.className = 'op'; const s = document.createElement('span'); s.textContent = t; d.append(s, n); b.appendChild(d); }; const save = () => { store.set('opt', opt); store.set('ctl', OPT); };
+  const rng = (o, k, a, c, f) => { const i = document.createElement('input'); i.type = 'range'; i.min = a; i.max = c; i.step = .05; i.value = o[k]; i.oninput = () => { o[k] = +i.value; if (f) f(); save(); }; return i; }, sw = (o, k) => { const x = document.createElement('button'); x.className = 'sw' + (o[k] ? ' on' : ''); x.setAttribute('role', 'switch'); x.setAttribute('aria-checked', !!o[k]); x.onclick = () => { o[k] = !o[k]; x.classList.toggle('on', o[k]); x.setAttribute('aria-checked', o[k]); save(); }; return x; };
+  const sg = document.createElement('div'); sg.className = 'seg'; QL.forEach((l, i) => { const x = document.createElement('button'); x.textContent = l.n; x.className = i === opt.q ? 'on' : ''; x.onclick = () => { opt.q = i; save(); for (const y of sg.children) y.classList.toggle('on', y === x); if (state !== 'game') location.reload(); }; sg.appendChild(x); }); row(state === 'game' ? 'Grafica (dalla prossima apertura)' : 'Grafica', sg);
+  row('Sensibilità', rng(OPT, 'sens', .3, 2.5)); row('Sensibilità in mira', rng(OPT, 'adsSens', .3, 1.5)); row('Volume', rng(opt, 'vol', 0, 1, () => snd.setVol(opt.vol))); row('Asse verticale invertito', sw(OPT, 'inv')); if (mobile) { row('Aiuto alla mira', sw(OPT, 'assist')); row('Mira tenendo premuto', sw(OPT, 'adsHold')); row('Vibrazione', sw(opt, 'vibra')); }
+}
+function help() { const l = I.touch ? [['Metà sinistra', 'Muoviti. Spingi in alto fino in fondo per correre'], ['Metà destra', 'Guardati attorno, anche tenendo premuto il fuoco'], ['Mirino', 'Prendi la mira'], ['Abbassati mentre corri', 'Scivolata'], ['Scudo', 'Metti una piastra: tre piastre, 150 di corazza'], ['Mappa', 'Tocca il cerchio in alto a sinistra'], ['Munizioni e piastre', 'Si raccolgono da sole passandoci sopra']] : [['W A S D', 'Muoviti'], ['Maiusc', 'Corri'], ['C o Ctrl', 'Abbassati, in corsa scivoli'], ['Spazio', 'Salta, lanciati dall\'aereo'], ['Mouse', 'Sinistro spara, destro mira'], ['1 2, rotella', 'Cambia arma'], ['E', 'Raccogli arma'], ['R', 'Ricarica'], ['V', 'Metti una piastra'], ['M', 'Mappa'], ['Esc', 'Pausa']]; $('#helpt').innerHTML = l.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''); }
+snd.setVol(opt.vol);

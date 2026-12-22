@@ -1,0 +1,39 @@
+# Ultima Zona
+
+Battle royale in prima persona per browser, telefono e computer. Sedici in campo, si gioca da soli, vince l'ultimo rimasto. La morte è definitiva: da lì in poi si guarda.
+
+Si gioca qui: https://beppe-cell.github.io/Megasoul/
+
+## Come funziona
+
+- Lancio dall'aereo, caduta libera, paracadute, bottino, zona che si stringe in sei fasi. Una partita dura circa cinque minuti.
+- Cinque armi (Falco 27, Nibbio 9, Toro 12, Lince 50, Vespa 45), quattro rarità, tre piastre di corazza.
+- Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
+- Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `js/game.js` | partita: danni, bottino, zona, morti, messaggi di rete |
+| `js/bots.js` | avversari: percorsi, vista, udito, scontro |
+| `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, cielo, mare, piante |
+| `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
+| `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
+| `js/physics.js`, `js/input.js` | movimento e collisioni; tocco, tastiera e mouse |
+| `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
+| `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
+| `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
+| `tools/node` | compressione dei modelli e della mappa |
+
+Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
+
+## Provare in locale
+
+Serve un server qualsiasi, per esempio `python3 -m http.server`, poi si apre `http://localhost:8000`.
+
+Parametri utili nell'indirizzo: `?solo` avvia subito una partita, `?q=0..2` sceglie la qualità, `?net=local` collega due schede dello stesso browser senza rete.
+
+## Pubblicare
+
+`tools/versione.sh 1.0.1` aggiorna la versione in `index.html`, poi commit e push: il sito si aggiorna da solo.
