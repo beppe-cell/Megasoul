@@ -18,7 +18,10 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 |---|---|
 | `js/game.js` | partita: danni, bottino, zona, morti, messaggi di rete |
 | `js/bots.js` | avversari: percorsi, vista, udito, scontro |
-| `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, cielo, mare, piante |
+| `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
+| `js/cose.js` | mobili, oggetti e auto: un gruppo per piano, preparato quando ci si avvicina |
+| `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
+| `js/bagliore.js` | alone delle luci forti e raggi di sole |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
 | `js/pose.js` | scheletro: gambe e braccia a due ossa, gomiti comodi, ossa di aiuto, clip di movimento, ingombro del busto |
 | `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
@@ -28,11 +31,22 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
+| `tools/blender/decor.py`, `insegne.py` | spessore delle facciate, balconi, cavi, antenne; cartelli e manifesti |
+| `tools/blender/modelli.py`, `arredo.py` | mobili e auto: importazione e atlante delle texture; disposizione nelle stanze |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
+
+## Mobili e auto
+
+`tools/blender/modelli.py` prende modelli liberi scaricati a parte, li porta a misura, toglie i marchi e ne riunisce le texture in 14 fogli. `tools/node/semplifica.mjs` ne ricava due livelli di dettaglio e misura quanto si scostano dall'originale. `arredo.py` li mette al posto degli ingombri di `houses.py`, che restano, invisibili, per urti e percorsi.
+
+- Auto: Hatchback, SUV, Pickup e Truck Box di OpenRobotics ([Gazebo Fuel](https://app.gazebosim.org/fuel/models)), [UAZ-452](https://opengameart.org/content/uaz-452-utility-van-lowpoly) (OpenGameArt), [Covered Car](https://polyhaven.com/a/covered_car) (Poly Haven).
+- Mobili e oggetti: [Poly Haven](https://polyhaven.com/models). Letti a castello, tende, tappeti, libri, barattoli e scatole sono fatti dallo script.
+
+La luce dei mobili viene cotta in otto punti e sei direzioni per ogni copia (`bakeworld.py . bake I1|I2 cose`), con l'ombra propria del modello (`AO cose`) e la visibilità del sole punto per punto (`D cose`).
 
 ## Il soldato
 

@@ -1,9 +1,9 @@
 """Mondo in Blender: anteprime e cottura della luce.
 
 uso: python bakeworld.py <dir> view <uscita.png> <x y z  tx ty tz  fov> [larghezza altezza campioni]
-     python bakeworld.py <dir> bake D|I1|I2 <campioni>
+     python bakeworld.py <dir> bake D|I1|I2|AO <static|terrain|probes|cose> <campioni>
 """
-import sys, os, math, time
+import sys, os, math, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import bpy
@@ -176,6 +176,60 @@ def static(tex, lm=None):
     return o
 
 
+def tinte(C):
+    """Colore di ogni vertice dei modelli, letto dall'atlante rimpicciolito."""
+    from PIL import Image
+    import glob
+    A = [((np.asarray(Image.open(f).convert('RGB').resize((64, 64), Image.BOX), np.float32) / 255 + .055) / 1.055) ** 2.4 for f in sorted(glob.glob(f'{D}/cose/c*.png'))]; r = {}
+    for n, (v, _, _) in C.V.items(): j = np.clip((v[:, 6:8] * 64).astype(int), 0, 63); r[n] = np.stack(A)[v[:, 8].astype(int), j[:, 1], j[:, 0]]
+    return r
+
+
+def cose(lv, sole=False, tutte=False):
+    """Mobili e auto in una maglia sola. lv = livello di dettaglio; sole: normali tutte verso il sole, per cuocere la sola visibilita'."""
+    import arredo as C
+    C.carica(D); N, K, Mx, Ti, co = W['COSE_N'], W['COSE_K'], W['COSE_M'], W['COSE_T'], tinte(C); P, I, NN, T_, UV, m = [], [], [], [], [], 0
+    for (n, _, o), M, t in zip(K, Mx, Ti):
+        if not o and not tutte: continue
+        v, i0, i1 = C.V[N[n]]; I.append((i1 if lv else i0).astype(np.int64) + m); P.append(v[:, :3] @ M[:, :3].T + M[:, 3]); q = v[:, 3:6] @ np.linalg.inv(M[:, :3]); NN.append(q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9)); m += len(v)
+        T_.append(np.c_[np.clip(co[N[n]] * t, 0, .9), np.ones(len(v))]); UV.append(v[:, 6:9])
+    P, I, NN, T_, UV = (np.concatenate(x) for x in (P, I, NN, T_, UV)); o = mesh('cose', P, I, [], [('tint', T_), ('uvl', np.c_[UV, np.ones(len(UV))])]); o.data.materials.append(static_mat(False))
+    if sole: NN = np.broadcast_to(SUN_DIR, NN.shape)
+    o.data.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); o.data.normals_split_custom_set_from_vertices(NN.astype(np.float32)); return o
+
+
+def ferme():
+    """Ogni modello da solo su un piano, per l'ombra propria (una volta per tutte le copie)."""
+    import arredo as C
+    C.carica(D); P, I, NN, m = [], [], [], 0
+    for k, (n, (v, i0, _)) in enumerate(C.V.items()): I.append(i0.astype(np.int64) + m); P.append(v[:, :3] + (k % 9 * 9, k // 9 * 9, 0)); NN.append(v[:, 3:6]); m += len(v)
+    P, I, NN = (np.concatenate(x) for x in (P, I, NN)); o = mesh('ferme', P, I, [], []); o.data.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); o.data.normals_split_custom_set_from_vertices(NN); m, n = nodes('ferme'); a = n.nodes.new('ShaderNodeOutputMaterial'); b = n.nodes.new('ShaderNodeBsdfDiffuse'); n.links.new(b.outputs[0], a.inputs[0]); o.data.materials.append(m)
+    g = mesh('piano', [(-9, -9, -.004), (90, -9, -.004), (90, 90, -.004), (-9, 90, -.004)], [(0, 1, 2), (0, 2, 3)]); g.data.materials.append(m); w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.light_settings.distance = 1.2; return o
+
+
+ASSI = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], np.float32)
+
+
+def sonde_cose():
+    """Per ogni copia 8 punti (angoli dell'ingombro, un po' in dentro) e 6 direzioni: triangolini di 2 mm che raccolgono la luce."""
+    L = json.load(open(f'{D}/mod/modelli.json')); N, K, Mx = W['COSE_N'], W['COSE_K'], W['COSE_M']; lo, hi = (np.array([L[N[k]][q] for k in K[:, 0]], np.float32) for q in ('lo', 'hi'))
+    u = np.array([(x, y, z) for z in (0, 1) for y in (0, 1) for x in (0, 1)], np.float32) * .76 + .12; c = lo[:, None] + (hi - lo)[:, None] * u; c = np.einsum('nij,nkj->nki', Mx[:, :, :3], c) + Mx[:, None, :, 3]
+    t = np.roll(ASSI, 1, 1); s = np.cross(ASSI, t); q = np.stack([t * .002, (-t + s * 1.7) * .001, (-t - s * 1.7) * .001], 1)            # verso antiorario attorno alla direzione
+    P = (c[:, :, None, None] + q[None, None]).reshape(-1, 3); I = np.arange(len(P)).reshape(-1, 3); o = mesh('sonde_cose', P, I, [], []); m, n = nodes('sonde_cose'); a = n.nodes.new('ShaderNodeOutputMaterial'); b = n.nodes.new('ShaderNodeBsdfDiffuse'); n.links.new(b.outputs[0], a.inputs[0]); o.data.materials.append(m)
+    for x in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_shadow'): setattr(o, x, False)
+    return o
+
+
+def cose_mat():
+    """Per le anteprime: colore dall'atlante."""
+    m, n = nodes('cose'); L = n.links.new; out = n.nodes.new('ShaderNodeOutputMaterial'); bs = n.nodes.new('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .5; at = n.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'uvl'; sp = n.nodes.new('ShaderNodeSeparateXYZ'); L(at.outputs['Vector'], sp.inputs[0])
+    from PIL import Image
+    import glob
+    fs = sorted(glob.glob(f'{D}/cose/c*.png')); k = len(fs); Image.fromarray(np.concatenate([np.asarray(Image.open(f).convert('RGB')) for f in fs])).save(f'{D}/_cose.png')
+    im = n.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(f'{D}/_cose.png'); a = n.nodes.new('ShaderNodeMath'); a.operation = 'ADD'; L(sp.outputs[2], a.inputs[0]); L(sp.outputs[1], a.inputs[1]); d = n.nodes.new('ShaderNodeMath'); d.operation = 'DIVIDE'; L(a.outputs[0], d.inputs[0]); d.inputs[1].default_value = k
+    v = n.nodes.new('ShaderNodeMath'); v.operation = 'SUBTRACT'; v.inputs[0].default_value = 1; L(d.outputs[0], v.inputs[1]); c = n.nodes.new('ShaderNodeCombineXYZ'); L(sp.outputs[0], c.inputs[0]); L(v.outputs[0], c.inputs[1]); L(c.outputs[0], im.inputs[0]); L(im.outputs[0], bs.inputs['Base Color']); L(bs.outputs[0], out.inputs[0]); return m
+
+
 def light(sun=True, sky=True):
     s = bpy.context.scene
     if sun:
@@ -225,7 +279,7 @@ def view():
     a = sys.argv[3:]
     out = a[0]; x, y, z, tx, ty, tz, fov = map(float, a[1:8])
     w, h, spp = (list(map(int, a[8:11])) + [960, 540, 24][len(a[8:11]):])[:3]
-    static(True); terrain(); plants(); light(); lamps()
+    static(True); terrain(); plants(); light(); lamps(); o = cose(0, tutte=True); o.data.materials[0] = cose_mat()
     sea = mesh('sea', [(-900, -900, 0), (900, -900, 0), (900, 900, 0), (-900, 900, 0)], [(0, 1, 2), (0, 2, 3)])
     m, n = nodes('sea'); o = n.nodes.new('ShaderNodeOutputMaterial'); p = n.nodes.new('ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value = (.02, .12, .16, 1); p.inputs['Roughness'].default_value = .12
     n.links.new(p.outputs[0], o.inputs[0]); sea.data.materials.append(m)
@@ -300,8 +354,25 @@ def probes():
     return o, w, h
 
 
+def vertici(o, kind, spp, t0):
+    """Cottura sui vertici di mobili e auto."""
+    s = bpy.context.scene; a = o.data.attributes.new('luce', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; o.data.color_attributes.render_color_index = [x.name for x in o.data.color_attributes].index('luce')
+    for x in bpy.context.view_layer.objects: x.select_set(False)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); c = s.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.max_bounces = 5; c.diffuse_bounces = 4; c.transparent_max_bounces = 10; c.sample_clamp_indirect = 6; c.use_denoising = False
+    if kind == 'AO': bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+    else: bpy.ops.object.bake(type='DIFFUSE', pass_filter={'D': {'DIRECT'}, 'I1': {'INDIRECT'}, 'I2': {'DIRECT', 'INDIRECT'}}[kind], target='VERTEX_COLORS')
+    n = len(o.data.vertices); q = np.empty(n * 4, np.float32); o.data.attributes['luce'].data.foreach_get('color', q); q = q.reshape(-1, 4)[:, :3]
+    if kind in ('I1', 'I2'): q = q.reshape(-1, 8, 6, 3, 3).mean(3)
+    np.save(f'{D}/bake_cose_{kind}.npy', (q if kind in ('I1', 'I2') else q[:, 0]).astype(np.float16)); q = q.reshape(len(q), -1)
+    print('cose', kind, 'spp', spp, 'vertici', n, 'media', q.mean().round(3), 'accesi', round(float((q[:, 0] > .02).mean()), 3), 'sec', round(time.time() - t0, 1), flush=True)
+
+
+TN = dict(D=4096, I1=1024, I2=2048, AO=4096)      # lato della mappa del terreno per ogni passata
+RAGGIO = .55                                        # metri: distanza massima dei contatti
+
+
 def bake():
-    """D = sole diretto, I1 = rimbalzi del sole, I2 = cielo e lampade. Bersagli: static, terrain, probes."""
+    """D = sole diretto, I1 = rimbalzi del sole, I2 = cielo e lampade, AO = contatti a corto raggio. Bersagli: static, terrain, probes."""
     kind, target, spp = sys.argv[3], sys.argv[4], int(sys.argv[5])
     t0 = time.time()
     s = scene()
@@ -310,10 +381,13 @@ def bake():
     else:
         lm, rects = lm_uv(); np.savez(f, uv=lm, rects=rects)
     if kind == 'uv': return
-    st = static(False, lm); tr = terrain(); plants()
-    light(sun=kind != 'I2', sky=kind == 'I2')
+    if target == 'cose' and kind == 'AO': return vertici(ferme(), kind, spp, t0)
+    st = static(False, lm); tr = terrain(); plants(); ob = cose(1) if target != 'cose' else cose(0, True, True) if kind == 'D' else sonde_cose()
+    light(sun=kind[0] == 'D' or kind == 'I1', sky=kind == 'I2')
+    s.world.light_settings.distance = RAGGIO
     if kind == 'I2': lamps()
-    w, h, o = {'static': (LW, LH, st), 'terrain': (4096 if kind == 'D' else 1024, 4096 if kind == 'D' else 1024, tr), 'probes': (0, 0, None)}[target]
+    if target == 'cose': return vertici(ob, kind, spp, t0)
+    w, h, o = {'static': (LW, LH, st), 'terrain': (TN[kind], TN[kind], tr), 'probes': (0, 0, None)}[target]
     if target == 'probes': o, w, h = probes()
     im = bpy.data.images.new('bake', w, h, alpha=True, float_buffer=True, is_data=True)
     m = o.data.materials[0]
@@ -328,9 +402,10 @@ def bake():
     c = s.cycles
     c.samples = spp; c.use_adaptive_sampling = False; c.max_bounces = 5; c.diffuse_bounces = 4; c.transparent_max_bounces = 10
     c.sample_clamp_indirect = 6; c.use_denoising = False; c.caustics_reflective = c.caustics_refractive = False
-    pf = {'D': {'DIRECT'}, 'I1': {'INDIRECT'}, 'I2': {'DIRECT', 'INDIRECT'}}[kind]
+    pf = {'D': {'DIRECT'}, 'I1': {'INDIRECT'}, 'I2': {'DIRECT', 'INDIRECT'}, 'AO': set()}[kind]
     print('scena', round(time.time() - t0, 1), flush=True)
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter=pf, margin=0, use_clear=True)
+    if kind == 'AO': bpy.ops.object.bake(type='AO', margin=0, use_clear=True)
+    else: bpy.ops.object.bake(type='DIFFUSE', pass_filter=pf, margin=0, use_clear=True)
     a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a)
     a = a.reshape(h, w, 4)
     np.save(f'{D}/bake_{target}_{kind}.npy', a.astype(np.float16))

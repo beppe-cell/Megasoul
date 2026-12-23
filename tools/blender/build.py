@@ -9,7 +9,7 @@ import numpy as np
 LAYERS = {n: (i, s) for i, (n, s) in enumerate([
     ('plaster', 3.0), ('brick', 2.0), ('concrete', 3.0), ('planks', 2.0), ('rooftile', 2.0), ('corrug', 2.0), ('parquet', 2.0), ('tile', 1.6),
     ('wood', 1.5), ('stone', 2.4), ('metal', 2.0), ('fabric', 1.0), ('crate', 1.2), ('tar', 3.0), ('hay', 1.4),
-    ('grass', 4.0), ('dirt', 4.0), ('asphalt', 4.0), ('cobble', 2.4), ('sand', 4.0), ('rock', 5.0), ('paint', 2.0)])}
+    ('grass', 4.0), ('dirt', 4.0), ('asphalt', 4.0), ('cobble', 2.4), ('sand', 4.0), ('rock', 5.0), ('paint', 2.0), ('signs', 4.0)])}
 W = (1, 1, 1)
 
 
@@ -21,6 +21,9 @@ class Builder:
         self.M = np.eye(4)
         self.stack = []
         self.nodes, self.links, self.loot, self.spots, self.lamps, self.areas = [], [], [], [], [], []
+        self.vetri, self.verde = [], []      # vetri: poligoni trasparenti in coordinate di mappa; verde: piantine (x y z scala rotazione)
+        self.finestre = []
+        self.cose, self.stanze, self.gruppo, self.tipo, self.fantasma, self.auto = [], [], 'fuori', 'casa', 0, 0      # modelli veri (arredo.py)
         self.solid = True
         self.dens = 1.0
         self.n = 0
@@ -56,6 +59,8 @@ class Builder:
         La normale e' u x v."""
         o, u, v = (np.asarray(k, float) for k in (o, u, v))
         solid = self.solid if solid is None else solid
+        if self.fantasma: visible = False
+        if not visible and not solid: return
         li, size = LAYERS[layer]
         allp = np.concatenate([np.asarray(p, float) for p in polys])
         lo, hi = allp.min(0), allp.max(0)

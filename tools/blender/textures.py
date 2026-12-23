@@ -1,6 +1,7 @@
 """Texture piastrellabili della mappa: colore + (normale xy, ruvidita'). Tutte da foto, tranne la vernice liscia generata in numpy.
 
-uso: python textures.py <uscita> [lato=1024]   ->  cNN.png, nNN.png (poi tools/node/pack-textures.mjs), leaves.webp, foglio di controllo
+uso: python textures.py <uscita> [lato=1024] [nomi,separati,da,virgole]
+     ->  cNN.png, nNN.png (poi tools/node/pack-textures.mjs), leaves.webp, rilievo.webp (altezze di ciottoli, pietra, mattoni), foglio di controllo
 """
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -262,6 +263,12 @@ def t_hay():
     c = close(load('hay')); return photo(match(even(c, .3, 60), '987F46', .6), bands(c @ LUM, (1.0, .8), (3, 1.2), (8, 1)), .46, .95)
 
 
+def t_signs():                         # insegne e manifesti: foglio disegnato in insegne.py
+    import insegne
+    c = np.asarray(Image.fromarray((insegne.foglio() * 255).astype(np.uint8)).resize((N, N), Image.LANCZOS), np.float32) / 255
+    return photo(c, G(c @ LUM, 1.0) * .02, .02, .62)
+
+
 def t_bark():                          # i tronchi la moltiplicano per il colore della specie: vedi plants() in js/world.js
     return photo(match(close(load('bark')), '6E5E52', .7), relief('bark', 1.6), .60, .95)
 
@@ -323,13 +330,14 @@ def neutral(c, keep):
 if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    C, Q, mean = [], [], {}
+    C, Q, mean, alt = [], [], {}, {}
     LAYERS = {**LAYERS, 'bark': (len(LAYERS), 1.0)}                 # in coda: serve ai tronchi, non alla mappa
     only = sys.argv[3].split(',') if len(sys.argv) > 3 else None    # prova veloce di poche texture
     if only: LAYERS = {k: v for k, v in LAYERS.items() if k in only}
     for name, (i, size) in LAYERS.items():
         c, h, amp, ro = globals()['t_' + name]()
-        foto = os.path.exists(f'{SRC}/{name}.jpg')
+        if name in ('cobble', 'stone', 'brick'): a, z = np.percentile(h, (2, 98)); alt[name] = np.clip((h - a) / (z - a), 0, 1)[::-1]
+        foto = os.path.exists(f'{SRC}/{name}.jpg') or name == 'signs'
         s = amp if foto else amp * N / size
         dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5 * s
         dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5 * s
@@ -347,6 +355,8 @@ if __name__ == '__main__':
     u8 = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     for (name, (i, _)), c, q in zip(LAYERS.items(), C, Q):
         u8(c).save(f'{out}/c{i:02d}.png', compress_level=1); u8(q).save(f'{out}/n{i:02d}.png', compress_level=1)
+    if len(alt) == 3:      # tre strisce grigie una sotto l'altra: i colori compressi si mescolerebbero
+        Image.fromarray((np.concatenate([alt[k] for k in ('cobble', 'stone', 'brick')]) * 255).astype(np.uint8)).resize((512, 1536), Image.LANCZOS).save(f'{out}/rilievo.webp', quality=80, method=6)
     np.savez(f'{out}/means.npz', **mean)
     lv = leaves(out)
     k = 7

@@ -1,15 +1,16 @@
 """Prepara i dati del mondo per il web: mappe di luce, sonde, geometria a blocchi, terreno, grafo.
 
-uso: python export.py <dir> <uscita>   ->  <dir>/raw/*.bin + manifest.json (li impacchetta pack-world.mjs), immagini WebP in <uscita>
+uso: python export.py <dir> <uscita> [geo]   ->  <dir>/raw/*.bin + manifest.json (li impacchetta pack-world.mjs), immagini WebP in <uscita>
 """
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from scipy.ndimage import maximum_filter, gaussian_filter
+from scipy.ndimage import gaussian_filter, zoom
 from PIL import Image
 from build import LAYERS
 
 D, OUT = sys.argv[1:3]
+GEO = sys.argv[3:] == ['geo']        # solo la geometria: le immagini di luce restano quelle che ci sono
 os.makedirs(f'{D}/raw', exist_ok=True); os.makedirs(OUT, exist_ok=True)
 W = np.load(f'{D}/world.npz'); L = np.load(f'{D}/lmuv.npz'); NAV = np.load(f'{D}/nav.npz'); T = np.load(f'{D}/trees.npz')
 LW, LH = 4096, 2048
@@ -17,6 +18,7 @@ HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
 IMAX = 1.6                    # tetto della luce indiretta, codificata come radice
 DMAX = 3.7 / math.pi              # SUN_POW di bakeworld.py
+PN, PL = 168, 5                 # sonde
 SHADE = 1.35                  # luce del cielo alzata: chi gioca deve vedere anche in ombra
 
 
@@ -69,48 +71,63 @@ def load(t, k):
     return a[..., :3], a[..., 3] > 0
 
 
-# --- mappa di luce delle strutture
-ids = np.zeros((LH, LW), np.int32)
-for i, (x, y, w, h) in enumerate(L['rects']): ids[y:y + h, x:x + w] = i + 1
-d, m = load('static', 'D')
-i1, _ = load('static', 'I1'); i2, _ = load('static', 'I2')
-ids = ids * m
-# i texel sepolti in un altro muro sono neri: non si vedono, ma sporcherebbero i vicini. Si riempiono dal resto del riquadro.
-ind = i1 + i2; lit = (ind @ np.array((.3, .59, .11), np.float32) > .012) | (d[..., 0] > .01); v = np.concatenate([ind, d[..., :1]], -1) * lit[..., None]; ok = lit & (ids > 0)
-for _ in range(24):
-    s = np.zeros_like(v); w = np.zeros(ids.shape, np.float32)
-    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        k = np.roll(ok, (dy, dx), (0, 1)) & (np.roll(ids, (dy, dx), (0, 1)) == ids); s += np.roll(v, (dy, dx), (0, 1)) * k[..., None]; w += k
-    e = ~ok & (ids > 0) & (w > 0)
-    if not e.any(): break
-    v[e] = s[e] / w[e][:, None]; ok |= e
-print('texel sepolti', round(float((~lit & (ids > 0)).sum() / (ids > 0).sum()), 3), 'rimasti', int((~ok & (ids > 0)).sum()))
-v[~ok] = (.11, .10, .085, 0)      # riquadri tutti sepolti: penombra, mai nero pieno
-ind = np.where(lit[..., None], ind, v[..., :3])
-ind = smooth(ind, ids, 3)
-# il rumore di colore si vede piu' di quello di luce: la tinta si media su un raggio piu' largo
-LUM = np.array((.3, .59, .11), np.float32)
-l = np.maximum(clean(ind @ LUM, ids), 1e-4)[..., None]; wide = smooth(ind, ids, 14); ind = wide / np.maximum(wide @ LUM, 1e-4)[..., None] * l
-ind = fill(ind, m, 3); d = fill(d[..., :1], m, 3)
-save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'lm_i', 84)
-save((d / DMAX)[..., 0], 'lm_d', 82)
-print('indiretta: percentili', np.percentile(ind[m], [5, 50, 95, 99.5]).round(3))
-# --- terreno
-d, _ = load('terrain', 'D')
-i1, _ = load('terrain', 'I1'); i2, _ = load('terrain', 'I2')
-ind = gaussian_filter(i1 + i2, (1.0, 1.0, 0))
-save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'tr_i', 86)
-save((d[..., 0] / DMAX), 'tr_d', 84)
-save(W['SPLAT'], 'tr_s', 88)
-# --- sonde: due immagini affiancate, luce da sopra e da sotto
-i1, _ = load('probes', 'I1'); i2, _ = load('probes', 'I2')
-PN, PL = 168, 5
-f = (i1 + i2).reshape(-1, 3)[:PN * PN * PL * 6].reshape(PL, PN, PN, 6, 3)      # +x -x +y -y +z -z
-side = f[..., :4, :].mean(-2)
-up, dn = side * .5 + f[..., 4, :] * .5, side * .5 + f[..., 5, :] * .5
-pr = np.concatenate([np.concatenate([up[k], dn[k]], 1) for k in range(PL)], 0)
-save(np.sqrt(np.clip(pr / IMAX, 0, 1)), 'probes', 90)
+def contatto(t, sig=0):
+    """Quanto un punto e' stretto da quel che ha a mezzo metro: scurisce angoli, soglie, piedi dei muri e degli oggetti."""
+    a, _ = load(t, 'AO'); a = a[..., 0]
+    if sig: a = gaussian_filter(a, sig)
+    return (.12 + .88 * np.clip(a, 0, 1)) ** .75
 
+
+def immagini():
+    # --- mappa di luce delle strutture
+    ids = np.zeros((LH, LW), np.int32)
+    for i, (x, y, w, h) in enumerate(L['rects']): ids[y:y + h, x:x + w] = i + 1
+    d, m = load('static', 'D')
+    i1, _ = load('static', 'I1'); i2, _ = load('static', 'I2')
+    ids = ids * m
+    # i texel sepolti in un altro muro sono neri: non si vedono, ma sporcherebbero i vicini. Si riempiono dal resto del riquadro.
+    ind = i1 + i2; lit = (ind @ np.array((.3, .59, .11), np.float32) > .012) | (d[..., 0] > .01); v = np.concatenate([ind, d[..., :1]], -1) * lit[..., None]; ok = lit & (ids > 0)
+    for _ in range(24):
+        s = np.zeros_like(v); w = np.zeros(ids.shape, np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            k = np.roll(ok, (dy, dx), (0, 1)) & (np.roll(ids, (dy, dx), (0, 1)) == ids); s += np.roll(v, (dy, dx), (0, 1)) * k[..., None]; w += k
+        e = ~ok & (ids > 0) & (w > 0)
+        if not e.any(): break
+        v[e] = s[e] / w[e][:, None]; ok |= e
+    print('texel sepolti', round(float((~lit & (ids > 0)).sum() / (ids > 0).sum()), 3), 'rimasti', int((~ok & (ids > 0)).sum()))
+    v[~ok] = (.11, .10, .085, 0)      # riquadri tutti sepolti: penombra, mai nero pieno
+    ind = np.where(lit[..., None], ind, v[..., :3])
+    ind = smooth(ind, ids, 3)
+    # il rumore di colore si vede piu' di quello di luce: la tinta si media su un raggio piu' largo
+    LUM = np.array((.3, .59, .11), np.float32)
+    l = np.maximum(clean(ind @ LUM, ids), 1e-4)[..., None]; wide = smooth(ind, ids, 14); ind = wide / np.maximum(wide @ LUM, 1e-4)[..., None] * l
+    ao = smooth(np.where(lit, contatto('static'), .55)[..., None], ids, 1)
+    ind = ind * ao
+    ind = fill(ind, m, 3); d = fill(d[..., :1], m, 3)
+    save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'lm_i', 84)
+    save((d / DMAX)[..., 0], 'lm_d', 82)
+    print('indiretta: percentili', np.percentile(ind[m], [5, 50, 95, 99.5]).round(3))
+    # --- terreno
+    d, _ = load('terrain', 'D')
+    i1, _ = load('terrain', 'I1'); i2, _ = load('terrain', 'I2')
+    # il rimbalzo del sole e' cotto a meta' misura, il contatto al doppio
+    i1 = np.asarray(zoom(gaussian_filter(i1, (.8, .8, 0)), (i2.shape[0] / i1.shape[0],) * 2 + (1,), order=1, grid_mode=True, mode='nearest'), np.float32)
+    ao = contatto('terrain', .6); k = ao.shape[0] // i2.shape[0]; ao = ao.reshape(i2.shape[0], k, i2.shape[1], k).mean((1, 3))
+    ind = gaussian_filter(i1 + i2, (1.6, 1.6, 0)) * ao[..., None]
+    save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'tr_i', 86)
+    save((d[..., 0] / DMAX), 'tr_d', 84)
+    save(W['SPLAT'], 'tr_s', 88)
+    # --- sonde: due immagini affiancate, luce da sopra e da sotto
+    i1, _ = load('probes', 'I1'); i2, _ = load('probes', 'I2')
+
+    f = (i1 + i2).reshape(-1, 3)[:PN * PN * PL * 6].reshape(PL, PN, PN, 6, 3)      # +x -x +y -y +z -z
+    side = f[..., :4, :].mean(-2)
+    up, dn = side * .5 + f[..., 4, :] * .5, side * .5 + f[..., 5, :] * .5
+    pr = np.concatenate([np.concatenate([up[k], dn[k]], 1) for k in range(PL)], 0)
+    save(np.sqrt(np.clip(pr / IMAX, 0, 1)), 'probes', 90)
+
+
+if not GEO: immagini()
 # --- geometria
 man = dict(half=HALF, hn=HN, cell=CELL, imax=IMAX, probes=dict(n=PN, z=[1.5, 4.5, 7.5, 10.5, 14.5]), layers={k: v[0] for k, v in LAYERS.items()}, chunks=[], bufs={})
 P, UV, LAY, TIN, CH, I = W['P'], W['UV'], W['LAY'], W['TIN'], W['CH'], W['IDX']
@@ -178,7 +195,7 @@ mm = np.round(yup(P) * 1000).astype(np.int32)
 u, inv = np.unique(mm[S].reshape(-1, 3), axis=0, return_inverse=True)
 t = inv.reshape(-1, 3)
 ok = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])
-raw('cp', u); raw('ci', t[ok].reshape(-1).astype(np.uint32)); raw('cl', LAY[S[:, 0]][ok].astype(np.uint8))
+raw('cp', u); raw('ci', t[ok].reshape(-1).astype(np.uint32)); raw('cl', (LAY[S[:, 0]][ok] + np.where(W['FLAG'][sol][ok] & 1, 0, 64)).astype(np.uint8))      # +64: ingombro invisibile, si vede un modello al suo posto
 print('collisione', len(u), ok.sum())
 # --- terreno: quote in centimetri, righe da nord a sud
 raw('hm', np.round(W['HM'][::-1] * 100).astype('<i2').reshape(-1))
@@ -198,6 +215,23 @@ N = NAV['N']
 raw('nn', np.stack([N[:, 0], N[:, 2], -N[:, 1], N[:, 3]], 1).astype('<f4')); raw('ns', NAV['START']); raw('nt', NAV['TO'])
 B = NAV['LOOT']
 raw('lo', np.stack([B[:, 0], B[:, 2], -B[:, 1], B[:, 3]], 1).astype('<f4'))
+# --- vetri rotti: tre vertici per triangolo, in centimetri
+raw('gl', np.round(yup(W['VETRI']).reshape(-1, 3) * 100).astype('<i2').reshape(-1))
+# --- mobili e auto: modelli una volta sola, copie con matrice, luce ai vertici dell'ingombro in sei direzioni, sole punto per punto
+ML = json.load(open(f'{D}/mod/modelli.json')); N_, K, Mx, Ti = [str(n) for n in W['COSE_N']], W['COSE_K'], W['COSE_M'], W['COSE_T']
+AOM = np.load(f'{D}/bake_cose_AO.npy').astype(np.float32); SOL = np.load(f'{D}/bake_cose_D.npy').astype(np.float32); CC = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)], np.float32)     # z in alto -> y in alto
+mt = np.dtype([('p', '<u2', 3), ('l', 'u1'), ('o', 'u1'), ('n', 'i1', 4), ('uv', '<u2', 2)]); man['cose'] = dict(mod=[], gr=[], strati=len([f for f in os.listdir(f'{D}/cose') if f.endswith('.png')])); o = 0; cnt = []
+for k, n in enumerate(N_):
+    r = lambda q, t: np.fromfile(f'{D}/mod/{n}.{q}.bin', t); v = r('p', np.float32).reshape(-1, 9); p = yup(v[:, :3]); lo, hi = p.min(0), p.max(0); s_ = float((hi - lo).max()); a = np.zeros(len(v), mt); a['p'] = np.round((p - lo) / s_ * 65535); a['l'] = v[:, 8]; a['o'] = np.round(np.clip(AOM[o:o + len(v)], 0, 1) * 255); a['n'][:, :3] = np.round(yup(v[:, 3:6]) * 127); a['uv'] = np.round(np.clip(v[:, 6:8], 0, 1) * 65535); o += len(v); cnt.append(len(v))
+    raw(f'mv{k}', a.view(np.uint8).reshape(len(a), -1)); raw(f'ma{k}', r('i0', np.uint32)); raw(f'mb{k}', r('i1', np.uint32)); man['cose']['mod'].append([n, [round(float(x), 5) for x in lo], [round(float(x), 5) for x in hi], round(s_, 5)])
+cnt = np.array(cnt); at = np.r_[0, np.cumsum(cnt[K[:, 0]])]; od = np.argsort(K[:, 1], kind='stable'); K, Mx, Ti = K[od], Mx[od], Ti[od]
+ct = np.dtype([('p', '<f4', 3), ('m', '<i2', 9), ('t', 'u1', 3), ('k', 'u1'), ('z', '<u2')]); a = np.zeros(len(K), ct); R3 = np.einsum('ij,njk,lk->nil', CC, Mx[:, :, :3], CC); assert np.abs(R3).max() < 4
+a['p'] = Mx[:, :, 3] @ CC.T; a['m'] = np.round(R3.reshape(-1, 9) * 8191); a['t'] = np.round(np.clip(Ti / 2.5, 0, 1) * 255); a['k'] = K[:, 0]; raw('ci_', a.view(np.uint8).reshape(len(a), -1))
+i1, i2 = (np.load(f'{D}/bake_cose_{k}.npy').astype(np.float32) for k in ('I1', 'I2')); l = i2 @ np.array((.3, .59, .11), np.float32); i2 = (l[..., None] + (i2 - l[..., None]) * .5) * SHADE; q = (i1 + i2)[od]
+q = q.reshape(-1, 2, 2, 2, 6, 3)[:, :, ::-1].reshape(-1, 8, 6, 3)[:, :, [0, 1, 4, 5, 3, 2]]            # y del modello -> -z; direzioni +x -x +y(alto) -y +z -z
+raw('cl_', np.round(np.sqrt(np.clip(q / IMAX, 0, 1)) * 255).astype(np.uint8).reshape(len(q), -1))
+raw('cs_', np.concatenate([np.round(np.clip(SOL[at[i]:at[i + 1]] / DMAX, 0, 1) * 5) * 51 for i in od]).astype(np.uint8)); print('cose: luce', q.mean().round(3), 'percentili', np.percentile(q, [5, 50, 95]).round(3))
+for g in np.unique(K[:, 1]): j = np.flatnonzero(K[:, 1] == g); man['cose']['gr'].append([int(j[0]), int(j[-1]) + 1, int(str(W['COSE_G'][g]).startswith('auto')) * (2 if N_[K[j[0], 0]] == 'coperta' else 1)])      # 1 auto verniciata, 2 auto sotto un telo
 man['pads'] = {str(k): [round(float(x), 2) for x in (v[0], -v[1], v[2], v[3], v[4])] for k, v in zip(W['PADN'], W['PADS'])}
 F = W['FOOT']
 man['foot'] = [[round(float(x), 2) for x in (f[0], -f[1], f[2], f[3], f[4])] for f in F]

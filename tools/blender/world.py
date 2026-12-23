@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from build import *
 import houses as K
+import decor as X
+import arredo as C
 from sdf import noise, step
 
 HN, CELL = 241, 1.75
@@ -174,16 +176,16 @@ def borgo():
     bld(K.church, -6, 27, 0, (9.4, 18), 'borgo', R, m=2.5)
     FOOT.append((1.8, 21.5, 3.6, 3.6, 0))
     # municipio e botteghe sulla piazza
-    bld(H, -27, 1.5, 90, (14, 10.4), 'borgo', R, 14, 10.4, 3, K.OCHRE, 'plaster', 'terrace', K.GREEN, (['office', 'office', 'store'], ['office', 'living', 'office'], ['store', 'office', 'store']))
-    bld(H, 25.2, 6, -90, (12, 9), 'borgo', R, 12, 9, 2, K.CREAM, 'plaster', 'gable', K.BLUE, (['shop', 'kitchen', 'store'], ['living', 'bed', 'bed']), True)
+    bld(H, -27, 1.5, 90, (14, 10.4), 'borgo', R, 14, 10.4, 3, K.OCHRE, 'plaster', 'terrace', K.GREEN, (['office', 'office', 'store'], ['office', 'living', 'office'], ['store', 'office', 'store']), nome='municipio', balcone=True)
+    bld(H, 25.2, 6, -90, (12, 9), 'borgo', R, 12, 9, 2, K.CREAM, 'plaster', 'gable', K.BLUE, (['shop', 'kitchen', 'store'], ['living', 'bed', 'bed']), True, nome='alimentari')
     bld(H, 25.2, -8.2, -90, (11, 9), 'borgo', R, 11, 9, 3, K.PINK, 'plaster', 'gable', K.GREEN)
-    bld(H, -13, -20.5, 180, (12, 9), 'borgo', R, 12, 9, 2, K.PINK, 'plaster', 'terrace', K.BLUE, (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed']), True)
-    bld(H, 3, -20.5, 180, (11, 9), 'borgo', R, 11, 9, 2, K.CREAM, 'plaster', 'gable', K.GREEN)
+    bld(H, -13, -20.5, 180, (12, 9), 'borgo', R, 12, 9, 2, K.PINK, 'plaster', 'terrace', K.BLUE, (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed']), True, nome='bar', balcone=True)
+    bld(H, 3, -20.5, 180, (11, 9), 'borgo', R, 11, 9, 2, K.CREAM, 'plaster', 'gable', K.GREEN, nome='panificio')
     bld(H, 18, -21.2, 180, (11, 8.6), 'borgo', R, 11, 8.6, 2, K.OCHRE, 'plaster', 'gable', (.52, .30, .22))
     bld(H, 18, 28.5, 0, (12, 9), 'borgo', R, 12, 9, 2, K.SKY, 'plaster', 'terrace', K.BLUE)
     bld(H, -26, 31, -90, (12, 9), 'borgo', R, 12, 9, 2, K.WHITE, 'stone', 'gable', K.GREEN)
     # oltre la strada
-    bld(H, -27, -45.5, 180, (12, 9.4), 'borgo', R, 12, 9.4, 2, K.OCHRE, 'plaster', 'gable', K.GREEN)
+    bld(H, -27, -45.5, 180, (12, 9.4), 'borgo', R, 12, 9.4, 2, K.OCHRE, 'plaster', 'gable', K.GREEN, nome='ferramenta')
     bld(H, -8, -46, 180, (11, 9), 'borgo', R, 11, 9, 2, K.WHITE, 'brick', 'terrace', None)
     bld(H, 13, -45.5, 180, (13, 9.6), 'borgo', R, 13, 9.6, 3, K.CREAM, 'plaster', 'gable', (.52, .30, .22))
     bld(H, 48.5, -14, -90, (12, 9), 'borgo', R, 12, 9, 2, K.SAGE, 'plaster', 'gable', K.GREEN)
@@ -197,7 +199,7 @@ def borgo():
     for x, y, r, c in ((-12, -8, 0, K.RED), (10, -9, 0, K.BLUE), (13, 14, 180, K.GREEN), (-12, 9, 90, K.YEL)): put(K.stall, x, y, r, (2.6, 1.7), z, rng, c)
     for x, y, r in ((-5, -5, 0), (5, -5, 0), (-6, 9, 180), (6, 9.5, 180), (-44, -4, 90), (32.4, 16, -90)): put(K.bench, x, y, r, (1.7, .45), z)
     for x, y, r in ((-18.5, -13, 45), (18.5, -13, -45), (18, 18.5, -135), (-18.5, 15, 135), (-44.3, -26, 90), (-44.3, 18, 90), (32, -28, -90), (32, 22, -90), (0, -29, 0), (-20, -37.2, 180), (22, -37.2, 180), (40.3, -2, -90)): put(K.lamp, x, y, r, None, z)
-    for x, y, r, c in ((-34, -29.0, 2, (.72, .20, .14)), (12, -28.6, 180, (.86, .84, .78)), (-18, -37.6, 180, (.20, .34, .46)), (39.2, -22, 92, (.80, .66, .28)), (32.6, 34, -88, (.34, .42, .32)), (-43.4, 38, 80, (.55, .56, .58)), (3, -31.5, 24, (.62, .30, .18))): put(K.car, x, y, r, (4.3, 1.74), z, c)
+    for x, y, r, c in ((-34, -29.0, 2, (.72, .20, .14)), (12, -28.6, 180, (.86, .84, .78)), (-17.7, -37.6, 180, (.20, .34, .46)), (39.2, -22, 92, (.80, .66, .28)), (32.6, 34, -88, (.34, .42, .32)), (-43.4, 38, 80, (.55, .56, .58)), (3, -31.5, 24, (.62, .30, .18))): put(K.car, x, y, r, (4.3, 1.74), z, c)
     for x, y, r, L in ((-60, -57, 0, 30), (-60, -57, 90, 24), (57.5, -20, 90, 52), (4, -57, 0, 34), (-62, 0, 90, 38), (-20, 46.5, 0, 24), (12, 46.5, 0, 18)): put(K.stonewall, x, y, r, None, z, L)
     for x, y in ((-20.2, -14.8), (20, 14.4), (-36, 20), (33.6, 1), (8.6, 36), (-1, -39.8), (42, 14.5), (-46.8, 18.6), (-33.4, 22.5)):
         with b.push(x, y, z, rz=rng.uniform(0, 90)):
@@ -206,6 +208,11 @@ def borgo():
             b.spot(.5, 1.6, 0)
     for x, y in ((-19, 12.6), (28.6, -14.6), (9.6, -26.2), (-6.4, -16), (42.6, -8), (-47, -5.4)):
         for i in range(2): K.barrel(b, x + i * .68, y + .1 * i, [K.BLUE, K.RED, K.GREEN][int(rng.integers(3))], z)
+    # panni stesi fra le case e tombini
+    with b.push(0, 0, z):
+        for p, q in (((8.5, -19.2, 5.55), (12.5, -19.6, 5.55)), ((-7, -22.6, 5.6), (-2.5, -22.4, 5.6)), ((25.2 - 4.5, -2.7, 5.5), (25.2 - 4.5, 0, 5.5))): X.panni(b, p, q)
+        for x, y in ((-28, -35), (4, -32), (30, -33.4), (-40, -20), (-40, 6), (36, 14), (0, -12), (-10, 14)):
+            with b.push(x, y, .012, rz=float(X.rng.uniform(0, 90))): b.cyl(0, 0, -.02, .012, .40, 'metal', (.30, .30, .30), n=16, dens=.8, solid=False); b.cyl(0, 0, .010, .016, .31, 'metal', (.40, .40, .39), n=16, dens=.8, solid=False)
     # aiuole con muretto
     for x, y in ((-15, 2), (15, 2)):
         with b.push(x, y, z):
@@ -218,11 +225,11 @@ def porto():
     b.quad((-22, -113.5, -3), (-22, -143.5, -3), (-22, -143.5, z + .02), (-22, -113.5, z + .02), 'stone', (.9, .88, .84))
     b.quad((86, -143.5, -3), (86, -113.5, -3), (86, -113.5, z + .02), (86, -143.5, z + .02), 'stone', (.9, .88, .84))
     b.box(-22.2, 86.2, -144.0, -143.0, z - .5, z + .16, 'concrete', skip='b')
-    bld(K.warehouse, 62, -126, 180, (22, 13), 'porto', rng, 22, 13, 5.6, (.42, .55, .62), K.BLUE)
+    bld(K.warehouse, 62, -126, 180, (22, 13), 'porto', rng, 22, 13, 5.6, (.42, .55, .62), K.BLUE, nome='porto')
     for x, t in ((-8, (.36, .52, .60)), (10, (.70, .32, .24))):
         def boat_house(b_, t=t): K.barn(b_, rng, 13, 9, 4.2)
         bld(lambda b_, t=t: K.barn(b_, rng, 13, 9, 4.2), x, -124, 180, (13, 9), 'porto')
-    bld(K.house, 34, -122.5, 180, (12, 8.6), 'porto', rng, 12, 8.6, 1, K.SKY, 'plaster', 'terrace', K.BLUE, (['shop', 'store', 'kitchen'],), True)
+    bld(K.house, 34, -122.5, 180, (12, 8.6), 'porto', rng, 12, 8.6, 1, K.SKY, 'plaster', 'terrace', K.BLUE, (['shop', 'store', 'kitchen'],), True, nome='pescheria')
     with b.push(4, -143.4, z): K.pier(b, 24)
     with b.push(34, -143.4, z): K.pier(b, 30)
     with b.push(66, -143.4, z): K.pier(b, 20)
@@ -247,8 +254,8 @@ def porto():
 def industria():
     z = 4.0
     bld(K.warehouse, 116, -20, 0, (26, 16), 'industria', rng, 26, 16, 6.4, (.52, .60, .64), K.RED)
-    bld(K.warehouse, 156, -20, 0, (28, 17), 'industria', rng, 28, 17, 7.0, (.66, .50, .34), K.YEL)
-    bld(K.warehouse, 158, -73, 180, (24, 15), 'industria', rng, 24, 15, 6.0, (.46, .58, .48), K.BLUE)
+    bld(K.warehouse, 156, -20, 0, (28, 17), 'industria', rng, 28, 17, 7.0, (.66, .50, .34), K.YEL, nome='dep2')
+    bld(K.warehouse, 158, -73, 180, (24, 15), 'industria', rng, 24, 15, 6.0, (.46, .58, .48), K.BLUE, nome='dep3')
     bld(K.house, 110, -72, 180, (13, 10), 'industria', rng, 13, 10, 3, (.82, .81, .78), 'concrete', 'terrace', None, (['office', 'office', 'store'], ['office', 'office', 'office'], ['office', 'store', 'office']))
     # piazzale dei container
     rows_ = [(120, -53, 0, 0, 0), (127, -53, 0, 1, 3), (134, -53.2, 0, 0, 1), (120, -57.6, 0, 1, 2), (127.2, -57.6, 0, 0, 4), (134, -61.8, 0, 1, 0), (127, -62, 0, 0, 5), (142, -56, 90, 0, 1), (146, -56.4, 90, 1, 3),
@@ -370,6 +377,9 @@ def villa():
         with b.push(x, y, z): b.spot(0, 0, 0)
 
 
+PALI = []
+
+
 def isolati():
     with b.push(152, -141, PADS['faro'][4], rz=0):
         with b.push(-2.5, -2.5):
@@ -406,12 +416,20 @@ def isolati():
         if abs(x - 36) < 8 or -64 < x < 60: continue
         yr = np.interp(x, [p[0] for p in ROADS[0][0]], [p[1] for p in ROADS[0][0]])
         put(K.pole, x, yr + 6.2, 90, None, None)
+        PALI.append((x, yr + 6.2, float(ground(x, yr + 6.2))))
     for x, y in ((66, 26), (84, -78), (-84, 0), (-70, 92), (6, 104), (-104, -94), (146, 52), (64, -52), (-90, 100), (180, 24), (30, 60), (-20, -76), (-8, 160), (-70, 160), (150, 150), (186, 130), (-190, 0), (-180, 90), (-190, -90), (-150, -100)):
         zz = float(ground(x, y))
         with b.push(x, y, zz - .05, rz=rng.uniform(0, 90)):
             K.crate(b, 1.1, (.80, .84, .66))
             with b.push(1.3, .2): K.crate(b, .8, (.80, .84, .66))
             b.spot(.5, 1.8, .1, 1)
+
+
+def cavi():
+    """Fili fra i pali della strada provinciale, tre per campata."""
+    for (x0, y0, z0), (x1, y1, z1) in zip(PALI, PALI[1:]):
+        if x1 - x0 > 40: continue
+        for dy in (-.8, 0, .8): X.cavo(b, (x0, y0 + dy, z0 + 7.12), (x1, y1 + dy, z1 + 7.12), .9)
 
 
 def sasso(x, y, z, s, a):
@@ -497,8 +515,8 @@ def vegetazione():
 
 
 if __name__ == '__main__':
-    out = sys.argv[1]
-    for f in (borgo, porto, industria, avamposto, fattoria, motel, villa, isolati):
+    out = sys.argv[1]; C.carica(out)
+    for f in (borgo, porto, industria, avamposto, fattoria, motel, villa, isolati, cavi):
         n0 = len(b.IDX)
         f()
         print(f'{f.__name__:10s} tri {len(b.IDX) - n0}')
@@ -510,7 +528,17 @@ if __name__ == '__main__':
             r, h = ((.20, 6.0), (.45, 6.5), (.26, 1.9))[t]
             b.cyl(x, y, z - .3, z + h * sc, r * sc, 'planks', n=6, visible=False)
     T = T[T[:, 5] < 4]
+    T = np.concatenate([T, np.array([(x, y, z, s, r, 3) for x, y, z, s, r in b.verde], np.float32)])      # piantine delle fioriere
     A = b.arrays()
+    import bpy  # porta con se' mathutils
+    from mathutils.bvhtree import BVHTree
+    vi = A['IDX'][(A['FLAG'] & 1) > 0]; CP, CI, m = [A['P']], [vi], len(A['P'])
+    for n, Mx, *_ in b.cose: v, I, _ = C.V[n]; CP.append(v[:, :3] @ Mx[:, :3].T + Mx[:, 3]); CI.append(I.astype(np.int64) + m); m += len(v)
+    C.pareti(b, BVHTree.FromPolygons(np.concatenate(CP).tolist(), np.concatenate(CI).tolist()))
+    b.cose = [c for c, t in zip(b.cose, C.sfoltisci(b.cose)) if t]
+    NM = list(C.MOD); GR = list(dict.fromkeys(c[3] for c in b.cose)); print('cose', len(b.cose), 'gruppi', len(GR), 'vertici', sum(len(C.V[c[0]][0]) for c in b.cose), 'tri', sum(len(C.V[c[0]][1]) for c in b.cose), 'da lontano', sum(len(C.V[c[0]][2]) for c in b.cose))
+    tri = [(p[0], p[i], p[i + 1]) for p in b.vetri for i in range(1, len(p) - 1)]
+    print('schegge di vetro', len(tri), 'fioriere', len(b.verde))
     print('tri', len(A['IDX']), 'visibili', int((A['FLAG'] & 1).sum()), 'solidi', int((A['FLAG'] & 2 > 0).sum()), 'vertici', len(A['P']), 'riquadri', len(A['CHARTS']))
     ar = (A['CHARTS'][:, 0] * A['CHARTS'][:, 1] * A['CHARTS'][:, 2] ** 2).sum()
     print('area luce', round(float(ar)), 'm2; bottino', len(b.loot), 'nodi', len(b.nodes), 'alberi', np.bincount(T[:, 5].astype(int)))
@@ -519,4 +547,5 @@ if __name__ == '__main__':
     kinds = {'room': 0, 'door': 1, 'stair': 2}
     np.savez(f'{out}/world.npz', **A, HM=HM.astype(np.float32), SPLAT=splat().astype(np.float32), TREES=T, LOOT=np.array(b.loot, np.float32),
              NODES=np.array([(*n[:3], kinds[n[3]]) for n in b.nodes], np.float32), LINKS=np.array(b.links, np.int32), FOOT=np.array(FOOT, np.float32),
-             LAMPS=np.array(b.lamps, np.float32), PADS=np.array([v for v in PADS.values()], np.float32), PADN=np.array(list(PADS)))
+             COSE_M=np.array([c[1] for c in b.cose], np.float32), COSE_K=np.array([(NM.index(c[0]), GR.index(c[3]), c[4]) for c in b.cose], np.int32), COSE_T=np.array([c[2] for c in b.cose], np.float32), COSE_N=np.array(NM), COSE_G=np.array(GR),
+             LAMPS=np.array(b.lamps, np.float32), VETRI=np.array(tri, np.float32), PADS=np.array([v for v in PADS.values()], np.float32), PADN=np.array(list(PADS)))

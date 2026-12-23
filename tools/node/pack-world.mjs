@@ -24,10 +24,14 @@ for (const k of man.plants) mesh(`pv${k}`, `pi${k}`);
 // collisione: l'ordine dei triangoli deve restare legato allo strato
 { const [n, s] = man.bufs.cp; add('cp', MeshoptEncoder.encodeVertexBuffer(rd('cp'), n, s), ['v', n, s]);
   const i = rd('ci'); add('ci', MeshoptEncoder.encodeIndexSequence(i, i.length / 4, 4), ['s', i.length / 4, 4]); }
-for (const n of ['cl', 'hm', 'tr', 'nn', 'ns', 'nt', 'lo']) add(n, rd(n), ['r', man.bufs[n][0], man.bufs[n][1]]);
+for (const n of ['cl', 'hm', 'tr', 'nn', 'ns', 'nt', 'lo', 'gl']) add(n, rd(n), ['r', man.bufs[n][0], man.bufs[n][1]]);
+// mobili e auto: l'ordine dei vertici non si tocca, la visibilita' del sole lo segue
+for (let k = 0; k < man.cose.mod.length; k++) { const [n, s] = man.bufs[`mv${k}`]; add(`mv${k}`, MeshoptEncoder.encodeVertexBuffer(rd(`mv${k}`), n, s), ['v', n, s]); for (const l of ['ma', 'mb']) { const i = rd(l + k); add(l + k, MeshoptEncoder.encodeIndexBuffer(i, i.length / 4, 4), ['i', i.length / 4, 4]); } }
+for (const n of ['ci_', 'cl_']) { const [c, s] = man.bufs[n]; add(n, MeshoptEncoder.encodeVertexBuffer(rd(n), c, s), ['v', c, s]); }
+{ const a = rd('cs_'), n = Math.ceil(a.length / 4), r = new Uint8Array(n * 4); r.set(a); add('cs_', MeshoptEncoder.encodeVertexBuffer(r, n, 4), ['v', n, 4]); }
 delete man.bufs; man.dir = dir;
 const head = Buffer.from(JSON.stringify(man)); const hp = (4 - (head.length % 4)) % 4;
 const h = Buffer.alloc(8); h.writeUInt32LE(0x31575a55, 0); h.writeUInt32LE(head.length + hp, 4);
 fs.writeFileSync(out, Buffer.concat([h, head, Buffer.alloc(hp, 32), ...parts]));
 const sz = (p) => Math.round(Object.entries(dir).filter(([k]) => p.test(k)).reduce((a, [, v]) => a + v[1], 0) / 1024);
-console.log('world.bin', Math.round(fs.statSync(out).size / 1024), 'KB; vertici', sz(/^v\d/), 'indici', sz(/^i\d/), 'collisione', sz(/^c/), 'piante', sz(/^p/), 'nav', sz(/^n/));
+console.log('world.bin', Math.round(fs.statSync(out).size / 1024), 'KB; vertici', sz(/^v\d/), 'indici', sz(/^i\d/), 'collisione', sz(/^c[pil]$/), 'piante', sz(/^p/), 'nav', sz(/^n/), 'modelli', sz(/^m[vab]\d/), 'copie', sz(/^ci_/), 'luce', sz(/^cl_/), 'sole', sz(/^cs_/));

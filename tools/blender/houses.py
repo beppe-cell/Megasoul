@@ -2,6 +2,8 @@
 import math
 import numpy as np
 from build import *
+import decor as X
+import arredo as C
 
 T = 0.25
 H = 3.0
@@ -12,17 +14,17 @@ DARK, STEEL, GREEN, BLUE, RED, YEL = (.16, .17, .18), (.42, .44, .46), (.24, .36
 
 class Room:
     def __init__(self, x0, y0, x1, y1, z, doors=()):
-        self.r, self.z, self.doors, self.used = (x0, y0, x1, y1), z, list(doors), []
+        self.r, self.z, self.doors, self.used, self.ultimo = (x0, y0, x1, y1), z, list(doors), [], None
 
 
 def rect_hit(a, b, m=0.0):
     return a[0] < b[2] + m and b[0] < a[2] + m and a[1] < b[3] + m and b[1] < a[3] + m
 
 
-def against(b, rng, room, w, d, fn, gap=0.03, tries=24):
+def against(b, rng, room, w, d, fn, gap=0.03, tries=40):
     """Appoggia un mobile largo w e profondo d a una parete libera della stanza."""
     x0, y0, x1, y1 = room.r
-    for _ in range(tries):
+    for giro in range(tries):
         s = int(rng.integers(4))
         L = (x1 - x0) if s % 2 == 0 else (y1 - y0)
         if L < w + .1: continue
@@ -33,11 +35,18 @@ def against(b, rng, room, w, d, fn, gap=0.03, tries=24):
         else: r, p = (x0 + gap, y1 - o - w, x0 + gap + d, y1 - o), (x0 + gap, y1 - o, -90)
         if any(rect_hit(r, u, .12) for u in room.used): continue
         if any(rect_hit(r, (dx - .85, dy - .85, dx + .85, dy + .85)) for dx, dy in room.doors): continue
+        if giro < 32 and (fn in ALTI or getattr(fn, 'alto', 0)) and any(rect_hit(r, u, -.10) for u in b.finestre): continue      # niente mobili alti davanti alle finestre
         room.used.append(r)
+        if fn is bed: room.ultimo = p, w, d
         with b.push(p[0], p[1], room.z, rz=p[2]):
             fn(b, w, d, rng)
         return True
     return False
+
+
+def finestre(b, T, W, D, lati):
+    """Fasce di pavimento davanti alle finestre, per lato, nelle coordinate dell'edificio."""
+    b.finestre = [{'s': (a, T, c, T + .3), 'e': (W - T - .3, T + a, W - T, T + c), 'n': (W - c, D - T - .3, W - a, D - T), 'w': (T, D - T - c, T + .3, D - T - a)}[l] for l, o in lati.items() for a, c, h0, _ in o if h0 > .3]
 
 
 def free_spot(b, rng, room, rare=0, tries=30):
@@ -67,6 +76,7 @@ def chair(b, w=.44, d=.46, rng=None, c=(.45, .30, .18)):
             b.box(x, x + .04, y, y + .04, 0, .42, 'wood', c, skip='bt', dens=.3, solid=False)
 
 
+@C.veste(C.tavolo)
 def dining(b, w, d, rng):
     with b.push(.0, .5): table(b, w, d - 1.0, rng)
     b.spot(w / 2, d / 2, .78)
@@ -75,6 +85,7 @@ def dining(b, w, d, rng):
         with b.push(x + .22, d, rz=180): chair(b)
 
 
+@C.veste(C.divano)
 def sofa(b, w, d, rng, c=None):
     c = c or [(.35, .42, .46), (.55, .30, .22), (.46, .42, .34), (.30, .36, .27)][int(rng.integers(4))]
     b.box(0, w, 0, d, .08, .42, 'fabric', c)
@@ -85,6 +96,7 @@ def sofa(b, w, d, rng, c=None):
     for i in range(n): b.box(.2 + i * k + .015, .2 + (i + 1) * k - .015, .26, d + .02, .42, .54, 'fabric', tuple(v * 1.15 for v in c), solid=False)
 
 
+@C.veste(C.letto)
 def bed(b, w, d, rng):
     c = [(.75, .72, .66), (.42, .50, .58), (.62, .40, .32)][int(rng.integers(3))]
     b.box(0, w, 0, .07, 0, 1.0, 'wood', (.40, .27, .17))
@@ -97,6 +109,7 @@ def bed(b, w, d, rng):
         b.box(i * q + .1, (i + 1) * q - .1, .12, .55, .54, .66, 'fabric', (.97, .96, .93), solid=False)
 
 
+@C.veste(C.armadio)
 def wardrobe(b, w, d, rng):
     c = [(.55, .38, .24), (.80, .76, .68), (.36, .24, .16)][int(rng.integers(3))]
     b.box(0, w, 0, d, 0, 2.05, 'wood', c)
@@ -104,6 +117,7 @@ def wardrobe(b, w, d, rng):
     for i in range(n): b.box(i * w / n + .02, (i + 1) * w / n - .02, d, d + .02, .1, 1.98, 'wood', tuple(v * 1.08 for v in c), solid=False, skip='bn')
 
 
+@C.veste(C.scaffale)
 def shelf(b, w, d, rng, h=1.9, c=(.50, .36, .23), goods=True):
     for x in (0, w - .04): b.box(x, x + .04, 0, d, 0, h, 'wood', c)
     b.quad((0, .01, 0), (w, .01, 0), (w, .01, h), (0, .01, h), 'planks', c, visible=False, solid=True)
@@ -123,6 +137,7 @@ def shelf(b, w, d, rng, h=1.9, c=(.50, .36, .23), goods=True):
                 x += k + rng.uniform(.02, .10)
 
 
+@C.veste(C.piano)
 def kitchen(b, w, d, rng):
     c = [(.85, .82, .74), (.40, .50, .46), (.62, .44, .30)][int(rng.integers(3))]
     b.box(0, w, 0, d - .04, .08, .88, 'wood', c)
@@ -134,6 +149,7 @@ def kitchen(b, w, d, rng):
     b.spot(w * .3, .35, .95)
 
 
+@C.veste(C.scrivania)
 def desk(b, w, d, rng):
     table(b, w, d, rng, c=(.62, .60, .56))
     b.box(w - .45, w - .05, .08, d - .08, .05, .70, 'metal', STEEL)
@@ -167,6 +183,7 @@ def barrel(b, x, y, tint=BLUE, z=0):
     for k in (.28, .58): b.cyl(x, y, z + k, z + k + .035, .302, 'metal', tuple(v * .8 for v in tint), n=14, cap=False, solid=False, dens=.4)
 
 
+@C.veste(C.castello)
 def bunk(b, w, d, rng):
     for x in (0, w - .05):
         for y in (0, d - .05): b.box(x, x + .05, y, y + .05, 0, 1.75, 'metal', (.30, .34, .30), skip='b', dens=.4)
@@ -176,6 +193,7 @@ def bunk(b, w, d, rng):
         b.box(.1, w - .1, .06, .42, z + .13, z + .22, 'fabric', (.85, .84, .78), solid=False)
 
 
+@C.veste(C.armadietti)
 def locker(b, w, d, rng):
     n = max(1, round(w / .4))
     b.box(0, w, 0, d, .05, 1.85, 'metal', (.38, .44, .42))
@@ -198,13 +216,16 @@ def rack(b, w, d, rng):
             x += s + rng.uniform(.08, .3)
 
 
+ALTI = {wardrobe, shelf, kitchen}
+
+
 def furnish(b, rng, room, kind):
     x0, y0, x1, y1 = room.r
-    A = (x1 - x0) * (y1 - y0)
+    A = (x1 - x0) * (y1 - y0); b.tipo = C.TIPO.get(kind, 'casa')
     def rug(c):
         w, d = min(2.6, (x1 - x0) * .5), min(1.8, (y1 - y0) * .5)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        b.box(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, room.z, room.z + .012, 'fabric', c, solid=False)
+        C.tappeto(b, cx - w / 2, cy - d / 2, room.z, w, d)
     if kind == 'living':
         rug([(.52, .20, .15), (.24, .32, .40), (.55, .46, .30)][int(rng.integers(3))])
         against(b, rng, room, 2.0, .85, sofa)
@@ -232,12 +253,14 @@ def furnish(b, rng, room, kind):
         r = (cx - 1.1, cy - .35, cx + 1.1, cy + .35)
         room.used.append(r)
         b.box(r[0], r[2], r[1], r[3], room.z, room.z + .95, 'planks', (.9, .8, .7), top='wood')
+        C.cosa(b, 'cassa', cx + .55, cy - .23, room.z + .95); C.cosa(b, 'scatole1', cx - 1.0, cy - .12, room.z + .95)
         b.spot(cx, cy, room.z + .97)
 
 
 def lampada(b, x, y, z, h=2.72, p=None, A=14):
     """Plafoniera: scatola visibile e luce per la cottura."""
-    b.box(x - .16, x + .16, y - .16, y + .16, z + h - .04, z + h + .06, 'paint', (1, .96, .86), skip='', solid=False)
+    if h == 2.72 and b.tipo == 'casa': C.lume(b, x, y, z, h)
+    else: b.box(x - .16, x + .16, y - .16, y + .16, z + h - .04, z + h + .06, 'paint', (1, .96, .86), skip='', solid=False)
     b.lamps.append((*b.at((x, y, z + h - .22)), p or min(260, 24 + 3.4 * A)))
 
 
@@ -319,7 +342,7 @@ def stairwell(b, x, y, z, rise, last=False, closed=False, w=1.1, run=4.1, layer=
 
 
 # ------------------------------------------------------------------ case
-def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', shut=GREEN, kinds=None, shopfront=False, xs=None, base=True):
+def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', shut=GREEN, kinds=None, shopfront=False, xs=None, base=True, nome=None, balcone=None):
     """Casa: soggiorno con scala a sinistra, due stanze a destra, porta davanti e dietro."""
     xs = xs or 6.45 + max(0, (W - 11) * .3)
     sw = 1.12
@@ -329,8 +352,11 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
     access = roof == 'terrace'
     tops = floors + (1 if access else 0)
     inn = [WHITE, (.93, .90, .82), (.86, .88, .84), (.94, .86, .76)]
+    AS, AE, AN, AO, balc = [], [], [], [], None
+    vuole = X.rng.random() < .62 if balcone is None else balcone
+    b.edificio = getattr(b, 'edificio', 0) + 1
     for f in range(floors):
-        z = f * H
+        z = f * H; b.gruppo = f'e{b.edificio}p{f}'
         fd = 1.4 + rng.uniform(0, 1.0)  # porta d'ingresso
         south = []
         if f == 0:
@@ -342,14 +368,13 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
         north = [(.55, .55 + DW, 0, DH)] if f == 0 else windows(T, W - xs - .1)
         if f == 0 and W - xs > 4.2: north += windows(2.1, W - xs - .1)
         west = windows(sw + .3, D - 2 * T, pitch=2.6)
+        finestre(b, T, W, D, dict(s=south, e=east, n=north, w=west))
         ti = inn[int(rng.integers(len(inn)))]
         to = tint
         lo = lay
-        b.wall((0, T / 2), (W, T / 2), z, z + H, T, south, lo, 'plaster', to, ti, caps='ab')
         b.wall((W - T / 2, T), (W - T / 2, D - T), z, z + H, T, east, lo, 'plaster', to, ti)
         b.wall((W, D - T / 2), (0, D - T / 2), z, z + H, T, north, lo, 'plaster', to, ti, caps='ab')
         b.wall((T / 2, D - T), (T / 2, T), z, z + H, T, west, lo, 'plaster', to, ti)
-        if shut and not (shopfront and f == 0): shutters(b, 's', W, D, south, z, shut)
         if shut:
             with b.push(0, T): shutters(b, 'e', W, D, east, z, shut)
             shutters(b, 'n', W, D, north, z, shut)
@@ -386,7 +411,18 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
             furnish(b, rng, R, k)
             free_spot(b, rng, R, 1 if f + 1 == floors else 0)
             if k in ('living', 'shop'): free_spot(b, rng, R)
-            grid_nodes(b, R)
+            C.di_piu(b, R, k, against, rect_hit); grid_nodes(b, R)
+        if f and not balc and vuole:      # portafinestra col balcone, dove davanti non c'e' un mobile
+            for i in sorted(range(len(south)), key=lambda i: abs(sum(south[i][:2]) / 2 - W * .45)):
+                o = south[i]; R = R1 if o[1] < xs else R2
+                if any(rect_hit((o[0] - .1, T, o[1] + .1, T + 1.0), u, .02) for u in R.used): continue
+                south[i] = (o[0], o[1], 0, 2.25); balc = (f, o[0], o[1]); break
+        b.wall((0, T / 2), (W, T / 2), z, z + H, T, south, lo, 'plaster', to, ti, caps='ab')
+        C.tende(b, T, W, D, z, dict(s=south, e=east, n=north, w=west))
+        if shut and not (shopfront and f == 0): shutters(b, 's', W, D, south, z, shut)
+        AS.append([o for o in south if f == 0 or o[2] > .1]); AE.append(east); AN.append(north); AO.append(west)
+        if lay == 'stone' or roof == 'gable' and f + 1 == floors:      # travi a vista
+            for R in (R1, R2, R3): X.travi(b, R.r[0], R.r[2], R.r[1], R.r[3], z + H - .22, [(R.r[0] + R.r[2]) / 2])
         for dx, dy in dP: b.node(dx, dy, zf, 'door')
         if f == 0:
             x = dS[0][0]
@@ -411,12 +447,15 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
         if access:
             grid_nodes(b, Room(.6, .6, W - .6, sy - .4, Z), 2.4, None)
             b.spot(W * .8, D * .75, Z, 1)
+    X.casa(b, W, D, H, floors, tint, lay, roof, shut, AS, AE, AN, AO, shopfront, balc, int(X.rng.integers(1 << 30)))
+    if shopfront and nome: X.bottega(b, W, nome, shut or BLUE)
+    elif nome: X.foglio(b, nome, sum(next(o for o in AS[0] if o[2] < .1)[:2]) / 2 - .62, 2.37, sc=.62, sp=.04)
     # zoccolo fino al terreno
     for a, c in (((0, 0), (W, 0)), ((W, 0), (W, D)), ((W, D), (0, D)), ((0, D), (0, 0))):
         b.quad((*a, -1.2), (*c, -1.2), (*c, 0), (*a, 0), 'stone', (.9, .87, .82))
 
 
-def warehouse(b, rng, W=26, D=16, h=6.4, tint=(.55, .62, .66), sign=RED):
+def warehouse(b, rng, W=26, D=16, h=6.4, tint=(.55, .62, .66), sign=RED, nome='dep1'):
     """Capannone in lamiera con portoni, soppalco e scaffali."""
     t = .22
     dW = [(W / 2 - 2.4, W / 2 + 2.4, 0, 4.2)]
@@ -432,6 +471,7 @@ def warehouse(b, rng, W=26, D=16, h=6.4, tint=(.55, .62, .66), sign=RED):
     b.slab(t, W - t, t, D - t, .03, .03, 'concrete', 'concrete')
     rise = D * .11
     gable(b, W, D, h, rise, 'corrug', tuple(v * .92 for v in tint), .35, 'corrug', tint, .10, 'corrug')
+    X.capannone(b, W, D, h, rise, tint, nome)
     # capriate e colonne
     for i in range(1, 5):
         x = W * i / 5
@@ -451,12 +491,12 @@ def warehouse(b, rng, W=26, D=16, h=6.4, tint=(.55, .62, .66), sign=RED):
     for _ in range(4): against(b, rng, R, 1.2, 1.2, crates)
     for _ in range(4): free_spot(b, rng, R)
     grid_nodes(b, R, 2.4, 5.6)
-    R2 = Room(mx + .2, t, W - t, D - t, z, [(mx + .3, D - 1.2)])
+    b.edificio = getattr(b, 'edificio', 0) + 1; b.gruppo = f'e{b.edificio}p1'; b.finestre = []; R2 = Room(mx + .2, t, W - t, D - t, z, [(mx + .3, D - 1.2)])
     furnish(b, rng, R2, 'office')
     against(b, rng, R2, 1.0, 1.0, crates)
     for _ in range(3): free_spot(b, rng, R2, 1)
     grid_nodes(b, R2, 2.0, 2.9)
-    R3 = Room(mx + .3, t, W - t, D - t, .03, [(W - 4.6, D - t)])
+    b.gruppo = f'e{b.edificio}p0'; R3 = Room(mx + .3, t, W - t, D - t, .03, [(W - 4.6, D - t)])
     furnish(b, rng, R3, 'store')
     free_spot(b, rng, R3); free_spot(b, rng, R3)
     grid_nodes(b, R3, 2.2)
@@ -502,6 +542,7 @@ def church(b, rng):
         for y in (d + .9, d - .15, d - 1.0): b.node(x, y, 0, 'door')
         for x in (3.5, 9.0, 14.5): lampada(b, x, d / 2, 0, 5.6, 190)
         for x, y in ((1.2, 1.2), (w - 1.4, d - 1.4), (12.6, d / 2)): b.spot(x, y, .33 if x > w - 4 else .03, 1)
+    X.chiesa(b, W, D, h)
     with b.push(W + .6, .6): campanile(b)
     for a, c in (((0, 0), (W, 0)), ((W, 0), (W, D)), ((W, D), (0, D)), ((0, D), (0, 0)), ((W + .6, .6), (W + 5.6, .6)), ((W + 5.6, .6), (W + 5.6, 5.6)), ((W + 5.6, 5.6), (W + .6, 5.6))):
         b.quad((*a, -1.2), (*c, -1.2), (*c, 0), (*a, 0), 'stone', (.9, .87, .82))
@@ -569,6 +610,7 @@ def barn(b, rng, W=15, D=10, h=4.6):
         b.wall(a, c, 0, h, t, ops, 'planks', 'planks', tint, (.85, .78, .70), caps='ab', ttrim=(.92, .90, .85), sill=False)
     b.slab(t, W - t, t, D - t, .03, .03, 'dirt', 'dirt')
     gable(b, W, D, h, D * .40, 'corrug', (.62, .60, .58), .5, 'planks', tint, .10)
+    X.fienile(b, W, D, h, D * .40)
     z = 2.75
     b.slab(t, 5.2, t, D - t, z, .15, 'planks', 'planks', sides=True, side='planks')
     b.stairs(5.2 + 3.6, D - t - 1.1, .03, 180, 1.1, 3.6, z - .03, None, 'planks', WHITE, 'planks', WHITE, closed=False)
@@ -594,8 +636,14 @@ def barracks(b, rng, W=15, D=6.6, kind='bunk', tint=(.52, .56, .42)):
         b.wall(a, c, 0, h, t, o, 'corrug', 'planks', tint, (.92, .88, .80), caps='ab', ttrim=(.32, .35, .28))
     b.slab(t, W - t, t, D - t, .03, .03, 'planks', 'planks', (.85, .80, .75))
     gable(b, W, D, h, D * .20, 'corrug', tuple(v * .85 for v in tint), .4, 'corrug', tint, .08)
+    X.baracca(b, W, D, h, D * .20, tint, 'b2' if kind == 'mess' else 'b1')
+    for x0, x1, h0, h1 in S[1:]: X.telaio(b, x0, x1, h0, h1, (.32, .35, .28))
+    X.lato(b, 'n', W, D)
+    for x0, x1, h0, h1 in N_[1:]: X.telaio(b, x0, x1, h0, h1, (.32, .35, .28))
+    X.fuori(b)
     b.slab(t, W - t, t, D - t, h + .02, .02, 'planks', 'plaster')
     R = Room(t, t, W - t, D - t, .03, [(1.6 + DW / 2, t), (W - 1.4 - DW / 2, D - t)])
+    b.edificio = getattr(b, 'edificio', 0) + 1; b.gruppo = f'e{b.edificio}p0'; b.tipo = 'ufficio'; b.finestre = []
     if kind == 'bunk':
         for _ in range(6): against(b, rng, R, .95, 2.0, bunk)
         for _ in range(3): against(b, rng, R, 1.2, .45, locker)
@@ -617,6 +665,7 @@ def motel(b, rng, n=6, tint=(.93, .80, .62)):
     """Due piani di camere con ballatoio esterno e scala."""
     rw, D, g = 4.2, 5.6, 1.5
     W = n * rw
+    b.edificio = getattr(b, 'edificio', 0) + 1
     for f in range(2):
         z = f * H
         S = []
@@ -632,12 +681,14 @@ def motel(b, rng, n=6, tint=(.93, .80, .62)):
             if o: b.node(i * rw, T + 2.65, z + .05, 'door')
         b.slab(T, W - T, T, D - T, z + .05, .05, 'tile' if f == 0 else 'parquet', 'concrete')
         b.slab(T, W - T, T, D - T, z + H, .22, 'tar', 'plaster')
+        finestre(b, T, W, D, dict(s=S, n=Nn))
         for i in range(n):
             R = Room(i * rw + (T if i == 0 else .07), T, (i + 1) * rw - (T if i == n - 1 else .07), D - T, z + .05, [(i * rw + 1.02, T), (i * rw, T + 2.65), ((i + 1) * rw, T + 2.65)])
-            furnish(b, rng, R, 'bed' if rng.random() < .8 else 'store')
+            b.gruppo = f'e{b.edificio}p{f}s{i // 2}'; k = 'bed' if rng.random() < .8 else 'store'; furnish(b, rng, R, k)
             free_spot(b, rng, R, f)
-            grid_nodes(b, R, 1.8)
+            C.di_piu(b, R, k, against, rect_hit); grid_nodes(b, R, 1.8)
             for q in (-.75, .12, .85): b.node(i * rw + 1.02, q, z, 'door')
+        C.tende(b, T, W, D, z, dict(s=S[1::2], n=Nn))
     b.slab(-.0, W, -g, 0, H, .2, 'concrete', 'plaster', sides=True)
     b.rail([(0, -g + .05), (W, -g + .05)], H, 1.0, 'metal', (.25, .45, .48))
     b.rail([(W, -g + .05), (W, 0)], H, 1.0, 'metal', (.25, .45, .48))
@@ -650,7 +701,8 @@ def motel(b, rng, n=6, tint=(.93, .80, .62)):
     b.rail([(-3.9, -g), (0, -g)], H * .72, .3, 'metal', (.25, .45, .48), solid=False)
     for a, c in (((0, 0), (W, 0)), ((W, 0), (W, D)), ((W, D), (0, D)), ((0, D), (0, 0))):
         b.quad((*a, -1.2), (*c, -1.2), (*c, 0), (*a, 0), 'concrete')
-    with b.push(W - 3.4, -g - .25, 2 * H + .25): b.box(0, 3.0, 0, .15, .1, 1.1, 'metal', (.20, .42, .46), skip='b')
+    with b.push(W - 3.4, -g - .25, 2 * H + .25): b.box(0, 3.0, 0, .15, .1, .72, 'metal', (.20, .42, .46), skip='')
+    X.locanda(b, W, D, g, H, n, rw)
 
 
 def gas(b, rng):
@@ -664,6 +716,7 @@ def gas(b, rng):
         for k in (-.6, .6):
             b.box(x + k - .3, x + k + .3, -4.25, -3.75, .18, 1.75, 'paint', RED)
             b.box(x + k - .24, x + k + .24, -4.27, -3.73, 1.1, 1.55, 'metal', DARK, skip='tbew', solid=False)
+    X.foglio(b, 'benzina', 4.0, 4.70, y=-7.44, sc=2.0)
     house(b, rng, 12, 7.6, 1, (.93, .91, .85), 'plaster', 'flat', None, kinds=(['shop', 'store', 'office'],), shopfront=True)
 
 
@@ -697,6 +750,7 @@ def container(b, tint, open_=False, z=0):
             b.slab(0, L, .08, w - .08, .1, .1, 'planks', 'planks', sides=True)
             b.spot(L * .5, w * .5, .1, 1)
             for x in (-1.0, .4, L / 2, L - .4, L + 1.0): b.node(x, w / 2, .1 if 0 < x < L else 0, 'door')
+        if not open_: X.porte_container(b, L, w, h, tint)
         k = tuple(v * .7 for v in tint)
         for x in (0, L - .12):
             for y in (-.015, w - .105): b.box(x, x + .12, y, y + .12, 0, h, 'metal', k, skip='bt', solid=False, dens=.4)
@@ -802,103 +856,15 @@ def pole(b, h=7.5):
     for x in (-.8, 0, .8): b.cyl(x, 0, h - .58, h - .42, .05, 'metal', (.75, .82, .80), n=6, solid=False)
 
 
-def car(b, tint=(.70, .72, .72), wreck=False):
-    """Berlina squadrata lunga 4.3 m, muso verso +x."""
-    w = 1.74
-    c2 = tuple(v * .82 for v in tint)
-    m = 'metal'
-    lo = [(.06, .30), (4.22, .30), (4.30, .46), (4.27, .70), (4.18, .80), (3.02, .93), (.62, .95), (.10, .90), (.0, .62)]
-    # fianchi con passaruota
-    for y, s in ((0, -1), (w, 1)):
-        arch = []
-        for cx in (.86, 3.42):
-            arch.append([(cx + math.cos(a) * .40, .30 + math.sin(a) * .40 * .98) for a in np.linspace(math.pi, 0, 7)])
-        prof = [(.06, .30)] + [p for p in arch[0]] + [p for p in arch[1]] + lo[1:]
-        # triangolazione in strisce verticali
-        xs = sorted({round(p[0], 4) for p in prof} | {2.1})
-        top = lambda x: np.interp(x, [0, .10, .62, 3.02, 4.18, 4.27, 4.30], [.62, .90, .95, .93, .80, .70, .46])
-        def bot(x):
-            for cx in (.86, 3.42):
-                if abs(x - cx) < .40: return .30 + math.sqrt(max(0, .16 - (x - cx) ** 2))
-            return .30 if .06 <= x <= 4.22 else .45
-        st = [[(a, bot(a + 1e-5)), (c, bot(c - 1e-5)), (c, top(c)), (a, top(a))] for a, c in zip(xs, xs[1:])]
-        if s < 0: b.panel((0, y, 0), (1, 0, 0), (0, 0, 1), st, m, tint, solid=False)
-        else: b.panel((0, y, 0), (-1, 0, 0), (0, 0, 1), [[(-p[0], p[1]) for p in reversed(q)] for q in st], m, tint, solid=False)
-    up = [(4.22, .30), (4.30, .46), (4.27, .70), (4.18, .80), (3.02, .93), (.62, .95), (.10, .90), (.0, .62), (.06, .30)]
-    for i, (p, q) in enumerate(zip(up, up[1:])):
-        b.quad((p[0], 0, p[1]), (p[0], w, p[1]), (q[0], w, q[1]), (q[0], 0, q[1]), m, DARK if i in (0, 7) else tint, solid=False)
-    # abitacolo rastremato
-    base = [(3.10, .92), (2.42, 1.40), (1.02, 1.42), (.42, .94)]
-    i1, i2 = .06, .20
-    ins = [i1, i2, i2, i1]
-    gl = (.10, .13, .15)
-    for k, (p, q) in enumerate(zip(base, base[1:])):
-        a, c = ins[k], ins[k + 1]
-        b.quad((p[0], a, p[1]), (p[0], w - a, p[1]), (q[0], w - c, q[1]), (q[0], c, q[1]), m if k == 1 else 'paint', tint if k == 1 else gl, solid=False)
-    for s in (0, 1):
-        f = (lambda x, i, z: (x, i, z)) if s == 0 else (lambda x, i, z: (x, w - i, z))
-        q = [f(.42, i1, .94), f(3.10, i1, .92), f(2.42, i2, 1.40), f(1.02, i2, 1.42)]
-        g_ = [f(.72, i1 + .025, 1.0), f(2.86, i1 + .025, .99), f(2.36, i2 - .018, 1.355), f(1.10, i2 - .018, 1.37)]
-        if s: q, g_ = [q[1], q[0], q[3], q[2]], [g_[1], g_[0], g_[3], g_[2]]
-        b.quad(*q, m, tint, solid=False)
-        e = -.012 if s == 0 else .012
-        b.quad(*[(x, y + e, z) for x, y, z in g_], 'paint', gl, solid=False)
-        y = -.012 if s == 0 else w + .012
-        b.box(1.70, 1.76, *((y, y + .02) if s == 0 else (y - .02, y)), .97, 1.40, m, tint, solid=False, dens=.3) if False else None
-    for cx in (.86, 3.42):
-        for y in (-.0, w - .20):
-            b.cyl(cx, y, 0, .20, .325, 'tar', (.35, .35, .35), n=14, axis='y', bottom=True, solid=False) if False else wheel(b, cx, y)
-    for y in (.14, w - .44):
-        b.box(4.22, 4.31, y, y + .30, .56, .70, 'paint', (.95, .94, .86), solid=False, skip='', dens=.5)
-        b.box(-.02, .05, y, y + .30, .66, .80, 'paint', (.62, .08, .06), solid=False, skip='', dens=.5)
-    b.box(4.18, 4.36, .02, w - .02, .34, .48, m, DARK, solid=False, skip='', dens=.5)
-    b.box(-.07, .08, .02, w - .02, .36, .50, m, DARK, solid=False, skip='', dens=.5)
-    # collisione
-    k = dict(visible=False, solid=True)
-    b.box(0, 4.3, 0, w, 0, .90, m, **k)
-    b.extrude([(-.0, 0)] and [(i1, .9), (w - i1, .9), (w - i2, 1.42), (i2, 1.42)], .75, 2.75, m, **k)
-
-
-def wheel(b, x, y, r=.325, w=.20):
-    with b.push(x, y, r, rx=-90):
-        n = 14
-        a = [2 * math.pi * i / n for i in range(n)]
-        for i in range(n):
-            p, q = a[i], a[(i + 1) % n]
-            b.quad((math.cos(p) * r, math.sin(p) * r, 0), (math.cos(q) * r, math.sin(q) * r, 0), (math.cos(q) * r, math.sin(q) * r, w), (math.cos(p) * r, math.sin(p) * r, w), 'tar', (.40, .40, .40), solid=False, dens=.5)
-        for z, s in ((0, -1), (w, 1)):
-            f = lambda R, zz: [(math.cos(t) * R, math.sin(t) * R, zz) for t in a]
-            for R, zz, lay, c in ((r, z, 'tar', (.40, .40, .40)), (r * .62, z + s * .008, 'paint', (.62, .63, .64)), (r * .22, z + s * .02, 'paint', (.30, .30, .31))):
-                pts = [(math.cos(t) * R, math.sin(t) * R) for t in a]
-                if s > 0: b.panel((0, 0, zz), (1, 0, 0), (0, 1, 0), [pts], lay, c, solid=False, dens=.5)
-                else: b.panel((0, 0, zz), (1, 0, 0), (0, -1, 0), [pts], lay, c, solid=False, dens=.5)
+def car(b, tint=(.70, .72, .72), tipo=None):
+    """Auto col muso verso +x, al centro della pianta 4.3 x 1.74."""
+    C.auto(b, tint, 4.3, 1.74, tipo)
 
 
 def truck(b, tint=(.40, .44, .33)):
-    """Camion militare con cassone telonato."""
-    b.box(4.3, 6.2, .1, 2.2, .75, 1.55, 'metal', tint, skip='')
-    b.box(4.3, 5.5, .15, 2.15, 1.55, 2.45, 'metal', tint)
-    b.box(5.5, 5.52, .30, 2.0, 1.65, 2.30, 'paint', (.10, .13, .15), solid=False)
-    for y in (.135, 2.15): b.box(4.6, 5.3, y, y + .015, 1.65, 2.30, 'paint', (.10, .13, .15), solid=False, skip='')
-    b.box(6.2, 6.32, .1, 2.2, .55, .85, 'metal', DARK, skip='')
-    for y in (.3, 1.7): b.box(6.2, 6.23, y, y + .3, 1.0, 1.25, 'paint', (.95, .94, .86), solid=False)
-    b.box(0, 4.2, .05, 2.25, .85, 1.0, 'planks', WHITE, skip='')
-    b.box(0, 6.0, .7, 1.6, .55, .85, 'metal', DARK, skip='', dens=.5)
-    for y in (.05, 2.19): b.box(0, 4.2, y, y + .06, 1.0, 1.55, 'planks', (.55, .60, .45), skip='')
-    b.box(4.14, 4.2, .05, 2.25, 1.0, 2.7, 'metal', tint, skip='')
-    n = 6
-    a = [math.pi * i / n for i in range(n + 1)]
-    pr = [(1.15 + math.cos(t) * 1.1, 1.95 + math.sin(t) * .75) for t in a]
-    pr = [(2.25, 1.55)] + pr + [(.05, 1.55)]
-    for p, q in zip(pr, pr[1:]):
-        b.quad((4.2, p[0], p[1]), (4.2, q[0], q[1]), (0, q[0], q[1]), (0, p[0], p[1]), 'fabric', (.46, .50, .36)) if False else None
-        b.quad((0, p[0], p[1]), (4.2, p[0], p[1]), (4.2, q[0], q[1]), (0, q[0], q[1]), 'fabric', (.46, .50, .36))
-        b.quad((4.2, p[0], p[1] - .02), (0, p[0], p[1] - .02), (0, q[0], q[1] - .02), (4.2, q[0], q[1] - .02), 'fabric', (.40, .44, .32), solid=False)
-    for x in (.9, 2.0, 5.1):
-        for y in (.05, 1.95):
-            with b.push(x, y, 0): wheel(b, 0, 0, .48, .30)
-    b.box(.4, 5.6, .1, 2.2, 0, .85, 'metal', visible=False)
-    b.spot(2.0, 1.15, 1.0, 1)
+    """Camion chiuso, muso verso +x; il carico caduto sta dietro."""
+    C.auto(b, tint, 6.3, 2.3, 'camion')
+    b.spot(-.75, 1.15, .02, 1)
 
 
 def boat(b, tint=(.25, .45, .62), L=5.6):
@@ -1049,5 +1015,6 @@ def tent(b, c=(.46, .50, .36)):
     b.box(3.9, 5.6, -1.9, -1.0, 0, .75, 'planks', skip='b')
     b.box(4.2, 5.4, 1.0, 1.9, 0, .6, 'crate')
     b.spot(4.7, -1.45, .77, 1); b.spot(2.0, .8, 0, 1)
+    lampada(b, 2.6, 0, 0, 2.36, 60)
     grid_nodes(b, Room(.3, -1.8, 5.4, 1.8, 0), 1.8, None)
     b.node(-1.0, 0, 0, 'door')
