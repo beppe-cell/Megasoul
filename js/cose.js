@@ -1,17 +1,17 @@
 // Mobili, oggetti e auto: ogni piano di un edificio (o ogni auto) e' un gruppo unito in una maglia sola, preparata a pezzetti
 // quando il giocatore si avvicina. La luce viene dagli otto angoli di ogni copia, in sei direzioni, con l'ombra propria del modello.
 import * as THREE from 'three';
-import { U, FINISH, SHADOW, TILING, ZONE, SPEC } from './gfx.js';
+import { U, ARIA_V, FINISH, SHADOW, TILING, ZONE, SPEC } from './gfx.js';
 
 // Un vertice, 24 byte: posto i16x4 (w = quota sopra la base), normale i8x4, uv u16x2, luce u8x4 (radice, sole), tinta u8x3 e strato.
 
 function materiale(tex, imax, auto) {
   return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, defines: auto ? { AUTO: 1 } : {}, uniforms: { ...U, uTex: { value: tex }, uImax: { value: imax } },
+    side: THREE.DoubleSide, defines: auto ? { ARIAV: 1, AUTO: 1 } : { ARIAV: 1 }, uniforms: { ...U, uTex: { value: tex }, uImax: { value: imax } },
     vertexShader: /* glsl */`
-      attribute vec4 position4, aL, aT; varying vec2 vUv; varying vec3 vW, vN, vL, vT; varying float vS, vH; flat varying float vLay;
+      attribute vec4 position4, aL, aT; varying vec2 vUv; varying vec3 vW, vN, vL, vT; varying float vS, vH; flat varying float vLay;${ARIA_V}
       void main() {
-        vec4 w = modelMatrix * vec4(position4.xyz, 1.0); vW = w.xyz; vH = position4.w * 4.0; vN = normal; vUv = uv; vL = aL.rgb; vS = aL.a; vT = aT.rgb * 2.5; vLay = floor(aT.a * 255.0 + .5);
+        vec4 w = modelMatrix * vec4(position4.xyz, 1.0); vW = w.xyz; ariaV(vW); vH = position4.w * 4.0; vN = normal; vUv = uv; vL = aL.rgb; vS = aL.a; vT = aT.rgb * 2.5; vLay = floor(aT.a * 255.0 + .5);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
@@ -20,7 +20,7 @@ function materiale(tex, imax, auto) {
       ${FINISH} ${SHADOW} ${ZONE} ${TILING} ${SPEC}
       void main() {
         vec4 t = texture(uTex, vec3(vUv, vLay)); vec3 n = normalize(vN), V = normalize(cameraPosition - vW); if (dot(n, V) < 0.0) n = normalize(n - 1.02 * dot(n, V) * V);
-        vec3 ind = vL * vL * uImax; float nl = max(dot(n, uSunDir), 0.0), sun = vS * dynShadow(vW) * nube(vW);
+        vec3 ind = vL * vL * uImax; float nl = max(dot(n, uSunDir), 0.0), sun = vS > .02 ? vS * dynShadow(vW) * NUBE(vW) : 0.0;
         #ifdef AUTO
           float ver = smoothstep(.62, .88, t.a), vet = 1.0 - smoothstep(.12, .38, t.a); vec4 z = vn4(vW.xz * 1.3 + vW.y * 1.7);
           vec3 a = t.rgb * mix(vec3(1.0), vT, ver); float pol = clamp((1.0 - vH / .80) * (.30 + .75 * z.g), 0.0, .55) * (.35 + .65 * smoothstep(.02, .16, dot(a, vec3(.33)))) + max(n.y, 0.0) * .13 * z.b;      // fango in basso, polvere sopra

@@ -303,6 +303,12 @@ LW, LH = 4096, 2048
 PN, PL = 168, (1.5, 4.5, 7.5, 10.5, 14.5)     # sonde: griglia da 2.5 m, quote sopra il terreno
 
 
+def impronta(W):
+    """Riassunto di quello da cui dipendono le coordinate della mappa di luce."""
+    import hashlib
+    h = hashlib.sha1(); [h.update(np.ascontiguousarray(W[k]).tobytes()) for k in ('LUV', 'CH', 'CHARTS')]; return h.hexdigest()
+
+
 def lm_uv():
     """Coordinate della mappa di luce (0..1), densita' massima che entra nell'atlante."""
     from build import pack
@@ -377,9 +383,10 @@ def bake():
     t0 = time.time()
     s = scene()
     f = f'{D}/lmuv.npz'
-    if os.path.exists(f): q = np.load(f); lm = q['uv']
+    q = np.load(f) if os.path.exists(f) else {}; firma = impronta(W)      # il mondo rigenerato dopo vuole coordinate nuove
+    if 'firma' in q and str(q['firma']) == firma: lm = q['uv']
     else:
-        lm, rects = lm_uv(); np.savez(f, uv=lm, rects=rects)
+        lm, rects = lm_uv(); np.savez(f, uv=lm, rects=rects, firma=firma)
     if kind == 'uv': return
     if target == 'cose' and kind == 'AO': return vertici(ferme(), kind, spp, t0)
     st = static(False, lm); tr = terrain(); plants(); ob = cose(1) if target != 'cose' else cose(0, True, True) if kind == 'D' else sonde_cose()

@@ -13,6 +13,9 @@ D, OUT = sys.argv[1:3]
 GEO = sys.argv[3:] == ['geo']        # solo la geometria: le immagini di luce restano quelle che ci sono
 os.makedirs(f'{D}/raw', exist_ok=True); os.makedirs(OUT, exist_ok=True)
 W = np.load(f'{D}/world.npz'); L = np.load(f'{D}/lmuv.npz'); NAV = np.load(f'{D}/nav.npz'); T = np.load(f'{D}/trees.npz')
+import hashlib
+firma = hashlib.sha1(); [firma.update(np.ascontiguousarray(W[k]).tobytes()) for k in ('LUV', 'CH', 'CHARTS')]
+assert 'firma' in L.files and str(L['firma']) == firma.hexdigest(), 'lmuv.npz non e\' di questo mondo: rifare le passate static di bakeworld.py'
 LW, LH = 4096, 2048
 HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
@@ -222,13 +225,15 @@ ML = json.load(open(f'{D}/mod/modelli.json')); N_, K, Mx, Ti = [str(n) for n in 
 AOM = np.load(f'{D}/bake_cose_AO.npy').astype(np.float32); SOL = np.load(f'{D}/bake_cose_D.npy').astype(np.float32); CC = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)], np.float32)     # z in alto -> y in alto
 mt = np.dtype([('p', '<u2', 3), ('l', 'u1'), ('o', 'u1'), ('n', 'i1', 4), ('uv', '<u2', 2)]); man['cose'] = dict(mod=[], gr=[], strati=len([f for f in os.listdir(f'{D}/cose') if f.endswith('.png')])); o = 0; cnt = []
 for k, n in enumerate(N_):
-    r = lambda q, t: np.fromfile(f'{D}/mod/{n}.{q}.bin', t); v = r('p', np.float32).reshape(-1, 9); p = yup(v[:, :3]); lo, hi = p.min(0), p.max(0); s_ = float((hi - lo).max()); a = np.zeros(len(v), mt); a['p'] = np.round((p - lo) / s_ * 65535); a['l'] = v[:, 8]; a['o'] = np.round(np.clip(AOM[o:o + len(v)], 0, 1) * 255); a['n'][:, :3] = np.round(yup(v[:, 3:6]) * 127); a['uv'] = np.round(np.clip(v[:, 6:8], 0, 1) * 65535); o += len(v); cnt.append(len(v))
+    r = lambda q, t: np.fromfile(f'{D}/mod/{n}.{q}.bin', t); v = r('p', np.float32).reshape(-1, 9); p = yup(v[:, :3]); lo, hi = p.min(0), p.max(0); s_ = float((hi - lo).max()); a = np.zeros(len(v), mt); a['p'] = np.round((p - lo) / s_ * 65535); a['l'] = v[:, 8]; a['o'] = np.round(np.clip(np.maximum(AOM[o:o + len(v)], .85 * (n == 'lume')), 0, 1) * 255); a['n'][:, :3] = np.round(yup(v[:, 3:6]) * 127); a['uv'] = np.round(np.clip(v[:, 6:8], 0, 1) * 65535); o += len(v); cnt.append(len(v))
     raw(f'mv{k}', a.view(np.uint8).reshape(len(a), -1)); raw(f'ma{k}', r('i0', np.uint32)); raw(f'mb{k}', r('i1', np.uint32)); man['cose']['mod'].append([n, [round(float(x), 5) for x in lo], [round(float(x), 5) for x in hi], round(s_, 5)])
 cnt = np.array(cnt); at = np.r_[0, np.cumsum(cnt[K[:, 0]])]; od = np.argsort(K[:, 1], kind='stable'); K, Mx, Ti = K[od], Mx[od], Ti[od]
 ct = np.dtype([('p', '<f4', 3), ('m', '<i2', 9), ('t', 'u1', 3), ('k', 'u1'), ('z', '<u2')]); a = np.zeros(len(K), ct); R3 = np.einsum('ij,njk,lk->nil', CC, Mx[:, :, :3], CC); assert np.abs(R3).max() < 4
 a['p'] = Mx[:, :, 3] @ CC.T; a['m'] = np.round(R3.reshape(-1, 9) * 8191); a['t'] = np.round(np.clip(Ti / 2.5, 0, 1) * 255); a['k'] = K[:, 0]; raw('ci_', a.view(np.uint8).reshape(len(a), -1))
 i1, i2 = (np.load(f'{D}/bake_cose_{k}.npy').astype(np.float32) for k in ('I1', 'I2')); l = i2 @ np.array((.3, .59, .11), np.float32); i2 = (l[..., None] + (i2 - l[..., None]) * .5) * SHADE; q = (i1 + i2)[od]
 q = q.reshape(-1, 2, 2, 2, 6, 3)[:, :, ::-1].reshape(-1, 8, 6, 3)[:, :, [0, 1, 4, 5, 3, 2]]            # y del modello -> -z; direzioni +x -x +y(alto) -y +z -z
+# il lampadario ha la lampadina dentro: il vetro si accende tutto, l'asta resta piu' scura
+if 'lume' in N_: j = K[:, 0] == N_.index('lume'); q[j, :4] = (1.25, 1.02, .74); q[j, 4:] = (.42, .33, .23)
 raw('cl_', np.round(np.sqrt(np.clip(q / IMAX, 0, 1)) * 255).astype(np.uint8).reshape(len(q), -1))
 raw('cs_', np.concatenate([np.round(np.clip(SOL[at[i]:at[i + 1]] / DMAX, 0, 1) * 5) * 51 for i in od]).astype(np.uint8)); print('cose: luce', q.mean().round(3), 'percentili', np.percentile(q, [5, 50, 95]).round(3))
 for g in np.unique(K[:, 1]): j = np.flatnonzero(K[:, 1] == g); man['cose']['gr'].append([int(j[0]), int(j[-1]) + 1, int(str(W['COSE_G'][g]).startswith('auto')) * (2 if N_[K[j[0], 0]] == 'coperta' else 1)])      # 1 auto verniciata, 2 auto sotto un telo
