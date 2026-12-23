@@ -33,8 +33,8 @@ export const punto = (c, s, o = [0, 0]) => { o[0] = c.x + c.tx * s + c.nx * DIST
 
 // ci si arriva dritti, senza mobili in mezzo?
 const via = (w, x, y, z, a, b) => { const dx = a - x, dz = b - z, L = Math.hypot(dx, dz); if (L < .06) return true; const nx = dx / L, nz = dz / L; for (const s of [-.24, .24]) for (const h of [.3, .75, 1.15]) if (w.blocked(x - nz * s, y + h, z + nx * s, nx, 0, nz, L + (L > .3 ? .2 : 0))) return false; return w.ray(a, y + .8, b, 0, -1, 0, 1.5, null) < 1.45; };
-// il riparo piu' comodo attorno a chi guarda verso yaw
-export function trova(w, x, y, z, yaw, max = 1.45) {
+// il riparo piu' comodo attorno a chi guarda verso yaw; ok(riparo, posto) puo' scartarne qualcuno
+export function trova(w, x, y, z, yaw, max = 1.45, ok = null) {
   const l = []; for (const a of VENTAGLIO) { const q = yaw + a, dx = -Math.sin(q), dz = -Math.cos(q), d = w.ray(x, y + .6, z, dx, 0, dz, max, H); if (d >= max || H.terrain || Math.abs(H.n.y) > .4) continue; const m = Math.hypot(H.n.x, H.n.z); // conta la distanza, ma prima viene la parete che sta fra chi si ripara e dove guarda
     l.push([d + 1.0 * (1 - (Math.sin(yaw) * H.n.x + Math.cos(yaw) * H.n.z) / m), x + dx * d, z + dz * d, H.n.x / m, H.n.z / m]); }
   l.sort((p, q) => p[0] - q[0]); let n = 0; const fatti = [];
@@ -43,7 +43,7 @@ export function trova(w, x, y, z, yaw, max = 1.45) {
     const tx = nz, tz = -nx, s = (x - hx) * tx + (z - hz) * tz, c = misura(w, hx + tx * s, y, hz + tz * s, nx, nz) || misura(w, hx, y, hz, nx, nz); if (!utile(c)) continue;
     // alto: accanto allo spigolo verso cui si guarda; basso: dove si e' gia'
     const s0 = (x - c.x) * c.tx + (z - c.z) * c.tz, g = -Math.sin(yaw) * c.tx - Math.cos(yaw) * c.tz, O = c.alto ? [[c.R, Math.abs(c.R - s0) - g * .5], [-c.L, Math.abs(c.L + s0) + g * .5]].filter((e) => Math.abs(e[0]) < 9).sort((p, q) => p[1] - q[1]).map((e) => e[0]) : [s0];
-    for (const e of O) { c.s = dentro(c, e); const o = punto(c, c.s); if (via(w, x, y, z, o[0], o[1])) return c; } }
+    for (const e of O) { c.s = dentro(c, e); const o = punto(c, c.s); if ((!ok || ok(c, o)) && via(w, x, y, z, o[0], o[1])) return c; } }
   return null;
 }
 

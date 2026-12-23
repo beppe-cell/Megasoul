@@ -8,10 +8,11 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 
 - Lancio dall'aereo, caduta libera, paracadute, bottino, zona che si stringe in sei fasi. Una partita dura circa cinque minuti.
 - Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
-- Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
-- Tasto riparo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
+- Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa con la levetta al bordo del cerchio, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
+- Mira: alzandola la visuale si stringe, e tenendola ancora un po'; la sensibilità scende insieme all'ingrandimento, uguale per ogni arma. Al tocco un aiuto rallenta il dito sul nemico e lo accompagna quando si sposta.
+- Tasto riparo, che compare solo quando ce n'è uno a un passo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
 - Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
-- Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
+- Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino e la nota, accanto alla pausa, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 

@@ -1,6 +1,6 @@
 // Comandi: tastiera e mouse qui, tocco in touch.js. Un solo stato per tutti.
 import { initTouch } from './touch.js';
-export const I = { mx: 0, my: 0, sprint: false, fire: false, ads: false, adsF: false, auto: false, crouch: false, jump: false, dive: 0, lx: 0, ly: 0, touch: false, q: [] };
+export const I = { mx: 0, my: 0, sprint: false, fire: false, ads: false, adsF: false, crouch: false, jump: false, dive: 0, lx: 0, ly: 0, touch: false, q: [] };
 export const act = (a) => I.q.push(a);
 const $ = (s) => document.querySelector(s);
 // tiro: 0 dall'anca, 1 mira e spara, 2 dipende dall'arma. giro: 0 spento, 1 solo in mira, 2 sempre
@@ -27,4 +27,4 @@ export function initInput(ui) {
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !I.touch && ui.playing()) act('unlock'); });
 }
 export function drain() { const q = I.q.splice(0); return q; }
-export function resetInput() { I.mx = I.my = I.lx = I.ly = 0; I.fire = I.ads = I.adsF = I.auto = I.crouch = I.jump = I.sprint = false; I.q.length = 0; for (const b of document.querySelectorAll('#hud .btn.on')) b.classList.remove('on'); }
+export function resetInput() { I.mx = I.my = I.lx = I.ly = 0; I.fire = I.ads = I.adsF = I.crouch = I.jump = I.sprint = false; I.q.length = 0; for (const b of document.querySelectorAll('#hud .btn.on')) b.classList.remove('on'); }
