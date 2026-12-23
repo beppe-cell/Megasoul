@@ -1,6 +1,6 @@
 // Effetti: traccianti, polvere e scintille, fori, bossoli, oggetti a terra, aereo, paracadute, muro della zona.
 import * as THREE from 'three';
-import { litMaterial, U, FINISH } from './gfx.js';
+import { litMaterial, U, FINISH, LUCE } from './gfx.js';
 import { tpWeapon } from './models.js';
 import { RARITY } from './weapons.js';
 
@@ -13,7 +13,7 @@ export class FX {
     const T = this.T = 48; this.tr = []; const tg = new THREE.BufferGeometry(); this.tp = new Float32Array(T * 4 * 3); this.ta = new Float32Array(T * 4 * 2); const ti = [];
     for (let i = 0; i < T; i++) { ti.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); this.ta.set([0, -1, 0, 1, 1, -1, 1, 1], i * 8); }
     tg.setAttribute('position', new THREE.BufferAttribute(this.tp, 3).setUsage(THREE.DynamicDrawUsage)); tg.setAttribute('uv', new THREE.BufferAttribute(this.ta, 2)); tg.setIndex(ti);
-    this.tm = new THREE.Mesh(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 v; void main() { float k = pow(max(0.0, 1.0 - abs(v.y)), 2.0) * v.x; gl_FragColor = vec4(vec3(1.0, .78, .42) * k, 1.0); }' })); this.tm.frustumCulled = false; this.tm.renderOrder = 20; this.g.add(this.tm);
+    this.tm = new THREE.Mesh(tg, new THREE.ShaderMaterial({ ...LUCE, uniforms: { uAl: U.uAl }, side: THREE.DoubleSide, vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uAl; varying vec2 v; void main() { float k = pow(max(0.0, 1.0 - abs(v.y)), 2.0) * v.x; gl_FragColor = vec4(vec3(1.0, .78, .42) * k, uAl * k * .9); }' })); this.tm.frustumCulled = false; this.tm.renderOrder = 20; this.g.add(this.tm);
     // particelle: un solo gruppo di punti
     const N = this.N = 560; this.pp = new Float32Array(N * 3); this.pc = new Float32Array(N * 4); this.ps = new Float32Array(N); this.pt = new Array(N).fill(null); this.pi = 0; const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(this.pp, 3).setUsage(THREE.DynamicDrawUsage)); pg.setAttribute('aC', new THREE.BufferAttribute(this.pc, 4).setUsage(THREE.DynamicDrawUsage)); pg.setAttribute('aS', new THREE.BufferAttribute(this.ps, 1).setUsage(THREE.DynamicDrawUsage));
@@ -38,12 +38,13 @@ export class FX {
   }
   tracer(from, to) { const d = from.distanceTo(to); if (d < 3) return; if (this.tr.length >= this.T) this.tr.shift(); this.tr.push({ o: from.clone(), d: to.clone().sub(from).divideScalar(d), l: d, t: 0, v: Math.max(260, d / .35) }); }
   part(p, v, col, s, life, g = 0, a = .7, gr = 0) { const i = this.pi = (this.pi + 1) % this.N; this.pt[i] = { p: p.clone(), v: v.clone(), c: col, s, l: life, t: 0, g, a, gr }; }
-  impact(p, n, surf, near) {
+  // finto: l'urto e' sull'ingombro di un mobile, il foro resterebbe a mezz'aria
+  impact(p, n, surf, near, finto) {
     const cl = { muro: [.62, .58, .52], legno: [.45, .32, .20], ferro: [.4, .4, .42], terra: [.32, .26, .18] }[surf] || [.5, .5, .5];
     const k = near ? 7 : 4; for (let i = 0; i < k; i++) { b.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(2.2).addScaledVector(n, 1 + Math.random() * 2); this.part(p, b, cl, .02 + Math.random() * .03, .35 + Math.random() * .3, 5, .9); }
     b.copy(n).multiplyScalar(.7); this.part(p, b, cl, .10, .7, -.2, .38, .45); if (near) { b.copy(n).multiplyScalar(1.4); this.part(p, b, cl, .07, .5, 0, .35, .5); }
     if (surf === 'ferro') for (let i = 0; i < 6; i++) { b.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(5).addScaledVector(n, 3); this.part(p, b, [2.2, 1.5, .6], .012, .22 + Math.random() * .15, 9, 2); }
-    if (surf !== 'terra') this.segno(p, n, .055 + Math.random() * .03, 0);
+    if (surf !== 'terra' && !finto) this.segno(p, n, .055 + Math.random() * .03, 0);
   }
   // yaw e misure del disco: tondo in piedi, lungo per chi e' a terra
   contact(p, yaw, w, l) {

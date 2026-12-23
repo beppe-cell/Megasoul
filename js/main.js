@@ -1,6 +1,7 @@
 // Avvio: caricamento, menu, stanze, ciclo di disegno, qualita' adattiva.
 import * as THREE from 'three';
-import { makeRenderer, makeSky, DynShadow, U } from './gfx.js';
+import { makeRenderer, makeSky, DynShadow, U, vento } from './gfx.js';
+import { Bagliore } from './bagliore.js';
 import { World } from './world.js';
 import { loadModels, fetchAll } from './models.js';
 import { Soldier, clamp, damp, lerp } from './soldier.js';
@@ -21,17 +22,17 @@ const err = (t) => { const e = $('#err'); e.textContent = t; e.hidden = false; }
 $('#ver').textContent = window.VER || '';
 
 const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, numeri: true, vol: .8, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));
-const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 32, lod: 22, px: 1, sh: false }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 75, lod: 50, px: 2, sh: true }];
-const q = { ...QL[clamp(opt.q | 0, 0, 2)] }; if (Q.has('q')) Object.assign(q, QL[+Q.get('q')]); if (Q.has('px')) q.px = +Q.get('px');
+const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 32, lod: 22, px: 1, sh: false, erba: [13, .30], cose: [3, 13, 3, 14] }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true, erba: [22, .62], cose: [6, 20, 5, 28], alone: true }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 75, lod: 50, px: 2, sh: true, erba: [32, 1], cose: [9, 30, 8, 45], alone: true, rilievo: true }];
+const q = { ...QL[clamp((Q.has('q') ? Q.get('q') : opt.q) | 0, 0, 2)] }; if (Q.has('px')) q.px = +Q.get('px');
 
-const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null;
-function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, q.px) * scale); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (fx) fx.pm.material.uniforms.uH.value = R.domElement.height * .5; } addEventListener('resize', size); size();
+const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null, alone = q.alone ? new Bagliore(R, q.aa ? 4 : 0) : null; if (alone) U.uAl.value = 1; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null;
+function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, q.px); R.setPixelRatio(alone ? d : d * scale); R.setSize(w, h, false); if (alone) alone.size(w * d, h * d, scale); cam.aspect = w / h; cam.updateProjectionMatrix(); if (fx) fx.pm.material.uniforms.uH.value = (alone ? alone.rt.height : R.domElement.height) * .5; } addEventListener('resize', size); size();
 
 const show = (id) => { for (const s of document.querySelectorAll('section')) if (s.id !== 'load') s.classList.toggle('on', s.id === id); };
 const playing = () => state === 'game' && !document.querySelector('section.on:not(#load)');
 
 (async () => {
-  const TOT = 15.4e6; let got = 0; const pr = (n) => { got += n; $('.bar i').style.width = Math.min(96, got / TOT * 100) + '%'; };
+  const TOT = 23.6e6; let got = 0; const pr = (n) => { got += n; $('.bar i').style.width = Math.min(96, got / TOT * 100) + '%'; };
   const msg = $('#lmsg'); let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); msg.textContent = 'Accendo le luci'; await new Promise((r) => setTimeout(r, 20));
   initRig(); scene.add(world.group); world.lightPlants(); scene.add(makeSky(R, q.sky)); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(im, world.half); hud.show = show; hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene();
   ui(); initInput({ playing, store, arma: () => G && G.wp, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); show('menu'); state = 'menu'; document.body.classList.add('ready'); $('.bar i').style.width = '100%'; $('#load').classList.add('out'); setTimeout(() => $('#load').classList.remove('on'), 550); setTimeout(fetchAll, 600);
@@ -54,9 +55,9 @@ function loop(t) {
   acc += dt; frames++; if (acc > 1.5) { const f = frames / acc; acc = frames = 0; if (state === 'game' && !Q.has('px')) { const o = scale; if (f < 48 && scale > .55) scale = Math.max(.55, scale * (f < 32 ? .8 : .9)); else if (f > 57 && scale < 1) { if (++slow > 3) { scale = Math.min(1, scale * 1.06); slow = 0; } } else slow = 0; if (o !== scale) size(); } }
 }
 function frame(dt) {
-  if (G) { G.update(dt); hud.update(dt); } else if (bg) menuFrame(dt); world.cull(cam, clamp(70 / cam.fov, .8, 3.2)); R.info.reset();
+  if (G) { G.update(dt); hud.update(dt); } else if (bg) menuFrame(dt); vento(U.uTime.value); cam.updateMatrixWorld(); world.cull(cam, clamp(70 / cam.fov, .8, 3.2), G && G.me.alive && G.me.mode === 'ground' ? G.B.p : null); R.info.reset();
   if (shadow) { let on = !G; if (G) for (const p of G.pl) if (p.sol.root.visible && p.sol.root.position.distanceToSquared(cam.position) < 900) { on = true; break; } if (on) { cam.getWorldDirection(sv).setY(0).normalize().multiplyScalar(G ? 12 : 2).add(cam.position); sv.y = Math.max(world.height(sv.x, sv.z), cam.position.y - 6); shadow.render(R, scene, sv); } else U.uShadowOn.value = 0; }
-  R.setClearColor(0x9fb4c4, 1); R.clear(); R.render(scene, cam); if (G && G.me.alive && G.me.mode === 'ground' && vm.w && !G.scoped) { R.clearDepth(); R.render(vm.scene, vm.cam); }
+  if (alone) alone.apri(); R.setClearColor(0x9fb4c4, 1); R.clear(); R.render(scene, cam); if (G && G.me.alive && G.me.mode === 'ground' && vm.w && !G.scoped) { R.clearDepth(); R.render(vm.scene, vm.cam); } if (alone) alone.chiudi(cam);
 }
 const sv = new THREE.Vector3(); window.__frame = frame;
 

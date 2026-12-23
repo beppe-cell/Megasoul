@@ -1,7 +1,7 @@
 // Prima persona: arma e braccia. Le mani sono figlie dell'arma, quindi la presa non si scolla mai; gomiti e spalle seguono.
 import * as THREE from 'three';
 import { M, weaponMesh, loadWeapon, closeWeapon } from './models.js';
-import { litMaterial } from './gfx.js';
+import { litMaterial, U, LUCE } from './gfx.js';
 import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, molla, spinta, D0, LEN } from './pose.js';
 import { WEAPONS } from './weapons.js';
 
@@ -23,20 +23,20 @@ export class ViewModel {
     this.QA = {}; for (const s of ['R', 'L']) for (const n of ['clav', 'shl', 'armT', 'armM', 'arm', 'elb', 'fore', 'foreM', 'foreT', 'hand']) this.QA[n + s] = qt();
     this.H = { R: v3(), L: v3() }; this.HQ = { R: qt(), L: qt() };
     // vampata: stella vista di fronte e due lingue incrociate lungo la canna, stesso materiale
-    const g = new THREE.PlaneGeometry(1, 1); this.flash = new THREE.Group(); this.fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 }, s: { value: 0 }, n: { value: 5 } },
+    const g = new THREE.PlaneGeometry(1, 1); this.flash = new THREE.Group(); this.fm = new THREE.ShaderMaterial({ ...LUCE, side: THREE.DoubleSide, uniforms: { uAl: U.uAl, a: { value: 0 }, s: { value: 0 }, n: { value: 5 } },
       vertexShader: 'attribute float jet; varying vec2 v; varying float j; void main() { j = jet; v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float a, s, n; varying vec2 v; varying float j;
+      fragmentShader: `uniform float a, s, n, uAl; varying vec2 v; varying float j;
         float h(float x) { return fract(sin(x * 91.7 + s * 13.1) * 43758.5); } float ns(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(i), h(i + 1.0), f); }
         void main() {
           float k, q;
           if (j < .5) { float r = length(v), t = atan(v.y, v.x); float lob = pow(abs(cos(t * n * .5 + s)), 2.5), f = (.30 + .62 * lob) * (.62 + .5 * ns(t * 4.0 + 20.0)); k = max(0.0, 1.0 - r / f); q = exp(-r * r * 26.0); }
           else { float x = v.x * .5 + .5, y = abs(v.y), w = (.16 + .5 * sin(min(1.0, x * 1.5) * 3.14159)) * (1.0 - x) * (.7 + .6 * ns(x * 7.0 + s)); k = max(0.0, 1.0 - y / max(w, .001)) * smoothstep(1.0, .55, x + .25 * ns(x * 11.0)); q = k * k * (1.0 - x) * .8; }
-          vec3 c = vec3(1.0, .36, .07) * k * 1.3 + vec3(1.0, .74, .34) * k * k * 1.6 + vec3(1.0, .95, .82) * q * 2.4; gl_FragColor = vec4(c * a, 1.0); }` });
+          vec3 c = vec3(1.0, .36, .07) * k * 1.3 + vec3(1.0, .74, .34) * k * k * 1.6 + vec3(1.0, .95, .82) * q * 2.4; c *= a; gl_FragColor = vec4(c, uAl * clamp(max(c.r, c.g) * .8, 0.0, .9)); }` });
     const jt = (geo, v) => geo.setAttribute('jet', new THREE.BufferAttribute(new Float32Array(4).fill(v), 1)); this.star = new THREE.Mesh(jt(g.clone(), 0), this.fm); this.flash.add(this.star); this.jets = [0, 1].map((i) => { const m = new THREE.Mesh(jt(g.clone().translate(.5, 0, 0).rotateX(i * Math.PI / 2).rotateY(Math.PI / 2), 1), this.fm); this.flash.add(m); return m; });
     for (const m of this.flash.children) m.renderOrder = 9; this.flash.visible = false; this.gun.add(this.flash);
-    this.dot = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 } },
+    this.dot = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: LUCE.blending, blendSrc: LUCE.blendSrc, blendDst: LUCE.blendDst, blendSrcAlpha: LUCE.blendSrcAlpha, blendDstAlpha: LUCE.blendDstAlpha, uniforms: { a: { value: 0 }, uAl: U.uAl },
       vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float a; varying vec2 v; void main() { float r = length(v); float k = (1.0 - smoothstep(.12, .22, r)) + pow(max(0.0, 1.0 - r), 3.0) * .5; gl_FragColor = vec4(vec3(1.0, .10, .05) * k * a, 1.0); }' }));
+      fragmentShader: 'uniform float a, uAl; varying vec2 v; void main() { float r = length(v); float k = (1.0 - smoothstep(.12, .22, r)) + pow(max(0.0, 1.0 - r), 3.0) * .5; gl_FragColor = vec4(vec3(1.0, .10, .05) * k * a, uAl * min(k * a, 1.0) * .35); }' }));
     this.dot.scale.setScalar(.030); this.dot.renderOrder = 8; this.rig.add(this.dot);
   }
   // l'arma si apre quando va in mano; finche' il modello non e' pronto le mani restano fuori campo

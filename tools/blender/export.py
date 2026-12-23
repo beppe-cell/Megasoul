@@ -106,6 +106,8 @@ def immagini():
     l = np.maximum(clean(ind @ LUM, ids), 1e-4)[..., None]; wide = smooth(ind, ids, 14); ind = wide / np.maximum(wide @ LUM, 1e-4)[..., None] * l
     ao = smooth(np.where(lit, contatto('static'), .55)[..., None], ids, 1)
     ind = ind * ao
+    # il soffitto sopra una lampada non deve bruciarsi in una macchia bianca: oltre .5 la luce sale sempre piu' piano, fino a 1
+    l = np.maximum(ind @ LUM, 1e-4)[..., None]; ind = ind * np.where(l > .5, .5 + .5 * (1 - np.exp(-(l - .5) / .5)), l) / l
     ind = fill(ind, m, 3); d = fill(d[..., :1], m, 3)
     save(np.sqrt(np.clip(ind / IMAX, 0, 1)), 'lm_i', 84)
     save((d / DMAX)[..., 0], 'lm_d', 82)
