@@ -398,6 +398,7 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
         if f + 1 < floors or access:
             b.stairs(s0, sy, zf, 0, sw, run, z + H - zf, None, 'planks' if lay != 'concrete' else 'concrete', (.95, .85, .75), 'plaster', WHITE, closed=f == 0)
             b.rail([(hole[0], sy), (hole[1], sy)], z + H, .95, 'wood', (.40, .27, .17))
+            b.node(s0 - .45, sy - .38, zf, 'door')      # davanti al primo gradino: un divano vicino non taglia piu' la rampa fuori dai percorsi
             if f + 2 >= tops: b.rail([(hole[0], D - T), (hole[0], sy)], z + H, .95, 'wood', (.40, .27, .17))      # dove parte un'altra rampa la ringhiera la sbarrerebbe
         # stanze
         dS = [(fd + DW / 2 if not shopfront else 3.35 + DW / 2, T)] if f == 0 else []

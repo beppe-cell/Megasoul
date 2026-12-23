@@ -7,7 +7,7 @@ Coordinate di facciata (vedi lato): x lungo il muro, y negativa verso fuori, z i
 import math
 import numpy as np
 from build import *
-from insegne import CELLE, LATO
+from insegne import CELLE, CELLE2, LATO
 
 rng = np.random.default_rng(77)
 T = 0.25
@@ -169,11 +169,11 @@ def tenda(b, s0, s1, z, tint):
 
 def foglio(b, n, x, z, y=-.012, sc=1.0, sp=0.0, tint=W, storto=0.0):
     """Insegna o manifesto dalla cella n dell'atlante, angolo in basso a sinistra in (x, z). sp = spessore del pannello."""
-    cx, cy, w, h = CELLE[n]; li = LAYERS['signs']; e = .006
-    LAYERS['signs'] = (li[0], li[1] * sc)
+    S_ = 'signs' if n in CELLE else 'signs2'; cx, cy, w, h = (CELLE if n in CELLE else CELLE2)[n]; li = LAYERS[S_]; e = .006
+    LAYERS[S_] = (li[0], li[1] * sc)
     ang = math.radians(storto); u, v = (math.cos(ang), 0, math.sin(ang)), (-math.sin(ang), 0, math.cos(ang))
-    b.panel((x, y - sp, z), u, v, [[(e, e), (w * sc - e, e), (w * sc - e, h * sc - e), (e, h * sc - e)]], 'signs', tint, off=(cx * sc, cy * sc), dens=1.0, **K)
-    LAYERS['signs'] = li
+    b.panel((x, y - sp, z), u, v, [[(e, e), (w * sc - e, e), (w * sc - e, h * sc - e), (e, h * sc - e)]], S_, tint, off=(cx * sc, cy * sc), dens=1.0, **K)
+    LAYERS[S_] = li
     if sp: b.box(x - .03, x + w * sc + .03, y - sp + .004, 0, z - .03, z + h * sc + .03, 'metal', FERRO, skip='n', dens=.5, **K)
 
 

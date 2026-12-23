@@ -225,7 +225,7 @@ def cose_mat():
     m, n = nodes('cose'); L = n.links.new; out = n.nodes.new('ShaderNodeOutputMaterial'); bs = n.nodes.new('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .5; at = n.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'uvl'; sp = n.nodes.new('ShaderNodeSeparateXYZ'); L(at.outputs['Vector'], sp.inputs[0])
     from PIL import Image
     import glob
-    fs = sorted(glob.glob(f'{D}/cose/c*.png')); k = len(fs); Image.fromarray(np.concatenate([np.asarray(Image.open(f).convert('RGB')) for f in fs])).save(f'{D}/_cose.png')
+    fs = sorted(glob.glob(f'{D}/cose/c*.png')); k = len(fs); Image.fromarray(np.concatenate([np.asarray(Image.open(f).convert('RGB')) for f in fs])).save(f'{D}/_cose{os.getpid()}.png'); os.replace(f'{D}/_cose{os.getpid()}.png', f'{D}/_cose.png')      # due viste insieme non si rubano il file a meta'
     im = n.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(f'{D}/_cose.png'); a = n.nodes.new('ShaderNodeMath'); a.operation = 'ADD'; L(sp.outputs[2], a.inputs[0]); L(sp.outputs[1], a.inputs[1]); d = n.nodes.new('ShaderNodeMath'); d.operation = 'DIVIDE'; L(a.outputs[0], d.inputs[0]); d.inputs[1].default_value = k
     v = n.nodes.new('ShaderNodeMath'); v.operation = 'SUBTRACT'; v.inputs[0].default_value = 1; L(d.outputs[0], v.inputs[1]); c = n.nodes.new('ShaderNodeCombineXYZ'); L(sp.outputs[0], c.inputs[0]); L(v.outputs[0], c.inputs[1]); L(c.outputs[0], im.inputs[0]); L(im.outputs[0], bs.inputs['Base Color']); L(bs.outputs[0], out.inputs[0]); return m
 
@@ -299,7 +299,7 @@ def view():
     bpy.ops.render.render(write_still=True)
 
 
-LW, LH = 4096, 2048
+LW, LH = 4096, 3072
 PN, PL = 168, (1.5, 4.5, 7.5, 10.5, 14.5)     # sonde: griglia da 2.5 m, quote sopra il terreno
 
 

@@ -9,7 +9,7 @@ import numpy as np
 LAYERS = {n: (i, s) for i, (n, s) in enumerate([
     ('plaster', 3.0), ('brick', 2.0), ('concrete', 3.0), ('planks', 2.0), ('rooftile', 2.0), ('corrug', 2.0), ('parquet', 2.0), ('tile', 1.6),
     ('wood', 1.5), ('stone', 2.4), ('metal', 2.0), ('fabric', 1.0), ('crate', 1.2), ('tar', 3.0), ('hay', 1.4),
-    ('grass', 4.0), ('dirt', 4.0), ('asphalt', 4.0), ('cobble', 2.4), ('sand', 4.0), ('rock', 5.0), ('paint', 2.0), ('signs', 4.0)])}
+    ('grass', 4.0), ('dirt', 4.0), ('asphalt', 4.0), ('cobble', 2.4), ('sand', 4.0), ('rock', 5.0), ('paint', 2.0), ('signs', 4.0), ('signs2', 4.0)])}
 W = (1, 1, 1)
 
 
@@ -167,31 +167,38 @@ class Builder:
         w = self.dens
         for s0, s1, h0, h1 in ops:
             p = lambda s, k, h: np.array([*(a + d * s + nr * k), z0 + h])
-            e = t / 2
-            self.quad(p(s0, -e, h0), p(s0, e, h0), p(s0, e, h1), p(s0, -e, h1), out, tout)
-            self.quad(p(s1, e, h0), p(s1, -e, h0), p(s1, -e, h1), p(s1, e, h1), out, tout)
-            if h1 < H - 1e-6: self.quad(p(s0, e, h1), p(s1, e, h1), p(s1, -e, h1), p(s0, -e, h1), out, tout)      # senza architrave se il varco continua nel muro sopra
+            e = t / 2; v = dict(visible=not trim)      # con la cornice le spallette le riveste lei: due facce sovrapposte si annerirebbero a vicenda nella cottura
+            self.quad(p(s0, -e, h0), p(s0, e, h0), p(s0, e, h1), p(s0, -e, h1), out, tout, **v)
+            self.quad(p(s1, e, h0), p(s1, -e, h0), p(s1, -e, h1), p(s1, e, h1), out, tout, **v)
+            if h1 < H - 1e-6: self.quad(p(s0, e, h1), p(s1, e, h1), p(s1, -e, h1), p(s0, -e, h1), out, tout, **v)      # senza architrave se il varco continua nel muro sopra
             if h0 > 0.02:
-                self.quad(p(s0, -e, h0), p(s1, -e, h0), p(s1, e, h0), p(s0, e, h0), out, tout)
+                self.quad(p(s0, -e, h0), p(s1, -e, h0), p(s1, e, h0), p(s0, e, h0), out, tout, visible=not (trim and sill and h0 > .3))
             if trim:
                 self._frame(a, d, nr, z0, s0, s1, h0, h1, t, ttrim, sill and h0 > 0.3)
         for c in caps:
-            if c == 't': self.panel(oo + up * H, d3, -n3, [[(0, 0), (L, 0), (L, t), (0, t)]], out, tout)
+            if c == 't':      # la testa del muro si interrompe dove un varco arriva fino in cima
+                e = [0.0] + [q for o in ops if o[3] >= H - 1e-6 for q in o[:2]] + [L]
+                self.panel(oo + up * H, d3, -n3, [[(p, 0), (q, 0), (q, t), (p, t)] for p, q in zip(e[::2], e[1::2]) if q - p > 1e-4], out, tout)
             if c == 'a': self.quad([*(a - nr * t / 2), z0], [*(a + nr * t / 2), z0], [*(a + nr * t / 2), z1], [*(a - nr * t / 2), z1], out, tout)
             if c == 'b': self.quad([*(b + nr * t / 2), z0], [*(b - nr * t / 2), z0], [*(b - nr * t / 2), z1], [*(b + nr * t / 2), z1], out, tout)
 
     def _frame(self, a, d, nr, z0, s0, s1, h0, h1, t, tint, sill):
-        """Cornice sporgente attorno all'apertura, senza collisione."""
+        """Cornice attorno all'apertura, senza collisione: fuori, nello spessore del muro e dentro. Alle porte esterne anche la soglia."""
         ang = math.degrees(math.atan2(d[1], d[0]))
         with self.push(a[0], a[1], z0, rz=ang):
             f, g = 0.09, 0.035
-            y0, y1 = -t / 2 - g, t / 2 + 0.015
-            k = dict(solid=False, dens=0.6)
-            self.box(s0 - f, s0, y0, y1, h0, h1 + f, 'wood', tint, skip='n', **k)
-            self.box(s1, s1 + f, y0, y1, h0, h1 + f, 'wood', tint, skip='n', **k)
-            self.box(s0, s1, y0, y1, h1, h1 + f, 'wood', tint, skip='new', **k)
+            y0, y1 = -t / 2 - g, t / 2 + 0.02
+            k = dict(solid=False, dens=0.75); q = dict(solid=False, dens=0.4)
+            self.box(s0 - f, s0, y0, y1, h0, h1 + f, 'wood', tint, skip='wtb', **k)
+            self.box(s1, s1 + f, y0, y1, h0, h1 + f, 'wood', tint, skip='etb', **k)
+            self.box(s0, s1, y0, y1, h1, h1 + f, 'wood', tint, skip='tew', **k)
+            for x, w_ in ((s0 - f, 1), (s1 + f, 0)):      # il fianco si vede solo dove la cornice sporge dal muro
+                p = [(x, y0, h0), (x, -t / 2, h0), (x, -t / 2, h1 + f), (x, y0, h1 + f)]; self.quad(*(p[::-1] if w_ else p), 'wood', tint, **q)
+            self.quad((s0 - f, y0, h1 + f), (s1 + f, y0, h1 + f), (s1 + f, -t / 2, h1 + f), (s0 - f, -t / 2, h1 + f), 'wood', tint, **q)
             if sill:
-                self.box(s0 - f - .03, s1 + f + .03, y0 - .07, y1, h0 - .07, h0, 'concrete', (.95, .93, .9), skip='n', **k)
+                self.box(s0 - f - .03, s1 + f + .03, y0 - .07, y1 + .02, h0 - .07, h0, 'concrete', (.95, .93, .9), skip='', **k)
+            elif h0 <= .02 and t >= .16:
+                self.box(s0, s1, -t / 2 - .02, t / 2 + .02, h0 - .06, h0 + .048, 'concrete', (.92, .90, .86), skip='bew', **k)
 
     def slab(self, x0, x1, y0, y1, z, t, top, bot, ttop=W, tbot=W, hole=None, sides=False, side='concrete'):
         """Solaio con faccia superiore a quota z e un eventuale foro rettangolare."""

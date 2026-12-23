@@ -16,7 +16,7 @@ W = np.load(f'{D}/world.npz'); L = np.load(f'{D}/lmuv.npz'); NAV = np.load(f'{D}
 import hashlib
 firma = hashlib.sha1(); [firma.update(np.ascontiguousarray(W[k]).tobytes()) for k in ('LUV', 'CH', 'CHARTS')]
 assert 'firma' in L.files and str(L['firma']) == firma.hexdigest(), 'lmuv.npz non e\' di questo mondo: rifare le passate static di bakeworld.py'
-LW, LH = 4096, 2048
+LW, LH = 4096, 3072
 HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
 IMAX = 1.6                    # tetto della luce indiretta, codificata come radice

@@ -263,10 +263,13 @@ def t_hay():
     c = close(load('hay')); return photo(match(even(c, .3, 60), '987F46', .6), bands(c @ LUM, (1.0, .8), (3, 1.2), (8, 1)), .46, .95)
 
 
-def t_signs():                         # insegne e manifesti: foglio disegnato in insegne.py
+def t_signs(quale=1):                  # insegne e manifesti: fogli disegnati in insegne.py
     import insegne
-    c = np.asarray(Image.fromarray((insegne.foglio() * 255).astype(np.uint8)).resize((N, N), Image.LANCZOS), np.float32) / 255
+    c = np.asarray(Image.fromarray((insegne.foglio(quale) * 255).astype(np.uint8)).resize((N, N), Image.LANCZOS), np.float32) / 255
     return photo(c, G(c @ LUM, 1.0) * .02, .02, .62)
+
+
+def t_signs2(): return t_signs(2)
 
 
 def t_bark():                          # i tronchi la moltiplicano per il colore della specie: vedi plants() in js/world.js
@@ -337,7 +340,7 @@ if __name__ == '__main__':
     for name, (i, size) in LAYERS.items():
         c, h, amp, ro = globals()['t_' + name]()
         if name in ('cobble', 'stone', 'brick'): a, z = np.percentile(h, (2, 98)); alt[name] = np.clip((h - a) / (z - a), 0, 1)[::-1]
-        foto = os.path.exists(f'{SRC}/{name}.jpg') or name == 'signs'
+        foto = os.path.exists(f'{SRC}/{name}.jpg') or name.startswith('signs')
         s = amp if foto else amp * N / size
         dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5 * s
         dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5 * s

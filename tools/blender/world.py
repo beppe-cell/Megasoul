@@ -10,6 +10,7 @@ import houses as K
 import decor as X
 import arredo as C
 import ripari
+import strutture as Z
 from sdf import noise, step
 
 HN, CELL = 241, 1.75
@@ -22,6 +23,11 @@ PADS = {'borgo': (-3, -5, 62, 51, 5.0, 26), 'porto': (32, -128, 56, 15, 1.7, 16)
         'fattoria': (-132, 118, 45, 37, 8.0, 26), 'motel': (-132, -42, 44, 34, 4.6, 24), 'villa': (-30, 113, 32, 27, 10.0, 22), 'faro': (152, -141, 9, 9, 6.5, 13),
         'rudere1': (28, 87, 8, 7, 8.6, 12), 'rudere2': (-98, 36, 8, 7, 6.6, 12), 'cascina': (112, 46, 12, 11, 7.2, 16), 'casamare': (-72, -112, 13, 11, 5.2, 16),
         'campeggio': (-176, 40, 12, 12, 9.0, 16), 'cascina2': (172, 88, 12, 11, 10.5, 18)}
+VECCHIE = len(PADS)      # le piazzole che seguono non toccano il piano di queste
+PADS.update(cantiere=(13, 157, 15, 11, 9.4, 14), trulli=(-66, 159, 17, 11, 8.8, 14), mulino=(-150, 170, 8, 8, 9.4, 14), segheria=(-144, 6, 14, 11, 5.9, 14), officina=(-83, -21, 13, 10, 4.6, 10),
+            villetta=(-78, -50, 9, 8, 4.4, 10), capanni=(-138, -130, 16, 6.5, 3.3, 12), torre=(-170, -114, 7, 7, 5.1, 12), chiesetta=(-14, -86, 8, 10, 6.4, 13), quartiere=(80, 2.5, 18.5, 23.5, 4.8, 9),
+            podere=(-10, 66, 10, 8, 5.7, 12), cabina=(-26, 57, 3, 3, 5.6, 7), frantoio=(-76, 91, 10, 9, 8.4, 12), masseria=(166, 134, 15, 13, 8.0, 15), serre=(172, 28, 11, 10, 8.6, 12), casaest=(180, -112, 9, 8, 4.9, 12),
+            stradale=(69, -51, 15, 8.5, 5.0, 9), vigna=(54, -82, 4, 4, 5.8, 8), serbatoio=(112, 84, 4.5, 4.5, 8.6, 10), forte1=(112, -129, 6.5, 6.5, 2.9, 9), forte2=(24, 118, 6.5, 6.5, 8.2, 9), forte3=(-52, -138, 6.5, 6.5, 3.0, 9))
 # strade: punti, semilarghezza, tipo (0 terra, 1 asfalto, 2 ciottoli)
 ROADS = [([(-215, -44), (-150, -39), (-100, -36), (-60, -33), (36, -33), (80, -36), (100, -44), (176, -46), (215, -52)], 3.6, 1),
          ([(36, -33), (39, -60), (36, -90), (33, -114)], 3.0, 1),
@@ -29,7 +35,12 @@ ROADS = [([(-215, -44), (-150, -39), (-100, -36), (-60, -33), (36, -33), (80, -3
          ([(-40, -33), (-40, 12), (-38, 46), (-32, 76), (-30, 90)], 2.6, 2),
          ([(-40, 46), (-70, 62), (-100, 80), (-122, 92)], 2.0, 0), ([(-30, 90), (0, 84), (28, 78), (54, 72)], 1.7, 0),
          ([(100, -44), (108, -86), (128, -118), (150, -132)], 1.9, 0), ([(33, -114), (-20, -112), (-60, -106)], 1.8, 0), ([(-60, -106), (-92, -78), (-108, -40)], 1.8, 0),
-         ([(66, 92), (92, 66), (110, 56), (140, 66), (166, 80)], 1.8, 0), ([(-122, 92), (-150, 66), (-172, 50)], 1.6, 0), ([(110, 56), (128, 20), (136, 2)], 1.8, 0)]
+         ([(66, 92), (92, 66), (110, 56), (140, 66), (166, 80)], 1.8, 0), ([(-122, 92), (-150, 66), (-172, 50)], 1.6, 0), ([(110, 56), (128, 20), (136, 2)], 1.8, 0),
+         # contrade: avamposto - cantiere - trulli - mulino, segheria, costa di ponente, quartiere, masseria, serre, casa di levante, cappella, frantoio
+         ([(50, 141), (30, 145), (10, 147), (-16, 146), (-44, 148), (-66, 151), (-90, 154), (-116, 155), (-138, 159), (-146, 163)], 1.8, 0), ([(-126, -14), (-128, 0), (-122, 14), (-112, 30), (-108, 48), (-103, 72)], 1.6, 0),
+         ([(-76, -92), (-88, -104), (-104, -117), (-124, -121), (-142, -121), (-160, -110)], 1.6, 0), ([(84, -37), (81, -22), (80, -8), (80, 6), (80, 18)], 2.5, 1),
+         ([(162, 78), (159, 92), (160, 106), (164, 120)], 1.6, 0), ([(160, 110), (148, 126), (138, 138), (128, 142)], 1.6, 0), ([(130, 16), (146, 19), (161, 24)], 1.5, 0), ([(128, -118), (150, -113), (170, -119)], 1.5, 0),
+         ([(-14, -112), (-15, -104), (-14, -94)], 1.3, 0), ([(-86, 71), (-80, 78), (-77, 84)], 1.4, 0), ([(36, -78), (46, -82), (51, -82)], 1.3, 0), ([(-34, 66), (-26, 63), (-16, 60)], 1.2, 0)]
 
 
 def seg_dist(x, y, pts):
@@ -73,9 +84,12 @@ def height(x, y):
     e = np.maximum(np.maximum(np.abs(x) - 196, y - 196), 0)
     h = h + (e * .42 + e * e * .006) * (.6 + .8 * n2(x, y, 1 / 45, 5)) * step(inland, -10, 40)
     # piazzole
-    for cx, cy, hx, hy, z, bl in PADS.values():
+    tutela = 1.0
+    for i, (cx, cy, hx, hy, z, bl) in enumerate(PADS.values()):
         d = np.hypot(np.maximum(np.abs(x - cx) - hx, 0), np.maximum(np.abs(y - cy) - hy, 0))
         w = 1 - step(d, 0, bl)
+        if i < VECCHIE: tutela = tutela * step(d, 1, 7)
+        else: w = w * tutela
         h = h * (1 - w) + z * w
     return h
 
@@ -144,6 +158,13 @@ def splat(n=1024):
     # villa
     rect(-46, -14, 96, 110, 0, 2, 1.2, .8); rect(-32.5, -27.5, 88, 112, 2, .3, .3)
     rect(140, 164, -152, -130, 0, 3, 2, .8); rect(-86, -60, -122, -100, 0, 3, 2, .7); rect(100, 124, 36, 56, 0, 3, 2, .7); rect(162, 184, 78, 98, 0, 3, 2, .7); rect(-188, -164, 28, 52, 0, 4, 2, .8)
+    # contrade
+    rect(-3, 29, 146, 168, 0, 3, 2.5, .95); rect(-82, -50, 149, 169, 0, 3, 2.5, .75); rect(-71.5, -65.5, 151, 162.6, 2, .3, .3); rect(-158, -142, 162, 178, 0, 3, 2, .8); rect(-159, -129, -5, 17, 0, 3, 2.5, .9)
+    rect(-94, -74, -32.5, -23.5, 1, .5, .6); rect(-97, -72, -33, -11, 0, 3, 2, .8); rect(-81, -75, -46, -38, 0, 1.5, 1, .8); rect(-153, -122, -127, -122, 0, 3, 2, .8); rect(-179, -161, -123, -105, 0, 3, 2, .7)
+    rect(-17.6, -10.4, -96, -91, 2, .4, .4); rect(-22, -6, -97, -76, 0, 3, 2, .6); rect(74.9, 79.0, -19, 16, 2, .3, .3); rect(63, 99, -20, 22, 0, 3, 2, .6); rect(76, 85, 14, 21, 1, .6, .5)
+    rect(-20, 0, 57, 74, 0, 3, 2, .6); rect(-86, -66, 82, 99, 0, 3, 2, .8); rect(152, 180, 121, 147, 0, 3, 2, .85); rect(161, 183, 18, 38, 0, 3, 2, .75); rect(171, 189, -120, -104, 0, 3, 2, .6)
+    rect(59.2, 63.2, -46, -38, 0, 1, .8, .8); rect(72.8, 76.8, -48, -38, 0, 1, .8, .8); rect(58, 84, -97, -70, 0, 2, 1.5, .55); rect(48, 60, -88, -76, 0, 2, 1.5, .7)
+    for n in ('forte1', 'forte2', 'forte3', 'serbatoio'): cx, cy, hx, hy = PADS[n][:4]; rect(cx - hx, cx + hx, cy - hy, cy + hy, 0, 2, 1.5, .7)
     for i, j in ((0, 1), (0, 2)): out[..., i] = np.minimum(out[..., i], 1 - out[..., j])
     out[..., 1] = np.minimum(out[..., 1], 1 - out[..., 2])
     return out
@@ -381,6 +402,11 @@ def villa():
 PALI = []
 
 
+def nuova(x, y, m=1.5):
+    """Dentro una delle contrade aggiunte dopo."""
+    return any(abs(x - c[0]) < c[2] + m and abs(y - c[1]) < c[3] + m for c in list(PADS.values())[VECCHIE:])
+
+
 def isolati():
     with b.push(152, -141, PADS['faro'][4], rz=0):
         with b.push(-2.5, -2.5):
@@ -404,6 +430,7 @@ def isolati():
         b.spot(1.6, 0, 0, 1)
     # muretti e steccati di campagna, coperture lungo i sentieri
     for x, y, r, L in ((70, 58, 40, 16), (-80, 50, 30, 18), (-92, -70, -50, 16), (62, -72, 80, 18), (12, -78, 5, 20), (-34, -84, -12, 22), (92, 20, 70, 18), (-150, 72, 20, 16), (150, 30, -20, 18), (0, 66, -8, 20), (-110, 6, 80, 16), (75, -100, 30, 16), (170, 20, 100, 16)):
+        if (x, y) in ((62, -72), (-34, -84), (150, 30), (170, 20), (75, -100)): continue      # il posto e' della vigna, della cappella, delle serre
         zz = float(min(ground(x, y), ground(x + math.cos(math.radians(r)) * L, y + math.sin(math.radians(r)) * L)))
         zz = float(np.mean([ground(x + math.cos(math.radians(r)) * L * t, y + math.sin(math.radians(r)) * L * t) for t in np.linspace(0, 1, 5)]))
         n = max(2, int(L // 4))
@@ -419,8 +446,9 @@ def isolati():
         put(K.pole, x, yr + 6.2, 90, None, None)
         PALI.append((x, yr + 6.2, float(ground(x, yr + 6.2))))
     for x, y in ((66, 26), (84, -78), (-84, 0), (-70, 92), (6, 104), (-104, -94), (146, 52), (64, -52), (-90, 100), (180, 24), (30, 60), (-20, -76), (-8, 160), (-70, 160), (150, 150), (186, 130), (-190, 0), (-180, 90), (-190, -90), (-150, -100)):
-        zz = float(ground(x, y))
-        with b.push(x, y, zz - .05, rz=rng.uniform(0, 90)):
+        zz = float(ground(x, y)); giro = rng.uniform(0, 90)
+        if nuova(x, y) or not clear_of(x, y, 1.5): continue
+        with b.push(x, y, zz - .05, rz=giro):
             K.crate(b, 1.1, (.80, .84, .66))
             with b.push(1.3, .2): K.crate(b, .8, (.80, .84, .66))
             b.spot(.5, 1.8, .1, 1)
@@ -431,6 +459,126 @@ def cavi():
     for (x0, y0, z0), (x1, y1, z1) in zip(PALI, PALI[1:]):
         if x1 - x0 > 40: continue
         for dy in (-.8, 0, .8): X.cavo(b, (x0, y0 + dy, z0 + 7.12), (x1, y1 + dy, z1 + 7.12), .9)
+
+
+PIANTATI = []       # alberi messi a mano: x, y, tipo
+
+
+def contrade():
+    """Le contrade fra un paese e l'altro. Generatore di numeri a parte: gli edifici fatti prima restano uguali."""
+    R = Z.rng; H = K.house; q = lambda n: PADS[n][4]
+    def cassa(x, y, z=None, raro=0, t=(1, 1, 1)):
+        with b.push(x, y, float(ground(x, y)) - .04 if z is None else z, rz=float(R.uniform(0, 90))):
+            K.crate(b, 1.0, t)
+            with b.push(1.2, .1): K.crate(b, .8, t)
+            b.spot(.5, 1.7, .04, raro)
+    def tondo(x, y, r): FOOT.append((x, y, r, r, 0))
+    # cantiere e gru, sulla strada fra l'avamposto e i trulli
+    z = q('cantiere'); bld(Z.cantiere, 9, 159.5, 0, (15.6, 11), 'cantiere', None, m=2.2)
+    with b.push(24, 160.5, z): Z.gru(b, 25, 25, giro=206)
+    tondo(24, 160.5, 2.6); put(K.container, 24.5, 151.5, 4, (6.06, 2.44), z, K.CT[3], True); put(K.metalfence, -3, 168, 0, None, z, 30); put(K.metalfence, -3, 153, 90, None, z, 15); put(K.metalfence, 28.5, 168, -90, None, z, 9)
+    for x, y, a in ((20.6, 166, 0), (17.5, 153, 88)): put(K.jersey, x, y, a, None, z, 2)
+    with b.push(1.5, 149.6, z, rz=6): Q_tubi(b)
+    cassa(20, 156, z); cassa(-1, 151, z)
+    for i in range(3): K.barrel(b, 21 + i * .66, 148.8, [K.YEL, K.BLUE, K.RED][i], z)
+    # trulli attorno a un'aia
+    z = q('trulli'); bld(Z.trullo, -69, 165.4, 0, (14.6, 5.2), 'trulli', 3, ('living', 'kitchen', 'bed')); bld(Z.trullo, -54.4, 158.4, -90, (9.9, 5.2), 'trulli', 2, ('kitchen', 'bed')); bld(Z.trullo, -79.2, 157.4, 90, (5.2, 5.2), 'trulli', 1, ('store',))
+    for x, y, a, L in ((-83, 150, 90, 4), (-83, 163.5, 90, 6), (-61, 169.8, 0, 12), (-49.6, 151, 90, 18)): put(K.stonewall, x, y, a, None, z, L, 1.0)
+    put(K.bench, -71.6, 161.6, 0, (1.7, .45), z); cassa(-60.5, 162.4, z); cassa(-75.6, 152.4, z); put(K.car, -60.4, 151.4, 172, (4.3, 1.74), z, (.78, .74, .62))
+    # mulino
+    z = q('mulino'); bld(Z.mulino, -150, 171, 0, (9.2, 9.2), 'mulino', None); cassa(-143.4, 172.8, z, 1); put(K.stonewall, -157.6, 164, 90, None, z, 13, 1.0)
+    with b.push(-156, 163.2, z): K.bale(b, 0, 0, 20)
+    # segheria
+    z = q('segheria'); bld(Z.segheria, -147.6, 8, 0, (16, 8), 'segheria', None, m=1.6)
+    for x, y, a, r_ in ((-156.4, -3.4, 3, 4), (-149.6, -3.0, -4, 3)): put(Z.tronchi, x, y, a, None, z, 5.2, r_)
+    put(Z.tronchi, -133.4, -4.6, 86, None, z, 5.2, 4)
+    for x, y, h in ((-153.8, -3.3, 2), (-147, -3.2, 2), (-133.2, -2, 2)): FOOT.append((x, y, 3, 2, 0))
+    bld(Z.capanno, -133.4, 10.4, -90, (5.6, 4.4), 'segheria', (.62, .46, .34), 'office', False)
+    with b.push(-137.6, -.4, z, rz=-8):      # insegna su due pali
+        for x in (0, 2.9): b.box(x - .06, x + .06, -.06, .06, -.6, 2.9, 'planks', (.66, .52, .38), skip='b', turn=True)
+        X.foglio(b, 'segheria', .02, 2.25, y=-.07, sc=1.45, sp=.05)
+    put(K.truck, -139, 15.2, 4, (6.3, 2.3), z, (.50, .28, .16)); cassa(-142.4, 1.4, z)
+    # officina e villetta sulla provinciale
+    z = q('officina'); bld(Z.officina, -83, -18.6, 0, (15, 9.4), 'officina', None, m=2.2); put(K.car, -92.4, -26.4, 84, (4.3, 1.74), z, (.62, .22, .16)); put(K.car, -73.4, -24.2, 96, (4.3, 1.74), z, (.40, .42, .44)); cassa(-73.6, -14.8, z)
+    for i in range(4): K.barrel(b, -89 + (i % 2) * .66, -11.6 + (i // 2) * .66, [K.RED, K.STEEL, K.BLUE, K.RED][i], z)
+    z = q('villetta'); bld(H, -78, -51, 180, (12, 9), 'villetta', R, 12, 9, 2, K.PINK, 'plaster', 'gable', K.BLUE); put(K.stonewall, -88, -43.4, 0, None, z, 7, 1.0); put(K.stonewall, -74, -43.4, 0, None, z, 7, 1.0); cassa(-69.4, -53, z)
+    # capanni dei pescatori e torre sulla costa di ponente
+    z = q('capanni')
+    for x, y, a, c, k in ((-148, -130.6, 3, (.40, .60, .68), 'bed'), (-138.4, -131.4, -2, (.80, .46, .34), 'kitchen'), (-128.6, -130.4, 4, (.86, .74, .44), 'store')): bld(Z.capanno, x, y, a, (5.6, 4.4), 'capanni', c, k, m=2.6)
+    for x, y, a, c in ((-143.4, -139.6, 74, (.26, .48, .60)), (-133.2, -140.2, 100, (.78, .34, .24)), (-122.2, -136.8, 128, (.86, .82, .70))): put(K.boat, x, y, a, None, float(ground(x, y)) + .02, c); tondo(x, y, 2.6)
+    with b.push(0, 0, 0): X.panni(b, (-145.2, -128.6, z + 2.3), (-141.2, -129.0, z + 2.3))
+    cassa(-122.8, -127.8, z)
+    bld(Z.torre, -170, -114, 0, (8.4, 8.4), 'torre', None, m=2.0); cassa(-162.6, -118.4, q('torre'), 1)
+    # cappella fra il paese e il porto
+    z = q('chiesetta'); bld(Z.chiesetta, -14, -85.4, 0, (6.8, 10.4), 'chiesetta', None, m=1.6); put(K.bench, -19.6, -93.2, 90, (1.7, .45), z); put(K.stonewall, -22.4, -97, 90, None, z, 20, .8); put(K.stonewall, -5.6, -97, 90, None, z, 20, .8); cassa(-8.2, -79.4, z)
+    PIANTATI.extend([(-19.6, -96.2, 1), (-8.4, -96.2, 1), (-19.8, -78.4, 1), (-8.2, -76.4, 1)])
+    # quartiere a levante del borgo: palazzina, case, chiosco
+    z = q('quartiere'); bld(H, 70.2, 9.2, 90, (14, 10), 'quartiere', R, 14, 10, 4, K.CREAM, 'plaster', 'terrace', K.GREEN, (['living', 'kitchen', 'store'], ['living', 'bed', 'kitchen'], ['office', 'bed', 'bed'], ['living', 'bed', 'store']), balcone=True)
+    bld(H, 70.4, -11.8, 90, (12, 9), 'quartiere', R, 12, 9, 3, K.SAGE, 'brick', 'terrace', None, (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed'], ['living', 'office', 'bed']), True, nome='trattoria', balcone=True)
+    bld(H, 92, 12.4, -90, (12, 9), 'quartiere', R, 12, 9, 2, K.OCHRE, 'plaster', 'gable', (.52, .30, .22), (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed']), True, nome='tabacchi')
+    bld(Z.chiosco, 81.6, 23.2, 0, (3.6, 2.6), 'quartiere', 'gelati')
+    put(K.car, 75.6, -2.6, 92, (4.3, 1.74), z, (.24, .36, .48)); put(K.car, 84.6, -14.6, 86, (4.3, 1.74), z, (.84, .80, .70)); put(K.car, 84.4, 19.4, 100, (4.3, 1.74), z, (.64, .20, .14))
+    for x, y, a in ((76.2, -4.8, -90), (76.2, 17.4, -90), (84.6, 4.4, 90)): put(K.lamp, x, y, a, None, z)
+    for x, y, a in ((76.0, .6, -90), (75.6, -19.0, -90), (86.6, 20.6, 90)): put(K.bench, x, y, a, (1.7, .45), z)
+    cassa(64.4, -1.6, z); cassa(92.4, 4.0, z); put(K.stonewall, 62.2, -19.4, 0, None, z, 14, 1.0)
+    # podere, cabina della corrente e linea verso la villa
+    z = q('podere'); bld(H, -10, 66.4, 0, (12, 9), 'podere', R, 12, 9, 1, K.WHITE, 'stone', 'gable', K.GREEN); cassa(-1.2, 60.6, z); put(K.truck, -20.4, 59.4, 78, (6.3, 2.3), None, (.36, .42, .34))
+    z = q('cabina'); us = []; bld(lambda b_: us.extend(Z.cabina(b_)), -26, 57, -90, (3.2, 3.2), 'cabina')
+    pali = [(-25.6, 74.6), (-24.2, 85.2)]; prec = sorted((p for p in us if p[1] > 57), key=lambda p: p[0])
+    for x, y in pali:
+        put(K.pole, x, y, 0, None, None); zz = float(ground(x, y)); ora = [(x + d, y, zz + 7.12) for d in (-.8, 0, .8)]
+        for p_, o_ in zip(prec, ora): X.cavo(b, p_, o_, .7)
+        prec = ora
+    # frantoio
+    z = q('frantoio'); bld(H, -76, 92.6, 0, (13, 10), 'frantoio', R, 13, 10, 1, K.WHITE, 'stone', 'gable', K.GREEN, (['store', 'kitchen', 'store'],), True, nome='frantoio')
+    with b.push(-67.2, 88.4, z): b.cyl(0, 0, -.4, .55, 1.25, 'stone', X.CAL, n=16); b.cyl(0, 0, .55, .62, 1.0, 'stone', (.80, .76, .68), n=16); b.cyl(0, 0, .6, 1.5, .08, 'planks', (.50, .38, .27), n=8); [b.cyl(x, y, z_ - .5, z_ + .5, .5, 'stone', (.92, .90, .85), n=16, axis='x', bottom=True) for x, y, z_ in ()]
+    with b.push(-67.2, 88.4, z + 1.12, rz=30): b.cyl(-.62, 0, 0, .30, .50, 'stone', (.94, .91, .85), n=16, axis='x', bottom=True); b.cyl(.32, 0, 0, .30, .50, 'stone', (.94, .91, .85), n=16, axis='x', bottom=True); b.box(-1.5, 1.5, -.05, .05, -.05, .05, 'planks', (.50, .38, .27), skip='')
+    tondo(-67.2, 88.4, 1.6); cassa(-84.8, 86.6, z); cassa(-68.4, 97.6, z)
+    for i in range(3): K.barrel(b, -85.4, 93 + i * .68, (.50, .42, .22), z)
+    # masseria: corte murata con casa, stalla e tettoia
+    z = q('masseria'); bld(H, 165, 141.6, 0, (13, 9.6), 'masseria', R, 13, 9.6, 2, K.CREAM, 'stone', 'gable', (.52, .30, .22)); bld(K.barn, 175.4, 129, -90, (13, 9), 'masseria', R, 13, 9, 4.4)
+    bld(Z.tettoia, 155.4, 129.4, 90, (10, 5), 'masseria', 10, 5, 2.9, m=.8)
+    for x, y, a, L in ((151, 121, 90, 26), (151, 147.4, 0, 6.6), (173, 147.4, 0, 8), (181, 121, 90, 26.4), (151, 121, 0, 10), (167.6, 121, 0, 13.4)): put(K.stonewall, x, y, a, None, z, L, 1.6)
+    for x in (161.4, 167.2):
+        with b.push(x, 121, z): b.box(-.35, .35, -.35, .35, -1, 2.3, 'stone'); b.box(-.45, .45, -.45, .45, 2.3, 2.45, 'concrete', (.95, .92, .86), skip='')
+    for x, y, a in ((154.4, 126.6, 4), (156.2, 131.8, 94), (155.2, 133.4, 30)):
+        with b.push(0, 0, z): K.bale(b, x, y, a)
+    put(K.truck, 163.6, 131.4, 96, (6.3, 2.3), z, (.60, .26, .18)); cassa(159.6, 135.4, z); cassa(178.4, 139.2, z, 1)
+    with b.push(169.4, 125.2, z): b.cyl(0, 0, -.4, .9, .95, 'stone', n=12, cap=False); b.cyl(0, 0, .9, 1.0, 1.02, 'stone', n=12, bottom=True); b.cyl(0, 0, .5, .6, .8, 'metal', (.10, .16, .18), n=12)
+    tondo(169.4, 125.2, 1.3)
+    # vivaio con due serre
+    z = q('serre'); bld(Z.serra, 172, 33.4, 0, (15, 6.6), 'serre', 15, 6.6); bld(Z.serra, 173.4, 22.6, 0, (12.5, 6), 'serre', 12.5, 6.0)
+    with b.push(160.4, 27.2, z, rz=-70):
+        for x in (0, 2.7): b.box(x - .06, x + .06, -.06, .06, -.6, 2.7, 'planks', (.66, .52, .38), skip='b', turn=True)
+        X.foglio(b, 'vivaio', .05, 2.1, y=-.07, sc=1.3, sp=.05)
+    cassa(163.6, 21.4, z); [K.barrel(b, 181.8, 27.6 + i * .7, K.GREEN, z) for i in range(2)]
+    # case sulla provinciale, casa di levante, vigna
+    z = q('stradale'); bld(H, 61.2, -51, 180, (11, 9), 'stradale', R, 11, 9, 2, K.SKY, 'plaster', 'gable', K.BLUE, nome='barbiere', kinds=(['shop', 'store', 'kitchen'], ['living', 'bed', 'bed']), shopfront=True); bld(H, 74.8, -52, 180, (12, 9.4), 'stradale', R, 12, 9.4, 3, K.OCHRE, 'plaster', 'terrace', K.GREEN)
+    cassa(67.8, -57.6, z); put(K.car, 68.0, -43.6, 96, (4.3, 1.74), z, (.46, .52, .44))
+    z = q('casaest'); bld(H, 180, -111.6, 0, (12, 9), 'casaest', R, 12, 9, 2, K.WHITE, 'plaster', 'terrace', K.BLUE); cassa(188, -115, z); put(K.stonewall, 171.4, -119.4, 90, None, z, 14, 1.0)
+    z = q('vigna'); bld(Z.capanno, 54, -82, 90, (5.6, 4.4), 'vigna', (.72, .62, .50), 'store', False); cassa(51.2, -87.4)
+    for i in range(7): y = -72.4 - i * 3.5; Z.filare(b, 60.6, y, 0, 22.4, ground)
+    FOOT.append((71.8, -83, 12.6, 12.4, 0))
+    # acquedotto, serbatoio, casematte
+    Z.acquedotto(b, (131, 98), (150, 34), 11, 15.6, ground, rotte=(8,)); L = math.hypot(19, 64)
+    FOOT.append((140.5, 66, L / 2 + 1.6, 2.6, math.degrees(math.atan2(-64, 19))))
+    with b.push(112, 84, q('serbatoio')): Z.serbatoio(b)
+    tondo(112, 84, 4.6); cassa(116.4, 87.6, None)
+    for n, a in (('forte1', 12), ('forte2', 24), ('forte3', -8)): bld(Z.casamatta, *PADS[n][:2], a, (7.2, 7.2), n, None, m=1.6)
+    # porto: chiosco sul lungomare
+    bld(Z.chiosco, 46.4, -118.4, 180, (3.6, 2.6), 'porto', 'gelati', (.72, .34, .26))
+    # edicole votive e cartelli stradali
+    for x, y, a in ((9.4, 86.8, 10), (-62.4, -28.4, 0), (105.6, 52.2, 40), (-96.4, 84.6, 200), (26.6, -108.8, 0)): put(Z.votiva, x, y, a, None, None)
+    for x, y, v in ((41.6, -27.4, (('borgo', 180), ('villa', 90), ('porto', -90), ('fabbrica', -4))), (48.2, 74.6, (('villa', 168), ('borgo', -112), ('masseria', -30))), (-99.6, 86.8, (('fattoria', 152), ('mulino', 118), ('segheria', -98), ('villa', -30))),
+                    (43.0, 146.0, (('cantiere', 176), ('trulli', 178), ('mulino', 180))), (113.6, 60.4, (('masseria', 24), ('fabbrica', -66), ('borgo', 142))), (103.6, -51.6, (('faro', -70), ('fabbrica', 6), ('borgo', 176))), (-104.4, -31.4, (('motel', 178), ('segheria', 112), ('borgo', -4), ('porto', -52)))):
+        put(Z.cartelli, x, y, 0, None, None, v); tondo(x, y, .6)
+
+
+def Q_tubi(b):
+    """Tubi di plastica per il cantiere, legati in fascio."""
+    for j in range(3):
+        for i in range(5 - j): b.cyl(0, -.62 + i * .27 + j * .135, .13 + j * .235, .13 + j * .235 + 4.2, .13, 'paint', (.78, .40, .18), n=9, axis='x', bottom=True, dens=.7, solid=False)
+    b.box(0, 4.2, -.75, .59, 0, .74, 'paint', visible=False)
 
 
 def sasso(x, y, z, s, a):
@@ -489,6 +637,7 @@ def vegetazione():
     for x, y in ((-15, 2), (15, 2)):
         T.append((x, y, 5.45, .75, 1.0, 2))
         cell.setdefault((int(x // 6), int(y // 6)), []).append((x, y, 2))
+    for x, y, t in PIANTATI: add(x, y, t, rng.uniform(.85, 1.1), 1.0, .2, .4)
     # uliveto a filari sotto la fattoria
     for i in range(9):
         for j in range(6): add(-196 + i * 7.5 + rng.uniform(-.5, .5), 60 + j * 7 + rng.uniform(-.5, .5), 2, rng.uniform(.85, 1.2), 2.4, 1)
@@ -517,7 +666,7 @@ def vegetazione():
 
 if __name__ == '__main__':
     out = sys.argv[1]; C.carica(out)
-    for f in (borgo, porto, industria, avamposto, fattoria, motel, villa, isolati, cavi):
+    for f in (borgo, porto, industria, avamposto, fattoria, motel, villa, isolati, cavi, contrade):
         n0 = len(b.IDX)
         f()
         print(f'{f.__name__:10s} tri {len(b.IDX) - n0}')
