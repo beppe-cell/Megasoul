@@ -488,6 +488,7 @@ export function litMaterial(o = {}) {
   if (o.tint) d.TINT = 1;
   if (o.glass) d.GLASS = 1;
   if (o.fp) d.FP = 1;
+  if (o.persona) d.PERS = 1;      // personaggi interi: il canale blu porta il metallo fino a 0,8 e la luce propria da 0,9 in su
   if (o.finitura) d.FINI = 1;     // il quarto canale del colore porta metallo, ruvidita' e luce propria (accessori)
   const m = new THREE.ShaderMaterial({
     defines: d, transparent: !!o.glass, depthWrite: !o.glass, side: o.side ?? THREE.FrontSide,
@@ -550,6 +551,9 @@ export function litMaterial(o = {}) {
           vec3 T = a1 * s0.x + a0 * s1.x, B = a1 * s0.y + a0 * s1.y;
           float dm = max(dot(T, T), dot(B, B)); float sc = dm == 0.0 ? 0.0 : inversesqrt(dm);
           N = normalize(T * (t.x * sc) - B * (t.y * sc) + N * t.z);
+        #endif
+        #ifdef PERS
+          luc = alb * smoothstep(.84, .96, me) * 1.9; ao = max(ao, step(.84, me)); me = me > .84 ? 0.0 : min(me * 1.25, 1.0);
         #endif
         #ifdef TINT
           // il canale blu dice che cosa e': 0 niente, 1/4 tuta, 1/2 giubbotto, 3/4 lente, 1 pelle

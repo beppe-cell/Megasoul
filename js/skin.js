@@ -52,12 +52,23 @@ export const VELE = {
 };
 for (const l of [TESTE, VISI, SCHIENE, CIONDOLI]) for (const k in l) if (!l[k].pz && k !== 'niente') l[k].a = k;
 
-// --- quello che uno porta addosso: s divisa, f volto, c carnagione, t testa, v viso, b schiena, k ciondolo, p vela, w vernice per arma ('*' tutte le altre)
-export const POSTI = { s: DIVISE, f: VOLTI, t: TESTE, v: VISI, b: SCHIENE, k: CIONDOLI, p: VELE };
+// --- personaggi interi: prendono il posto del soldato con tutto quello che indossa. Ciondolo, vernici e vela restano. m: modello in assets/models/personaggi
+export const PERSONAGGI = {
+  soldato: { n: 'Soldato', p: 0 },
+  robot: { n: 'Unità 07', p: 3500, m: 1 },
+  samurai: { n: 'Kintsugi', p: 4000, m: 1 },
+  scheletro: { n: 'Capitan Osso', p: 4500, m: 1 },
+  astronauta: { n: 'Il Disperso', p: 5000, m: 1 },
+};
+
+// --- quello che uno porta addosso: u personaggio, s divisa, f volto, c carnagione, t testa, v viso, b schiena, k ciondolo, p vela, w vernice per arma ('*' tutte le altre)
+export const POSTI = { s: DIVISE, f: VOLTI, t: TESTE, v: VISI, b: SCHIENE, k: CIONDOLI, p: VELE, u: PERSONAGGI };
 const gratis = (l) => Object.keys(l).filter((k) => !l[k].p), ha = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 export function base(r = Math.random) { const e = { w: {}, c: (r() * CARNE) | 0 }; for (const q in POSTI) { const l = gratis(POSTI[q]).filter((k) => q !== 't' || k !== 'corti'); e[q] = l[(r() * l.length) | 0]; } e.k = 'niente'; return e; }
 // i bot si vestono da soli: quasi sempre roba comune, ogni tanto qualcosa di vistoso
-export function aCaso(r) { const e = base(r), pesca = (l) => { const k = Object.keys(l).filter((q) => l[q].p); return k[(k.length * r() ** 1.7) | 0]; }; if (r() < .45) e.s = pesca(DIVISE); if (r() < .30) e.t = pesca(TESTE); if (r() < .16) e.v = pesca(VISI); if (r() < .22) e.b = pesca(SCHIENE); if (r() < .30) e.p = pesca(VELE); if (r() < .35) e.w['*'] = pesca(VERNICI); return e; }
+// tipi: i personaggi ammessi in questa partita. Pochi, perche' ognuno e' un modello in piu' da tenere in memoria
+export const tipi = (r) => { const l = Object.keys(PERSONAGGI).filter((k) => PERSONAGGI[k].m); return [l.splice((r() * l.length) | 0, 1)[0], l[(r() * l.length) | 0]].filter(Boolean); };
+export function aCaso(r, tp) { const e = base(r), pesca = (l) => { const k = Object.keys(l).filter((q) => l[q].p); return k[(k.length * r() ** 1.7) | 0]; }; if (r() < .45) e.s = pesca(DIVISE); if (r() < .30) e.t = pesca(TESTE); if (r() < .16) e.v = pesca(VISI); if (r() < .22) e.b = pesca(SCHIENE); if (r() < .30) e.p = pesca(VELE); if (r() < .35) e.w['*'] = pesca(VERNICI); if (tp && r() < .18) e.u = tp[(r() * tp.length) | 0]; return e; }
 // arriva dalla rete o dalla memoria del telefono: passa solo quello che esiste nel catalogo
 export function pulisci(x, r) { const e = base(r); if (!x || typeof x !== 'object') return e; for (const q in POSTI) if (ha(POSTI[q], x[q])) e[q] = x[q]; if (Number.isInteger(x.c)) e.c = Math.abs(x.c) % CARNE; const w = x.w; if (w && typeof w === 'object') for (const k of ['*', ...WK]) if (ha(w, k) && ha(VERNICI, w[k])) e.w[k] = w[k]; return e; }
 export const verniceDi = (e, k) => e && (e.w[k] || e.w['*']) || 'serie';

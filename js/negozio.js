@@ -1,6 +1,6 @@
 // Negozio: monete guadagnate giocando, cose comprate, cosa si indossa, e la schermata con la prova dal vivo.
 import * as THREE from 'three';
-import { DIVISE, VERNICI, VOLTI, CARNE, TESTE, VISI, SCHIENE, CIONDOLI, VELE, base, pulisci, verniceDi, vernice, accessoriPronti, Pendolo, GANCI } from './skin.js';
+import { DIVISE, VERNICI, VOLTI, CARNE, TESTE, VISI, SCHIENE, CIONDOLI, VELE, PERSONAGGI, base, pulisci, verniceDi, vernice, accessoriPronti, Pendolo, GANCI } from './skin.js';
 import { M, weaponMesh, loadWeapon, closeWeapon } from './models.js';
 import { makeChute, butta } from './fx.js';
 import { WEAPONS, WK } from './weapons.js';
@@ -9,16 +9,17 @@ import * as snd from './audio.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const V = window.ASSET_V || '', REGALO = 500, PREMI = [300, 160, 120, 90, 90, 60, 60, 60];
-const RUBRICHE = [['s', 'Divise', DIVISE], ['t', 'Testa', TESTE], ['v', 'Viso', VISI], ['b', 'Schiena', SCHIENE], ['w', 'Armi', VERNICI], ['k', 'Ciondoli', CIONDOLI], ['p', 'Paracadute', VELE]];
+const RUBRICHE = [['u', 'Personaggi', PERSONAGGI], ['s', 'Divise', DIVISE], ['t', 'Testa', TESTE], ['v', 'Viso', VISI], ['b', 'Schiena', SCHIENE], ['w', 'Armi', VERNICI], ['k', 'Ciondoli', CIONDOLI], ['p', 'Paracadute', VELE]];
 // inquadratura per rubrica: altezza che si guarda, quanto deve starci in altezza e in larghezza, giro della figura
-const VISTE = { s: [.95, 2.1, 1.3, .35], t: [1.66, .95, .8, .35], v: [1.63, .62, .5, .30], b: [1.34, 1.75, 1.2, Math.PI + .55] };
+const SOLDATO = ['s', 't', 'v', 'b'];   // roba che si vede solo sul soldato
+const VISTE = { u: [.93, 2.15, 1.35, .35], s: [.95, 2.1, 1.3, .35], t: [1.66, .95, .8, .35], v: [1.63, .62, .5, .30], b: [1.34, 1.75, 1.2, Math.PI + .55] };
 const PELLI = ['#e2b08d', '#c08f6b', '#8a5d43', '#4c3427', '#f0c3a4'];
 const AZ = 101 * Math.PI / 180, a = new THREE.Vector3(), up = new THREE.Vector3(), dn = new THREE.Vector3(), box = new THREE.Box3();
 const fascia = (p) => p >= 1800 ? 'r4' : p >= 1000 ? 'r3' : p >= 500 ? 'r2' : p > 0 ? 'r1' : 'r0';
 
 export class Negozio {
   constructor(store) {
-    const d = store.get('negozio', null) || {}; this.store = store; this.m = Number.isFinite(d.m) ? Math.max(0, d.m | 0) : REGALO; this.o = new Set(Array.isArray(d.o) ? d.o.filter((x) => typeof x === 'string') : []); this.e = pulisci(d.e); this.nuovo = !d.e; this.salva(); this.on = false; this.q = 's'; this.arma = 'falco'; this.yaw = 0; this.ruota = 0;
+    const d = store.get('negozio', null) || {}; this.store = store; this.m = Number.isFinite(d.m) ? Math.max(0, d.m | 0) : REGALO; this.o = new Set(Array.isArray(d.o) ? d.o.filter((x) => typeof x === 'string') : []); this.e = pulisci(d.e); this.nuovo = !d.e; this.salva(); this.on = false; this.q = 'u'; this.arma = 'falco'; this.yaw = 0; this.ruota = 0;
   }
   salva() { this.store.set('negozio', { m: this.m, o: [...this.o], e: this.e }); for (const x of document.querySelectorAll('.monete b')) x.textContent = this.m.toLocaleString('it'); }
   mio(q, id) { const l = RUBRICHE.find((r) => r[0] === q)[2]; return !l[id].p || this.o.has(q + ':' + id); }
@@ -39,6 +40,8 @@ export class Negozio {
   }
   vai(q) { if (q !== this.q) { this.yaw += this.ruota; this.ruota = 0; } this.q = q; for (const b of $('#shTab').children) { const k = b.dataset.q === q; b.classList.toggle('on', k); if (k) b.scrollIntoView({ block: 'nearest', inline: 'center' }); } this.id = this.messo(); this.prova = null; this.sotto(); this.elenco(true); this.mostra(); }
   lista() { return RUBRICHE.find((r) => r[0] === this.q)[2]; }
+  // con un personaggio intero addosso la roba del soldato e' tua ma non in uso
+  attivo() { return SOLDATO.includes(this.q) && this.e.u !== 'soldato' ? null : this.messo(); }
   messo() { return this.q === 'w' ? verniceDi(this.e, this.arma) : this.e[this.q]; }
   // seconda riga: arma da verniciare, oppure volto e carnagione
   sotto() {
@@ -49,7 +52,7 @@ export class Negozio {
     } else if (!s.hidden) for (const k of WK) { const b = el('button', 'arma' + (k === this.arma ? ' on' : '')), i = el('img'); i.src = `assets/ui/armi/${k}.webp${V}`; i.alt = WEAPONS[k].n; b.append(i); b.onclick = () => { this.arma = k; for (const x of s.children) x.classList.toggle('on', x === b); if (this.q === 'w') { this.id = this.messo(); this.elenco(true); } this.mostra(); }; s.append(b); if (k === this.arma) requestAnimationFrame(() => b.scrollIntoView({ block: 'nearest', inline: 'center' })); }
   }
   elenco(su) {
-    const g = $('#shG'), l = this.lista(), in_ = this.messo(), y = g.scrollTop; g.textContent = '';
+    const g = $('#shG'), l = this.lista(), in_ = this.attivo(), y = g.scrollTop; g.textContent = '';
     for (const k in l) {
       const b = el('button', `voce ${fascia(l[k].p)}`), i = el('img'), mio = this.mio(this.q, k); if (this.q === 'k' && k === 'niente') i.style.visibility = 'hidden'; else i.src = `assets/ui/skin/ico/${this.q}-${k}.webp${V}`; i.alt = ''; i.loading = 'lazy'; b.classList.toggle('on', k === this.id); b.classList.toggle('ha', mio);
       b.append(i, el('b', '', l[k].n), el('small', k === in_ ? 'uso' : mio ? '' : 'costo', k === in_ ? 'In uso' : mio ? 'Tuo' : l[k].p.toLocaleString('it'))); b.onclick = () => { this.id = k; for (const x of g.children) x.classList.toggle('on', x === b); this.barra(); this.mostra(); }; g.append(b);
@@ -57,20 +60,20 @@ export class Negozio {
     if (su) { const o = g.querySelector('.on'); g.scrollTop = 0; if (o) o.scrollIntoView({ block: 'nearest' }); } else g.scrollTop = y; this.barra();
   }
   barra() {
-    const v = this.lista()[this.id], mio = this.mio(this.q, this.id), uso = this.messo() === this.id, b = $('#shDo'), manca = v.p - this.m; $('#shN').textContent = v.n;
+    const v = this.lista()[this.id], mio = this.mio(this.q, this.id), uso = this.attivo() === this.id, b = $('#shDo'), manca = v.p - this.m; $('#shN').textContent = v.n;
     $('#shP').textContent = mio ? (this.q === 'w' ? `su ${WEAPONS[this.arma].n}` : uso ? 'La indossi adesso' : 'Pronta da indossare') : this.q === 'w' ? 'Vale per tutte le armi' : manca > 0 ? 'Si guadagna giocando' : 'Resta tua per sempre';
     if (this.q !== 'w' && mio) $('#shP').textContent = uso ? 'In uso' : 'È tuo'; b.textContent = uso && mio ? 'In uso' : mio ? 'Usa' : manca > 0 ? `Mancano ${manca.toLocaleString('it')}` : `Compra ${v.p.toLocaleString('it')}`; b.classList.toggle('spento', (uso && mio) || (!mio && manca > 0)); $('#shAll').hidden = this.q !== 'w' || !mio || (WK.every((k) => verniceDi(this.e, k) === this.id));
   }
   fai() {
     const v = this.lista()[this.id]; if (!this.mio(this.q, this.id)) { if (this.m < v.p) { const b = $('#shDo'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } this.m -= v.p; this.o.add(this.q + ':' + this.id); snd.ui.take(); }
-    const e = this.e; if (this.q === 'w') e.w[this.arma] = this.id; else e[this.q] = this.id; if (this.q === 'v' && VISI[this.id].nudo && VOLTI[e.f].m) e.f = 'rasato'; if (this.q === 'v' && this.id !== 'niente') this.scopri(); this.salva(); if (this.q === 'v') this.sotto(); this.elenco(); this.mostra();
+    const e = this.e; if (this.q === 'w') e.w[this.arma] = this.id; else e[this.q] = this.id; if (SOLDATO.includes(this.q)) e.u = 'soldato'; if (this.q === 'v' && VISI[this.id].nudo && VOLTI[e.f].m) e.f = 'rasato'; if (this.q === 'v' && this.id !== 'niente') this.scopri(); this.salva(); if (this.q === 'v') this.sotto(); this.elenco(); this.mostra();
   }
   // un casco chiuso nasconde il viso: chi sceglie qualcosa per il viso torna a un copricapo aperto
   scopri() { if (TESTE[this.e.t].tutta) this.e.t = 'berretto'; }
 
   // --- prova dal vivo
   mostra() {
-    const e = this.prova = { ...this.e, w: { ...this.e.w } }; if (this.q === 'w') e.w[this.arma] = this.id; else e[this.q] = this.id; if (this.q === 'v' && TESTE[e.t].tutta) e.t = 'berretto'; const s = this.st.bg.s; s.vesti(e);
+    const e = this.prova = { ...this.e, w: { ...this.e.w } }; if (this.q === 'w') e.w[this.arma] = this.id; else e[this.q] = this.id; if (SOLDATO.includes(this.q)) e.u = 'soldato'; if (this.q === 'v' && TESTE[e.t].tutta) e.t = 'berretto'; const s = this.st.bg.s; s.vesti(e);
     const w = this.q === 'w' || this.q === 'k'; if (w) this.mettiArma(this.arma, verniceDi(e, this.arma), e.k); else this.viaArma(); if (this.q === 'p') this.mettiVela(this.id); else this.viaVela(); s.root.visible = !w && this.q !== 'p';
   }
   mettiArma(k, v, c) {

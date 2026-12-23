@@ -1,10 +1,10 @@
 // Prima persona: arma e braccia. Le mani sono figlie dell'arma, quindi la presa non si scolla mai; gomiti e spalle seguono.
 import * as THREE from 'three';
-import { M, weaponMesh, loadWeapon, closeWeapon } from './models.js';
+import { M, weaponMesh, loadWeapon, closeWeapon, persona, lasciaPersona } from './models.js';
 import { litMaterial, U, LUCE } from './gfx.js';
 import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, molla, spinta, D0, LEN } from './pose.js';
 import { WEAPONS } from './weapons.js';
-import { divisa, vernice, verniceDi, Pendolo } from './skin.js';
+import { divisa, vernice, verniceDi, Pendolo, PERSONAGGI } from './skin.js';
 import { SKINS } from './soldier.js';
 
 const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
@@ -42,7 +42,12 @@ export class ViewModel {
     this.dot.scale.setScalar(.030); this.dot.renderOrder = 8; this.rig.add(this.dot);
   }
   // maniche, vernici e ciondolo di chi gioca
-  vesti(e) { this.e = e; divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]); for (const k in this.cache) vernice(this.cache[k].userData.mats.body, verniceDi(e, k)); }
+  vesti(e) { this.e = e; divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]); for (const k in this.cache) vernice(this.cache[k].userData.mats.body, verniceDi(e, k)); this.figura(PERSONAGGI[e.u] && PERSONAGGI[e.u].m ? e.u : null); }
+  // braccia del personaggio al posto di quelle del soldato; finche' il file non arriva restano le altre
+  figura(id) {
+    if (id === this.pid) return; this.pid = id; const togli = () => { const v = this.per; if (!v) return; this.per = null; this.arms.geometry = M.arms.geos[0]; this.arms.material = this.mat; this.matP.dispose(); this.matP = null; v.n--; lasciaPersona(v); }; if (!id) { togli(); return; }
+    const prova = (n) => persona(id, true).then((p) => { if (this.pid !== id) return; togli(); p.n++; this.per = p; this.arms.geometry = p.geos[0]; this.arms.material = this.matP = litMaterial({ ...p.maps, persona: true, fp: true }); }).catch(() => { if (n < 5 && this.pid === id) setTimeout(() => prova(n + 1), 900); }); prova(0);
+  }
   // l'arma si apre quando va in mano; finche' il modello non e' pronto le mani restano fuori campo
   set(k) {
     if (this.wk === k) return; if (this.w) this.w.visible = false; this.wk = k; this.eq = 0; this.rel = -1; this.via = 0; this.w = null; this.arms.visible = false; if (!k) return;
@@ -176,7 +181,7 @@ export class ViewModel {
       this['wr' + s] = u.angleTo(_c.subVectors(H, E)) * 57.3;
     }
   }
-  light(up, dn, sun) { for (const m of [this.mat, this.pend.mat, this.w && this.w.userData.mats.body, this.w && this.w.userData.mats.glass]) if (m) { m.uniforms.uUp.value.copy(up); m.uniforms.uDn.value.copy(dn); m.uniforms.uSun.value = sun; } }
+  light(up, dn, sun) { for (const m of [this.mat, this.matP, this.pend.mat, this.w && this.w.userData.mats.body, this.w && this.w.userData.mats.glass]) if (m) { m.uniforms.uUp.value.copy(up); m.uniforms.uDn.value.copy(dn); m.uniforms.uSun.value = sun; } }
   muzzle(o) { return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
 }
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _f = v3(), _q = qt(), _q2 = qt(), _rp = v3(), _n = v3(), _x = new THREE.Vector3(1, 0, 0);

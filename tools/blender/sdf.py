@@ -183,7 +183,9 @@ class Garment:
             return s, ax[0][s[0]][:, None, None], ax[1][s[1]][None, :, None], ax[2][s[2]][None, None, :]
         for shape, _, k in self.parts:
             s, x, y, z = sub(shape, k)
-            vol[s] = smin(vol[s], np.broadcast_to(shape[2](x, y, z), vol[s].shape), k)
+            q = vol[s]; passo = max(1, int(4e6 // max(1, q.shape[1] * q.shape[2])))   # a fette: un corpo intero in una volta non sta in memoria
+            for i in range(0, q.shape[0], passo):
+                t = q[i:i + passo]; t[...] = smin(t, np.broadcast_to(shape[2](x[i:i + passo], y, z), t.shape), k)
         for shape, k in self.cuts:
             s, x, y, z = sub(shape, k)
             vol[s] = smax(vol[s], -shape[2](x, y, z), k)

@@ -1,10 +1,10 @@
 // Soldato in terza persona. Gambe, bacino e cadute vengono da clip vere (CC0) riportate sul nostro scheletro; mira, prese e
 // ricarica si calcolano. Alla fine contano solo le rotazioni: le ossa restano sempre attaccate e della stessa lunghezza.
 import * as THREE from 'three';
-import { M, LOOKS, tpWeapon, corpoDi } from './models.js';
+import { M, LOOKS, tpWeapon, corpoDi, persona, lasciaPersona } from './models.js';
 import { litMaterial } from './gfx.js';
 import { WEAPONS } from './weapons.js';
-import { accessoriPronti, forma, divisa, pezziDi, verniceDi } from './skin.js';
+import { accessoriPronti, forma, divisa, pezziDi, verniceDi, PERSONAGGI } from './skin.js';
 import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap, molla, spinta } from './pose.js';
 export { clamp, lerp, ss, damp } from './pose.js';
 
@@ -37,13 +37,21 @@ export class Soldier {
   }
   // tutto l'aspetto in un colpo solo, anche a figura gia' in scena (il negozio lo cambia mentre lo si guarda)
   vesti(e) {
-    this.e = e; const { pz, a } = pezziDi(e), g = this.corpo = corpoDi(pz, this.corpo); this.lods.forEach((m, i) => { m.geometry = g[i]; }); divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]);
-    const k = a.join(); if (k !== this.aKey) { this.aKey = k; this.accessori(a); } if (this.wk) this.setWeapon(this.wk);
+    this.e = e; const { pz, a } = pezziDi(e), g = this.corpo = corpoDi(pz, this.corpo); if (!this.per) this.lods.forEach((m, i) => { m.geometry = g[i]; }); divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]);
+    const k = a.join(); if (k !== this.aKey) { this.aKey = k; this.accessori(a); } this.figura(PERSONAGGI[e.u] && PERSONAGGI[e.u].m ? e.u : null); if (this.wk) this.setWeapon(this.wk);
   }
+  // personaggio intero al posto del soldato: finche' il suo file non arriva si vede il soldato
+  figura(id) {
+    if (id === this.pid) return; this.pid = id; if (!id) { this.togliFigura(); return; }
+    const prova = (n) => persona(id).then((p) => {
+      if (this.pid !== id || this.via) return; const v = this.per, m = this.matP; p.n++; this.per = p; this.matP = litMaterial({ ...p.maps, persona: true }); this.lods.forEach((q, i) => { q.geometry = p.lod[i]; q.material = this.matP; }); for (const x of this.acc || []) for (const q of x) q.visible = false; this.lit = false; if (v) { v.n--; m.dispose(); lasciaPersona(v); }
+    }).catch(() => { if (n < 5 && this.pid === id && !this.via) setTimeout(() => prova(n + 1), 900); }); prova(0);
+  }
+  togliFigura() { const p = this.per; if (!p) return; this.per = null; this.lods.forEach((m, i) => { m.geometry = this.corpo[i]; m.material = this.mat; }); this.matP.dispose(); this.matP = null; for (const a of this.acc || []) a.forEach((m, i) => { m.visible = i === Math.min(this.lod, 1); }); this.lit = false; p.n--; lasciaPersona(p); }
   // pezzi rigidi del negozio appesi a testa e busto: arrivano quando il file e' pronto
   accessori(l) {
     for (const m of this.acc || []) for (const q of m) q.removeFromParent(); this.acc = []; const S = M.soldier, n = this.nAcc = (this.nAcc || 0) + 1; l = l.filter(Boolean); if (!l.length) return;
-    accessoriPronti().then(() => { if (n !== this.nAcc) return; for (const k of l) { const d = forma(k); if (!d || !this.B[d.o]) continue; this.matA ||= litMaterial({ vertexColors: true, finitura: true }); this.acc.push(d.l.map((g, i) => { const m = new THREE.Mesh(g, this.matA); m.frustumCulled = false; m.visible = i === Math.min(this.lod, 1); m.layers.enable(1); this.B[d.o].add(m); return m; })); } this.lit = false; }).catch(() => {});
+    accessoriPronti().then(() => { if (n !== this.nAcc) return; for (const k of l) { const d = forma(k); if (!d || !this.B[d.o]) continue; this.matA ||= litMaterial({ vertexColors: true, finitura: true }); this.acc.push(d.l.map((g, i) => { const m = new THREE.Mesh(g, this.matA); m.frustumCulled = false; m.visible = !this.per && i === Math.min(this.lod, 1); m.layers.enable(1); this.B[d.o].add(m); return m; })); } this.lit = false; }).catch(() => {});
   }
   setWeapon(k, v = verniceDi(this.e, k)) {
     if (k === this.wk && v === this.wv) return; this.wk = k; this.wv = v; this.gun.clear(); this.w = null;
@@ -55,7 +63,7 @@ export class Soldier {
     for (const s of SIDES) for (const f of ['thb', 'idx', 'mid', 'rng', 'pin']) for (let i = 1; i < 4; i++) { const b = this.B[f + i + s]; if (g) b.quaternion.fromArray(g[s][f + i]); else b.quaternion.setFromAxisAngle(Z, (s === 'R' ? -1 : 1) * (f === 'thb' ? .15 : .35)); }
     this.fk = k;
   }
-  setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); for (const a of this.acc || []) a.forEach((m, i) => { m.visible = i === Math.min(l, 1); }); }
+  setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); for (const a of this.acc || []) a.forEach((m, i) => { m.visible = !this.per && i === Math.min(l, 1); }); }
 
   // proiettile addosso: da = lato da cui arriva rispetto a dove guarda (0 davanti), testa, forza
   urto(da, testa, f) { const c = this.cl, k = Math.max(0, 1 - Math.hypot(c.p, c.r) / .26), q = Math.min(1.3, f) * k; c.vp += spinta(Math.cos(da) * (testa ? .09 : .16) * q, 15); c.vr += spinta(-Math.sin(da) * .13 * q, 15); c.vy += spinta((Math.random() < .5 ? -1 : 1) * .12 * q, 15); if (testa) c.vh += spinta(Math.cos(da) * .34 * Math.min(1.2, f) * Math.max(0, 1 - Math.abs(c.h) / .5), 20); }
@@ -212,11 +220,10 @@ export class Soldier {
     const k = this.lit ? 1 - Math.exp(-8 * dt) : 1; u.uUp.value.lerp(_e, k); u.uDn.value.lerp(_f, k);
     if (!this.lit || (this.tick = (this.tick || 0) + dt) > .12) { this.tick = 0; this.sv = world.sunVis(_d); }
     u.uSun.value = this.lit ? damp(u.uSun.value, this.sv, 12, dt) : this.sv; this.lit = true;
-    if (this.matA) { const w = this.matA.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
-    if (this.w) { const w = this.w.children[0].material.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
+    for (const m of [this.matA, this.matP, this.w && this.w.children[0].material]) if (m) { const w = m.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
   }
   muzzle(o) { if (!this.w) return o.setFromMatrixPosition(this.root.matrixWorld).setY(this.root.position.y + 1.4); return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
-  dispose() { this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }
+  dispose() { this.via = true; if (this.per) { this.per.n--; this.per = null; this.matP.dispose(); } this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }
 }
 // punti estremi dell'arma, fetta per fetta dal calcio in avanti: servono a tenerla fuori dal giubbotto
 const HULL = {};

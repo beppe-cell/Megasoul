@@ -23,27 +23,30 @@ export async function loadModels(progress) {
     for (const n of g.children) if (n.isMesh) { o.geo = n.geometry; o.pos = n.position.clone(); o.scale = n.scale.clone(); } else o.sock[n.name.replace(/_\d+$/, '')] = n.position.clone();
     M.tp[g.name] = o;
   }
-  const grab = (g) => {
-    const s = [], names = []; let sk = null;
-    g.scene.traverse((n) => { if (n.isSkinnedMesh) { s.push(n); sk = n.skeleton; } });
-    s.sort((a, b) => b.geometry.index.count - a.geometry.index.count);
-    const pos = {}; g.scene.updateMatrixWorld(true);
-    sk.bones.forEach((b) => { names.push(b.name); pos[b.name] = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld); });
-    const par = {}; sk.bones.forEach((b) => { par[b.name] = b.parent && b.parent.isBone ? b.parent.name : null; });
-    return { geos: s.map((q) => q.geometry), by: Object.fromEntries(s.map((q) => [q.name, q.geometry])), names, pos, par, inv: sk.boneInverses, maps: maps(s[0].material) };
-  };
   M.soldier = grab(sol); M.arms = grab(arms);
-  M.soldier.geos = null; M.soldier.looks = LOOKS.map((l) => corpoDi(l));
-  // braccia in prima persona: cio' che pesa su tronco e clavicola segue il braccio del suo lato
-  const a = M.arms, si = a.geos[0].attributes.skinIndex, p = a.geos[0].attributes.position, ix = (n) => a.names.indexOf(n), ok = new Set(a.names.filter((n) => /^(arm|shl|elb|fore|hand|thb|idx|mid|rng|pin)/.test(n)).map(ix));
-  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!ok.has(si.getComponent(i, k))) si.setComponent(i, k, ix(p.getX(i) > 0 ? 'armTR' : 'armTL'));
+  M.soldier.geos = null; M.soldier.looks = LOOKS.map((l) => corpoDi(l)); soloBraccia(M.arms);
   return M;
+}
+function grab(g) {
+  const s = [], names = []; let sk = null;
+  g.scene.traverse((n) => { if (n.isSkinnedMesh) { s.push(n); sk = n.skeleton; } });
+  s.sort((a, b) => b.geometry.index.count - a.geometry.index.count);
+  const pos = {}; g.scene.updateMatrixWorld(true);
+  sk.bones.forEach((b) => { names.push(b.name); pos[b.name] = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld); });
+  const par = {}; sk.bones.forEach((b) => { par[b.name] = b.parent && b.parent.isBone ? b.parent.name : null; });
+  return { geos: s.map((q) => q.geometry), by: Object.fromEntries(s.map((q) => [q.name, q.geometry])), names, pos, par, inv: sk.boneInverses, maps: maps(s[0].material) };
+}
+// braccia in prima persona: cio' che pesa su tronco e clavicola segue il braccio del suo lato
+function soloBraccia(a) {
+  const si = a.geos[0].attributes.skinIndex, p = a.geos[0].attributes.position, ix = (n) => a.names.indexOf(n), ok = new Set(a.names.filter((n) => /^(arm|shl|elb|fore|hand|thb|idx|mid|rng|pin)/.test(n)).map(ix));
+  for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!ok.has(si.getComponent(i, k))) si.setComponent(i, k, ix(p.getX(i) > 0 ? 'armTR' : 'armTL'));
+  return a;
 }
 
 // tre livelli di dettaglio per un insieme di pezzi; ogni insieme si prepara una volta sola
 const corpi = {};
 // "n" conta i soldati che indossano quell'insieme; alla fine di una partita si liberano quelli rimasti senza nessuno
-export function scordaCorpi() { for (const k in corpi) if (corpi[k].n < 1) { for (const g of corpi[k]) g.dispose(); delete corpi[k]; } }
+export function scordaCorpi() { for (const k in corpi) if (corpi[k].n < 1) { for (const g of corpi[k]) g.dispose(); delete corpi[k]; } for (const k in figure) if (figure[k].p) lasciaPersona(figure[k].p); }
 export function corpoDi(l, prima) { const c = corpi[l.join()] ||= Object.assign([0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`]))), { n: 0 }); c.n++; if (prima) prima.n--; return c; }
 
 const GET = ['getX', 'getY', 'getZ', 'getW'];
@@ -56,6 +59,20 @@ function join(g) {
     o.setAttribute(k, new THREE.BufferAttribute(a, c, !!nz));
   }
   let b = 0; for (const q of g) { const s = q.index.array; for (let i = 0; i < s.length; i++) ix.push(s[i] + b); b += q.attributes.position.count; } o.setIndex(ix); return o;
+}
+
+// Personaggi interi: stesso scheletro del soldato, forma e texture proprie. Il file si scarica quando qualcuno li indossa (corpo) o quando li
+// indossa chi gioca (braccia in prima persona); a fine partita si libera quello che non ha piu' nessuno.
+const figure = {};
+export const persona = (id, braccia) => {
+  const k = braccia ? `${id}-braccia` : id;
+  return figure[k] ||= fetch(`assets/models/personaggi/${k}.glb${V}`).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.arrayBuffer(); }).then((b) => L.parseAsync(b, '')).then((f) => {
+    const p = grab(f); p.n = 0; p.k = k; if (braccia) soloBraccia(p); else p.lod = [0, 1, 2].map((i) => p.by[`corpo_${i}`]); figure[k].p = p; return p;
+  }).catch((e) => { delete figure[k]; throw e; });
+};
+export function lasciaPersona(p) {
+  if (p.n > 0 || !figure[p.k] || figure[p.k].p !== p) return; delete figure[p.k]; for (const g of p.geos) g.dispose();
+  for (const t of Object.values(p.maps)) if (t) { t.dispose(); if (t.image && t.image.close) t.image.close(); }
 }
 
 // Armi viste da vicino: dodici modelli con le loro texture sono troppi da tenere aperti su un telefono. I file si scaricano in sottofondo,

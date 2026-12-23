@@ -10,7 +10,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
 - Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
 - Tasto riparo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
-- Negozio: divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
+- Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
@@ -40,6 +40,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
 | `tools/blender/ripari.py` | ripari sparsi: sacchi, blocchi, cataste, balle, tubi, muretti, messi dove si resterebbe allo scoperto |
 | `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (riquadro che si ripete, luce, parti che brillano) |
+| `tools/blender/personaggi.py`, `pg_<nome>.py` | personaggi interi del negozio: officina comune (scultura, modello leggero, pesi, cottura) e una scheda per personaggio |
 | `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli, tutti in `assets/ui/skin/accessori.bin` |
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone del negozio |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
@@ -60,6 +61,10 @@ Usano lo stesso corpo e le stesse armi del giocatore: urti, inerzia, scivolate, 
 Un disegno è un riquadro ripetibile di 512-768 punti in `assets/ui/skin`: lo shader lo stende da tre lati sul corpo a riposo e lo mette solo su stoffa o metallo verniciato, così pelle, stivali, gomma e lenti restano come sono. Il canale alfa dice quanto brilla (0,4 niente, 1 tutto). Per aggiungerne uno basta il file più una riga in `DIVISE` o `VERNICI` di `js/skin.js`, poi `node tools/node/negozio.mjs icone sw nome`.
 
 Gli accessori sono pezzi rigidi appesi a testa, busto o arma, colorati per vertice. Dopo una modifica: `node tools/node/negozio.mjs misure soldato.json`, `python tools/blender/accessori.py soldato.json assets/ui/skin/accessori.bin`, poi le icone.
+
+I personaggi (`PERSONAGGI` in `js/skin.js`) prendono il posto del soldato con tutto quello che indossa; ciondolo, vernici e paracadute restano. Usano lo stesso scheletro, le stesse animazioni e la stessa sagoma per i colpi, quindi cambia solo l'aspetto. Ognuno ha due file in `assets/models/personaggi`: `<nome>.glb` (corpo, tre livelli di dettaglio) e `<nome>-braccia.glb` (prima persona, solo per chi lo indossa). Si scaricano quando servono: finché non arrivano si vede il soldato. In una partita i bot usano al massimo due personaggi diversi, per non riempire la memoria dei telefoni. Nella texture `orm` il canale blu porta il metallo fino a 0,8 e la luce propria da 0,9 in su.
+
+Per aggiungerne uno: `pg_<nome>.py` con la lista `capi()`, poi `personaggi.py scolpi`, `leggero`, `cuoci`, `unisci` (per `corpo` e per `braccia`), `node tools/node/pack-models.mjs <lavoro> assets/models/personaggi personaggi <nome>`, la riga nel catalogo e `node tools/node/negozio.mjs icone u <nome>`.
 
 Ciò che indossano gli altri arriva dalla rete e passa da `pulisci()`, che scarta ogni valore fuori catalogo.
 

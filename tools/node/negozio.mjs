@@ -1,7 +1,7 @@
 // Strumenti del negozio, col motore del gioco.
 // uso: node tools/node/negozio.mjs misure <soldato.json>          pezzi del soldato a riposo, letti poi da tools/blender/accessori.py
 //      node tools/node/negozio.mjs icone [rubriche] [nomi,...]    icone 192x150 a fondo trasparente in assets/ui/skin/ico
-// rubriche: s divise, t testa, v viso, b schiena, w vernici, k ciondoli, p paracadute
+// rubriche: s divise, t testa, v viso, b schiena, w vernici, k ciondoli, p paracadute, u personaggi
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +27,7 @@ if (cosa === 'misure') {
    const S = MM.M.soldier, pezzi = (l, e) => { const m = litMaterial({ ...S.maps, tint: true }); K.divisa(m, e || 'oliva'); const g = new T.Group(); for (const n of l) g.add(new T.Mesh(S.by[n + '_0'], m)); return g; }, vero = (k) => { const G = new T.Group(); G.add(new T.Mesh(K.forma(k).l[0], litMaterial({ vertexColors: true, finitura: true }))); return G; }, sold = (e) => { const s = new Soldier({ e }); s.setWeapon(null); for (let i = 0; i < 40; i++) s.update({ v: [0, 0], pitch: 0, ground: 1, ads: false }, .05); return s; }, box = (a, b) => new T.Box3(new T.Vector3(...a), new T.Vector3(...b)); const B = { s: 'oliva', f: 'rasato', c: 0, t: 'corti', v: 'niente', b: 'niente', k: 'niente', p: 'fiamma', w: {} };
    window.fai = async (q, k) => {
      if (q === 's') { const s = sold({ ...B, s: k, t: 'berretto' }); await attendi(350); return foto(s.root, [-.45, .12, -1], { box: box([-.42, 1.06, -.2], [.42, 1.80, .2]), r: .37 }); }
+     if (q === 'u') { const s = sold({ ...B, s: 'oliva', t: 'elmetto', u: k }); for (let i = 0; i < 100 && k !== 'soldato' && !s.per; i++) await attendi(80); await attendi(200); return foto(s.root, [-.45, .12, -1], { box: box([-.42, 1.06, -.2], [.42, 1.84, .2]), r: .40 }); }
      if (q === 't') { const d = K.TESTE[k]; return d.a ? foto(vero(d.a), [-.55, .22, -1]) : foto(pezzi(d.pz), [-.55, .22, -1]); }
      if (q === 'v') { if (k === 'niente') { const g = pezzi(['viso']); g.add(vero('corti').children[0]); g.children[1].position.fromArray(S.pos.head.toArray()); return foto(g, [-.4, .02, -1]); } const d = K.VISI[k]; return d.a ? foto(vero(d.a), [-.42, .05, -1]) : foto(pezzi(d.pz), [-.42, .1, -1]); }
      if (q === 'b') { if (k === 'niente') return foto(pezzi(['corpo']), [.4, .1, 1], { box: box([-.32, 1.02, -.2], [.32, 1.6, .2]), r: .32 }); const d = K.SCHIENE[k]; return d.a ? foto(vero(d.a), [.5, .15, 1]) : foto(pezzi(d.pz), [.5, .15, 1]); }
@@ -35,8 +36,8 @@ if (cosa === 'misure') {
      if (q === 'p') { const g = FX.makeChute(K.VELE[k]); await attendi(300); return foto(g, [-.35, -.10, -1], { box: box([-2.6, 4.4, -2.6], [2.6, 6.6, 2.6]), r: 2.3 }); }
      return null; };
    window.K = K; });
- const L = await p.evaluate(() => ({ s: Object.keys(K.DIVISE), t: Object.keys(K.TESTE), v: Object.keys(K.VISI), b: Object.keys(K.SCHIENE), w: Object.keys(K.VERNICI), k: Object.keys(K.CIONDOLI), p: Object.keys(K.VELE) }));
- let n = 0, by = 0; const qs = a1 || 'stvbwkp', solo = a2 ? a2.split(',') : null, out = `${ROOT}/assets/ui/skin/ico`; fs.mkdirSync(out, { recursive: true });
+ const L = await p.evaluate(() => ({ s: Object.keys(K.DIVISE), t: Object.keys(K.TESTE), v: Object.keys(K.VISI), b: Object.keys(K.SCHIENE), w: Object.keys(K.VERNICI), k: Object.keys(K.CIONDOLI), p: Object.keys(K.VELE), u: Object.keys(K.PERSONAGGI) }));
+ let n = 0, by = 0; const qs = a1 || 'ustvbwkp', solo = a2 ? a2.split(',') : null, out = `${ROOT}/assets/ui/skin/ico`; fs.mkdirSync(out, { recursive: true });
  for (const q of qs) for (const k of L[q]) { if (solo && !solo.includes(k)) continue; const d = await p.evaluate(([q, k]) => window.fai(q, k), [q, k]); if (!d) continue; const b = Buffer.from(d.split(',')[1], 'base64'); fs.writeFileSync(`${out}/${q}-${k}.webp`, b); n++; by += b.length; }
  console.log(n, 'icone', by, 'byte');
 }

@@ -10,7 +10,7 @@ import { I, S as OPT, drain } from './input.js';
 import * as snd from './audio.js';
 import { U } from './gfx.js';
 import { molla, spinta } from './pose.js';
-import { pulisci, aCaso, VELE } from './skin.js';
+import { pulisci, aCaso, tipi, VELE } from './skin.js';
 import { scordaCorpi } from './models.js';
 
 const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), d = v3(), o = v3(), up = v3(), dn = v3(), q4 = new THREE.Quaternion(), eu = new THREE.Euler();
@@ -19,7 +19,7 @@ const RAD = Math.PI / 180;
 const MODE = ['plane', 'fall', 'chute', 'ground', 'dead'];
 const NAMES = ['Corvo', 'Lupo', 'Aspide', 'Grifo', 'Tasso', 'Volpe', 'Falena', 'Mastino', 'Vento', 'Brace', 'Scoglio', 'Ortica', 'Tuono', 'Sale', 'Rovo', 'Cenere', 'Istrice', 'Martora', 'Ghiro', 'Lampo', 'Maestrale', 'Ruggine', 'Spillo', 'Cobalto'];
 export function makeRoster(humans, seed) {
-  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, e: aCaso(R) }); return out;
+  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })), tp = tipi(R); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, e: aCaso(R, tp) }); return out;
 }
 const wrap = (x) => { x = (x + Math.PI) % (Math.PI * 2); return (x < 0 ? x + Math.PI * 2 : x) - Math.PI; };
 
