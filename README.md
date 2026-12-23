@@ -10,6 +10,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
 - Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
 - Tasto riparo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
+- Negozio: divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
@@ -30,6 +31,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/physics.js`, `js/input.js` | movimento e collisioni; tastiera, mouse e opzioni dei comandi |
 | `js/touch.js` | comandi a tocco, disposizione dei tasti e suo editor, giroscopio |
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
+| `js/skin.js`, `js/negozio.js` | catalogo e montaggio di divise, vernici e accessori; monete, acquisti, schermata del negozio |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
@@ -37,7 +39,9 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/blender/modelli.py`, `arredo.py` | mobili e auto: importazione e atlante delle texture; disposizione nelle stanze |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
 | `tools/blender/ripari.py` | ripari sparsi: sacchi, blocchi, cataste, balle, tubi, muretti, messi dove si resterebbe allo scoperto |
-| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco |
+| `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (bordi uniti, luce uniformata, parti che brillano) |
+| `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli, tutti in `assets/ui/skin/accessori.bin` |
+| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone del negozio |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
@@ -50,6 +54,14 @@ Usano lo stesso corpo e le stesse armi del giocatore: urti, inerzia, scivolate, 
 - sente spari e passi in modo impreciso e si gira verso il punto sbagliato;
 - la mira insegue il bersaglio in ritardo e con la mano incerta: a 20 m va a segno circa un colpo su cinque, la metà se ti muovi di lato;
 - ricorda l'ultima direzione che ha visto, non dove sei davvero; va a cercarti, si ripara dietro gli angoli, si sporge, scappa quando è messo male.
+
+## Skin e accessori
+
+Un disegno è un riquadro ripetibile di 384-512 punti in `assets/ui/skin`: lo shader lo stende da tre lati sul corpo a riposo e lo mette solo su stoffa o metallo verniciato, così pelle, stivali, gomma e lenti restano come sono. Il canale alfa dice quanto brilla (0,4 niente, 1 tutto). Per aggiungerne uno basta il file più una riga in `DIVISE` o `VERNICI` di `js/skin.js`, poi `node tools/node/negozio.mjs icone sw nome`.
+
+Gli accessori sono pezzi rigidi appesi a testa, busto o arma, colorati per vertice. Dopo una modifica: `node tools/node/negozio.mjs misure soldato.json`, `python tools/blender/accessori.py soldato.json assets/ui/skin/accessori.bin`, poi le icone.
+
+Ciò che indossano gli altri arriva dalla rete e passa da `pulisci()`, che scarta ogni valore fuori catalogo.
 
 ## Mobili e auto
 

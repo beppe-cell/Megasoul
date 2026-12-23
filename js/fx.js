@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { litMaterial, U, FINISH, LUCE } from './gfx.js';
 import { tpWeapon } from './models.js';
 import { RARITY } from './weapons.js';
+import { vesti } from './skin.js';
 
 const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Zp = new THREE.Vector3(0, 0, 1), Yp = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
 
@@ -165,12 +166,18 @@ export class FX {
 }
 
 const col = (g, c) => { const n = g.attributes.position.count, A = new Float32Array(n * 4), k = new THREE.Color(c).convertSRGBToLinear(); for (let i = 0; i < n; i++) A.set([k.r, k.g, k.b, 1], i * 4); g.setAttribute('color', new THREE.BufferAttribute(A, 4)); return g; };
+// toglie dalla scena un oggetto fatto apposta per una partita e ne libera la memoria
+export const butta = (o) => { o.removeFromParent(); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); if (o.userData.mat) o.userData.mat.dispose(); };
 // calotta del paracadute: spicchi gonfi, bordo a onde, funi
-export function makeChute(c1, c2) {
-  const G = new THREE.Group(), P = [], C = [], I = [], nu = 48, nv = 10, R1 = 2.9, k1 = new THREE.Color(c1).convertSRGBToLinear(), k2 = new THREE.Color(c2).convertSRGBToLinear();
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const t = i / nu * Math.PI * 2, s = (i / nu * 12) % 1, v = j / nv, ph = v * 1.45, puff = 1 + .07 * Math.sin(s * Math.PI) * v; P.push(Math.cos(t) * Math.sin(ph) * R1 * puff, Math.cos(ph) * R1 * .72 * (1 + .03 * Math.sin(s * Math.PI)) + (j === nv ? -.12 * (1 - Math.sin(s * Math.PI)) : 0), Math.sin(t) * Math.sin(ph) * R1 * puff * .9); const k = Math.floor(i / nu * 12) % 2 ? k1 : k2; C.push(k.r, k.g, k.b, 1); if (j < nv && i < nu) { const a0 = j * (nu + 1) + i; I.push(a0, a0 + 1, a0 + nu + 1, a0 + 1, a0 + nu + 2, a0 + nu + 1); } }
+export function makeChute(v) {
+  const G = new THREE.Group(), P = [], C = [], I = [], nu = 48, nv = 10, R1 = 2.9, K = v.c.map((c) => new THREE.Color(c).convertSRGBToLinear());
+  // ogni spicchio ha i suoi vertici: cosi' i colori non sfumano l'uno nell'altro
+  for (let j = 0; j <= nv; j++) for (let q = 0; q < 12; q++) for (let c = 0; c <= 4; c++) {
+    const t = (q * 4 + c) / nu * Math.PI * 2, u = Math.sin(c / 4 * Math.PI), y = j / nv, ph = y * 1.45, puff = 1 + .07 * u * y, k = K[q % K.length]; C.push(k.r, k.g, k.b, 1);
+    P.push(Math.cos(t) * Math.sin(ph) * R1 * puff, Math.cos(ph) * R1 * .72 * (1 + .03 * u) + (j === nv ? -.12 * (1 - u) : 0), Math.sin(t) * Math.sin(ph) * R1 * puff * .9); if (j < nv && c < 4) { const a0 = j * 60 + q * 5 + c; I.push(a0, a0 + 1, a0 + 60, a0 + 1, a0 + 61, a0 + 60); }
+  }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals();
-  const mat = litMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }); const m = new THREE.Mesh(g, mat); m.position.y = 4.4; G.add(m); m.layers.enable(1);
+  const mat = litMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }); vesti(mat, v); const m = new THREE.Mesh(g, mat); m.position.y = 4.4; G.add(m); m.layers.enable(1);
   const L = []; for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2, e = Math.sin(1.45) * R1; L.push(Math.cos(t) * e, 4.4 + Math.cos(1.45) * R1 * .72 - .1, Math.sin(t) * e * .9, Math.sign(Math.cos(t) || 1) * .16, 1.95, 0); }
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); G.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1c1f20 }))); G.userData.mat = mat; return G;
 }

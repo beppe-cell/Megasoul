@@ -488,6 +488,7 @@ export function litMaterial(o = {}) {
   if (o.tint) d.TINT = 1;
   if (o.glass) d.GLASS = 1;
   if (o.fp) d.FP = 1;
+  if (o.finitura) d.FINI = 1;     // il quarto canale del colore porta metallo, ruvidita' e luce propria (accessori)
   const m = new THREE.ShaderMaterial({
     defines: d, transparent: !!o.glass, depthWrite: !o.glass, side: o.side ?? THREE.FrontSide,
     uniforms: {
@@ -495,11 +496,15 @@ export function litMaterial(o = {}) {
       uUp: { value: new THREE.Vector3(.5, .55, .65) }, uDn: { value: new THREE.Vector3(.25, .22, .2) }, uSun: { value: 1 },
       uSuit: { value: new THREE.Vector3(.36, .40, .24) }, uVest: { value: new THREE.Vector3(.62, .50, .33) }, uSkin: { value: new THREE.Vector3(1, 1, 1) }, uColor: { value: new THREE.Color(o.color ?? 0xffffff) },
       uRM: { value: new THREE.Vector2(o.roughness ?? .6, o.metalness ?? 0) }, uGlow: { value: new THREE.Vector3() }, uHurt: { value: 0 },
+      uDis: { value: null }, uDk: { value: new THREE.Vector4() }, uDr: { value: new THREE.Vector3(.7, 0, 0) },
     },
     vertexShader: /* glsl */`
       #include <common>
       #include <skinning_pars_vertex>
-      varying vec2 vUv; varying vec3 vW, vN, vC;
+      varying vec2 vUv; varying vec3 vW, vN, vC, vO, vQ;
+      #ifdef FINI
+        varying float vF;
+      #endif
       #ifdef VCOL
         attribute vec4 color;
       #endif
@@ -509,22 +514,33 @@ export function litMaterial(o = {}) {
         #include <skinnormal_vertex>
         #include <begin_vertex>
         #include <skinning_vertex>
-        vUv = uv; vC = vec3(1.0);
+        vUv = uv; vC = vec3(1.0); vO = position * length(modelMatrix[0].xyz); vQ = normal;   // posto sul modello a riposo: li' si appoggia il disegno della skin
         #ifdef VCOL
           vC = color.rgb;
+        #endif
+        #ifdef FINI
+          vF = color.a;
         #endif
         vec4 w = modelMatrix * vec4(transformed, 1.0); vW = w.xyz;
         vN = normalize(mat3(modelMatrix) * objectNormal);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uMap, uNor, uOrm; uniform vec3 uUp, uDn, uSunCol, uSuit, uVest, uSkin, uColor, uGlow; uniform float uSun, uHurt; uniform vec2 uRM;
-      varying vec2 vUv; varying vec3 vW, vN, vC;
+      uniform sampler2D uMap, uNor, uOrm; uniform vec3 uUp, uDn, uSunCol, uSuit, uVest, uSkin, uColor, uGlow; uniform float uSun, uHurt; uniform vec2 uRM; uniform sampler2D uDis; uniform vec4 uDk; uniform vec3 uDr;
+      varying vec2 vUv; varying vec3 vW, vN, vC, vO, vQ;
+      #ifdef FINI
+        varying float vF;
+      #endif
+      // skin: il disegno e' steso da tre lati, senza cuciture. uDk: ripetizioni al metro, quanto su tuta o vernice, quanto sull'equipaggiamento, quanto brilla. uDr: ruvidita', metallo, scorrimento
+      vec4 disegno() { vec3 p = vO * uDk.x, w = pow(abs(normalize(vQ)), vec3(6.0)); w /= w.x + w.y + w.z; return texture2D(uDis, p.zy) * w.x + texture2D(uDis, p.xz) * w.y + texture2D(uDis, p.xy) * w.z; }
       ${FINISH}
       void main() {
         vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
         if (!gl_FrontFacing) N = -N;
-        vec3 alb = uColor * vC; float ro = uRM.x, me = uRM.y, ao = 1.0;
+        vec3 alb = uColor * vC, luc = vec3(0.0); float ro = uRM.x, me = uRM.y, ao = 1.0;
+        #ifdef FINI
+          me = step(vF, .497); ro = max(.06, me > .5 ? vF * 2.0 : vF * 2.0 - 1.0); luc = alb * step(vF, .004) * 1.6;
+        #endif
         #ifdef MAPS
           alb = texture2D(uMap, vUv).rgb * uColor;
           vec3 o = texture2D(uOrm, vUv).rgb; ao = o.r; ro = o.g; me = o.b;
@@ -543,6 +559,20 @@ export function litMaterial(o = {}) {
           alb *= mix(vec3(1.0), uSuit * 2.0, IS(1.0)) * mix(vec3(1.0), uVest * 1.7, IS(2.0)) * mix(vec3(1.0), uSkin, skin);
           if (abs(k - 3.0) < 0.4) { ro = .08; me = .6; }
         #endif
+        if (uDk.x > 0.0) {
+          vec4 d = disegno(); float m, l = dot(alb, vec3(.3, .6, .1));
+          #ifdef TINT
+            m = IS(1.0) * uDk.y + IS(2.0) * uDk.z; d.rgb *= mix(1.0, clamp(l / .12, .5, 1.5), .28);
+          #else
+            // vernice e plastica colorata si', gomma, canna e acciaio nudo no; sugli spigoli consumati torna il metallo
+            #ifdef MAPS
+              m = max(smoothstep(.34, .44, me) * smoothstep(.74, .64, me), smoothstep(.25, .12, me) * smoothstep(.035, .075, l)) * smoothstep(.95, .86, ro) * uDk.y;
+            #else
+              m = smoothstep(.035, .07, l) * uDk.y;
+            #endif
+          #endif
+          alb = mix(alb, d.rgb, m); ro = mix(ro, uDr.x + (ro - .6) * .4, m); me = mix(me, uDr.y, m); luc += d.rgb * clamp((d.a - .4) / .6, 0.0, 1.0) * uDk.w * m;
+        }
         float nl = max(dot(N, uSunDir), 0.0), nv = max(dot(N, V), 1e-3);
         vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
         float a = max(ro * ro, .012), a2 = a * a, dn = nh * nh * (a2 - 1.0) + 1.0;
@@ -569,7 +599,7 @@ export function litMaterial(o = {}) {
         #ifdef GLASS
           al = clamp(.10 + dot(Fe, vec3(.6)) + dot(sp, vec3(.2)), 0.0, 1.0); c = env * occ * .9 + sp * uSunCol * uSun;
         #endif
-        c += uGlow; c = mix(c, vec3(1.0, .12, .05), uHurt);
+        c += uGlow + luc; c = mix(c, vec3(1.0, .12, .05), uHurt);
         #ifndef FP
           c = fogged(c, vW);
         #endif

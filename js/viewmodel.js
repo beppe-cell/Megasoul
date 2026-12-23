@@ -4,6 +4,8 @@ import { M, weaponMesh, loadWeapon, closeWeapon } from './models.js';
 import { litMaterial, U, LUCE } from './gfx.js';
 import { aimFrom, armHelp, hinge, damp, clamp, lerp, ss, molla, spinta, D0, LEN } from './pose.js';
 import { WEAPONS } from './weapons.js';
+import { divisa, vernice, verniceDi, Pendolo } from './skin.js';
+import { SKINS } from './soldier.js';
 
 const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
 const eu = new THREE.Euler(), ypr = (q, y, p, r = 0) => q.setFromEuler(eu.set(p, y, r, 'YXZ'));
@@ -19,7 +21,7 @@ export class ViewModel {
     for (const b of bones) if (!b.parent) this.rig.add(b);
     this.mat = litMaterial({ ...A.maps, tint: true, fp: true });
     this.arms = new THREE.SkinnedMesh(A.geos[0], this.mat); this.arms.bind(new THREE.Skeleton(bones, A.inv), new THREE.Matrix4()); this.arms.frustumCulled = false; this.rig.add(this.arms);
-    this.cache = {}; this.wk = null; this.sway = new THREE.Vector2(); this.ads = 0; this.t = 0; this.run = 0; this.eq = 0; this.k = { z: 0, p: 0, y: 0, r: 0, vz: 0, vp: 0, vy: 0, vr: 0 }; this.kw = 36; this.heat = 0; this.lato = 1; this.fl = 0; this.rel = -1; this.air = 0; this.land = 0; this.bob = 0; this.shot = 9; this.plate = 0; this.slide = 0; this.wall = 0; this.Lq = qt(); this.L = v3(); this.giro = 0; this.giroV = 0; this.uso = []; this.via = 0;
+    this.pend = new Pendolo(true); this.cache = {}; this.wk = null; this.sway = new THREE.Vector2(); this.ads = 0; this.t = 0; this.run = 0; this.eq = 0; this.k = { z: 0, p: 0, y: 0, r: 0, vz: 0, vp: 0, vy: 0, vr: 0 }; this.kw = 36; this.heat = 0; this.lato = 1; this.fl = 0; this.rel = -1; this.air = 0; this.land = 0; this.bob = 0; this.shot = 9; this.plate = 0; this.slide = 0; this.wall = 0; this.Lq = qt(); this.L = v3(); this.giro = 0; this.giroV = 0; this.uso = []; this.via = 0;
     this.QA = {}; for (const s of ['R', 'L']) for (const n of ['clav', 'shl', 'armT', 'armM', 'arm', 'elb', 'fore', 'foreM', 'foreT', 'hand']) this.QA[n + s] = qt();
     this.H = { R: v3(), L: v3() }; this.HQ = { R: qt(), L: qt() };
     // vampata: stella vista di fronte e due lingue incrociate lungo la canna, stesso materiale
@@ -39,15 +41,17 @@ export class ViewModel {
       fragmentShader: 'uniform float a, uAl; varying vec2 v; void main() { float r = length(v); float k = (1.0 - smoothstep(.12, .22, r)) + pow(max(0.0, 1.0 - r), 3.0) * .5; gl_FragColor = vec4(vec3(1.0, .10, .05) * k * a, uAl * min(k * a, 1.0) * .35); }' }));
     this.dot.scale.setScalar(.030); this.dot.renderOrder = 8; this.rig.add(this.dot);
   }
+  // maniche, vernici e ciondolo di chi gioca
+  vesti(e) { this.e = e; divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]); for (const k in this.cache) vernice(this.cache[k].userData.mats.body, verniceDi(e, k)); }
   // l'arma si apre quando va in mano; finche' il modello non e' pronto le mani restano fuori campo
   set(k) {
     if (this.wk === k) return; if (this.w) this.w.visible = false; this.wk = k; this.eq = 0; this.rel = -1; this.via = 0; this.w = null; this.arms.visible = false; if (!k) return;
     if (M.w[k]) this.monta(k); else { const prova = (n) => loadWeapon(k).then(() => { if (this.wk === k && !this.w) this.monta(k); }).catch(() => { if (n < 6 && this.wk === k) setTimeout(() => prova(n + 1), 700); }); prova(0); }
   }
   monta(k) {
-    if (!this.cache[k]) { this.cache[k] = weaponMesh(k, true); this.gun.add(this.cache[k]); }
+    if (!this.cache[k]) { this.cache[k] = weaponMesh(k, true); this.gun.add(this.cache[k]); vernice(this.cache[k].userData.mats.body, verniceDi(this.e, k)); }
     this.uso = [k, ...this.uso.filter((x) => x !== k)]; while (this.uso.length > 4) { const v = this.uso.pop(); this.gun.remove(this.cache[v]); delete this.cache[v]; closeWeapon(v); }
-    this.w = this.cache[k]; this.w.visible = this.arms.visible = true; this.eq = 0; this.giro = this.giroV = 0; const G = M.grips[k];
+    this.w = this.cache[k]; this.w.visible = this.arms.visible = true; this.eq = 0; this.giro = this.giroV = 0; const G = M.grips[k]; this.pend.monta(this.e ? this.e.k : null, k, this.w);
     for (const s of ['R', 'L']) for (const f of F) for (let i = 1; i < 4; i++) this.B[f + i + s].quaternion.fromArray(G[s][f + i]);
     const m = this.w.userData.sock.muzzle; this.flash.position.copy(m); this.flash.position.z -= .05;
   }
@@ -82,7 +86,7 @@ export class ViewModel {
     this.anim(dt, c);
     // nella corsa e nel cambio arma la presa resta: si muove tutto insieme
     this.handles();
-    this.rig.position.copy(cam.position); this.rig.quaternion.copy(cam.quaternion); this.rig.updateMatrixWorld(true);
+    this.rig.position.copy(cam.position); this.rig.quaternion.copy(cam.quaternion); this.rig.updateMatrixWorld(true); this.pend.muovi(dt);
     this.cam.position.copy(cam.position); this.cam.quaternion.copy(cam.quaternion); this.cam.updateMatrixWorld();
     const f = this.flash; f.visible = this.fl > .05 && !(w.scope && a > .8); this.fm.uniforms.a.value = this.fl * this.fl; this.star.quaternion.copy(g.quaternion).invert(); f.scale.setScalar(1.25 - this.fl * .25); this.fl = Math.max(0, this.fl - dt / .055);
     const rd = w.dot; this.dot.visible = rd && a > .55; if (rd) { _a.copy(st).applyQuaternion(g.quaternion).add(g.position); this.dot.position.set(_a.x * .0, _a.y * 0, -1).add(_b.set(-k.y * .11, kp * .5, 0)); this.dot.material.uniforms.a.value = ss(.55, .9, a); }
@@ -172,7 +176,7 @@ export class ViewModel {
       this['wr' + s] = u.angleTo(_c.subVectors(H, E)) * 57.3;
     }
   }
-  light(up, dn, sun) { for (const m of [this.mat, this.w && this.w.userData.mats.body, this.w && this.w.userData.mats.glass]) if (m) { m.uniforms.uUp.value.copy(up); m.uniforms.uDn.value.copy(dn); m.uniforms.uSun.value = sun; } }
+  light(up, dn, sun) { for (const m of [this.mat, this.pend.mat, this.w && this.w.userData.mats.body, this.w && this.w.userData.mats.glass]) if (m) { m.uniforms.uUp.value.copy(up); m.uniforms.uDn.value.copy(dn); m.uniforms.uSun.value = sun; } }
   muzzle(o) { return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
 }
 const _a = v3(), _b = v3(), _c = v3(), _d = v3(), _e = v3(), _f = v3(), _q = qt(), _q2 = qt(), _rp = v3(), _n = v3(), _x = new THREE.Vector3(1, 0, 0);

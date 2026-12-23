@@ -1,9 +1,10 @@
 // Soldato in terza persona. Gambe, bacino e cadute vengono da clip vere (CC0) riportate sul nostro scheletro; mira, prese e
 // ricarica si calcolano. Alla fine contano solo le rotazioni: le ossa restano sempre attaccate e della stessa lunghezza.
 import * as THREE from 'three';
-import { M, LOOKS, tpWeapon } from './models.js';
+import { M, LOOKS, tpWeapon, corpoDi } from './models.js';
 import { litMaterial } from './gfx.js';
 import { WEAPONS } from './weapons.js';
+import { accessoriPronti, forma, divisa, pezziDi, verniceDi } from './skin.js';
 import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap, molla, spinta } from './pose.js';
 export { clamp, lerp, ss, damp } from './pose.js';
 
@@ -26,17 +27,27 @@ export class Soldier {
     for (const n of S.names) { const p = S.par[n]; B[n].position.copy(OFF[n]); if (p) B[p].add(B[n]); }
     this.root.add(B.hips); this.skel = new THREE.Skeleton(bones, S.inv);
     this.mat = litMaterial({ ...S.maps, tint: true }); const u = this.mat.uniforms; if (o.suit) u.uSuit.value.set(...o.suit); if (o.vest) u.uVest.value.set(...o.vest); u.uSkin.value.set(...SKINS[(o.skin || 0) % SKINS.length]);
-    this.lods = S.looks[(o.look || 0) % LOOKS.length].map((g, i) => { const m = new THREE.SkinnedMesh(g, this.mat); m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.visible = i === 0; this.root.add(m); return m; });
+    this.corpo = corpoDi(o.e ? pezziDi(o.e).pz : o.pezzi || LOOKS[(o.look || 0) % LOOKS.length]); this.lods = this.corpo.map((g, i) => { const m = new THREE.SkinnedMesh(g, this.mat); m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.visible = i === 0; this.root.add(m); return m; });
     this.lods[Math.min(1, this.lods.length - 1)].layers.enable(1);
     this.P = {}; this.Q = {}; this.help = []; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.Q[n] = qt(); if (this.N.includes(n)) this.P[n] = v3(); else this.help.push(n); }
     this.mix = new Mix(this.N.length); this.old = this.N.map(qt); this.now = this.N.map(qt); this.oldH = v3(); this.fade = 0; this.fadeT = .2; this.key = '';
     this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.fq = qt(); this.cl = { p: 0, r: 0, y: 0, h: 0, vp: 0, vr: 0, vy: 0, vh: 0 }; this.sl = 0;
     this.sw = { R: null, L: null }; this.slow = qt(); this.lag = [0, 0]; this.st = [1, 1]; this.fy = null;
-    this.gun = new THREE.Group(); this.root.add(this.gun); this.wk = null; this.lod = 0;
+    this.gun = new THREE.Group(); this.root.add(this.gun); this.wk = null; this.lod = 0; if (o.e) this.vesti(o.e);
   }
-  setWeapon(k) {
-    if (k === this.wk) return; this.wk = k; this.gun.clear(); this.w = null;
-    if (k) { this.w = tpWeapon(k); this.gun.add(this.w); this.w.traverse((m) => { if (m.isMesh) m.layers.enable(1); }); this.hull = hull(this.w); this.gun.scale.z = LONG[k]; }
+  // tutto l'aspetto in un colpo solo, anche a figura gia' in scena (il negozio lo cambia mentre lo si guarda)
+  vesti(e) {
+    this.e = e; const { pz, a } = pezziDi(e), g = this.corpo = corpoDi(pz, this.corpo); this.lods.forEach((m, i) => { m.geometry = g[i]; }); divisa(this.mat, e.s); this.mat.uniforms.uSkin.value.set(...SKINS[e.c % SKINS.length]);
+    const k = a.join(); if (k !== this.aKey) { this.aKey = k; this.accessori(a); } if (this.wk) this.setWeapon(this.wk);
+  }
+  // pezzi rigidi del negozio appesi a testa e busto: arrivano quando il file e' pronto
+  accessori(l) {
+    for (const m of this.acc || []) for (const q of m) q.removeFromParent(); this.acc = []; const S = M.soldier, n = this.nAcc = (this.nAcc || 0) + 1; l = l.filter(Boolean); if (!l.length) return;
+    accessoriPronti().then(() => { if (n !== this.nAcc) return; for (const k of l) { const d = forma(k); if (!d || !this.B[d.o]) continue; this.matA ||= litMaterial({ vertexColors: true, finitura: true }); this.acc.push(d.l.map((g, i) => { const m = new THREE.Mesh(g, this.matA); m.frustumCulled = false; m.visible = i === Math.min(this.lod, 1); m.layers.enable(1); this.B[d.o].add(m); return m; })); } this.lit = false; }).catch(() => {});
+  }
+  setWeapon(k, v = verniceDi(this.e, k)) {
+    if (k === this.wk && v === this.wv) return; this.wk = k; this.wv = v; this.gun.clear(); this.w = null;
+    if (k) { this.w = tpWeapon(k, null, v); this.gun.add(this.w); this.w.traverse((m) => { if (m.isMesh) m.layers.enable(1); }); this.hull = hull(this.w); this.gun.scale.z = LONG[k]; }
     this.fingers(k ? 1 : 0);
   }
   fingers(k) {
@@ -44,7 +55,7 @@ export class Soldier {
     for (const s of SIDES) for (const f of ['thb', 'idx', 'mid', 'rng', 'pin']) for (let i = 1; i < 4; i++) { const b = this.B[f + i + s]; if (g) b.quaternion.fromArray(g[s][f + i]); else b.quaternion.setFromAxisAngle(Z, (s === 'R' ? -1 : 1) * (f === 'thb' ? .15 : .35)); }
     this.fk = k;
   }
-  setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); }
+  setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); for (const a of this.acc || []) a.forEach((m, i) => { m.visible = i === Math.min(l, 1); }); }
 
   // proiettile addosso: da = lato da cui arriva rispetto a dove guarda (0 davanti), testa, forza
   urto(da, testa, f) { const c = this.cl, k = Math.max(0, 1 - Math.hypot(c.p, c.r) / .26), q = Math.min(1.3, f) * k; c.vp += spinta(Math.cos(da) * (testa ? .09 : .16) * q, 15); c.vr += spinta(-Math.sin(da) * .13 * q, 15); c.vy += spinta((Math.random() < .5 ? -1 : 1) * .12 * q, 15); if (testa) c.vh += spinta(Math.cos(da) * .34 * Math.min(1.2, f) * Math.max(0, 1 - Math.abs(c.h) / .5), 20); }
@@ -201,10 +212,11 @@ export class Soldier {
     const k = this.lit ? 1 - Math.exp(-8 * dt) : 1; u.uUp.value.lerp(_e, k); u.uDn.value.lerp(_f, k);
     if (!this.lit || (this.tick = (this.tick || 0) + dt) > .12) { this.tick = 0; this.sv = world.sunVis(_d); }
     u.uSun.value = this.lit ? damp(u.uSun.value, this.sv, 12, dt) : this.sv; this.lit = true;
+    if (this.matA) { const w = this.matA.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
     if (this.w) { const w = this.w.children[0].material.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
   }
   muzzle(o) { if (!this.w) return o.setFromMatrixPosition(this.root.matrixWorld).setY(this.root.position.y + 1.4); return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
-  dispose() { this.skel.dispose(); this.mat.dispose(); }
+  dispose() { this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }
 }
 // punti estremi dell'arma, fetta per fetta dal calcio in avanti: servono a tenerla fuori dal giubbotto
 const HULL = {};

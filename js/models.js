@@ -5,6 +5,7 @@ import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { litMaterial } from './gfx.js';
 import { WK } from './weapons.js';
 import { parseAnim } from './pose.js';
+import { vernice } from './skin.js';
 
 const V = window.ASSET_V || '';
 export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null, anim: null };
@@ -32,12 +33,18 @@ export async function loadModels(progress) {
     return { geos: s.map((q) => q.geometry), by: Object.fromEntries(s.map((q) => [q.name, q.geometry])), names, pos, par, inv: sk.boneInverses, maps: maps(s[0].material) };
   };
   M.soldier = grab(sol); M.arms = grab(arms);
-  M.soldier.looks = LOOKS.map((l) => [0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`])))); M.soldier.by = M.soldier.geos = null;
+  M.soldier.geos = null; M.soldier.looks = LOOKS.map((l) => corpoDi(l));
   // braccia in prima persona: cio' che pesa su tronco e clavicola segue il braccio del suo lato
   const a = M.arms, si = a.geos[0].attributes.skinIndex, p = a.geos[0].attributes.position, ix = (n) => a.names.indexOf(n), ok = new Set(a.names.filter((n) => /^(arm|shl|elb|fore|hand|thb|idx|mid|rng|pin)/.test(n)).map(ix));
   for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!ok.has(si.getComponent(i, k))) si.setComponent(i, k, ix(p.getX(i) > 0 ? 'armTR' : 'armTL'));
   return M;
 }
+
+// tre livelli di dettaglio per un insieme di pezzi; ogni insieme si prepara una volta sola
+const corpi = {};
+// "n" conta i soldati che indossano quell'insieme; alla fine di una partita si liberano quelli rimasti senza nessuno
+export function scordaCorpi() { for (const k in corpi) if (corpi[k].n < 1) { for (const g of corpi[k]) g.dispose(); delete corpi[k]; } }
+export function corpoDi(l, prima) { const c = corpi[l.join()] ||= Object.assign([0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`]))), { n: 0 }); c.n++; if (prima) prima.n--; return c; }
 
 const GET = ['getX', 'getY', 'getZ', 'getW'];
 // unisce piu' pezzi con lo stesso materiale in una geometria sola
@@ -83,8 +90,9 @@ export function weaponMesh(k, fp) {
   g.userData.mats = mats;
   return g;
 }
-let tpm = null;
-export function tpWeapon(k, mat) {
-  const d = M.tp[k], m = new THREE.Mesh(d.geo, mat || (tpm ||= litMaterial({ vertexColors: true, roughness: .5, metalness: .35 })));
+const tpm = {};
+export function tpWeapon(k, mat, v = 'serie') {
+  let q = mat || tpm[v]; if (!q) { q = tpm[v] = litMaterial({ vertexColors: true, roughness: .5, metalness: .35 }); vernice(q, v); }
+  const d = M.tp[k], m = new THREE.Mesh(d.geo, q);
   m.position.copy(d.pos); m.scale.copy(d.scale); const g = new THREE.Group(); g.add(m); g.userData = { k, sock: d.sock }; return g;
 }

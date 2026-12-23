@@ -5,20 +5,21 @@ import { Soldier, clamp, damp, lerp, ss } from './soldier.js';
 import { Body, hitPlayer, corpo, EYE, EYEC, ALT, SPORTO } from './physics.js';
 import { Riparo, trova } from './riparo.js';
 import { Bots } from './bots.js';
-import { makeChute, makePlane } from './fx.js';
+import { makeChute, makePlane, butta } from './fx.js';
 import { I, S as OPT, drain } from './input.js';
 import * as snd from './audio.js';
 import { U } from './gfx.js';
 import { molla, spinta } from './pose.js';
+import { pulisci, aCaso, VELE } from './skin.js';
+import { scordaCorpi } from './models.js';
 
 const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), d = v3(), o = v3(), up = v3(), dn = v3(), q4 = new THREE.Quaternion(), eu = new THREE.Euler();
 export const NP = 16, CARRY = 4, ZT0 = 24;
 const RAD = Math.PI / 180;
 const MODE = ['plane', 'fall', 'chute', 'ground', 'dead'];
-export const SUITS = [[.36, .40, .24], [.50, .42, .28], [.26, .30, .36], [.40, .40, .40], [.44, .30, .22], [.24, .34, .30]], VESTS = [[.62, .50, .33], [.22, .24, .24], [.36, .38, .26], [.48, .46, .42]];
 const NAMES = ['Corvo', 'Lupo', 'Aspide', 'Grifo', 'Tasso', 'Volpe', 'Falena', 'Mastino', 'Vento', 'Brace', 'Scoglio', 'Ortica', 'Tuono', 'Sale', 'Rovo', 'Cenere', 'Istrice', 'Martora', 'Ghiro', 'Lampo', 'Maestrale', 'Ruggine', 'Spillo', 'Cobalto'];
 export function makeRoster(humans, seed) {
-  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, s: (R() * SUITS.length) | 0, v: (R() * VESTS.length) | 0, l: (R() * 4) | 0, f: (R() * 5) | 0 }); return out;
+  const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, e: aCaso(R) }); return out;
 }
 const wrap = (x) => { x = (x + Math.PI) % (Math.PI * 2); return (x < 0 ? x + Math.PI * 2 : x) - Math.PI; };
 
@@ -28,7 +29,7 @@ export class Game {
     this.items = new Map(); for (const i of makeLoot(this.w.loot, this.seed)) this.items.set(i.id, i); this.fx.setItems(this.items.values());
     const h = this.R() * Math.PI * 2, of = (this.R() - .5) * 110; this.ph = { x: Math.cos(h), z: Math.sin(h), ox: -Math.sin(h) * of, oz: Math.cos(h) * of };
     this.pl = this.roster.map((r, i) => { const p = { i, pid: r.pid, name: r.name, bot: !!r.bot, me: r.pid === this.net.id, x: 0, y: ALT, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, cr: false, ads: false, sprint: false, fire: 0, rel: 0, mode: 'plane', hp: HP, ar: 50, plates: 1, w: [{ k: 'vespa', r: 0, n: 15 }, null], cur: 0, ammo: { leggere: 45, medie: 0, cartucce: 0, pesanti: 0, granate: 0 }, alive: true, kills: 0, dmg: 0, hurtT: -9, buf: [], ph: 0, le: 0 };
-      p.sol = new Soldier({ suit: SUITS[r.s || 0], vest: VESTS[r.v || 0], look: r.l ?? (r.s || 0) + (r.v || 0), skin: r.f ?? (r.s || 0) * 2 + (r.v || 0) }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
+      p.e = r.e = pulisci(r.e, rng(this.seed + i * 131)); p.sol = new Soldier({ e: p.e }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
     this.me = this.pl.find((p) => p.me); this.B = new Body(this.w); this.B.mode = 'plane'; this.planeM = makePlane(); this.planeM.rotation.y = Math.atan2(-this.ph.x, -this.ph.z); this.scene.add(this.planeM); this.chutes = []; this.camY = EYE; this.rec = [0, 0]; this.shk = 0; this.cp = { p: 0, r: 0, f: 0, vp: 0, vr: 0, vf: 0, w: 28 }; this.burst = 0; this.bst = 0; this.volo = []; this.lastS = -9; this.cN = 0; this.cS = -9; this.fov = 72; this.adsK = 0; this.next = 0; this.press = 0; this.bloom = 0; this.plT = 0; this.dip = 0; this.spec = null; this.orbit = [0, .25]; this.near = null; this.wT = 0; this.tick = 0; this.st = 0; this.me.yaw = this.planeM.rotation.y; this.hitT = 9; this.frus = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.stepD = 0; this.lite = 0;
     this.bots = new Bots(this); if (this.host) this.startBots(false); this.bind(); this.hud.start(this);
   }
@@ -262,7 +263,7 @@ export class Game {
   bodies(dt) {
     const cam = this.cam, cp = cam.position; this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.frus.setFromProjectionMatrix(this.m4); this.fr = (this.fr || 0) + 1; const sph = this.sph ||= new THREE.Sphere(); const zoom = 70 / cam.fov; this.fx.cs.count = 0;
     for (const p of this.pl) {
-      const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(['#d94f30', '#e0a62b', '#3f7fb5', '#4f8f5a'][p.i % 4], '#e9e4d6'); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { this.scene.remove(p.ch); p.ch = null; }
+      const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(VELE[p.e.p]); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { butta(p.ch); p.ch = null; }
       if (hide) { R.visible = false; continue; } const D = cp.distanceTo(sph.center.set(p.x, p.y + 1, p.z)); sph.radius = p.ch ? 6 : 1.7; const vis = D < 320 && this.frus.intersectsSphere(sph); R.visible = vis || D < 14; if (p.ch) { p.chT += dt; const k = ss(0, .5, p.chT); p.ch.visible = R.visible; p.ch.position.set(p.x, p.y, p.z); p.ch.scale.set(k, lerp(1.25, 1, k), k); p.ch.rotation.set(clamp(-(p.vz * Math.cos(p.yaw) + p.vx * Math.sin(p.yaw)) * -.012, -.2, .2), p.yaw, Math.sin(this.t * 1.1 + p.i) * .05); const u = p.ch.userData.mat.uniforms; u.uUp.value.set(.45, .54, .68); u.uDn.value.set(.42, .38, .32); }
       if (!R.visible) { if (!p.alive && s.dead < 1) { s.dead = 1; s.skip = s.need = true; } this.steps(p, dt, D); continue; }
       if (D < 70 && (p.alive ? p.mode === 'ground' && !p.air : p.nrm || p.mode === 'ground')) this.fx.contact(p, p.yaw, p.alive ? 1.05 : 1.2, p.alive ? 1.05 : 2.3);
@@ -274,5 +275,5 @@ export class Game {
   }
   feet(p, s, c, D) { if (D > 30 || Math.hypot(p.vx, p.vz) > .5) return null; const h = this.w.height(p.x, p.z); if (Math.abs(h - p.y) > .15) return null; const f = (k) => clamp(this.w.height(p.x + c * k * .13, p.z - s * k * .13) - h, -.2, .2); return [f(1), f(-1)]; }
   steps(p, dt, D) { if (p.me || !p.alive || D > 24 || p.mode !== 'ground') return; const v = Math.hypot(p.vx, p.vz); if (v < 1 || p.cr) return; p.sd = (p.sd || 0) + v * dt; if (p.sd > 2) { p.sd = 0; snd.step(this.under(p), p, v > 5.4, false); } }
-  dispose() { this.dead_ = true; for (const p of this.pl) { this.scene.remove(p.sol.root); p.sol.dispose(); if (p.ch) this.scene.remove(p.ch); } this.scene.remove(this.planeM); this.fx.clear(); }
+  dispose() { this.dead_ = true; for (const p of this.pl) { this.scene.remove(p.sol.root); p.sol.dispose(); if (p.ch) butta(p.ch); } scordaCorpi(); butta(this.planeM); this.fx.clear(); }
 }

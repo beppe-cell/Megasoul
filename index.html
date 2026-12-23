@@ -8,12 +8,13 @@
 <meta name="theme-color" content="#12171a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=1.8.0">
-<script>window.ASSET_V = '?v=1.8.0'; window.VER = '1.8.0';</script>
+<link rel="stylesheet" href="css/style.css?v=1.9.0">
+<script>window.ASSET_V = '?v=1.9.0'; window.VER = '1.9.0';</script>
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/", "three-mesh-bvh": "./vendor/three-mesh-bvh.js",
-  "./js/audio.js": "./js/audio.js?v=1.8.0", "./js/bagliore.js": "./js/bagliore.js?v=1.8.0", "./js/bots.js": "./js/bots.js?v=1.8.0", "./js/cose.js": "./js/cose.js?v=1.8.0", "./js/fx.js": "./js/fx.js?v=1.8.0", "./js/game.js": "./js/game.js?v=1.8.0", "./js/gfx.js": "./js/gfx.js?v=1.8.0", "./js/hud.js": "./js/hud.js?v=1.8.0", "./js/input.js": "./js/input.js?v=1.8.0", "./js/main.js": "./js/main.js?v=1.8.0", "./js/models.js": "./js/models.js?v=1.8.0", "./js/net.js": "./js/net.js?v=1.8.0", "./js/pose.js": "./js/pose.js?v=1.8.0", "./js/riparo.js": "./js/riparo.js?v=1.8.0", "./js/prato.js": "./js/prato.js?v=1.8.0", "./js/physics.js": "./js/physics.js?v=1.8.0", "./js/soldier.js": "./js/soldier.js?v=1.8.0", "./js/touch.js": "./js/touch.js?v=1.8.0", "./js/viewmodel.js": "./js/viewmodel.js?v=1.8.0", "./js/weapons.js": "./js/weapons.js?v=1.8.0", "./js/world.js": "./js/world.js?v=1.8.0"
+  "./js/audio.js": "./js/audio.js?v=1.9.0", "./js/bagliore.js": "./js/bagliore.js?v=1.9.0", "./js/bots.js": "./js/bots.js?v=1.9.0", "./js/cose.js": "./js/cose.js?v=1.9.0", "./js/fx.js": "./js/fx.js?v=1.9.0", "./js/game.js": "./js/game.js?v=1.9.0", "./js/gfx.js": "./js/gfx.js?v=1.9.0", "./js/hud.js": "./js/hud.js?v=1.9.0", "./js/input.js": "./js/input.js?v=1.9.0", "./js/main.js": "./js/main.js?v=1.9.0", "./js/models.js": "./js/models.js?v=1.9.0", "./js/net.js": "./js/net.js?v=1.9.0", "./js/negozio.js": "./js/negozio.js?v=1.9.0", "./js/pose.js": "./js/pose.js?v=1.9.0", "./js/riparo.js": "./js/riparo.js?v=1.9.0",
+    "./js/skin.js": "./js/skin.js?v=1.9.0", "./js/prato.js": "./js/prato.js?v=1.9.0", "./js/physics.js": "./js/physics.js?v=1.9.0", "./js/soldier.js": "./js/soldier.js?v=1.9.0", "./js/touch.js": "./js/touch.js?v=1.9.0", "./js/viewmodel.js": "./js/viewmodel.js?v=1.9.0", "./js/weapons.js": "./js/weapons.js?v=1.9.0", "./js/world.js": "./js/world.js?v=1.9.0"
 } }
 </script>
 </head>
@@ -61,13 +62,15 @@
     <label class="name"><span>Nome</span><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></label>
     <nav><button class="go" id="mSolo">Gioca subito<small>contro 15 avversari</small></button><button id="mHost">Crea stanza<small>amici con un codice</small></button><div class="join"><input id="code" maxlength="5" placeholder="CODICE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="mJoin">Entra</button></div></nav>
     <footer><button id="mArs">Arsenale</button><button id="mSet">Impostazioni</button><button id="mHelp">Comandi</button><span id="ver"></span></footer>
+    <button id="mShop">Negozio<span class="monete"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6.500l1.700 3.500 3.800.500-2.800 2.700.700 3.800-3.400-1.800-3.400 1.800.700-3.800-2.800-2.700 3.800-.500z"/></svg><b></b></span></button>
   </section>
   <section id="room"><h2>Stanza</h2><div id="rcode"><b></b><button id="rCopy">Copia link</button></div><ul id="rlist"></ul><p id="rmsg"></p><div class="row"><button class="go" id="rGo">Inizia</button><button id="rBack">Esci</button></div></section>
+  <section id="shop"><div id="shVista"></div><div id="shBanco"><header><h2>Negozio</h2><span class="monete"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6.500l1.700 3.500 3.800.500-2.800 2.700.700 3.800-3.400-1.800-3.400 1.800.700-3.800-2.800-2.700 3.800-.500z"/></svg><b></b></span></header><div id="shTab"></div><div id="shSub"></div><div id="shG"></div><div id="shBar"><button id="shX">Indietro</button><p><b id="shN"></b><small id="shP"></small></p><button id="shAll" hidden>Su tutte</button><button class="go" id="shDo"></button></div></div></section>
   <section id="ars" class="wide"><h2>Arsenale</h2><div id="cards"></div><div class="row fine"><button class="back">Indietro</button></div></section>
   <section id="set"><h2>Impostazioni</h2><div id="opts"></div><div class="row fine"><button class="back">Indietro</button></div></section>
   <section id="help"><h2>Comandi</h2><div id="helpt"></div><div class="row fine"><button class="back">Indietro</button></div></section>
   <section id="pause"><h2>Pausa</h2><p>La partita continua.</p><div class="col"><button class="go" id="pGo">Riprendi</button><button id="pSet">Impostazioni</button><button id="pQuit">Abbandona</button></div></section>
-  <section id="over"><small id="oTop"></small><h2 id="oPl"></h2><p id="oBy"></p><dl id="oSt"></dl><div class="row"><button class="go" id="oWatch">Guarda la partita</button><button id="oMenu">Torna al menu</button></div></section>
+  <section id="over"><small id="oTop"></small><h2 id="oPl"></h2><p id="oBy"></p><dl id="oSt"></dl><p id="oMo" class="monete" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6.500l1.700 3.500 3.800.500-2.800 2.700.700 3.800-3.400-1.800-3.400 1.800.700-3.800-2.800-2.700 3.800-.500z"/></svg><b></b><small></small></p><div class="row"><button class="go" id="oWatch">Guarda la partita</button><button id="oMenu">Torna al menu</button></div></section>
 </main>
 <div id="specbar" hidden><button id="sPrev" aria-label="Precedente">&#8249;</button><span>Stai guardando<b></b></span><button id="sNext" aria-label="Successivo">&#8250;</button><button id="sQuit">Esci</button></div>
 <div id="err" hidden></div>
