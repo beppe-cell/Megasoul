@@ -15,6 +15,7 @@ export class Hud {
   constructor(img, half) {
     this.img = img; this.half = half; this.e = {}; for (const i of ['hud', 'top', 'mini', 'cmp', 'zt', 'zona', 'hpn', 'bReload', 'al', 'kc', 'banner', 'feed', 'notes', 'alt', 'life', 'arm', 'hp', 'g0', 'g1', 'ammo', 'prompt', 'prog', 'bDrop', 'cross', 'hm', 'dn', 'scope', 'arco', 'dirs', 'vig', 'gas', 'big', 'bigc', 'bPlate', 'bCrouch', 'bCover', 'hintC', 'bAds', 'specbar', 'over']) this.e[i] = $('#' + i);
     this.mx = this.e.mini.getContext('2d'); this.bx = this.e.bigc.getContext('2d'); this.cx = this.e.cmp.getContext('2d'); this.hurtA = 0; this.hmA = 0; this.gasOn = false; this.n = 0;
+    if (document.fonts) Promise.all(['600 22px', '700 30px'].map((f) => document.fonts.load(f + ' "Barlow C"'))).then(() => { this.nas = null; this.bus = -1; }).catch(() => {});
   }
   start(G) { const e = this.e; this.G = G; for (const k of ['feed', 'notes', 'dirs']) e[k].textContent = ''; e.hud.hidden = false; e.top.hidden = false; e.specbar.hidden = true; e.big.hidden = true; cls(e.hud, 'ghost', false); this.vigA = 0; cls(e.banner, 'on', false); this.msg('Scegli dove atterrare', 'Poi lanciati dall\'aereo', 5); }
   stop() { for (const k of ['hud', 'top', 'specbar', 'big']) this.e[k].hidden = true; this.G = null; }
@@ -50,7 +51,12 @@ export class Hud {
     if (big) for (const [px, L] of LUOGHI) { const fs = px * 1024 / (this.e.bigc.clientWidth || 600); x.font = `600 ${fs / k}px "Barlow C",sans-serif`; x.textAlign = 'center'; x.lineWidth = fs * .22 / k; x.strokeStyle = 'rgba(12,16,18,.85)'; x.fillStyle = px > 13 ? '#efe6d2' : '#d3cbb8'; for (const [n, t] of Object.entries(L)) { const p = this.pads[n]; if (!p) continue; x.strokeText(t, p[0], p[1]); x.fillText(t, p[0], p[1]); } }
     x.restore();
   }
-  compass(yaw) { const x = this.cx, W = 440, d = -yaw * 180 / Math.PI; x.clearRect(0, 0, W, 44); x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 5; x.fillStyle = '#fff8e6'; x.strokeStyle = 'rgba(239,230,210,.75)'; x.textAlign = 'center'; x.lineWidth = 2; const N = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' }; for (let a = 0; a < 360; a += 15) { let e = ((a - d + 540) % 360) - 180; if (Math.abs(e) > 62) continue; const X = W / 2 + e * 3.5; if (N[a] !== undefined) { x.font = a % 90 ? '600 22px "Barlow C",sans-serif' : '700 30px "Barlow C",sans-serif'; x.fillText(N[a], X, 32); } else { x.beginPath(); x.moveTo(X, 16); x.lineTo(X, 30); x.stroke(); } } x.fillStyle = '#ff6a2b'; x.beginPath(); x.moveTo(W / 2 - 6, 0); x.lineTo(W / 2 + 6, 0); x.lineTo(W / 2, 8); x.fill(); }
+  // bussola: una striscia disegnata una volta sola (tacche, lettere e ombra), poi si fa solo scorrere
+  striscia() {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1260 + 440; c.height = 44; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 5; x.fillStyle = '#fff8e6'; x.strokeStyle = 'rgba(239,230,210,.75)'; x.textAlign = 'center'; x.lineWidth = 2; const N = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
+    for (let a = -75; a < 435; a += 15) { const X = a * 3.5 + 220, n = N[(a + 360) % 360]; if (n) { x.font = a % 90 ? '600 22px "Barlow C",sans-serif' : '700 30px "Barlow C",sans-serif'; x.fillText(n, X, 32); } else { x.beginPath(); x.moveTo(X, 16); x.lineTo(X, 30); x.stroke(); } } return c;
+  }
+  compass(yaw) { const x = this.cx, d = Math.round((((-yaw * 180 / Math.PI) % 360 + 360) % 360) * 35) / 10; if (d === this.bus && this.nas) return; this.bus = d; this.nas ||= this.striscia(); x.clearRect(0, 0, 440, 44); x.drawImage(this.nas, -d, 0); x.fillStyle = '#ff6a2b'; x.beginPath(); x.moveTo(214, 0); x.lineTo(226, 0); x.lineTo(220, 8); x.fill(); }
   toggleMap() { const b = this.e.big; b.hidden = !b.hidden; this.bigT = 0; }
   update(dt) {
     const G = this.G, e = this.e; if (!G) return; const m = G.me; this.n++; const w = m.alive ? m : G.spec || m;

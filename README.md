@@ -25,6 +25,9 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/riparo.js` | ripari: trova spigoli e muretti con i raggi, muove chi ci sta a ridosso (giocatore e bot) |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
 | `js/cose.js` | mobili, oggetti e auto: un gruppo per piano, preparato quando ci si avvicina |
+| `js/unisci.js` | unisce i mobili di un piano in una maglia sola, in un filo a parte |
+| `js/scalda.js`, `js/comparse.js` | contro i fermi in partita: prova generale di tutti gli effetti durante il caricamento, poi texture e maglie nuove una per fotogramma |
+| `js/immagini.js` | filo a parte che decomprime le texture di armi, personaggi e skin |
 | `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
 | `js/bagliore.js` | alone delle luci forti e raggi di sole |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { WK } from './weapons.js';
 import { litMaterial } from './gfx.js';
+import { texture, inGpu } from './scalda.js';
 
 const V = window.ASSET_V || '';
 // disegno: file in assets/ui/skin. k: [ripetizioni al metro, quanto sulla tuta, quanto sull'equipaggiamento, quanto brilla]; r: [ruvidita', metallo]; g: tinta di giubbotto, zaino, elmetto
@@ -91,13 +92,15 @@ export function pezziDi(e) {
 }
 
 // --- disegni: si scaricano solo quando servono
-const tex = {}, carica = new THREE.TextureLoader();
+const tex = {};
 export const quadro = (d) => `assets/ui/skin/${d}.webp${V}`;
-function disegno(d) { if (tex[d]) return tex[d]; const t = tex[d] = carica.load(quadro(d)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.premultiplyAlpha = false; return t; }
-// mette un disegno su un materiale (o lo toglie)
+function disegno(d) {
+  return tex[d] ||= { p: texture(quadro(d)).then(async (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; await inGpu([t]); return tex[d].t = t; }).catch(() => { delete tex[d]; }) };
+}
+// mette un disegno su un materiale (o lo toglie); finche' il file non arriva resta la tinta
 export function vesti(mat, s) {
-  const u = mat.uniforms; if (!s || !s.d) { u.uDk.value.x = 0; return; } u.uDk.value.set(...s.k); u.uDr.value.set(s.r[0], s.r[1], 0);
-  const t = disegno(s.d); u.uDis.value = t; if (!t.image) { const k = s.k[0]; u.uDk.value.x = 0; (t.attesa ||= []).push(() => { if (u.uDis.value === t) u.uDk.value.x = k; }); if (!t.sorveglia) { t.sorveglia = true; const q = () => { if (t.image && t.image.width) { t.needsUpdate = true; for (const f of t.attesa) f(); t.attesa = null; } else setTimeout(q, 60); }; q(); } }
+  const u = mat.uniforms, d = mat.userData.d = s && s.d || null; if (!d) { u.uDk.value.x = 0; return; } u.uDk.value.set(...s.k); u.uDr.value.set(s.r[0], s.r[1], 0);
+  const q = disegno(d), k = s.k[0]; if (q.t) { u.uDis.value = q.t; return; } u.uDk.value.x = 0; q.p.then((t) => { if (t && mat.userData.d === d) { u.uDis.value = t; u.uDk.value.x = k; } });
 }
 export function divisa(mat, id) { const s = DIVISE[id] || DIVISE.oliva; mat.uniforms.uSuit.value.set(...(s.s || [.40, .40, .40])); mat.uniforms.uVest.value.set(...s.g); vesti(mat, s); }
 export const vernice = (mat, id) => vesti(mat, VERNICI[id]);

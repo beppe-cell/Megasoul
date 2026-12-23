@@ -1,9 +1,11 @@
 // Avvio: caricamento, menu, stanze, ciclo di disegno, qualita' adattiva.
 import * as THREE from 'three';
-import { makeRenderer, makeSky, DynShadow, U, vento } from './gfx.js';
+import { makeRenderer, makeSky, DynShadow, U, SUN_DIR, vento } from './gfx.js';
 import { Bagliore } from './bagliore.js';
+import { avvia, passo, prova, ridai } from './scalda.js';
+import { comparse } from './comparse.js';
 import { World } from './world.js';
-import { loadModels, fetchAll } from './models.js';
+import { loadModels, loadWeapon, fetchAll } from './models.js';
 import { Soldier, clamp, damp, lerp } from './soldier.js';
 import { initRig } from './pose.js';
 import { ViewModel } from './viewmodel.js';
@@ -32,7 +34,10 @@ const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 
 const shop = new Negozio(store), q = { ...QL[clamp((Q.has('q') ? Q.get('q') : opt.q) | 0, 0, 2)] }; if (Q.has('px')) q.px = +Q.get('px');
 
 const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null, alone = q.alone ? new Bagliore(R, q.aa ? 4 : 0) : null; if (alone) U.uAl.value = 1; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null, sez = 'load', ruota = null; const cer = new Cerchio(R);
-function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, q.px); R.setPixelRatio(alone ? d : d * scale); R.setSize(w, h, false); if (alone) alone.size(w * d, h * d, scale); cam.aspect = w / h; cam.updateProjectionMatrix(); UH.value = (alone ? alone.rt.height : R.domElement.height) * .5; if (fx) fx.pm.material.uniforms.uH.value = UH.value; } const riposa = () => { if (state === 'menu' && !shop.on) cer.va($('#' + sez)); else if (G) centra(); }; addEventListener('resize', () => { size(); riposa(); }); size();
+function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, q.px); R.setPixelRatio(alone ? d : d * scale); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); punti(); }
+// punti disegnati: con l'alone cambia solo quanto si usa dei bersagli, senza rifarli
+function punti() { const d = Math.min(devicePixelRatio || 1, q.px); if (alone) alone.size(innerWidth * d, innerHeight * d, scale); UH.value = (alone ? alone.alto : R.domElement.height) * .5; if (fx) fx.pm.material.uniforms.uH.value = UH.value; }
+const riposa = () => { if (state === 'menu' && !shop.on) cer.va($('#' + sez)); else if (G) centra(); }; addEventListener('resize', () => { size(); riposa(); }); size();
 
 // una schermata alla volta; fuori dalla partita il cerchio corre al posto che la schermata gli da'
 const show = (id, s = .75, da) => { sez = id; for (const x of document.querySelectorAll('section')) if (x.id !== 'load') x.classList.toggle('on', x.id === id); document.body.classList.toggle('fermo', !!id); if (id && id !== 'shop' && !G) cer.va($('#' + id), s, da); centra(); };
@@ -45,9 +50,12 @@ const playing = () => state === 'game' && !document.querySelector('section.on:no
 (async () => {
   const TOT = 28.8e6; let got = 0; const segna = (p) => { $('#load').style.setProperty('--p', p); for (const e of document.querySelectorAll('.lperc')) e.textContent = Math.round(p * 100); }, dico = (t) => { for (const e of document.querySelectorAll('.lmsg')) e.textContent = t; }, pr = (n) => { got += n; segna(Math.min(.96, got / TOT)); }; const car = document.fonts ? document.fonts.load('italic 800 60px "Barlow C"').catch(() => {}) : 0;
   let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); dico('Accendo le luci'); await new Promise((r) => setTimeout(r, 20));
-  initRig(); scene.add(world.group); world.lightPlants(); scene.add(makeSky(R, q.sky)); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(im, world.half); hud.show = show; hud.paga = (g, posto) => shop.paga(g, posto); hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene();
+  initRig(); scene.add(world.group); world.lightPlants(); const cielo = makeSky(R, q.sky); scene.add(cielo); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(await createImageBitmap(im).catch(() => im), world.half); hud.show = show; hud.paga = (g, posto) => shop.paga(g, posto); hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene(); avvia(R);
+  // prova generale: tutto cio' che comparira' in partita si disegna una volta adesso, dietro la schermata di caricamento
+  const via = comparse(scene, vm, fx, world); cam.position.set(97, world.height(97, -66) + 1.6, -66); cam.lookAt(sv.copy(SUN_DIR).multiplyScalar(500).add(cam.position)); cam.updateMatrixWorld();
+  await prova(R, [[scene, cam], [vm.scene, vm.cam]], alone && alone.rt, () => { if (shadow) shadow.render(R, scene, cam.position); if (alone) alone.apri(); R.clear(); R.render(scene, cam); R.render(vm.scene, vm.cam); if (alone) alone.chiudi(cam); }).catch((e) => console.warn(e)); via(); U.uShadowOn.value = 0; scene.updateMatrixWorld(true); scene.matrixAutoUpdate = scene.matrixWorldAutoUpdate = world.group.matrixWorldAutoUpdate = false; cv.addEventListener('webglcontextrestored', () => { ridai(); cielo.userData.rifai(); });
   ruota = new Ruota({ lista: () => shop.e.g, si: (k) => act('e:' + k), nota: (t) => hud.note(t) }); ui(); initInput({ playing, store, ruota, balla: () => !!G && G.me.alive && G.me.mode === 'ground' && !G.over, arma: () => G && G.wp, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); await car; state = 'menu'; segna(1); dico(''); $('#load').style.pointerEvents = 'none'; show('menu', 0); document.body.classList.add('ready'); setTimeout(() => $('#load').classList.add('out'), 420); setTimeout(() => $('#load').classList.remove('on'), 1000); setTimeout(() => fetchAll().then(() => emotePronte()).catch(() => {}), 600);
-  const c = (Q.get('s') || '').toUpperCase(); if (c.length === 5) { $('#code').value = c; if (Q.has('auto')) join(c, false); } if (Q.has('solo')) solo(); Object.assign(window, { __uz: { get G() { return G; }, world, cam, R, vm, fx, hud, U, THREE, I, OPT, act, scene, info: () => R.info.render } }); requestAnimationFrame(loop);
+  const c = (Q.get('s') || '').toUpperCase(); if (c.length === 5) { $('#code').value = c; if (Q.has('auto')) join(c, false); } if (Q.has('solo')) solo(); Object.assign(window, { __uz: { get G() { return G; }, world, cam, R, vm, fx, hud, alone, scala: (v) => { scale = v; punti(); }, U, THREE, I, OPT, act, scene, info: () => R.info.render } }); requestAnimationFrame(loop);
 })();
 
 // --- sfondo del menu: l'acquedotto, un soldato in primo piano
@@ -61,22 +69,35 @@ function menuFrame(dt) {
 }
 
 // --- ciclo
-let acc = 0, frames = 0, slow = 0;
+const sv = new THREE.Vector3();
 function loop(t) {
-  requestAnimationFrame(loop); let dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (document.hidden && !Q.has('bgrun')) return; frame(dt);
-  // qualita' adattiva: se non regge i 50 fotogrammi abbassa la risoluzione, poi la rialza
-  acc += dt; frames++; if (acc > 1.5) { const f = frames / acc; acc = frames = 0; if (state === 'game' && !Q.has('px')) { const o = scale; if (f < 48 && scale > .55) scale = Math.max(.55, scale * (f < 32 ? .8 : .9)); else if (f > 57 && scale < 1) { if (++slow > 3) { scale = Math.min(1, scale * 1.06); slow = 0; } } else slow = 0; if (o !== scale) size(); } }
+  requestAnimationFrame(loop); const ms = t - last, dt = Math.min(.05, ms / 1000 || .016); last = t; if (document.hidden && !Q.has('bgrun')) return; frame(dt); if (state === 'game' && !Q.has('px') && ms < 250) adatta(ms); else nt = 0;
+}
+// Qualita' adattiva: se il telefono non regge i 50 fotogrammi si disegnano meno punti, poi si torna su. Conta il fotogramma di mezzo su novanta, cosi' un singolo
+// intoppo non sfoca niente; se con meno punti non si guadagna (telefono in risparmio energetico, fermo a 30) si rimettono tutti e si aspetta, ogni volta di piu'.
+// Quando salire fa perdere fotogrammi si torna alla misura buona e ci si resta un minuto, poi due, poi quattro: niente su e giu' continuo.
+const tempi = new Float32Array(90), ord = new Float32Array(90); let nt = 0, bene = 0, prima = null, buona = 0, pausa = 0, attesa = 20, tetto = 1, sosta = 0, riposo = 40;
+function adatta(ms) {
+  tempi[nt++] = ms; if (nt < 90) return; nt = 0; ord.set(tempi); const m = ord.sort()[45], o = scale; if (sosta > 0 && !--sosta) tetto = 1; if (pausa > 0) { pausa--; return; }
+  if (m > 20.8) {
+    bene = 0; prima ||= { s: scale, m, n: 0 };
+    if (prima.n >= 2 && m > prima.m * .93) { scale = prima.s; prima = null; pausa = attesa; attesa = Math.min(600, attesa * 3); }
+    else if (buona && buona < scale) { scale = tetto = buona; buona = 0; sosta = riposo; riposo = Math.min(600, riposo * 2); }
+    else if (scale > .55) { prima.n++; buona = 0; scale = Math.max(.55, scale * (m > 31 ? .8 : .9)); }
+  } else { prima = null; if (m < 17.6) { if (buona !== scale) store.set('ris', [opt.q, buona = scale]); if (scale < tetto && ++bene > 3) { bene = 0; scale = Math.min(tetto, scale * 1.06); } } }
+  if (o !== scale) { if (alone) punti(); else size(); }
 }
 function frame(dt) {
+  passo();
   if (!G && shop.on) { shop.frame(dt); R.info.reset(); if (alone) alone.apri(); R.clear(); R.render(shop.palco.scena, cam); if (alone) alone.chiudi(cam); return; }
-  if (G) { G.update(dt); hud.update(dt); } else if (bg) menuFrame(dt); vento(U.uTime.value); cam.updateMatrixWorld(); world.cull(cam, clamp(70 / cam.fov, .8, 3.2), G && G.me.alive && G.me.mode === 'ground' ? G.B.p : null); R.info.reset();
+  if (G) { G.update(dt); hud.update(dt); } else if (bg) menuFrame(dt); vento(U.uTime.value); cam.updateMatrixWorld(); world.cull(cam, clamp(70 / cam.fov, .8, 3.2), G && G.me.alive && G.me.mode === 'ground' ? G.B.p : null); R.info.reset(); scene.updateMatrixWorld();
   if (shadow) { let on = !G; if (G) for (const p of G.pl) if (p.sol.root.visible && p.sol.root.position.distanceToSquared(cam.position) < 900) { on = true; break; } if (on) { cam.getWorldDirection(sv).setY(0).normalize().multiplyScalar(G ? 12 : 2).add(cam.position); sv.y = Math.max(world.height(sv.x, sv.z), cam.position.y - 6); shadow.render(R, scene, sv); } else U.uShadowOn.value = 0; }
   if (alone) alone.apri(); R.setClearColor(0x9fb4c4, 1); R.clear(); if (!G && bg) cer.disegna(scene, cam, bg.s.root, alone); else R.render(scene, cam); if (G && G.me.alive && G.me.mode === 'ground' && vm.w && !G.scoped && !G.terza) { R.clearDepth(); R.render(vm.scene, vm.cam); } if (alone) alone.chiudi(cam);
 }
-const sv = new THREE.Vector3(); window.__frame = frame;
+window.__frame = frame;
 
 // --- partita
-function begin(o) { iride(); if (bg) scene.remove(bg.s.root); cam.clearViewOffset(); document.body.classList.add('gioco'); resetInput(); if (G) G.dispose(); vm.set(null); vm.vesti(shop.e); state = 'game'; show(null); G = new Game({ w: world, scene, cam, vm, fx, hud, opt, ...o }); snd.unlock(); if (!I.touch) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* serve un clic */ } } if (I.touch && document.documentElement.requestFullscreen && !Q.has('nofs')) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }
+function begin(o) { iride(); if (bg) scene.remove(bg.s.root); cam.clearViewOffset(); document.body.classList.add('gioco'); resetInput(); if (G) G.dispose(); vm.set(null); vm.vesti(shop.e); state = 'game'; show(null); { const r = store.get('ris', 0); if (r && r[0] === opt.q && !Q.has('px')) { scale = clamp(r[1], .55, 1); size(); } prima = null; nt = 0; } loadWeapon('vespa').catch(() => {}); G = new Game({ w: world, scene, cam, vm, fx, hud, opt, ...o }); snd.unlock(); if (!I.touch) { try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* serve un clic */ } } if (I.touch && document.documentElement.requestFullscreen && !Q.has('nofs')) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }
 function toMenu() { if (G) { G.dispose(); G = null; } hud.stop(); if (net) { try { net.leave(); } catch (e) { /* gia' chiusa */ } net = null; } room = null; resetInput(); ruota.chiudi(); if (document.pointerLockElement) document.exitPointerLock(); state = 'menu'; scale = 1; size(); menuScene(); snd.ambient(0, 0, 0); document.body.classList.remove('gioco'); show('menu', .9, Math.hypot(innerWidth, innerHeight)); }
 const nick = () => ($('#nick').value.trim() || 'Soldato').slice(0, 14), me = (id) => ({ pid: id, name: nick(), e: shop.e });
 const lone = () => ({ id: 'me', send() {}, on() {}, onJoin() {}, onLeave() {}, peers: () => [], leave() {} });

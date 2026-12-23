@@ -8,13 +8,14 @@ import { parseAnim } from './pose.js';
 import { vernice } from './skin.js';
 
 import { prendi } from './carica.js';
+import { inGpu, lettore } from './scalda.js';
 
 const V = window.ASSET_V || '';
 export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null, anim: null };
 // aspetti del soldato: quali pezzi si montano sul corpo
 export const LOOKS = [['corpo', 'head', 'goggles', 'lens', 'helmet', 'zaino'], ['corpo', 'viso', 'glasses', 'helmet'], ['corpo', 'barba', 'glasses', 'cap', 'cuffie', 'scarf', 'zaino'], ['corpo', 'occhi', 'gaiter', 'beanie', 'cuffie']];
 
-const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); L.register((p) => { p.textureLoader = lettore; return { name: 'lettore' }; });
 const maps = (m) => { for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = 4; } return { map: m.map, normalMap: m.normalMap, orm: m.roughnessMap }; };
 export async function loadModels(progress) {
   const get = async (n) => { const b = await prendi(`assets/models/${n}.glb${V}`); progress(b.byteLength); return L.parseAsync(b, ''); };
@@ -49,7 +50,7 @@ function soloBraccia(a) {
 const corpi = {};
 // "n" conta i soldati che indossano quell'insieme; alla fine di una partita si liberano quelli rimasti senza nessuno
 export function scordaCorpi() { for (const k in corpi) if (corpi[k].n < 1) { for (const g of corpi[k]) g.dispose(); delete corpi[k]; } for (const k in figure) if (figure[k].p) lasciaPersona(figure[k].p); }
-export function corpoDi(l, prima) { const c = corpi[l.join()] ||= Object.assign([0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`]))), { n: 0 }); c.n++; if (prima) prima.n--; return c; }
+export function corpoDi(l, prima) { let c = corpi[l.join()]; if (!c) { c = corpi[l.join()] = Object.assign([0, 1, 2].map((i) => join(l.map((n) => M.soldier.by[`${n}_${i}`]))), { n: 0 }); inGpu([...c]); } c.n++; if (prima) prima.n--; return c; }
 
 const GET = ['getX', 'getY', 'getZ', 'getW'];
 // unisce piu' pezzi con lo stesso materiale in una geometria sola
@@ -68,8 +69,8 @@ function join(g) {
 const figure = {};
 export const persona = (id, braccia) => {
   const k = braccia ? `${id}-braccia` : id;
-  return figure[k] ||= fetch(`assets/models/personaggi/${k}.glb${V}`).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.arrayBuffer(); }).then((b) => L.parseAsync(b, '')).then((f) => {
-    const p = grab(f); p.n = 0; p.k = k; if (braccia) soloBraccia(p); else p.lod = [0, 1, 2].map((i) => p.by[`corpo_${i}`]); figure[k].p = p; return p;
+  return figure[k] ||= fetch(`assets/models/personaggi/${k}.glb${V}`).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.arrayBuffer(); }).then((b) => L.parseAsync(b, '')).then(async (f) => {
+    const p = grab(f); await inGpu([...Object.values(p.maps), ...p.geos]); p.n = 0; p.k = k; if (braccia) soloBraccia(p); else p.lod = [0, 1, 2].map((i) => p.by[`corpo_${i}`]); figure[k].p = p; return p;
   }).catch((e) => { delete figure[k]; throw e; });
 };
 export function lasciaPersona(p) {
@@ -82,14 +83,14 @@ export function lasciaPersona(p) {
 const bytes = {}, open = {};
 export const fetchWeapon = (k) => bytes[k] ||= fetch(`assets/models/${k}.glb${V}`).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.arrayBuffer(); }).catch((e) => { delete bytes[k]; throw e; });
 export async function fetchAll() { for (const k of WK) await fetchWeapon(k).catch(() => {}); }
-export const loadWeapon = (k) => open[k] ||= fetchWeapon(k).then((b) => L.parseAsync(b, '')).then((f) => {
+export const loadWeapon = (k) => open[k] ||= fetchWeapon(k).then((b) => L.parseAsync(b, '')).then(async (f) => {
   const o = { parts: [], sock: {} };
   for (const n of f.scene.children) {
     const c = n.isMesh ? [n] : n.children.filter((q) => q.isMesh);
     if (!n.isMesh && !c.length) { o.sock[n.name] = n.position.clone(); continue; }
     for (const q of c.length ? c : [n]) o.parts.push({ name: n.name.replace(/_\d+$/, ''), geo: q.geometry, pos: n.position.clone(), perno: n.userData.perno ? new THREE.Vector3().fromArray(n.userData.perno) : n.position.clone(), scale: n.scale.clone(), mat: q.material.name === 'glass' ? null : maps(q.material) });
   }
-  return M.w[k] = o;
+  await inGpu(o.parts.flatMap((p) => p.mat ? [p.geo, ...Object.values(p.mat)] : [p.geo]).filter((t, i, l) => l.indexOf(t) === i)); return M.w[k] = o;
 }).catch((e) => { delete open[k]; throw e; });
 export function closeWeapon(k) {
   const o = M.w[k]; if (!o) return; delete M.w[k]; delete open[k]; const T = new Set(); for (const p of o.parts) { p.geo.dispose(); if (p.mat) for (const t of Object.values(p.mat)) if (t) T.add(t); }

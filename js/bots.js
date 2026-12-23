@@ -17,15 +17,22 @@ const OCCHI = 1.55, OCCHIC = 1.04;
 
 // ricerca del percorso con costo = tempo; coda a priorita' su array
 class Path {
-  constructor(w) { this.w = w; const n = w.nc; this.g = new Float32Array(n); this.f = new Int32Array(n); this.s = new Uint32Array(n); this.k = 0; this.no = new Set(); }
+  constructor(w) {
+    this.w = w; const n = w.nc, N = w.nn; this.g = new Float32Array(n); this.x = new Float32Array(n); this.f = new Int32Array(n); this.s = new Uint32Array(n); this.k = 0; this.no = new Set(); this.H = new Int32Array(4096); this.P = new Float32Array(4096);
+    // costo di ogni passaggio, calcolato una volta sola
+    if (!w.nd) { w.nd = new Float32Array(w.nt.length); for (let c = 0; c < n; c++) for (let e = w.ns[c]; e < w.ns[c + 1]; e++) { const t = w.nt[e], a = N[t * 4] - N[c * 4], b = N[t * 4 + 2] - N[c * 4 + 2]; w.nd[e] = Math.sqrt(a * a + b * b) + Math.abs(N[t * 4 + 1] - N[c * 4 + 1]) * 1.6; } }
+  }
   find(from, to, lim = 5200) {
-    const w = this.w, N = w.nn, k = ++this.k, g = this.g, F = this.f, S = this.s, H = [], P = []; if (from < 0 || to < 0) return null;
-    const h = (i) => Math.hypot(N[i * 4] - N[to * 4], N[i * 4 + 1] - N[to * 4 + 1], N[i * 4 + 2] - N[to * 4 + 2]) * 1.35;
-    const push = (i, p) => { let c = H.length; H.push(i); P.push(p); while (c) { const q = (c - 1) >> 1; if (P[q] <= p) break; H[c] = H[q]; P[c] = P[q]; c = q; } H[c] = i; P[c] = p; };
-    const pop = () => { const r = H[0], x = H.pop(), p = P.pop(); if (H.length) { let c = 0; for (;;) { let q = c * 2 + 1; if (q >= H.length) break; if (q + 1 < H.length && P[q + 1] < P[q]) q++; if (P[q] >= p) break; H[c] = H[q]; P[c] = P[q]; c = q; } H[c] = x; P[c] = p; } return r; };
-    g[from] = 0; S[from] = k; F[from] = -1; push(from, h(from)); let n = 0, best = from, bh = h(from);
-    while (H.length && n++ < lim) { const c = pop(); if (c === to) { best = to; break; } const hc = h(c); if (hc < bh) { bh = hc; best = c; }
-      for (let e = w.ns[c]; e < w.ns[c + 1]; e++) { const t = w.nt[e], dy = Math.abs(N[t * 4 + 1] - N[c * 4 + 1]), q = g[c] + Math.hypot(N[t * 4] - N[c * 4], N[t * 4 + 2] - N[c * 4 + 2]) + dy * 1.6; if (t === c || (S[t] === k && g[t] <= q) || (this.no.size && this.no.has(c * 65536 + t))) continue; S[t] = k; g[t] = q; F[t] = c; push(t, q + h(t)); } }
+    if (from < 0 || to < 0) return null; const w = this.w, N = w.nn, T = w.nt, W = w.ns, D = w.nd, k = ++this.k, g = this.g, X = this.x, F = this.f, S = this.s, no = this.no.size ? this.no : null, tx = N[to * 4], ty = N[to * 4 + 1], tz = N[to * 4 + 2]; let H = this.H, P = this.P, m = 0;
+    const h = (i) => { const a = N[i * 4] - tx, b = N[i * 4 + 1] - ty, c = N[i * 4 + 2] - tz; return Math.sqrt(a * a + b * b + c * c) * 1.35; };
+    const push = (i, p) => { if (m === H.length) { const a = new Int32Array(m * 2), b = new Float32Array(m * 2); a.set(H); b.set(P); H = this.H = a; P = this.P = b; } let c = m++; while (c) { const q = (c - 1) >> 1; if (P[q] <= p) break; H[c] = H[q]; P[c] = P[q]; c = q; } H[c] = i; P[c] = p; };
+    g[from] = 0; X[from] = 1e9; S[from] = k; F[from] = -1; push(from, h(from)); let n = 0, best = from, bh = h(from);
+    while (m && n < lim) {
+      const c = H[0], x = H[--m], p = P[m]; if (m) { let i = 0; for (;;) { let q = i * 2 + 1; if (q >= m) break; if (q + 1 < m && P[q + 1] < P[q]) q++; if (P[q] >= p) break; H[i] = H[q]; P[i] = P[q]; i = q; } H[i] = x; P[i] = p; }
+      const gc = g[c]; if (X[c] <= gc) continue; X[c] = gc; n++;      // gia' aperto con questo stesso costo
+      if (c === to) { best = to; break; } const hc = h(c); if (hc < bh) { bh = hc; best = c; }
+      for (let e = W[c], z = W[c + 1]; e < z; e++) { const t = T[e], q = Math.fround(gc + D[e]); if (S[t] === k ? g[t] <= q : false) continue; if (t === c || no && no.has(c * 65536 + t)) continue; if (S[t] !== k) { S[t] = k; X[t] = 1e9; } g[t] = q; F[t] = c; push(t, q + h(t)); }
+    }
     const o = []; for (let c = best; c >= 0 && o.length < 900; c = F[c]) o.push(c); return o.reverse();
   }
 }

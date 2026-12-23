@@ -1,6 +1,7 @@
-// Mobili, oggetti e auto: ogni piano di un edificio (o ogni auto) e' un gruppo unito in una maglia sola, preparata a pezzetti
-// quando il giocatore si avvicina. La luce viene dagli otto angoli di ogni copia, in sei direzioni, con l'ombra propria del modello.
+// Mobili, oggetti e auto: ogni piano di un edificio (o ogni auto) e' un gruppo unito in una maglia sola, preparata in un filo a parte
+// (js/unisci.js) quando il giocatore si avvicina. La luce viene dagli otto angoli di ogni copia, in sei direzioni, con l'ombra propria del modello.
 import * as THREE from 'three';
+import { unisci } from './unisci.js';
 import { U, ARIA_V, FINISH, SHADOW, TILING, ZONE, SPEC } from './gfx.js';
 
 // Un vertice, 24 byte: posto i16x4 (w = quota sopra la base), normale i8x4, uv u16x2, luce u8x4 (radice, sole), tinta u8x3 e strato.
@@ -49,8 +50,6 @@ export class Cose {
     this.mat = [materiale(tex, man.imax, 0), materiale(tex, man.imax, 1)]; const u32 = (a) => new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
     this.mod = C.mod.map(([n, lo, hi, s], k) => { const b = get('mv' + k); return { n, lo, hi, s, b, d: new DataView(b.buffer, b.byteOffset, b.byteLength), c: b.byteLength / 16, i: [u32(get('ma' + k)), u32(get('mb' + k))] }; });
     const ib = get('ci_'), d = new DataView(ib.buffer, ib.byteOffset, ib.byteLength), n = ib.byteLength / 36, L = this.luce = get('cl_'); this.sole = get('cs_'); this.co = []; let at = 0;
-    // la radice della luce resta radice: la media fra gli angoli si fa sui valori veri
-    this.lin = new Float32Array(256).map((_, i) => (i / 255) ** 2);
     for (let i = 0; i < n; i++) { const o = i * 36, m = new Float32Array(9), k = d.getUint8(o + 33); for (let j = 0; j < 9; j++) m[j] = d.getInt16(o + 12 + j * 2, true) / 8191; this.co.push({ p: [0, 4, 8].map((j) => d.getFloat32(o + j, true)), m, t: [ib[o + 30], ib[o + 31], ib[o + 32]], k, at, l: L.subarray(i * 144, i * 144 + 144) }); at += this.mod[k].c; }
     this.gr = C.gr.map(([a, b, auto]) => {
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let nv = 0; const ni = [0, 0];
@@ -59,29 +58,16 @@ export class Cose {
     });
   }
 
-  // prepara la maglia di un gruppo, un oggetto alla volta: si interrompe quando il tempo del fotogramma e' finito
-  * unisci(g) {
-    const P = new Int16Array(g.nv * 4), N = new Int8Array(g.nv * 4), T = new Uint16Array(g.nv * 2), L = new Uint8Array(g.nv * 4), C = new Uint8Array(g.nv * 4), big = g.nv > 65535, I = g.ni.map((n) => big ? new Uint32Array(n) : new Uint16Array(n)), io = [0, 0], F = this.lin, q = 32767 / g.s, base = g.lo[1], cu = new Float32Array(144); let v0 = 0;
-    for (let i = g.a; i < g.b; i++) {
-      const { p, m, t, k, at, l } = this.co[i], M = this.mod[k], b = M.b, d = M.d, s = M.s / 65535, e = [0, 1, 2].map((j) => M.hi[j] - M.lo[j] || 1), sl = [0, 1, 2].map((j) => Math.hypot(m[j], m[3 + j], m[6 + j]) ** 2 || 1);
-      for (let j = 0; j < 144; j++) cu[j] = F[l[j]];
-      for (let v = 0; v < M.c; v++) {
-        const o = v * 16, w = v0 + v, f = w * 4; const lx = d.getUint16(o, true) * s, ly = d.getUint16(o + 2, true) * s, lz = d.getUint16(o + 4, true) * s, x = lx + M.lo[0], y = ly + M.lo[1], z = lz + M.lo[2];
-        const X = p[0] + m[0] * x + m[1] * y + m[2] * z, Y = p[1] + m[3] * x + m[4] * y + m[5] * z, Z = p[2] + m[6] * x + m[7] * y + m[8] * z; P[f] = (X - g.c.x) * q; P[f + 1] = (Y - g.c.y) * q; P[f + 2] = (Z - g.c.z) * q; P[f + 3] = Math.min(1, (Y - base) / 4) * 32767;
-        // normale con la scala diversa per asse
-        const a = d.getInt8(o + 8) / sl[0], c = d.getInt8(o + 9) / sl[1], r = d.getInt8(o + 10) / sl[2]; let nx = m[0] * a + m[1] * c + m[2] * r, ny = m[3] * a + m[4] * c + m[5] * r, nz = m[6] * a + m[7] * c + m[8] * r; const n = 1 / (Math.hypot(nx, ny, nz) || 1); nx *= n; ny *= n; nz *= n;
-        N[f] = nx * 127; N[f + 1] = ny * 127; N[f + 2] = nz * 127; T[w * 2] = d.getUint16(o + 12, true); T[w * 2 + 1] = d.getUint16(o + 14, true);
-        // luce: otto angoli per le tre direzioni che la normale guarda
-        const fx = Math.min(1, Math.max(0, (lx / e[0] - .12) / .76)), fy = Math.min(1, Math.max(0, (ly / e[1] - .12) / .76)), fz = Math.min(1, Math.max(0, (lz / e[2] - .12) / .76)), dx = nx > 0 ? 0 : 3, dy = ny > 0 ? 6 : 9, dz = nz > 0 ? 12 : 15, wx = nx * nx, wy = ny * ny, wz = nz * nz; let R = 0, G = 0, K = 0;
-        for (let c8 = 0; c8 < 8; c8++) {      // ordine degli angoli: x, poi profondita', poi quota
-          const w8 = (c8 & 1 ? fx : 1 - fx) * (c8 & 2 ? fz : 1 - fz) * (c8 & 4 ? fy : 1 - fy); if (w8 < .002) continue; const o8 = c8 * 18, a8 = w8 * wx, b8 = w8 * wy, d8 = w8 * wz;
-          R += cu[o8 + dx] * a8 + cu[o8 + dy] * b8 + cu[o8 + dz] * d8; G += cu[o8 + dx + 1] * a8 + cu[o8 + dy + 1] * b8 + cu[o8 + dz + 1] * d8; K += cu[o8 + dx + 2] * a8 + cu[o8 + dy + 2] * b8 + cu[o8 + dz + 2] * d8;
-        }
-        const oc = .16 + .84 * b[o + 7] / 255; L[f] = Math.sqrt(R * oc) * 255; L[f + 1] = Math.sqrt(G * oc) * 255; L[f + 2] = Math.sqrt(K * oc) * 255; L[f + 3] = this.sole[at + v]; C[f] = t[0]; C[f + 1] = t[1]; C[f + 2] = t[2]; C[f + 3] = b[o + 6]; if ((v & 511) === 511) yield;
-      }
-      for (let z = 0; z < 2; z++) { const src = M.i[z], dst = I[z]; let o = io[z]; for (let j = 0; j < src.length; j++) dst[o++] = src[j] + v0; io[z] = o; }
-      v0 += M.c; yield;
-    }
+  // il filo riceve una volta sola modelli, copie e luce; se non parte si fa qui, un gruppo per fotogramma
+  avvia() {
+    try {
+      const f = new Worker(new URL('./unisci.js' + (window.ASSET_V || ''), import.meta.url), { type: 'module' }); f.onerror = () => { this.filo = null; this.coda = null; }; f.onmessage = ({ data }) => { this.arrivo = data; };
+      const mod = this.mod.map(({ lo, hi, s, b, c, i }) => ({ lo, hi, s, c, b: b.slice(), i: i.map((x) => x.slice()) })), sole = this.sole.slice(), luce = this.luce.slice();
+      f.postMessage({ D: { mod, sole, luce, co: this.co.map(({ p, m, t, k, at }) => ({ p, m, t, k, at })) } }, [sole.buffer, luce.buffer, ...mod.flatMap((m) => [m.b, ...m.i]).map((a) => a.buffer)]); this.filo = f;
+    } catch (e) { this.filo = null; }
+  }
+  dati(g) { return { a: g.a, b: g.b, lo: g.lo, c: g.c.toArray(), s: g.s, nv: g.nv, ni: g.ni }; }
+  monta(g, { P, N, T, L, C, I }) {
     const A = { position4: [P, 4], normal: [N, 4], uv: [T, 2], aL: [L, 4], aT: [C, 4] }; for (const k in A) A[k] = new THREE.BufferAttribute(A[k][0], A[k][1], true);
     g.mesh = I.map((ix, z) => {
       const G = new THREE.BufferGeometry(); for (const k in A) G.setAttribute(k, A[k]); G.setIndex(new THREE.BufferAttribute(ix, 1)); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(), g.r / g.s);
@@ -93,7 +79,7 @@ export class Cose {
 
   // visibilita' e preparazione, una volta per fotogramma
   update(cam, k) {
-    const [r0, r1, nmax, rc] = this.q.cose, p = cam.position; let att = null, n = 0; const viste = [];
+    const [r0, r1, nmax, rc] = this.q.cose, p = cam.position, viste = this.viste ||= []; let att = null, n = 0; viste.length = 0;
     for (const g of this.gr) {
       const x = Math.max(g.lo[0] - p.x, 0, p.x - g.hi[0]), y = Math.max(g.lo[1] - p.y, 0, p.y - g.hi[1] - .8), z = Math.max(g.lo[2] - p.z, 0, p.z - g.hi[2]); g.d = Math.hypot(x, y, z) + (y > 0 && !g.auto ? 4 : 0);      // un altro piano: basta il modello leggero
       if (g.mesh) g.mesh[0].visible = g.mesh[1].visible = false;
@@ -106,12 +92,13 @@ export class Cose {
       g.uso = ++this.t; if (!g.auto && g.d > r1 * k) continue;
       const m = g.mesh[g.d < (g.auto ? rc * k : r0) ? 0 : 1]; m.visible = true; m.renderOrder = Math.max(g.d - 1, 0) * .001;
     }
-    if (att && (!this.coda || (this.coda.g !== att && att.d < 3 && this.coda.g.d > 6))) this.coda = { g: att, f: this.unisci(att) };
-    if (this.coda) {
-      const t0 = performance.now(), lim = this.coda.g.d < 2 ? 7 : 2.5; do { if (this.coda.f.next().done) { this.coda = null; break; } } while (performance.now() - t0 < lim);
-      if (!this.coda) { const v = this.gr.filter((g) => g.mesh && !g.auto && g.d > r1 * k + 10); if (v.length > 26) this.via(v.sort((a, b) => a.uso - b.uso)[0]); }
-    }
+    if (this.filo === undefined) this.avvia();
+    if (this.arrivo) {      // una maglia per fotogramma: sale sulla scheda gia' pronta
+      const { n: j, r } = this.arrivo, g = this.gr[j]; this.arrivo = null; this.coda = null; if (!g.mesh) this.monta(g, r);
+      const v = this.gr.filter((g) => g.mesh && !g.auto && g.d > r1 * k + 10); if (v.length > 26) this.via(v.sort((a, b) => a.uso - b.uso)[0]);
+    } else if (att && !this.coda) { if (this.filo) { this.coda = att; this.codaT = performance.now(); this.filo.postMessage({ n: this.gr.indexOf(att), g: this.dati(att) }); } else this.monta(att, unisci(this, this.dati(att))); }
+    else if (this.coda && performance.now() - this.codaT > 4000) { this.filo = null; this.coda = null; }      // il filo non risponde piu'
   }
   // tutto e subito, per le prove e per l'inizio
-  pronto(p, r) { for (const g of this.gr) if (!g.mesh && g.c.distanceTo(p) - g.r < r) for (const _ of this.unisci(g)); }
+  pronto(p, r) { for (const g of this.gr) if (!g.mesh && g.c.distanceTo(p) - g.r < r) this.monta(g, unisci(this, this.dati(g))); }
 }

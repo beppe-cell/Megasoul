@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { litMaterial, U, FINISH, LUCE } from './gfx.js';
 import { tpWeapon } from './models.js';
-import { RARITY } from './weapons.js';
+import { RARITY, WK } from './weapons.js';
 import { vesti } from './skin.js';
 
 const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Zp = new THREE.Vector3(0, 0, 1), Yp = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4();
@@ -136,6 +136,8 @@ export class FX {
       p: merge([[box(.25, .30, .025, 0, .16, 0), '#2f6f9e'], [box(.21, .26, .03, 0, .16, .002), '#3f8cc2'], [box(.10, .04, .034, 0, .25, .002), '#dfe9ef'], [box(.27, .02, .05, 0, .01), '#20272c']]) };
     this.ring = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   }
+  // scorta di oggetti a terra gia' pronti, per non prepararne trenta insieme appena si tocca terra
+  scorta() { for (const k of [...Object.keys(this.geo), ...WK]) for (let i = k === 'p' ? 6 : this.geo[k] ? 4 : 2; i--;) { const g = this.make(k); g.visible = false; (this.pool[k] ||= []).push(g); } }
   setItems(l) { this.it.clear(); for (const i of l) this.it.set(i.id, i); this.itT = 0; }
   make(k) {
     const g = new THREE.Group(), mat = litMaterial({ vertexColors: true, roughness: .55, metalness: .1 }); let m;
@@ -146,10 +148,10 @@ export class FX {
   showItems(p, dt) {
     this.itT -= dt; if (this.itT > 0) return; this.itT = .35;
     const l = []; for (const i of this.it.values()) { const d = (i.x - p.x) ** 2 + (i.y - p.y) ** 2 * 2 + (i.z - p.z) ** 2; if (d < 2000) l.push([d, i]); }
-    l.sort((x, y) => x[0] - y[0]); l.length = Math.min(l.length, 34); const keep = new Set(l.map((x) => x[1].id));
+    l.sort((x, y) => x[0] - y[0]); l.length = Math.min(l.length, 34); const keep = new Set(l.map((x) => x[1].id)); let nuovi = 4;
     for (const [id, g] of this.vis) if (!keep.has(id) || !this.it.has(id)) { g.visible = false; (this.pool[g.userData.k] ||= []).push(g); this.vis.delete(id); }
     for (const [, i] of l) if (!this.vis.has(i.id)) {
-      const k = i.t === 'p' ? 'p' : i.k, g = (this.pool[k] ||= []).pop() || this.make(k); g.visible = true; g.position.set(i.x, i.y + .015, i.z); g.rotation.y = i.a || 0; const u = g.userData;
+      const k = i.t === 'p' ? 'p' : i.k, P = this.pool[k] ||= []; if (!P.length && !nuovi--) { this.itT = 0; break; } const g = P.pop() || this.make(k); g.visible = true; g.position.set(i.x, i.y + .015, i.z); g.rotation.y = i.a || 0; const u = g.userData;
       u.r.material.uniforms.c.value.set(i.t === 'w' ? RARITY[i.r].c : i.t === 'p' ? '#58b8ff' : '#cfd6c0'); u.r.scale.setScalar(i.t === 'w' ? 1.05 : .55);
       this.w.probe(a.set(i.x, i.y + .3, i.z), b, c); u.mat.uniforms.uUp.value.copy(b).addScalar(.06); u.mat.uniforms.uDn.value.copy(c).addScalar(.04); u.mat.uniforms.uSun.value = this.w.sunVis(a); this.vis.set(i.id, g);
     }

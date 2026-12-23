@@ -44,7 +44,7 @@ export class Cerchio {
   passo(dt) { const u = this.u; u.uT.value += dt; if (this.t >= 1) u.uV.value = this.titA; else { this.t = Math.min(1, (performance.now() - this.t0) / 1000 / this.dura); const e = 1 - (1 - this.t) ** 4; this.k.lerpVectors(this.da, this.a, e); u.uV.value = this.v0 + (this.titA - this.v0) * Math.min(1, e * 1.5); u.uC.value.lerpVectors(this.f0, this.f1, e); } u.uN.value = u.uC.value.z > .6 ? .10 : .17; }
   // mondo (solo dentro il cerchio, il resto non si disegna nemmeno), campo e titolo, poi la figura davanti a tutto: in alto esce dal bordo, in basso la taglia il cerchio
   disegna(scena, cam, figura, alone) {
-    const R = this.R, H = innerHeight, u = this.u, t = alone && alone.rt, p = (t ? t.height : R.domElement.height) / H, k = this.k, z = t ? 1 : R.getPixelRatio(); u.uP.value = p; u.uH.value = H;
+    const R = this.R, H = innerHeight, u = this.u, t = alone && alone.rt, p = (t ? alone.alto : R.domElement.height) / H, k = this.k, z = t ? 1 : R.getPixelRatio(); u.uP.value = p; u.uH.value = H;
     const x = Math.max(0, Math.floor((k.x - k.z - 1) * p)), y = Math.max(0, Math.floor((H - k.y - k.z - 1) * p)), w = Math.ceil((k.z * 2 + 3) * p), taglia = (si) => { if (t) { t.scissor.set(x, y, w, w); t.scissorTest = si; alone.apri(); } else { R.setScissor(x / z, y / z, w / z, w / z); R.setScissorTest(si); } };
     figura.visible = false; taglia(true); R.render(scena, cam); taglia(false); figura.visible = true; u.uG.value = 0; R.render(this.s, this.c); R.clearDepth(); R.render(figura, cam); u.uG.value = 1; R.render(this.s, this.c);
   }

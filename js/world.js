@@ -345,12 +345,18 @@ export class World {
     for (let i = 0; i < n.length / 4; i++) { let vivo = false; for (let e = this.ns[i]; e < this.ns[i + 1] && !vivo; e++) vivo = this.nt[e] !== i; if (!vivo) continue; const k = ((n[i * 4] + 256) >> 3) * 64 + ((n[i * 4 + 2] + 256) >> 3); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
     this.nc = n.length / 4;
   }
+  // il nodo piu' vicino; con see, il piu' vicino che si raggiunge in linea retta. Si cerca ad anelli di caselle e si guarda dal piu' vicino in poi
   nearNode(x, y, z, see = false) {
-    let b = -1, bd = 1e9; const n = this.nn, cx = (x + 256) >> 3, cz = (z + 256) >> 3;
-    for (let r = 1; r < 5 && b < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const k of this.ng.get((cx + i) * 64 + cz + j) || []) {
-      const dy = n[k * 4 + 1] - y, d = (n[k * 4] - x) ** 2 + (n[k * 4 + 2] - z) ** 2 + dy * dy * 6;
-      if (d < bd && (!see || d < 4 || !this.blocked(x, y + 1, z, (n[k * 4] - x) / Math.sqrt(d - dy * dy * 5), dy / Math.sqrt(d - dy * dy * 5), (n[k * 4 + 2] - z) / Math.sqrt(d - dy * dy * 5), Math.sqrt(d - dy * dy * 5)))) { bd = d; b = k; }
+    const n = this.nn, cx = (x + 256) >> 3, cz = (z + 256) >> 3, V = this.vicini ||= [];
+    for (let r = 1; r < 5; r++) {
+      let b = -1, bd = 1e9; V.length = 0;
+      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+        if (r > 1 && Math.abs(i) < r && Math.abs(j) < r) continue; const l = this.ng.get((cx + i) * 64 + cz + j); if (!l) continue;
+        for (const k of l) { const dx = n[k * 4] - x, dy = n[k * 4 + 1] - y, dz = n[k * 4 + 2] - z, d = dx * dx + dz * dz + dy * dy * 6; if (see) V.push([d, k]); else if (d < bd) { bd = d; b = k; } }
+      }
+      if (!see) { if (b >= 0) return b; continue; }
+      V.sort((a, b) => a[0] - b[0]); for (const [d, k] of V) { if (d < 4) return k; const dx = n[k * 4] - x, dy = n[k * 4 + 1] - y, dz = n[k * 4 + 2] - z, L = Math.sqrt(dx * dx + dy * dy + dz * dz); if (!this.blocked(x, y + 1, z, dx / L, dy / L, dz / L, L)) return k; }
     }
-    return b;
+    return -1;
   }
 }

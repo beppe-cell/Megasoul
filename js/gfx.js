@@ -476,7 +476,7 @@ export function makeSky(renderer, size = 1024) {
         c = mix(c, mix(uFog.rgb, uFogSun, pow(max(s, 0.0), 5.0) * .7), (1.0 - smoothstep(.0, .09, d.y)) * .6);
         gl_FragColor = chiudi(c); gl_FragColor.a = min(gl_FragColor.a, 1.0 - uAl * .30 * pow(max(s, 0.0), 14.0)); }`,
   });
-  const sky = new THREE.Mesh(g, mat); sky.frustumCulled = false; sky.renderOrder = 10;   // per ultimo tra gli opachi: niente pixel sprecati
+  const sky = new THREE.Mesh(g, mat); sky.userData.rifai = () => cc.update(renderer, s); sky.frustumCulled = false; sky.renderOrder = 10;   // per ultimo tra gli opachi: niente pixel sprecati
   return sky;
 }
 
@@ -636,18 +636,19 @@ export class DynShadow {
     this.cam.layers.set(1);
     this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
     U.uShadow.value = this.rt.depthTexture;
-    this.b = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+    this.ord = (a, b) => !!a.object.isSkinnedMesh - !!b.object.isSkinnedMesh || a.id - b.id;     // figure e oggetti usano due shader: tenerli separati evita di cambiarlo a ogni pezzo
+    this.v = new THREE.Vector3(); this.m = new THREE.Matrix4(); this.b = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   }
   render(renderer, scene, p) {
     const c = this.cam, t = 44 / 1024;
     c.position.copy(p).addScaledVector(SUN_DIR, 45); c.up.set(0, 1, 0); c.lookAt(p); c.updateMatrixWorld();
     // aggancio al texel: l'ombra non trema quando ci si muove
-    const x = c.position.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion).invert());
+    const x = this.v.copy(c.position).applyMatrix4(this.m.makeRotationFromQuaternion(c.quaternion).invert());
     const dx = Math.round(x.x / t) * t - x.x, dy = Math.round(x.y / t) * t - x.y;
     c.translateX(dx); c.translateY(dy); c.updateMatrixWorld();
     U.uShadowM.value.copy(this.b).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse.copy(c.matrixWorld).invert());
     const o = scene.overrideMaterial; scene.overrideMaterial = this.mat;
-    renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null);
+    renderer.setOpaqueSort(this.ord); renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null); renderer.setOpaqueSort(null);
     scene.overrideMaterial = o; U.uShadowOn.value = 1;
   }
 }
