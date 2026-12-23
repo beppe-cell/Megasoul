@@ -7,6 +7,8 @@ import { WK } from './weapons.js';
 import { parseAnim } from './pose.js';
 import { vernice } from './skin.js';
 
+import { prendi } from './carica.js';
+
 const V = window.ASSET_V || '';
 export const M = { w: {}, tp: {}, grips: null, soldier: null, arms: null, anim: null };
 // aspetti del soldato: quali pezzi si montano sul corpo
@@ -15,8 +17,8 @@ export const LOOKS = [['corpo', 'head', 'goggles', 'lens', 'helmet', 'zaino'], [
 const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
 const maps = (m) => { for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) { t.anisotropy = 4; } return { map: m.map, normalMap: m.normalMap, orm: m.roughnessMap }; };
 export async function loadModels(progress) {
-  const get = async (n) => { const b = await (await fetch(`assets/models/${n}.glb${V}`)).arrayBuffer(); progress(b.byteLength); return L.parseAsync(b, ''); };
-  const [grips, anim, sol, arms, tp] = await Promise.all([fetch(`assets/models/grips.json${V}`).then((r) => r.json()), fetch(`assets/models/anim.bin${V}`).then((r) => r.arrayBuffer()).then((b) => { progress(b.byteLength); return b; }), get('soldier'), get('arms'), get('tp')]);
+  const get = async (n) => { const b = await prendi(`assets/models/${n}.glb${V}`); progress(b.byteLength); return L.parseAsync(b, ''); };
+  const [grips, anim, sol, arms, tp] = await Promise.all([prendi(`assets/models/grips.json${V}`, 'json'), prendi(`assets/models/anim.bin${V}`).then((b) => { progress(b.byteLength); return b; }), get('soldier'), get('arms'), get('tp')]);
   M.grips = grips; M.anim = parseAnim(anim);
   for (const g of tp.scene.children) {
     const o = { sock: {} };

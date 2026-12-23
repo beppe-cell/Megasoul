@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { prendi } from './carica.js';
 import { Prato } from './prato.js';
 import { Cose } from './cose.js';
 import { worldMaterial, glassMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING, NUBE, nubeAt } from './gfx.js';
@@ -11,7 +12,7 @@ const V = window.ASSET_V || '', LAYERS = 25, OGGETTI = 14;      // l'ultimo stra
 const url = (f) => `assets/world/${f}${V}`;
 
 async function image(f, onp, w) {
-  const b = await (await fetch(url(f))).blob(); onp(b.size);
+  const b = await prendi(url(f), 'blob'); onp(b.size);
   return createImageBitmap(b, { ...(w ? { resizeWidth: w, resizeHeight: w, resizeQuality: 'medium' } : {}), imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 function pixels(img) {
@@ -75,10 +76,10 @@ export class World {
   async load(renderer, progress) {
     await MeshoptDecoder.ready;
     let got = 0; const onp = (n) => { got += n; progress(got); };
-    const col = Array.from({ length: LAYERS }, (_, i) => fetch(url(`tex/${String(i).padStart(2, '0')}.ktx2`)).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }));
-    const ogg = Array.from({ length: OGGETTI }, (_, i) => fetch(url(`cose/${String(i).padStart(2, '0')}.ktx2`)).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }));
+    const col = Array.from({ length: LAYERS }, (_, i) => prendi(url(`tex/${String(i).padStart(2, '0')}.ktx2`)).then((b) => { onp(b.byteLength); return b; }));
+    const ogg = Array.from({ length: OGGETTI }, (_, i) => prendi(url(`cose/${String(i).padStart(2, '0')}.ktx2`)).then((b) => { onp(b.byteLength); return b; }));
     const [bin, wn, lv, lmi, lmd, tri, trd, trs, prb, ri] = await Promise.all([
-      fetch(url('world.bin')).then((r) => r.arrayBuffer()).then((b) => { onp(b.byteLength); return b; }),
+      prendi(url('world.bin')).then((b) => { onp(b.byteLength); return b; }),
       ...['world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes', ...(this.q.rilievo ? ['rilievo'] : [])].map((f) => image(f + '.webp', onp, f === 'tr_d' && (this.q.tex < 1024 || renderer.capabilities.maxTextureSize < 4096) ? 2048 : 0))]);
     const hl = new Uint32Array(bin, 0, 2)[1];
     const man = this.man = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 8, hl)));

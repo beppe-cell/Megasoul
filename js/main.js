@@ -23,7 +23,8 @@ import * as snd from './audio.js';
 
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
 const store = { get(k, d) { try { const v = localStorage.getItem('uz-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('uz-' + k, JSON.stringify(v)); } catch (e) { /* senza memoria va lo stesso */ } } };
-const err = (t) => { const e = $('#err'); e.textContent = t; e.hidden = false; }; addEventListener('error', (e) => { if (!document.body.classList.contains('ready')) err('Qualcosa non va: ' + (e.message || 'caricamento interrotto') + '. Ricarica la pagina.'); }); addEventListener('unhandledrejection', (e) => { console.error(e.reason); if (!document.body.classList.contains('ready')) err('Caricamento interrotto. Controlla la rete e ricarica la pagina.'); });
+// se il guasto viene da una pagina vecchia rimasta in memoria, riparte da sola (index.html, window.nuova) e il messaggio non serve
+const err = async (t) => { if (await window.nuova) return; const e = $('#err'); e.textContent = t + ' Tocca qui per riprovare.'; e.hidden = false; e.onclick = () => window.rifai(); }; addEventListener('error', (e) => { if (!document.body.classList.contains('ready')) err('Qualcosa non va: ' + (e.message || 'caricamento interrotto') + '.'); }); addEventListener('unhandledrejection', (e) => { console.error(e.reason); if (!document.body.classList.contains('ready')) err(`Caricamento interrotto (${String(e.reason?.message || e.reason).slice(0, 90)}).`); });
 $('#ver').textContent = window.VER || '';
 
 const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, numeri: true, vol: .8, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));

@@ -37,6 +37,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/skin.js`, `js/negozio.js` | catalogo e montaggio di divise, vernici e accessori; monete, acquisti, schermata del negozio |
 | `js/emote.js`, `js/ruota.js` | clip delle emote, oggetti di scena, effetti (cuori, lacrime, coriandoli, aura); ruota per sceglierle in partita |
 | `js/musica.js` | musiche delle emote, calcolate nota per nota al momento: nessun file audio |
+| `js/carica.js` | file indispensabili con nuovi tentativi se la rete cade; il controllo della versione sta in `index.html` |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |

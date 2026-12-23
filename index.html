@@ -8,14 +8,24 @@
 <meta name="theme-color" content="#f2551f">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=1.15.0"><link rel="stylesheet" href="css/menu.css?v=1.15.0">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/ui/barlow-condensed-latin-800-italic.woff2"><link rel="preload" as="image" href="assets/ui/map.webp?v=1.15.0">
-<script>window.ASSET_V = '?v=1.15.0'; window.VER = '1.15.0';</script>
+<link rel="stylesheet" href="css/style.css?v=1.15.1"><link rel="stylesheet" href="css/menu.css?v=1.15.1">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/ui/barlow-condensed-latin-800-italic.woff2"><link rel="preload" as="image" href="assets/ui/map.webp?v=1.15.1">
+<script>window.ASSET_V = '?v=1.15.1'; window.VER = '1.15.1';</script>
+<script>
+  // Il telefono puo' tenere in memoria la pagina vecchia mentre i file sul server sono gia' quelli nuovi: insieme non funzionano.
+  // Si confronta la versione prima di finire il caricamento e, se e' cambiata, si riparte dalla pagina nuova (una volta sola per versione).
+  window.rifai = () => fetch(location.pathname + location.search, { cache: 'reload' }).catch(() => {}).then(() => location.reload());
+  window.nuova = fetch(location.pathname + location.search, { cache: 'reload' }).then((r) => r.ok ? r.text() : '').then((t) => {
+    const v = (t.match(/window\.VER = '([^']+)'/) || [])[1];
+    if (!v || v === VER || document.body?.classList.contains('ready') || sessionStorage.getItem('uz-agg') === v) return false;
+    sessionStorage.setItem('uz-agg', v); location.reload(); return true;
+  }).catch(() => false);
+</script>
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/", "three-mesh-bvh": "./vendor/three-mesh-bvh.js",
-  "./js/audio.js": "./js/audio.js?v=1.15.0", "./js/bagliore.js": "./js/bagliore.js?v=1.15.0", "./js/bots.js": "./js/bots.js?v=1.15.0", "./js/cose.js": "./js/cose.js?v=1.15.0", "./js/emote.js": "./js/emote.js?v=1.15.0", "./js/fx.js": "./js/fx.js?v=1.15.0", "./js/game.js": "./js/game.js?v=1.15.0", "./js/gfx.js": "./js/gfx.js?v=1.15.0", "./js/hud.js": "./js/hud.js?v=1.15.0", "./js/input.js": "./js/input.js?v=1.15.0", "./js/main.js": "./js/main.js?v=1.15.0", "./js/models.js": "./js/models.js?v=1.15.0", "./js/net.js": "./js/net.js?v=1.15.0", "./js/musica.js": "./js/musica.js?v=1.15.0", "./js/negozio.js": "./js/negozio.js?v=1.15.0", "./js/palco.js": "./js/palco.js?v=1.15.0", "./js/pose.js": "./js/pose.js?v=1.15.0", "./js/riparo.js": "./js/riparo.js?v=1.15.0",
-    "./js/ruota.js": "./js/ruota.js?v=1.15.0", "./js/skin.js": "./js/skin.js?v=1.15.0", "./js/prato.js": "./js/prato.js?v=1.15.0", "./js/physics.js": "./js/physics.js?v=1.15.0", "./js/soldier.js": "./js/soldier.js?v=1.15.0", "./js/touch.js": "./js/touch.js?v=1.15.0", "./js/viewmodel.js": "./js/viewmodel.js?v=1.15.0", "./js/weapons.js": "./js/weapons.js?v=1.15.0", "./js/world.js": "./js/world.js?v=1.15.0"
+  "./js/audio.js": "./js/audio.js?v=1.15.1", "./js/bagliore.js": "./js/bagliore.js?v=1.15.1", "./js/bots.js": "./js/bots.js?v=1.15.1", "./js/carica.js": "./js/carica.js?v=1.15.1", "./js/cose.js": "./js/cose.js?v=1.15.1", "./js/emote.js": "./js/emote.js?v=1.15.1", "./js/fx.js": "./js/fx.js?v=1.15.1", "./js/game.js": "./js/game.js?v=1.15.1", "./js/gfx.js": "./js/gfx.js?v=1.15.1", "./js/hud.js": "./js/hud.js?v=1.15.1", "./js/input.js": "./js/input.js?v=1.15.1", "./js/main.js": "./js/main.js?v=1.15.1", "./js/models.js": "./js/models.js?v=1.15.1", "./js/net.js": "./js/net.js?v=1.15.1", "./js/musica.js": "./js/musica.js?v=1.15.1", "./js/negozio.js": "./js/negozio.js?v=1.15.1", "./js/palco.js": "./js/palco.js?v=1.15.1", "./js/pose.js": "./js/pose.js?v=1.15.1", "./js/riparo.js": "./js/riparo.js?v=1.15.1",
+    "./js/ruota.js": "./js/ruota.js?v=1.15.1", "./js/skin.js": "./js/skin.js?v=1.15.1", "./js/prato.js": "./js/prato.js?v=1.15.1", "./js/physics.js": "./js/physics.js?v=1.15.1", "./js/soldier.js": "./js/soldier.js?v=1.15.1", "./js/touch.js": "./js/touch.js?v=1.15.1", "./js/viewmodel.js": "./js/viewmodel.js?v=1.15.1", "./js/weapons.js": "./js/weapons.js?v=1.15.1", "./js/world.js": "./js/world.js?v=1.15.1"
 } }
 </script>
 </head>
