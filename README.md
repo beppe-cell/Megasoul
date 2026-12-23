@@ -13,7 +13,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Tasto riparo, che compare solo quando ce n'è uno a un passo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
 - Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
 - Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino e la nota, accanto alla pausa, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
-- Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
+- Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Fra l'uno e l'altro le contrade: trulli, mulino a vento, cantiere con la gru, segheria, officina, masseria, serre, acquedotto, capanni dei pescatori, torre d'avvistamento, cappella, vigna e tre casematte. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
 ## Struttura
@@ -40,6 +40,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
+| `tools/blender/strutture.py` | strutture delle contrade: mulino, trulli, cantiere e gru, segheria, officina, serre, cappella, torre, casematte, capanni, acquedotto |
+| `tools/blender/buchi.py` | controllo: superfici viste da dietro, attraverso cui nel gioco si vedrebbe fuori |
 | `tools/blender/decor.py`, `insegne.py` | spessore delle facciate, balconi, cavi, antenne; cartelli e manifesti |
 | `tools/blender/modelli.py`, `arredo.py` | mobili e auto: importazione e atlante delle texture; disposizione nelle stanze |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |

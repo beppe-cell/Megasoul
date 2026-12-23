@@ -7,6 +7,10 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 export const icons = {};
 const PLATE_IC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#5cbcf5"><path d="M6 3h12l2 4v9l-4 5H8l-4-5V7z"/></svg>');
 
+// nomi sulla mappa grande: prima le contrade minori, piu' piccole, poi i luoghi principali
+const LUOGHI = [[12, { cantiere: 'Cantiere', trulli: 'Trulli', mulino: 'Mulino', segheria: 'Segheria', officina: 'Officina', capanni: 'Capanni', torre: 'Torre', chiesetta: 'Cappella', quartiere: 'Case nuove', masseria: 'Masseria', serre: 'Serre', serbatoio: 'Acquedotto', frantoio: 'Frantoio', vigna: 'Vigna' }],
+  [15, { borgo: 'Borgo', porto: 'Porto', industria: 'Fabbrica', avamposto: 'Avamposto', fattoria: 'Fattoria', motel: 'Motel', villa: 'Villa', faro: 'Faro', campeggio: 'Campeggio' }]];
+
 export class Hud {
   constructor(img, half) {
     this.img = img; this.half = half; this.e = {}; for (const i of ['hud', 'top', 'mini', 'cmp', 'zt', 'zona', 'hpn', 'bReload', 'al', 'kc', 'banner', 'feed', 'notes', 'alt', 'life', 'arm', 'hp', 'g0', 'g1', 'ammo', 'prompt', 'prog', 'bDrop', 'cross', 'hm', 'dn', 'scope', 'arco', 'dirs', 'vig', 'gas', 'big', 'bigc', 'bPlate', 'bCrouch', 'bCover', 'hintC', 'bAds', 'specbar', 'over']) this.e[i] = $('#' + i);
@@ -43,7 +47,7 @@ export class Hud {
     const dot = (p, c, r) => { x.save(); x.translate(p.x, p.z); x.rotate(-p.yaw); x.scale(1 / k, 1 / k); x.fillStyle = c; x.strokeStyle = '#12171a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -r * 1.35); x.lineTo(r, r); x.lineTo(0, r * .5); x.lineTo(-r, r); x.closePath(); x.fill(); x.stroke(); x.restore(); };
     for (const p of G.pl) if (!p.me && p.alive && p.fire > 0 && !p.muto && Math.hypot(p.x - m.x, p.z - m.z) < 110) { x.fillStyle = '#ff5138'; x.beginPath(); x.arc(p.x, p.z, (big ? 7 : 5) / k, 0, 7); x.fill(); }
     const w = m.alive ? m : G.spec || m; dot(w, '#ffb347', big ? 9 * 1024 / (this.e.bigc.clientWidth || 600) : 9);
-    if (big) { const fs = 15 * 1024 / (this.e.bigc.clientWidth || 600); x.font = `600 ${fs / k}px "Barlow C",sans-serif`; x.textAlign = 'center'; x.lineWidth = fs * .22 / k; x.strokeStyle = 'rgba(12,16,18,.85)'; x.fillStyle = '#efe6d2'; for (const [n, t] of Object.entries({ borgo: 'Borgo', porto: 'Porto', industria: 'Fabbrica', avamposto: 'Avamposto', fattoria: 'Fattoria', motel: 'Motel', villa: 'Villa', faro: 'Faro', campeggio: 'Campeggio' })) { const p = this.pads[n]; if (!p) continue; x.strokeText(t, p[0], p[1]); x.fillText(t, p[0], p[1]); } }
+    if (big) for (const [px, L] of LUOGHI) { const fs = px * 1024 / (this.e.bigc.clientWidth || 600); x.font = `600 ${fs / k}px "Barlow C",sans-serif`; x.textAlign = 'center'; x.lineWidth = fs * .22 / k; x.strokeStyle = 'rgba(12,16,18,.85)'; x.fillStyle = px > 13 ? '#efe6d2' : '#d3cbb8'; for (const [n, t] of Object.entries(L)) { const p = this.pads[n]; if (!p) continue; x.strokeText(t, p[0], p[1]); x.fillText(t, p[0], p[1]); } }
     x.restore();
   }
   compass(yaw) { const x = this.cx, W = 440, d = -yaw * 180 / Math.PI; x.clearRect(0, 0, W, 44); x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 5; x.fillStyle = '#fff8e6'; x.strokeStyle = 'rgba(239,230,210,.75)'; x.textAlign = 'center'; x.lineWidth = 2; const N = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' }; for (let a = 0; a < 360; a += 15) { let e = ((a - d + 540) % 360) - 180; if (Math.abs(e) > 62) continue; const X = W / 2 + e * 3.5; if (N[a] !== undefined) { x.font = a % 90 ? '600 22px "Barlow C",sans-serif' : '700 30px "Barlow C",sans-serif'; x.fillText(N[a], X, 32); } else { x.beginPath(); x.moveTo(X, 16); x.lineTo(X, 30); x.stroke(); } } x.fillStyle = '#ff6a2b'; x.beginPath(); x.moveTo(W / 2 - 6, 0); x.lineTo(W / 2 + 6, 0); x.lineTo(W / 2, 8); x.fill(); }

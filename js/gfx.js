@@ -129,7 +129,7 @@ vec3 zoneGlow(vec3 c, vec3 wp) {
 // A corsi (pietre, mattoni, assi, tegole): [file per foto, colonne per foto (0 = scorre libero), fase delle fughe, ondulazione in metri].
 //   Ogni corso prende una fila a caso della foto e la fa scorrere: le fughe restano intere.
 // Libere (intonaco, erba, terra): [0, scorrimento u, scorrimento v, 0]. Due ritagli a caso della foto, uniti a chiazze.
-const LAY = { signs: [-1, 0, 0, 0],
+const LAY = { signs: [-1, 0, 0, 0], signs2: [-1, 0, 0, 0],
   plaster: [0, 1, 1, 0], brick: [26, 8, 0, .006], concrete: [2, 0, .5, 0], planks: [12, 0, 0, 0], rooftile: [6, 10, 0, .012], corrug: [1, 14, .5, 0],
   parquet: [20, 0, 0, 0], tile: [8, 4, 0, 0], wood: [0, 1, 1, 0], stone: [12, 0, 0, .03], metal: [0, 1, 1, 0], fabric: [0, 1, 1, 0], crate: [-1, 0, 0, 0],
   tar: [0, 0, 1, 0], hay: [0, 1, 1, 0], grass: [0, 1, 1, 0], dirt: [0, 1, 1, 0], asphalt: [0, 1, 1, 0], cobble: [20, 16, 0, .025], sand: [0, 1, 1, 0], rock: [0, 1, 1, 0], paint: [0, 1, 1, 0],
@@ -139,7 +139,7 @@ const WEAR = {
   plaster: [.30, .9, .45], brick: [.42, .8, .3], concrete: [.36, .9, .8], planks: [.22, .3, 0], rooftile: [.50, 0, 0], corrug: [.24, .5, .6], parquet: [.20, 0, 0], tile: [.26, 0, 0],
   wood: [.14, .2, 0], stone: [.46, .8, .3], metal: [.18, .3, .4], tar: [.45, 0, 0], hay: [.2, .2, 0], cobble: [.4, 0, 0], asphalt: [.4, 0, 0], rock: [.3, .4, 0], dirt: [.3, 0, 0], grass: [.3, 0, 0], sand: [.2, 0, 0],
 };
-const SIZE = { signs: 4, plaster: 3, brick: 2, concrete: 3, planks: 2, rooftile: 2, corrug: 2, parquet: 2, tile: 1.6, wood: 1.5, stone: 2.4, metal: 2, fabric: 1, crate: 1.2, tar: 3, hay: 1.4, grass: 4, dirt: 4, asphalt: 4, cobble: 2.4, sand: 4, rock: 5, paint: 2 };   // metri per foto
+const SIZE = { signs: 4, signs2: 4, plaster: 3, brick: 2, concrete: 3, planks: 2, rooftile: 2, corrug: 2, parquet: 2, tile: 1.6, wood: 1.5, stone: 2.4, metal: 2, fabric: 1, crate: 1.2, tar: 3, hay: 1.4, grass: 4, dirt: 4, asphalt: 4, cobble: 2.4, sand: 4, rock: 5, paint: 2 };   // metri per foto
 // tinta delle superfici salvate in grigio puro (valori stampati da tools/blender/textures.py)
 const TONE = { plaster: [1.039, .997, .916], concrete: [1.051, .997, .884], asphalt: [1.047, .992, .92], fabric: [1.008, 1.003, .96], tar: [1.012, 1.002, .957],
   paint: [1.003, 1.003, .979], corrug: [1.032, .994, .945], wood: [1.046, .999, .885], metal: [1.029, .996, .943] };

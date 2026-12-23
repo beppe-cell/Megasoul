@@ -42,15 +42,15 @@ function iride() { const e = $('#iride'), k = cer.k; if (matchMedia('(prefers-re
 const playing = () => state === 'game' && !document.querySelector('section.on:not(#load)');
 
 (async () => {
-  const TOT = 25.1e6; let got = 0; const segna = (p) => { $('#load').style.setProperty('--p', p); for (const e of document.querySelectorAll('.lperc')) e.textContent = Math.round(p * 100); }, dico = (t) => { for (const e of document.querySelectorAll('.lmsg')) e.textContent = t; }, pr = (n) => { got += n; segna(Math.min(.96, got / TOT)); }; const car = document.fonts ? document.fonts.load('italic 800 60px "Barlow C"').catch(() => {}) : 0;
+  const TOT = 28.8e6; let got = 0; const segna = (p) => { $('#load').style.setProperty('--p', p); for (const e of document.querySelectorAll('.lperc')) e.textContent = Math.round(p * 100); }, dico = (t) => { for (const e of document.querySelectorAll('.lmsg')) e.textContent = t; }, pr = (n) => { got += n; segna(Math.min(.96, got / TOT)); }; const car = document.fonts ? document.fonts.load('italic 800 60px "Barlow C"').catch(() => {}) : 0;
   let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); dico('Accendo le luci'); await new Promise((r) => setTimeout(r, 20));
   initRig(); scene.add(world.group); world.lightPlants(); scene.add(makeSky(R, q.sky)); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(im, world.half); hud.show = show; hud.paga = (g, posto) => shop.paga(g, posto); hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene();
   ruota = new Ruota({ lista: () => shop.e.g, si: (k) => act('e:' + k), nota: (t) => hud.note(t) }); ui(); initInput({ playing, store, ruota, balla: () => !!G && G.me.alive && G.me.mode === 'ground' && !G.over, arma: () => G && G.wp, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); await car; state = 'menu'; segna(1); dico(''); $('#load').style.pointerEvents = 'none'; show('menu', 0); document.body.classList.add('ready'); setTimeout(() => $('#load').classList.add('out'), 420); setTimeout(() => $('#load').classList.remove('on'), 1000); setTimeout(() => fetchAll().then(() => emotePronte()).catch(() => {}), 600);
   const c = (Q.get('s') || '').toUpperCase(); if (c.length === 5) { $('#code').value = c; if (Q.has('auto')) join(c, false); } if (Q.has('solo')) solo(); Object.assign(window, { __uz: { get G() { return G; }, world, cam, R, vm, fx, hud, U, THREE, I, OPT, act, scene, info: () => R.info.render } }); requestAnimationFrame(loop);
 })();
 
-// --- sfondo del menu: il borgo, un soldato in primo piano
-function menuScene() { if (!bg) { bg = { s: new Soldier({ e: shop.e }), t: 0 }; bg.s.setWeapon('falco'); bg.s.root.position.set(95, world.height(95, 125.5), 125.5); } scene.add(bg.s.root); bg.s.root.visible = true; bg.t = 0; U.uZone.value.w = 0; U.uShadowOn.value = 0; vm.set(null); }
+// --- sfondo del menu: l'acquedotto, un soldato in primo piano
+function menuScene() { if (!bg) { bg = { s: new Soldier({ e: shop.e }), t: 0 }; bg.s.setWeapon('falco'); bg.s.root.position.set(97, world.height(97, -66), -66); } scene.add(bg.s.root); bg.s.root.visible = true; bg.t = 0; U.uZone.value.w = 0; U.uShadowOn.value = 0; vm.set(null); }
 // il soldato sta al centro del cerchio e la testa esce dal bordo: dal raggio si ricava quanto stringere l'inquadratura
 const MEZZA = .56, CUORE = 1.27, DIST = 2.3, guarda = new THREE.Vector3();
 function menuFrame(dt) {

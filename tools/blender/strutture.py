@@ -162,7 +162,7 @@ def trullo(b, celle=2, tipi=('living', 'bed', 'kitchen')):
                 P = [(r * .985 - .012, a) for a in A]; b.panel((0, 0, z + dz), (1, 0, 0), (0, 1, 0), [[(p * math.cos(a), p * math.sin(a)), (p * math.cos(e), p * math.sin(e)), (q * .97 * math.cos(e), q * .97 * math.sin(e)), (q * .97 * math.cos(a), q * .97 * math.sin(a))] for (p, a), (_, e) in zip(P, P[1:])], 'stone', tuple(v * .95 for v in c)); r, z = q, z + dz
             b.cyl(0, 0, z - .05, z + .34, .27, 'plaster', WHITE, n=10, r1=.13); b.cyl(0, 0, z + .34, z + .42, .22, 'plaster', WHITE, n=10, bottom=True, **N); b.cyl(0, 0, z + .42, z + .60, .15, 'plaster', WHITE, n=10, r1=.17, cap=False, **N); b.cyl(0, 0, z + .60, z + .74, .17, 'plaster', WHITE, n=10, r1=.04, **N)
             # dentro: il cono si vede da sotto
-            ri, s, zi = 1.73, S / 2 - t, h - .004; b.panel((0, 0, zi), (1, 0, 0), (0, -1, 0), [[(ri * math.cos(e), -ri * math.sin(e)), (sq(e, s)[0], -sq(e, s)[1]), (sq(a, s)[0], -sq(a, s)[1]), (ri * math.cos(a), -ri * math.sin(a))][::-1] for a, e in zip(A, A[1:])], 'plaster', WHITE)
+            ri, s, zi = 1.73, S / 2 - t, h - .004; b.panel((0, 0, zi), (1, 0, 0), (0, -1, 0), [[(ri * math.cos(e), -ri * math.sin(e)), (sq(e, s)[0], -sq(e, s)[1]), (sq(a, s)[0], -sq(a, s)[1]), (ri * math.cos(a), -ri * math.sin(a))] for a, e in zip(A, A[1:])], 'plaster', WHITE)
             for (r0, za), (r1, zb) in (((ri, zi), (1.05, zi + 1.35)), ((1.05, zi + 1.35), (.16, zi + 2.35))):
                 for a, e in zip(A, A[1:]): f = lambda t_, r_, z_: (math.cos(t_) * r_, math.sin(t_) * r_, z_); b.quad(f(e, r0, za), f(a, r0, za), f(a, r1, zb), f(e, r1, zb), 'plaster', (.93, .91, .87), solid=False, dens=.8)
         lampada(b, cx, S / 2, .04, 2.72, 110); X.tubo(b, [(cx, S / 2, 2.72), (cx, S / 2, h + 2.3)], .008, tint=DARK, n=3, dens=.2)
@@ -458,7 +458,7 @@ def chiesetta(b, _=None):
     b.wall((0, t / 2), (W_, t / 2), 0, h, t, [(W_ / 2 - .8, W_ / 2 + .8, 0, 2.7)], 'plaster', 'plaster', c, ci, caps='ab'); b.wall((W_, D - t / 2), (0, D - t / 2), 0, h, t, (), 'plaster', 'plaster', c, ci, caps='ab')
     fin = [(1.6, 2.4, 1.9, 3.5), (5.2, 6.0, 1.9, 3.5)]; b.wall((W_ - t / 2, t), (W_ - t / 2, D - t), 0, h, t, fin + [(7.7, 7.7 + 1.1, 0, 2.1)], 'plaster', 'plaster', c, ci); b.wall((t / 2, D - t), (t / 2, t), 0, h, t, fin, 'plaster', 'plaster', c, ci)
     b.slab(t, W_ - t, t, D - t, .03, .03, 'tile', 'tile', (.98, .94, .88))
-    with b.push(W_, 0, 0, rz=90): K.gable(b, D, W_, h, rise, wl='plaster', wt=c, tint=(.98, .93, .88), over=.32)
+    with b.push(W_, 0, 0, rz=90): K.gable(b, D, W_, h, rise, wl='plaster', wt=c, tint=(.98, .93, .88), over=.32, muro=t, dentro=('plaster', ci))
     # facciata: lesene, cornice, portale, oculo, vela con la campana
     k = dict(dens=.7, solid=False)
     for x in (-.04, W_ - .46): b.box(x, x + .5, -.12, .02, 0, h - .1, 'concrete', X.CAL, skip='nb', **k); b.box(x - .06, x + .56, -.18, .02, h - .1, h + .1, 'concrete', X.CAL, skip='n', **k)
@@ -576,7 +576,7 @@ def capanno(b, tint=(.42, .60, .66), kind='bed', veranda=True):
     lw = LAYERS['wood']; LAYERS['wood'] = (lw[0], 3.1)      # vernice scrostata a chiazze larghe
     with b.push(0, 0, z):
         for a, e, o in (((0, t / 2), (W_, t / 2), S), ((W_ - t / 2, t), (W_ - t / 2, D - t), E), ((W_, D - t / 2), (0, D - t / 2), N_), ((t / 2, D - t), (t / 2, t), O)): b.wall(a, e, 0, h, t, o, 'wood', 'planks', tint, inn, caps='ab', ttrim=(.95, .93, .88))
-        b.slab(0, W_, 0, D, .02, .16, 'planks', 'planks', (.88, .80, .72)); K.gable(b, W_, D, h, D * .26, 'corrug', (.58, .50, .46), .30, 'wood', tint, .07, 'planks'); LAYERS['wood'] = lw
+        b.slab(0, W_, 0, D, .02, .16, 'planks', 'planks', (.88, .80, .72)); K.gable(b, W_, D, h, D * .26, 'corrug', (.58, .50, .46), .30, 'wood', tint, .07, 'planks', t, ('planks', inn)); LAYERS['wood'] = lw
         for s, o, of in (('s', S[1:], 0), ('n', N_, 0), ('e', E, t), ('w', O if veranda else [], t)):
             X.lato(b, s, W_, D)
             with b.push(of):

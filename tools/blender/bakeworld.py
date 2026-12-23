@@ -11,6 +11,7 @@ from build import LAYERS
 
 D = sys.argv[1]
 MODE = sys.argv[2]
+PRIMA = os.environ.get('PRIMA') if MODE == 'bake' else None      # cartella della cottura precedente: si ricuoce solo entro RAG metri dalla geometria cambiata
 HN, CELL = 241, 1.75
 HALF = (HN - 1) * CELL / 2
 SUN_EL, SUN_AZ = math.radians(32), math.radians(222)      # verso da cui viene il sole, dal nord in senso orario: sud-ovest
@@ -135,6 +136,8 @@ def terrain():
     a = (j * HN + i).ravel()
     I = np.concatenate([np.stack([a, a + 1, a + HN], 1), np.stack([a + 1, a + HN + 1, a + HN], 1)])
     uv = np.stack([(X.ravel() + HALF) / (2 * HALF), (Y.ravel() + HALF) / (2 * HALF)], 1)
+    x = None
+    if PRIMA and sys.argv[4] == 'terrain': v = dividi(P, I); x = mesh('resto', P, I[~v], [('lm', uv)]); x.data.shade_smooth(); I = I[v]
     o = mesh('terrain', P, I, [('lm', uv)])
     o.data.shade_smooth()
     c = ground_colors()
@@ -145,6 +148,7 @@ def terrain():
     u = n.nodes.new('ShaderNodeUVMap'); u.uv_map = 'lm'
     n.links.new(u.outputs[0], t.inputs[0]); n.links.new(t.outputs[0], bs.inputs[0]); n.links.new(bs.outputs[0], out.inputs[0])
     o.data.materials.append(m)
+    if x: x.data.materials.append(m.copy())
     return o
 
 
@@ -162,6 +166,15 @@ def plants():
         bpy.context.scene.collection.objects.link(o)
 
 
+def dividi(P, I):
+    """Facce vicine (in pianta) a quello che e' cambiato rispetto a PRIMA. Vale se i riquadri della mappa di luce sono gli stessi."""
+    from scipy.spatial import cKDTree
+    V = np.load(f'{PRIMA}/world.npz'); a, c = np.load(f'{PRIMA}/lmuv.npz')['rects'], np.load(f'{D}/lmuv.npz')['rects']; R = float(os.environ.get('RAG', 5))
+    if a.shape != c.shape or (a != c).any(): sys.exit('riquadri diversi: serve la cottura completa')
+    m = (np.abs(V['P'] - W['P']).max(1) > 1e-4) | (V['LAY'] != W['LAY']); v = cKDTree(W['P'][m][:, :2]).query(np.asarray(P)[I].mean(1)[:, :2], distance_upper_bound=R)[0] <= R
+    print('facce', len(I), 'da cuocere', int(v.sum()), flush=True); return v
+
+
 def static(tex, lm=None):
     vis = (W['FLAG'] & 1) > 0
     I = W['IDX'][vis]
@@ -171,6 +184,7 @@ def static(tex, lm=None):
         mean = np.stack([M[k] for k in LAYERS])
         tint = np.concatenate([W['TIN'] * mean[W['LAY']], np.ones((len(W['P']), 1), np.float32)], 1)
     uvs = [('uv', W['UV'])] + ([('lm', lm)] if lm is not None else [])
+    if PRIMA and sys.argv[4] == 'static': v = dividi(W['P'], I); mesh('resto', W['P'], I[~v], uvs, [('tint', tint)]).data.materials.append(static_mat(tex)); I = I[v]
     o = mesh('static', W['P'], I, uvs, [('tint', tint)])
     o.data.materials.append(static_mat(tex))
     return o
@@ -415,6 +429,7 @@ def bake():
     else: bpy.ops.object.bake(type='DIFFUSE', pass_filter=pf, margin=0, use_clear=True)
     a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a)
     a = a.reshape(h, w, 4)
+    if PRIMA and target != 'probes': v = np.load(f'{PRIMA}/bake_{target}_{kind}.npy'); g = a[..., 3] > 0; v[g] = a[g]; a = v
     np.save(f'{D}/bake_{target}_{kind}.npy', a.astype(np.float16))
     print(target, kind, 'spp', spp, 'coperti', round(float((a[..., 3] > 0).mean()), 3), 'media', a[a[..., 3] > 0][:, :3].mean(0).round(3), 'sec', round(time.time() - t0, 1), flush=True)
 

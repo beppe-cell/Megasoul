@@ -299,16 +299,17 @@ def shutters(b, side, W, D, ops, z, tint):
                     b.box(x + .06, x + k - .06, -.10, -.085, q, q + .13, 'wood', tuple(v * .82 for v in tint), skip='bn', solid=False, dens=.4)
 
 
-def gable(b, W, D, z, rise, layer='rooftile', tint=WHITE, over=.40, wl='plaster', wt=WHITE, th=.16, under='planks'):
-    """Tetto a due falde con colmo lungo x."""
+def gable(b, W, D, z, rise, layer='rooftile', tint=WHITE, over=.40, wl='plaster', wt=WHITE, th=.16, under='planks', muro=T, dentro=None):
+    """Tetto a due falde con colmo lungo x. muro e dentro: spessore e (strato, tinta) interni delle pareti sotto, perche' il timpano visto da dentro continui la parete."""
+    dl, dt = dentro or (wl, wt)
     k = rise / (D / 2)
     for a, c in ((0, 0), (W, 1)):
         p = [(0, z), (D, z), (D / 2, z + rise)]
         if c: b.tri((a, 0, z), (a, D, z), (a, D / 2, z + rise), wl, wt)
         else: b.tri((a, D, z), (a, 0, z), (a, D / 2, z + rise), wl, wt)
         s = -1 if c else 1
-        if c: b.tri((a - T, D, z), (a - T, 0, z), (a - T, D / 2, z + rise), wl, wt, solid=False)
-        else: b.tri((a + T, 0, z), (a + T, D, z), (a + T, D / 2, z + rise), wl, wt, solid=False)
+        if c: b.tri((a - muro, D, z), (a - muro, 0, z), (a - muro, D / 2, z + rise), dl, dt, solid=False)
+        else: b.tri((a + muro, 0, z), (a + muro, D, z), (a + muro, D / 2, z + rise), dl, dt, solid=False)
     x0, x1 = -over, W + over
     e = over
     zl = z - e * k
@@ -471,7 +472,7 @@ def warehouse(b, rng, W=26, D=16, h=6.4, tint=(.55, .62, .66), sign=RED, nome='d
         b.wall(a, c, 1.1, h, t, hi, 'corrug', 'corrug', tint, (.72, .74, .74), caps='ab', ttrim=(.30, .32, .34), sill=False)
     b.slab(t, W - t, t, D - t, .03, .03, 'concrete', 'concrete')
     rise = D * .11
-    gable(b, W, D, h, rise, 'corrug', tuple(v * .92 for v in tint), .35, 'corrug', tint, .10, 'corrug')
+    gable(b, W, D, h, rise, 'corrug', tuple(v * .92 for v in tint), .35, 'corrug', tint, .10, 'corrug', t, ('corrug', (.72, .74, .74)))
     X.capannone(b, W, D, h, rise, tint, nome)
     # capriate e colonne
     for i in range(1, 5):
@@ -523,7 +524,7 @@ def church(b, rng):
         b.wall((w - T / 2, T), (w - T / 2, d - T), 0, h, .4, [], 'stone', 'plaster', WHITE, (.96, .92, .84))
         b.wall((T / 2, d - T), (T / 2, T), 0, h, .4, [(d / 2 - T - 1.1, d / 2 - T + 1.1, 0, 3.2), (d / 2 - T - .8, d / 2 - T + .8, 4.6, 6.2)][:1], 'stone', 'plaster', WHITE, (.96, .92, .84))
         b.slab(T, w - T, T, d - T, .03, .03, 'tile', 'tile', (.95, .95, 1.0))
-        gable(b, w, d, h, d * .36, wl='stone', tint=(.98, .93, .88), over=.35)
+        gable(b, w, d, h, d * .36, wl='stone', tint=(.98, .93, .88), over=.35, muro=T / 2 + .2, dentro=('plaster', (.96, .92, .84)))
         b.box(w - 4.2, w - T, T, d - T, .03, .33, 'stone', (.95, .92, .86))
         b.box(w - 2.6, w - 1.7, d / 2 - 1.2, d / 2 + 1.2, .33, 1.35, 'stone', WHITE)
         b.box(w - .55, w - .45, d / 2 - .07, d / 2 + .07, 2.0, 4.4, 'wood', (.35, .23, .14), solid=False, skip='')
@@ -611,7 +612,7 @@ def barn(b, rng, W=15, D=10, h=4.6):
                       ((W, D - t / 2), (0, D - t / 2), big + [(1.6, 2.7, 1.2, 2.2)]), ((t / 2, D - t), (t / 2, t), [(1.4, 2.5, 1.2, 2.2), (D - 3, D - 1.9, 1.2, 2.2)])):
         b.wall(a, c, 0, h, t, ops, 'planks', 'planks', tint, (.85, .78, .70), caps='ab', ttrim=(.92, .90, .85), sill=False)
     b.slab(t, W - t, t, D - t, .03, .03, 'dirt', 'dirt')
-    gable(b, W, D, h, D * .40, 'corrug', (.62, .60, .58), .5, 'planks', tint, .10)
+    gable(b, W, D, h, D * .40, 'corrug', (.62, .60, .58), .5, 'planks', tint, .10, muro=t, dentro=('planks', (.85, .78, .70)))
     X.fienile(b, W, D, h, D * .40)
     z = 2.75
     b.slab(t, 5.2, t, D - t, z, .15, 'planks', 'planks', sides=True, side='planks')
@@ -637,7 +638,7 @@ def barracks(b, rng, W=15, D=6.6, kind='bunk', tint=(.52, .56, .42)):
     for a, c, o in (((0, t / 2), (W, t / 2), S), ((W - t / 2, t), (W - t / 2, D - t), windows(0, D - 2 * t, pitch=3)), ((W, D - t / 2), (0, D - t / 2), N_), ((t / 2, D - t), (t / 2, t), [])):
         b.wall(a, c, 0, h, t, o, 'corrug', 'planks', tint, (.92, .88, .80), caps='ab', ttrim=(.32, .35, .28))
     b.slab(t, W - t, t, D - t, .03, .03, 'planks', 'planks', (.85, .80, .75))
-    gable(b, W, D, h, D * .20, 'corrug', tuple(v * .85 for v in tint), .4, 'corrug', tint, .08)
+    gable(b, W, D, h, D * .20, 'corrug', tuple(v * .85 for v in tint), .4, 'corrug', tint, .08, muro=t, dentro=('planks', (.92, .88, .80)))
     X.baracca(b, W, D, h, D * .20, tint, 'b2' if kind == 'mess' else 'b1')
     for x0, x1, h0, h1 in S[1:]: X.telaio(b, x0, x1, h0, h1, (.32, .35, .28))
     X.lato(b, 'n', W, D)
@@ -1005,14 +1006,14 @@ def tent(b, c=(.46, .50, .36)):
     for a, d in (((0, -w / 2, e), (0, 0, h)), ((0, 0, h), (0, w / 2, e))):
         A, B_, C, D = a, (L, a[1], a[2]), (L, d[1], d[2]), d
         b.quad(A, B_, C, D, 'fabric', c)
-        b.quad(B_, A, D, C, 'fabric', tuple(v * .8 for v in c), solid=False)
+        b.quad(*((x, y, z - .02) for x, y, z in (B_, A, D, C)), 'fabric', tuple(v * .8 for v in c), solid=False)      # la faccia interna sta staccata: a filo, la luce cotta verrebbe nera
     for y, s in ((-w / 2, 1), (w / 2, -1)):
         q = [(0, y, 0), (L, y, 0), (L, y, e), (0, y, e)]
         if s < 0: q = [q[1], q[0], q[3], q[2]]
-        b.quad(*q, 'fabric', c); b.quad(q[1], q[0], q[3], q[2], 'fabric', tuple(v * .8 for v in c), solid=False)
+        b.quad(*q, 'fabric', c); b.quad(*((x, y + s * .015, z) for x, y, z in (q[1], q[0], q[3], q[2])), 'fabric', tuple(v * .8 for v in c), solid=False)
     q = [(L, -w / 2, 0), (L, w / 2, 0), (L, w / 2, e), (L, 0, h), (L, -w / 2, e)]
     b.panel((L, 0, 0), (0, 1, 0), (0, 0, 1), [[(p[1], p[2]) for p in q]], 'fabric', c)
-    b.panel((L, 0, 0), (0, -1, 0), (0, 0, 1), [[(-p[1], p[2]) for p in reversed(q)]], 'fabric', tuple(v * .8 for v in c), solid=False)
+    b.panel((L - .015, 0, 0), (0, -1, 0), (0, 0, 1), [[(-p[1], p[2]) for p in reversed(q)]], 'fabric', tuple(v * .8 for v in c), solid=False)
     for x in (0, L): b.box(x - .04, x + .04, -.04, .04, 0, h, 'metal', DARK, skip='b', dens=.4, solid=False)
     b.box(3.9, 5.6, -1.9, -1.0, 0, .75, 'planks', skip='b')
     b.box(4.2, 5.4, 1.0, 1.9, 0, .6, 'crate')

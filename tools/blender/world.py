@@ -468,11 +468,14 @@ def contrade():
     """Le contrade fra un paese e l'altro. Generatore di numeri a parte: gli edifici fatti prima restano uguali."""
     R = Z.rng; H = K.house; q = lambda n: PADS[n][4]
     def cassa(x, y, z=None, raro=0, t=(1, 1, 1)):
-        with b.push(x, y, float(ground(x, y)) - .04 if z is None else z, rz=float(R.uniform(0, 90))):
+        g = float(ground(x, y))
+        with b.push(x, y, g - .04 if z is None or abs(g - z) > .1 else z, rz=float(R.uniform(0, 90))):
             K.crate(b, 1.0, t)
             with b.push(1.2, .1): K.crate(b, .8, t)
             b.spot(.5, 1.7, .04, raro)
     def tondo(x, y, r): FOOT.append((x, y, r, r, 0))
+    def posa(x, y, a, L):      # quota piu' bassa fra i due capi: un carico lungo su un pendio non resta sollevato
+        t = math.radians(a); return float(min(ground(x, y), ground(x + L * math.cos(t), y + L * math.sin(t))))
     # cantiere e gru, sulla strada fra l'avamposto e i trulli
     z = q('cantiere'); bld(Z.cantiere, 9, 159.5, 0, (15.6, 11), 'cantiere', None, m=2.2)
     with b.push(24, 160.5, z): Z.gru(b, 25, 25, giro=206)
@@ -483,15 +486,15 @@ def contrade():
     for i in range(3): K.barrel(b, 21 + i * .66, 148.8, [K.YEL, K.BLUE, K.RED][i], z)
     # trulli attorno a un'aia
     z = q('trulli'); bld(Z.trullo, -69, 165.4, 0, (14.6, 5.2), 'trulli', 3, ('living', 'kitchen', 'bed')); bld(Z.trullo, -54.4, 158.4, -90, (9.9, 5.2), 'trulli', 2, ('kitchen', 'bed')); bld(Z.trullo, -79.2, 157.4, 90, (5.2, 5.2), 'trulli', 1, ('store',))
-    for x, y, a, L in ((-83, 150, 90, 4), (-83, 163.5, 90, 6), (-61, 169.8, 0, 12), (-49.6, 151, 90, 18)): put(K.stonewall, x, y, a, None, z, L, 1.0)
+    for x, y, a, L in ((-83, 150, 90, 4), (-83, 163.5, 90, 6), (-61, 169.8, 0, 12), (-49.6, 151, 90, 18)): put(K.stonewall, x, y, a, None, min(z, float(ground(x, y))), L, 1.0)
     put(K.bench, -71.6, 161.6, 0, (1.7, .45), z); cassa(-60.5, 162.4, z); cassa(-75.6, 152.4, z); put(K.car, -60.4, 151.4, 172, (4.3, 1.74), z, (.78, .74, .62))
     # mulino
     z = q('mulino'); bld(Z.mulino, -150, 171, 0, (9.2, 9.2), 'mulino', None); cassa(-143.4, 172.8, z, 1); put(K.stonewall, -157.6, 164, 90, None, z, 13, 1.0)
     with b.push(-156, 163.2, z): K.bale(b, 0, 0, 20)
     # segheria
     z = q('segheria'); bld(Z.segheria, -147.6, 8, 0, (16, 8), 'segheria', None, m=1.6)
-    for x, y, a, r_ in ((-156.4, -3.4, 3, 4), (-149.6, -3.0, -4, 3)): put(Z.tronchi, x, y, a, None, z, 5.2, r_)
-    put(Z.tronchi, -133.4, -4.6, 86, None, z, 5.2, 4)
+    for x, y, a, r_ in ((-156.4, -3.4, 3, 4), (-149.6, -3.0, -4, 3)): put(Z.tronchi, x, y, a, None, posa(x, y, a, 5.2), 5.2, r_)
+    put(Z.tronchi, -133.4, -4.6, 86, None, posa(-133.4, -4.6, 86, 5.2), 5.2, 4)
     for x, y, h in ((-153.8, -3.3, 2), (-147, -3.2, 2), (-133.2, -2, 2)): FOOT.append((x, y, 3, 2, 0))
     bld(Z.capanno, -133.4, 10.4, -90, (5.6, 4.4), 'segheria', (.62, .46, .34), 'office', False)
     with b.push(-137.6, -.4, z, rz=-8):      # insegna su due pali
@@ -501,7 +504,7 @@ def contrade():
     # officina e villetta sulla provinciale
     z = q('officina'); bld(Z.officina, -83, -18.6, 0, (15, 9.4), 'officina', None, m=2.2); put(K.car, -92.4, -26.4, 84, (4.3, 1.74), z, (.62, .22, .16)); put(K.car, -73.4, -24.2, 96, (4.3, 1.74), z, (.40, .42, .44)); cassa(-73.6, -14.8, z)
     for i in range(4): K.barrel(b, -89 + (i % 2) * .66, -11.6 + (i // 2) * .66, [K.RED, K.STEEL, K.BLUE, K.RED][i], z)
-    z = q('villetta'); bld(H, -78, -51, 180, (12, 9), 'villetta', R, 12, 9, 2, K.PINK, 'plaster', 'gable', K.BLUE); put(K.stonewall, -88, -43.4, 0, None, z, 7, 1.0); put(K.stonewall, -74, -43.4, 0, None, z, 7, 1.0); cassa(-69.4, -53, z)
+    z = q('villetta'); bld(H, -78, -51, 180, (12, 9), 'villetta', R, 12, 9, 2, K.PINK, 'plaster', 'gable', K.BLUE); put(K.stonewall, -88, -43.4, 0, None, None, 7, 1.0); put(K.stonewall, -74, -43.4, 0, None, z, 7, 1.0); cassa(-69.4, -53, z)
     # capanni dei pescatori e torre sulla costa di ponente
     z = q('capanni')
     for x, y, a, c, k in ((-148, -130.6, 3, (.40, .60, .68), 'bed'), (-138.4, -131.4, -2, (.80, .46, .34), 'kitchen'), (-128.6, -130.4, 4, (.86, .74, .44), 'store')): bld(Z.capanno, x, y, a, (5.6, 4.4), 'capanni', c, k, m=2.6)
@@ -517,10 +520,10 @@ def contrade():
     bld(H, 70.4, -11.8, 90, (12, 9), 'quartiere', R, 12, 9, 3, K.SAGE, 'brick', 'terrace', None, (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed'], ['living', 'office', 'bed']), True, nome='trattoria', balcone=True)
     bld(H, 92, 12.4, -90, (12, 9), 'quartiere', R, 12, 9, 2, K.OCHRE, 'plaster', 'gable', (.52, .30, .22), (['shop', 'store', 'kitchen'], ['living', 'bed', 'bed']), True, nome='tabacchi')
     bld(Z.chiosco, 81.6, 23.2, 0, (3.6, 2.6), 'quartiere', 'gelati')
-    put(K.car, 75.6, -2.6, 92, (4.3, 1.74), z, (.24, .36, .48)); put(K.car, 84.6, -14.6, 86, (4.3, 1.74), z, (.84, .80, .70)); put(K.car, 84.4, 19.4, 100, (4.3, 1.74), z, (.64, .20, .14))
-    for x, y, a in ((76.2, -4.8, -90), (76.2, 17.4, -90), (84.6, 4.4, 90)): put(K.lamp, x, y, a, None, z)
+    put(K.car, 75.6, -2.6, 92, (4.3, 1.74), z, (.24, .36, .48)); put(K.car, 84.6, -14.6, 86, (4.3, 1.74), None, (.84, .80, .70)); put(K.car, 84.4, 19.4, 100, (4.3, 1.74), z, (.64, .20, .14))
+    for x, y, a in ((76.2, -4.8, -90), (76.2, 17.4, -90), (84.6, 4.4, 90)): put(K.lamp, x, y, a, None, min(z, float(ground(x, y))))
     for x, y, a in ((76.0, .6, -90), (75.6, -19.0, -90), (86.6, 20.6, 90)): put(K.bench, x, y, a, (1.7, .45), z)
-    cassa(64.4, -1.6, z); cassa(92.4, 4.0, z); put(K.stonewall, 62.2, -19.4, 0, None, z, 14, 1.0)
+    cassa(64.4, -1.6, z); cassa(92.4, 4.0, z); put(K.stonewall, 62.2, -19.4, 0, None, None, 14, 1.0)
     # podere, cabina della corrente e linea verso la villa
     z = q('podere'); bld(H, -10, 66.4, 0, (12, 9), 'podere', R, 12, 9, 1, K.WHITE, 'stone', 'gable', K.GREEN); cassa(-1.2, 60.6, z); put(K.truck, -20.4, 59.4, 78, (6.3, 2.3), None, (.36, .42, .34))
     z = q('cabina'); us = []; bld(lambda b_: us.extend(Z.cabina(b_)), -26, 57, -90, (3.2, 3.2), 'cabina')

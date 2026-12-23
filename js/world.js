@@ -7,7 +7,7 @@ import { Prato } from './prato.js';
 import { Cose } from './cose.js';
 import { worldMaterial, glassMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING, NUBE, nubeAt } from './gfx.js';
 
-const V = window.ASSET_V || '', LAYERS = 24, OGGETTI = 14;      // l'ultimo strato e' la corteccia dei tronchi; OGGETTI: atlante di mobili e auto
+const V = window.ASSET_V || '', LAYERS = 25, OGGETTI = 14;      // l'ultimo strato e' la corteccia dei tronchi; OGGETTI: atlante di mobili e auto
 const url = (f) => `assets/world/${f}${V}`;
 
 async function image(f, onp, w) {
@@ -66,7 +66,7 @@ async function layers(img, size, srgb, aniso) {
 }
 
 // tipo di superficie colpita, per polvere e suoni
-export const SURF = { signs: 'ferro', plaster: 'muro', brick: 'muro', concrete: 'muro', stone: 'muro', rock: 'muro', tile: 'muro', cobble: 'muro', asphalt: 'muro', tar: 'muro', rooftile: 'muro',
+export const SURF = { signs: 'ferro', signs2: 'ferro', plaster: 'muro', brick: 'muro', concrete: 'muro', stone: 'muro', rock: 'muro', tile: 'muro', cobble: 'muro', asphalt: 'muro', tar: 'muro', rooftile: 'muro',
   planks: 'legno', wood: 'legno', crate: 'legno', parquet: 'legno', corrug: 'ferro', metal: 'ferro', paint: 'ferro', fabric: 'terra', hay: 'terra', grass: 'terra', dirt: 'terra', sand: 'terra' };
 
 export class World {
