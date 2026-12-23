@@ -52,13 +52,13 @@ export const VELE = {
 };
 for (const l of [TESTE, VISI, SCHIENE, CIONDOLI]) for (const k in l) if (!l[k].pz && k !== 'niente') l[k].a = k;
 
-// --- personaggi interi: prendono il posto del soldato con tutto quello che indossa. Ciondolo, vernici e vela restano. m: modello in assets/models/personaggi
+// --- personaggi interi: prendono il posto del soldato con tutto quello che indossa. Ciondolo, vernici e vela restano. m: modello in assets/models/personaggi, cl: campo e disco nel negozio, t: una riga di storia
 export const PERSONAGGI = {
-  soldato: { n: 'Soldato', p: 0 },
-  robot: { n: 'Unità 07', p: 3500, m: 1 },
-  samurai: { n: 'Kintsugi', p: 4000, m: 1 },
-  scheletro: { n: 'Capitan Osso', p: 4500, m: 1 },
-  astronauta: { n: 'Il Disperso', p: 5000, m: 1 },
+  soldato: { n: 'Soldato', p: 0, cl: ['#6f7f4a', '#c5cc93'], t: 'Lo vesti tu: divisa, testa, viso e schiena' },
+  robot: { n: 'Unità 07', p: 3500, cl: ['#2358c8', '#8cc0ff'], m: 1, t: 'Fatta per cadere in piedi. Perdere non era nel manuale' },
+  samurai: { n: 'Kintsugi', p: 4000, cl: ['#b5212c', '#f4c04a'], m: 1, t: 'Ogni crepa è uno scontro vinto, saldata in oro' },
+  scheletro: { n: 'Capitan Osso', p: 4500, cl: ['#0d5f62', '#70d2b0'], m: 1, t: 'Affondato tre volte. Il tesoro lo cerca ancora' },
+  astronauta: { n: 'Il Disperso', p: 5000, cl: ['#4b2aa6', '#c79bff'], m: 1, t: 'Ha perso la stazione, non la mira' },
 };
 
 // --- quello che uno porta addosso: u personaggio, s divisa, f volto, c carnagione, t testa, v viso, b schiena, k ciondolo, p vela, w vernice per arma ('*' tutte le altre)

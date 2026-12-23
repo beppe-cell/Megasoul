@@ -12,7 +12,7 @@ export const U = {
   uSunDir: { value: SUN_DIR }, uSunCol: { value: SUN_COL }, uTime: { value: 0 },
   uFog: { value: new THREE.Vector4(0.56, 0.68, 0.85, 0.00105) }, uFogSun: { value: new THREE.Vector3(1.12, 0.86, 0.58) },
   uExpo: { value: 1.12 }, uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
-  uSky: { value: null }, uSkyK: { value: 1 }, uFl: { value: new THREE.Vector4(0, 0, 0, 0) },   // uFl: vampata piu' vicina, posto e forza
+  uSky: { value: null }, uSkyK: { value: 1 }, uFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlC: { value: new THREE.Vector3(1, .64, .32) },   // uFl: vampata piu' vicina, posto e forza; uFlC: colore
   uZone: { value: new THREE.Vector4(0, 0, 9999, 0) },
   uNoi: { value: noiseTex() },
   uAl: { value: 0 },                                          // 1: l'alfa porta all'alone quanto il punto supera il bianco
@@ -87,8 +87,8 @@ ${ARIA}
   #define ARIA(p) aria(p)
   #define NUBE(p) nube(p)
 #endif
-uniform vec4 uFl; uniform float uExpo, uSkyK, uAl; uniform samplerCube uSky;
-vec3 lampo(vec3 p, vec3 n) { if (uFl.w <= 0.0) return vec3(0.0); vec3 l = uFl.xyz - p; float d = dot(l, l) + .02; return vec3(1.0, .64, .32) * uFl.w * (max(dot(n, l) * inversesqrt(d), 0.0) * .8 + .2) / (d + .35); }
+uniform vec4 uFl; uniform vec3 uFlC; uniform float uExpo, uSkyK, uAl; uniform samplerCube uSky;
+vec3 lampo(vec3 p, vec3 n) { if (uFl.w <= 0.0) return vec3(0.0); vec3 l = uFl.xyz - p; float d = dot(l, l) + .02; return uFlC * uFl.w * (max(dot(n, l) * inversesqrt(d), 0.0) * .8 + .2) / (d + .35); }
 vec3 skyAt(vec3 d, float l) { vec3 c = textureLod(uSky, d, l * uSkyK).rgb; return c * c * 2.25; }
 vec3 fogged(vec3 c, vec3 wp) { vec4 a = ARIA(wp); return mix(a.rgb, c, exp(-a.w * distance(wp, cameraPosition))); }
 vec3 tone(vec3 c) {

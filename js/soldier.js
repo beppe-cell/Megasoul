@@ -219,8 +219,12 @@ export class Soldier {
     const u = this.mat.uniforms; world.probe(_d.set(p.x, p.y + 1.1, p.z), _e, _f);
     const k = this.lit ? 1 - Math.exp(-8 * dt) : 1; u.uUp.value.lerp(_e, k); u.uDn.value.lerp(_f, k);
     if (!this.lit || (this.tick = (this.tick || 0) + dt) > .12) { this.tick = 0; this.sv = world.sunVis(_d); }
-    u.uSun.value = this.lit ? damp(u.uSun.value, this.sv, 12, dt) : this.sv; this.lit = true;
-    for (const m of [this.matA, this.matP, this.w && this.w.children[0].material]) if (m) { const w = m.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
+    u.uSun.value = this.lit ? damp(u.uSun.value, this.sv, 12, dt) : this.sv; this.lit = true; this.spandi();
+  }
+  // luce data da fuori, senza chiederla alla mappa
+  posa(up, dn, sun) { const u = this.mat.uniforms; u.uUp.value.copy(up); u.uDn.value.copy(dn); u.uSun.value = sun; this.lit = false; this.spandi(); }
+  spandi() {
+    const u = this.mat.uniforms; for (const m of [this.matA, this.matP, this.w && this.w.children[0].material]) if (m) { const w = m.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
   }
   muzzle(o) { if (!this.w) return o.setFromMatrixPosition(this.root.matrixWorld).setY(this.root.position.y + 1.4); return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
   dispose() { this.via = true; if (this.per) { this.per.n--; this.per = null; this.matP.dispose(); } this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }

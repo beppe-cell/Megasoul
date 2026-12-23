@@ -31,6 +31,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/physics.js`, `js/input.js` | movimento e collisioni; tastiera, mouse e opzioni dei comandi |
 | `js/touch.js` | comandi a tocco, disposizione dei tasti e suo editor, giroscopio |
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
+| `css/menu.css`, `js/palco.js` | aspetto di menu, negozio e pannelli: il cerchio della zona su campi di colore, col personaggio che ne esce; pedana del negozio |
 | `js/skin.js`, `js/negozio.js` | catalogo e montaggio di divise, vernici e accessori; monete, acquisti, schermata del negozio |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
@@ -42,7 +43,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (riquadro che si ripete, luce, parti che brillano) |
 | `tools/blender/personaggi.py`, `pg_<nome>.py` | personaggi interi del negozio: officina comune (scultura, modello leggero, pesi, cottura) e una scheda per personaggio |
 | `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli, tutti in `assets/ui/skin/accessori.bin` |
-| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone del negozio |
+| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone e le figure alte del negozio; le quote del terreno che stampa servono a `tools/textures/curve.py` per le curve di livello dei fondi |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
@@ -59,6 +60,8 @@ Usano lo stesso corpo e le stesse armi del giocatore: urti, inerzia, scivolate, 
 ## Skin e accessori
 
 Un disegno è un riquadro ripetibile di 512-768 punti in `assets/ui/skin`: lo shader lo stende da tre lati sul corpo a riposo e lo mette solo su stoffa o metallo verniciato, così pelle, stivali, gomma e lenti restano come sono. Il canale alfa dice quanto brilla (0,4 niente, 1 tutto). Per aggiungerne uno basta il file più una riga in `DIVISE` o `VERNICI` di `js/skin.js`, poi `node tools/node/negozio.mjs icone sw nome`.
+
+Ogni schermata mette il cerchio dove vuole con `--cx`, `--cy` e `--cr` in `css/menu.css` e sceglie il colore fuori con `--campo`: `js/palco.js` legge il segnaposto `.zc` e ci porta il cerchio vero, col mondo dentro. In partita lo stesso cerchio è un foro sul gioco.
 
 Gli accessori sono pezzi rigidi appesi a testa, busto o arma, colorati per vertice. Dopo una modifica: `node tools/node/negozio.mjs misure soldato.json`, `python tools/blender/accessori.py soldato.json assets/ui/skin/accessori.bin`, poi le icone.
 
