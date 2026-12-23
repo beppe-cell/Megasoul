@@ -217,7 +217,12 @@ for ty in range(4):
         man['plants'].append(k)
 # --- navigazione e bottino
 N = NAV['N']
-raw('nn', np.stack([N[:, 0], N[:, 2], -N[:, 1], N[:, 3]], 1).astype('<f4')); raw('ns', NAV['START']); raw('nt', NAV['TO'])
+raw('nn', np.stack([N[:, 0], N[:, 2], -N[:, 1], N[:, 3]], 1).astype('<f4')); raw('ns', NAV['START'])
+TO = NAV['TO'].copy(); da = np.repeat(np.arange(len(N)), np.diff(NAV['START'].astype(np.int64)))
+if os.path.exists(f'{D}/tratti.json'):      # tratti che il corpo vero non riesce a fare (cammina.mjs): puntano a se stessi
+    j = json.load(open(f'{D}/tratti.json')); assert j['archi'] == len(TO), 'tratti.json non e\' di questo grafo: rifare cammina.mjs'
+    k = np.isin(da * 65536 + TO, [a * 65536 + b for a, b in j['togli']]); TO[k] = da[k]; print('tratti tolti', int(k.sum()))
+raw('nt', TO)
 B = NAV['LOOT']
 raw('lo', np.stack([B[:, 0], B[:, 2], -B[:, 1], B[:, 3]], 1).astype('<f4'))
 # --- vetri rotti: tre vertici per triangolo, in centimetri

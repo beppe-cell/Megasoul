@@ -170,7 +170,7 @@ class Builder:
             e = t / 2
             self.quad(p(s0, -e, h0), p(s0, e, h0), p(s0, e, h1), p(s0, -e, h1), out, tout)
             self.quad(p(s1, e, h0), p(s1, -e, h0), p(s1, -e, h1), p(s1, e, h1), out, tout)
-            self.quad(p(s0, e, h1), p(s1, e, h1), p(s1, -e, h1), p(s0, -e, h1), out, tout)
+            if h1 < H - 1e-6: self.quad(p(s0, e, h1), p(s1, e, h1), p(s1, -e, h1), p(s0, -e, h1), out, tout)      # senza architrave se il varco continua nel muro sopra
             if h0 > 0.02:
                 self.quad(p(s0, -e, h0), p(s1, -e, h0), p(s1, e, h0), p(s0, e, h0), out, tout)
             if trim:

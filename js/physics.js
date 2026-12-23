@@ -4,6 +4,7 @@ import { clamp, damp } from './soldier.js';
 
 const seg = new THREE.Line3(), box = new THREE.Box3(), tp = new THREE.Vector3(), cp = new THREE.Vector3(), nr = new THREE.Vector3();
 export const R = .34, STAND = 1.78, CROUCH = 1.22, EYE = 1.64, EYEC = 1.06;
+export const SPORTO = .30;                        // di quanto si sposta la testa di chi si sporge da un riparo
 export const ALT = 190, CHUTE = 46;            // quota di volo e altezza a cui si apre il paracadute
 
 export class Body {
@@ -47,7 +48,7 @@ export class Body {
     else { v.x = damp(v.x, i.x * s, acc, dt); v.z = damp(v.z, i.z * s, acc, dt); }
     this.jt = i.jump ? .12 : this.jt - dt; this.co = this.g ? .10 : (this.co || 0) - dt;
     if (this.jt > 0 && this.co > 0) { v.y = 5.35; this.g = false; this.jt = 0; this.co = 0; this.slide = 0; this.jumped = true; }
-    const n = Math.min(6, Math.max(1, Math.ceil(dt / .0085))), h = dt / n; const was = this.g; let g = false;
+    const n = Math.min(6, Math.max(1, Math.ceil(dt / (this.g ? this.sub || .0085 : .0085)))), h = dt / n; const was = this.g; let g = false;
     for (let k = 0; k < n; k++) {
       v.y -= 15.5 * h; if (v.y < -38) v.y = -38; const y0 = p.y;
       p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; this.nrm.set(0, 1, 0);
@@ -84,13 +85,15 @@ function capsule(o, d, a, b, r) {              // raggio contro capsula vertical
   return t;
 }
 const a1 = new THREE.Vector3(), b1 = new THREE.Vector3();
+// punto del corpo di q all'altezza h, tenendo conto di quanto si sporge (q.le: -1 sinistra, 1 destra)
+export function corpo(q, h, o) { const e = q.le ? q.le * SPORTO * clamp((h - (q.cr ? .45 : .85)) / (q.cr ? .62 : .78), 0, 1) : 0; return o.set(q.x + Math.cos(q.yaw) * e, q.y + h - Math.abs(e) * .13, q.z - Math.sin(q.yaw) * e); }
 export function hitPlayer(o, d, q, max) {
   const x = q.x, y = q.y, z = q.z, c = q.cr ? 1 : 0, air = q.mode === 'fall'; const f = -Math.sin(q.yaw) * .07, g = -Math.cos(q.yaw) * .07;
   // scarto rapido
   a1.set(x - o.x, y + .9 - o.y, z - o.z); const t = a1.dot(d); if (t < -1.2 || t > max + 1.2) return null; if (a1.lengthSq() - t * t > 1.5) return null;
-  const hy = air ? 1.05 : c ? 1.16 : 1.66; let best = max, k = null; const test = (r, h) => { if (r < best) { best = r; k = h; } };
-  test(capsule(o, d, a1.set(x + f * 1.3, y + hy, z + g * 1.3), b1.set(x + f * 1.3, y + hy + .05, z + g * 1.3), .135), 'head');
-  test(capsule(o, d, a1.set(x, y + (c ? .62 : .98), z), b1.set(x + f * c * 2.2, y + (c ? .92 : 1.36), z + g * c * 2.2), .235), 'body');
+  const le = q.le || 0, rx = Math.cos(q.yaw) * SPORTO * le, rz = -Math.sin(q.yaw) * SPORTO * le, hy = -Math.abs(le) * .04 + (air ? 1.05 : c ? 1.16 : 1.66); let best = max, k = null; const test = (r, h) => { if (r < best) { best = r; k = h; } };
+  test(capsule(o, d, a1.set(x + f * 1.3 + rx, y + hy, z + g * 1.3 + rz), b1.set(x + f * 1.3 + rx, y + hy + .05, z + g * 1.3 + rz), .135), 'head');
+  test(capsule(o, d, a1.set(x + rx * .2, y + (c ? .62 : .98), z + rz * .2), b1.set(x + f * c * 2.2 + rx * .66, y + (c ? .92 : 1.36), z + g * c * 2.2 + rz * .66), .235), 'body');
   test(capsule(o, d, a1.set(x, y + .15, z), b1.set(x, y + (c ? .5 : .86), z), c ? .24 : .17), 'leg');
   return k ? { d: best, part: k } : null;
 }

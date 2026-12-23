@@ -242,7 +242,7 @@ export class World {
     });
     const tr = f32(get('tr')), by = [[], [], [], []];
     for (let i = 0; i < tr.length; i += 6) by[tr[i + 5]].push(tr.subarray(i, i + 6));
-    this.trees = []; this.alberi = by[0].concat(by[2]);
+    this.trees = []; this.alberi = by[0].concat(by[2]); this.cespugli = by[3];
     const S = 60;
     for (let ty = 0; ty < 4; ty++) for (let l = 0; l < 2; l++) {
       const k = `${ty}${l}`, v = f32(get('pv' + k)), n = v.length / 12, ib = new THREE.InterleavedBuffer(v, 12);
@@ -341,7 +341,7 @@ export class World {
   // --- grafo
   navGrid() {
     const n = this.nn, g = this.ng = new Map();
-    for (let i = 0; i < n.length / 4; i++) { const k = ((n[i * 4] + 256) >> 3) * 64 + ((n[i * 4 + 2] + 256) >> 3); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
+    for (let i = 0; i < n.length / 4; i++) { let vivo = false; for (let e = this.ns[i]; e < this.ns[i + 1] && !vivo; e++) vivo = this.nt[e] !== i; if (!vivo) continue; const k = ((n[i * 4] + 256) >> 3) * 64 + ((n[i * 4 + 2] + 256) >> 3); if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
     this.nc = n.length / 4;
   }
   nearNode(x, y, z, see = false) {

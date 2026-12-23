@@ -9,6 +9,7 @@ from build import *
 import houses as K
 import decor as X
 import arredo as C
+import ripari
 from sdf import noise, step
 
 HN, CELL = 241, 1.75
@@ -521,6 +522,7 @@ if __name__ == '__main__':
         f()
         print(f'{f.__name__:10s} tri {len(b.IDX) - n0}')
     T = vegetazione()
+    MESSI = ripari.disponi(b, T, PADS, ROADS, HM, ground, seg_dist, HALF)
     for x, y, z, sc, a, t in T:
         t = int(t)
         if t == 4: sasso(x, y, z, sc, a)
@@ -548,4 +550,4 @@ if __name__ == '__main__':
     np.savez(f'{out}/world.npz', **A, HM=HM.astype(np.float32), SPLAT=splat().astype(np.float32), TREES=T, LOOT=np.array(b.loot, np.float32),
              NODES=np.array([(*n[:3], kinds[n[3]]) for n in b.nodes], np.float32), LINKS=np.array(b.links, np.int32), FOOT=np.array(FOOT, np.float32),
              COSE_M=np.array([c[1] for c in b.cose], np.float32), COSE_K=np.array([(NM.index(c[0]), GR.index(c[3]), c[4]) for c in b.cose], np.int32), COSE_T=np.array([c[2] for c in b.cose], np.float32), COSE_N=np.array(NM), COSE_G=np.array(GR),
-             LAMPS=np.array(b.lamps, np.float32), VETRI=np.array(tri, np.float32), PADS=np.array([v for v in PADS.values()], np.float32), PADN=np.array(list(PADS)))
+             LAMPS=np.array(b.lamps, np.float32), VETRI=np.array(tri, np.float32), PADS=np.array([v for v in PADS.values()], np.float32), PADN=np.array(list(PADS)), RIPARI=np.array([m[1:4] for m in MESSI], np.float32), RIPN=np.array([m[0] for m in MESSI]))

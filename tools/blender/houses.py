@@ -398,7 +398,7 @@ def house(b, rng, W=11, D=9, floors=2, tint=CREAM, lay='plaster', roof='gable', 
         if f + 1 < floors or access:
             b.stairs(s0, sy, zf, 0, sw, run, z + H - zf, None, 'planks' if lay != 'concrete' else 'concrete', (.95, .85, .75), 'plaster', WHITE, closed=f == 0)
             b.rail([(hole[0], sy), (hole[1], sy)], z + H, .95, 'wood', (.40, .27, .17))
-            b.rail([(hole[0], D - T), (hole[0], sy)], z + H, .95, 'wood', (.40, .27, .17))
+            if f + 2 >= tops: b.rail([(hole[0], D - T), (hole[0], sy)], z + H, .95, 'wood', (.40, .27, .17))      # dove parte un'altra rampa la ringhiera la sbarrerebbe
         # stanze
         dS = [(fd + DW / 2 if not shopfront else 3.35 + DW / 2, T)] if f == 0 else []
         dP = [(xs, T + p1), (xs, T + p2 - T + .5)]
@@ -591,8 +591,9 @@ def campanile(b, lv=13.0, lay='stone', bands=None, light=False):
         ids.append(b.stairs(st[0], st[1], z, st[2], w, fl, lv / 8 - (.03 if i == 0 else 0), None, 'concrete', WHITE, 'concrete', WHITE, closed=i == 0))
         z = lv / 8 * (i + 1)
     # pavimento della cella con foro sopra l'ultima rampa
-    b.slab(t, S - t, t, S - t, lv, .16, 'planks', 'planks', hole=(t, t + w, t + w + .0, S - t - w * .4))
-    b.rail([(t + w, t + w), (t + w, S - t - w * .4)], lv, .9, 'metal')
+    u = t + w + .65; v = S - t - w      # il foro gira l'angolo: sul penultimo pianerottolo la testa deve passare
+    for x0, x1, y0, y1 in ((t, S - t, t, t + w), (t + w, S - t, t + w, v), (u, S - t, v, S - t)): b.slab(x0, x1, y0, y1, lv, .16, 'planks', 'planks', sides=True, side='planks')
+    b.rail([(t + w, t + w), (t + w, v), (u, v), (u, S - t)], lv, .9, 'metal')
     b.node(S * .62, S * .5, lv); b.node(S * .7, S * .25, lv); b.node(S * .7, S * .75, lv); b.node(S * .3, t + .5, lv)
     b.spot(S * .7, S * .7, lv, 2)
     b.spot(S * .5, S * .5, .03, 1)
@@ -918,15 +919,15 @@ def tower(b, h=10.5):
             b.quad((.1, y, z0), (.18, y, z0), (S - .1, y, z1), (S - .18, y, z1), 'metal', c, solid=False, dens=.3)
             b.quad((.18, y, z0), (.1, y, z0), (S - .18, y, z1), (S - .1, y, z1), 'metal', c, solid=False, dens=.3)
     # piattaforma: l'ultima rampa (indice 3) arriva verso -x a y ~ 1.3-2.4
-    b.slab(-.6, S + .6, -.6, S + .6, h, .12, 'planks', 'metal', (.85, .80, .74), c, hole=(1.0, S - .9, .10, .18 + 2 * w + .12), sides=True, side='metal')
-    b.rail([(1.0, .10), (S - .9, .10)], h, 1.0, 'metal', c)
-    b.rail([(S - .9, .10), (S - .9, .18 + 2 * w + .12), (1.0, .18 + 2 * w + .12)], h, 1.0, 'metal', c)
+    b.slab(-.6, S + .6, -.6, S + .6, h, .12, 'planks', 'metal', (.85, .80, .74), c, hole=(1.0, S + .12, .10, .18 + 2 * w + .12), sides=True, side='metal')      # aperto anche sopra l'ultimo pianerottolo, o la testa non passa
+    b.rail([(1.0, .10), (S + .12, .10)], h, 1.0, 'metal', c)
+    b.rail([(S + .12, .10), (S + .12, .18 + 2 * w + .12), (1.0, .18 + 2 * w + .12)], h, 1.0, 'metal', c)
     e = .6
     for a, d in (((-e, -e), (S + e, -e)), ((S + e, -e), (S + e, S + e)), ((S + e, S + e), (-e, S + e)), ((-e, S + e), (-e, -e))):
         b.wall(a, d, h, h + 1.0, .06, (), 'corrug', 'corrug', c, c, caps='t', trim=False)
     b.box(-.9, S + .9, -.9, S + .9, h + 2.6, h + 2.72, 'corrug', c, skip='')
-    b.node(-.1, 1.8, h); b.node(-.1, 3.4, h); b.node(S * .5, 3.6, h); b.node(S - .1, 3.4, h); b.node(S + .1, 1.4, h); b.node(-.1, .1, h)
-    b.spot(S * .5, 3.9, h, 2); b.spot(S + .1, .6, h, 1)
+    b.node(-.1, 1.8, h); b.node(-.1, 3.4, h); b.node(S * .5, 3.6, h); b.node(S - .1, 3.4, h); b.node(S + .1, 4.2, h); b.node(-.1, .1, h)
+    b.spot(S * .5, 3.9, h, 2); b.spot(S - .3, 4.3, h, 1)
 
 
 def antenna(b, h=26):

@@ -76,6 +76,8 @@ export class ViewModel {
     // corsa: arma di traverso sul petto; cambio arma: sale dal basso
     if (r > .01) { ypr(_q, w.pistol ? .25 : .80, w.pistol ? .35 : -.18, w.pistol ? .1 : .42); _q2.identity().slerp(_q, r); g.quaternion.multiply(_q2); g.position.x += r * (.005 + Math.sin(b) * .022); g.position.y += r * (.010 - Math.abs(Math.cos(b)) * .025); g.position.z += r * -.02; g.position.x += r * .03; }
     if (S.slide > .01) { ypr(_q, 0, 0, .35 * S.slide * h); g.quaternion.multiply(_q); }
+    // al riparo l'arma sta alta contro il petto, pronta a scendere in mira
+    S.mu = damp(S.mu || 0, c.riparo ? 1 : 0, c.riparo ? 9 : 16, dt); if (S.mu > .01) { const u = S.mu * (1 - a); ypr(_q, (w.pistol ? .10 : .30) * u, .62 * u, (w.pistol ? .05 : .30) * u); g.quaternion.multiply(_q); g.position.y -= .045 * u; g.position.z += .05 * u; }
     const low = Math.max(1 - e, S.plate); if (low > .001) { g.position.y -= low * .24; ypr(_q, low * .2, -low * .7, 0); g.quaternion.multiply(_q); }
     this.anim(dt, c);
     // nella corsa e nel cambio arma la presa resta: si muove tutto insieme

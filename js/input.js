@@ -16,7 +16,7 @@ export function initInput(ui) {
   document.addEventListener('touchmove', (e) => { if (ui.playing() && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('gesturestart', (e) => e.preventDefault());
   // --- tastiera e mouse
   addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (!ui.playing()) return; if (['Tab', 'Space', 'ControlLeft', 'KeyM'].includes(e.code)) e.preventDefault(); if (e.repeat) return; K[e.code] = 1;
-    const m = { KeyR: 'reload', KeyF: 'use', KeyE: 'use', KeyV: 'plate', Digit4: 'plate', Digit1: 'w0', Digit2: 'w1', KeyQ: 'swap', KeyM: 'map', Tab: 'map', Escape: 'pause', KeyP: 'pause', Space: 'space' }[e.code]; if (m) act(m); if (e.code === 'KeyC' || e.code === 'ControlLeft') I.crouch = !I.crouch; keys(); });
+    const m = { KeyR: 'reload', KeyF: 'use', KeyE: 'use', KeyV: 'plate', Digit4: 'plate', Digit1: 'w0', Digit2: 'w1', KeyQ: 'swap', KeyM: 'map', Tab: 'map', Escape: 'pause', KeyP: 'pause', Space: 'space', KeyX: 'riparo' }[e.code]; if (m) act(m); if (e.code === 'KeyC' || e.code === 'ControlLeft') I.crouch = !I.crouch; keys(); });
   addEventListener('keyup', (e) => { K[e.code] = 0; keys(); }); addEventListener('blur', () => { for (const k in K) K[k] = 0; keys(); I.fire = false; });
   function keys() { if (I.touch && !Object.values(K).some(Boolean)) return; I.mx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0); I.my = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0); const l = Math.hypot(I.mx, I.my); if (l > 1) { I.mx /= l; I.my /= l; } I.sprint = !!(K.ShiftLeft || K.ShiftRight) && I.my > 0; I.jump = !!K.Space; }
   const cv = $('#view');

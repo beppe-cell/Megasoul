@@ -15,6 +15,7 @@ const MAG0 = [0, -.07, .04], BX = .17, BZ = .07; // da dove il calcio comincia a
 const POSE = { corsa: [.433, -.007, .128, .141, -.099, -.377], corsaP: [-.046, -.304, .093, .008, -.17, -.362], muro: [-.09, 1.35, .75, .11, -.01, -.25], muroP: [.06, 1.24, .09, .09, -.07, -.24] };
 const BLADE = col(2); // quanto si girano le spalle: piu' l'arma e' lunga, piu' la spalla sinistra va avanti
 export const SKINS = [[1, 1, 1], [.86, .74, .66], [.60, .44, .36], [.33, .24, .195], [1.06, .97, .90]];
+const PIEGA = .36;            // busto di chi si sporge da un riparo, in radianti
 const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 
 export class Soldier {
@@ -50,7 +51,7 @@ export class Soldier {
 
   // s: { v:[x,z] velocita' nel riferimento del corpo, pitch, crouch, sprint, ground, ads, fire, reload, mode:'ground'|'fall'|'chute'|'dead', foot, dive }
   update(s, dt) {
-    const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10, dt);
+    const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10, dt); S.le = damp(S.le || 0, s.le || 0, 20, dt);
     S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); molla(S.cl, ['p', 'r', 'y'], 15, dt); molla(S.cl, ['h'], 20, dt); S.cl.p = clamp(S.cl.p, -.24, .24); S.cl.r = clamp(S.cl.r, -.18, .18); S.cl.y = clamp(S.cl.y, -.16, .16);
     S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
     if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
@@ -92,9 +93,9 @@ export class Soldier {
     const G = S.wk && M.grips[S.wk]; _qc.copy(Q.chest); if (S.slow0) S.slow.slerp(_qc, 1 - Math.exp(-2.2 * dt)); else S.slow.copy(_qc); S.slow0 = 1;
     _q.copy(S.slow).invert().premultiply(_qc); _q2.identity().slerp(_q, .75); limit(_q2, _id, .35);
     const lean = -(v * .020 * (S.back > 0 ? 1 : -.5) * mv + sprint * .10 + cr * .22 + lk * .25) + sl * .25 + air * .03;
-    ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); S.fq.premultiply(Q.chest);
+    ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); if (Math.abs(S.le) > .004) { Q.chest.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA)); P.hips.x += S.le * .07; ypr(_q, 0, 0, -S.le * .10); Q.hips.premultiply(_q); } S.fq.premultiply(Q.chest);
     Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
-    ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
+    ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); if (S.le) Q.head.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA * .45)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
     for (let i = 0; i < 3; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 2 || !S.apart()) break; }
     const kn = (s.ground && air < .3 ? .088 + (s.foot ? Math.min(s.foot[0], s.foot[1]) : 0) : -9) - Math.min(P.shinR.y, P.shinL.y); if (kn > .003) { for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) P[n].y += kn * 1.15; for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0); } // ginocchio sopra il suolo
     if (G) S.armed(s, dt, G, pis, sprint); else S.empty(sprint);

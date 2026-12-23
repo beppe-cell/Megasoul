@@ -9,6 +9,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Lancio dall'aereo, caduta libera, paracadute, bottino, zona che si stringe in sei fasi. Una partita dura circa cinque minuti.
 - Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
 - Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
+- Tasto riparo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
@@ -17,7 +18,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | Percorso | Contenuto |
 |---|---|
 | `js/game.js` | partita: danni, bottino, zona, morti, messaggi di rete |
-| `js/bots.js` | avversari: percorsi, vista, udito, scontro |
+| `js/bots.js` | avversari: percorsi, vista, udito, ricerca, ripari, mira con ritardo ed errore |
+| `js/riparo.js` | ripari: trova spigoli e muretti con i raggi, muove chi ci sta a ridosso (giocatore e bot) |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
 | `js/cose.js` | mobili, oggetti e auto: un gruppo per piano, preparato quando ci si avvicina |
 | `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
@@ -34,10 +36,20 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/blender/decor.py`, `insegne.py` | spessore delle facciate, balconi, cavi, antenne; cartelli e manifesti |
 | `tools/blender/modelli.py`, `arredo.py` | mobili e auto: importazione e atlante delle texture; disposizione nelle stanze |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
-| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli |
+| `tools/blender/ripari.py` | ripari sparsi: sacchi, blocchi, cataste, balle, tubi, muretti, messi dove si resterebbe allo scoperto |
+| `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
+
+## I bot
+
+Usano lo stesso corpo e le stesse armi del giocatore: urti, inerzia, scivolate, dispersione, colpi veri lungo la linea di mira. Ognuno ha un carattere (bravura, aggressività, cautela, nervosismo, curiosità) e sbaglia come una persona:
+
+- vede solo dove guarda, si accorge di qualcuno dopo un po', nei cespugli spesso non lo nota;
+- sente spari e passi in modo impreciso e si gira verso il punto sbagliato;
+- la mira insegue il bersaglio in ritardo e con la mano incerta: a 20 m va a segno circa un colpo su cinque, la metà se ti muovi di lato;
+- ricorda l'ultima direzione che ha visto, non dove sei davvero; va a cercarti, si ripara dietro gli angoli, si sporge, scappa quando è messo male.
 
 ## Mobili e auto
 
