@@ -13,16 +13,19 @@ export const DIVISE = {
   laguna: { n: 'Laguna', p: 700, d: 'laguna', k: [1.7, 1, .0, 0], r: [.7, 0], g: [.10, .22, .28] }, tigre: { n: 'Tigre', p: 800, d: 'tigre', k: [1.9, 1, .0, 0], r: [.75, 0], g: [.13, .11, .10] },
   leopardo: { n: 'Leopardo', p: 900, d: 'leopardo', k: [2.4, 1, .0, 0], r: [.78, 0], g: [.17, .13, .10] }, fiori: { n: 'Vacanza', p: 1000, d: 'fiori', k: [2.2, 1, .0, 0], r: [.75, 0], g: [.52, .42, .28] },
   scozzese: { n: 'Clan', p: 1000, d: 'scozzese', k: [2.2, 1, .0, 0], r: [.85, 0], g: [.14, .15, .18] }, ghiaccio: { n: 'Permafrost', p: 1200, d: 'ghiaccio', k: [1.8, 1, .55, 0], r: [.35, 0], g: [.35, .50, .60] },
+  corsa: { n: 'Pilota', p: 1200, d: 'corsa', k: [1.7, 1, .0, 0], r: [.5, 0], g: [.09, .09, .10] }, pirata: { n: 'Pirata', p: 1400, d: 'pirata', k: [2, 1, .0, 0], r: [.75, 0], g: [.10, .09, .08] },
+  graffiti: { n: 'Graffiti', p: 1500, d: 'graffiti', k: [1.5, 1, .0, 0], r: [.6, 0], g: [.10, .10, .11] }, drago: { n: 'Drago', p: 1700, d: 'drago', k: [1.5, 1, .9, 0], r: [.38, .25], g: [.20, .15, .08] },
   fulmine: { n: 'Tempesta', p: 1800, d: 'fulmine', k: [1.5, 1, .35, 1.6], r: [.55, 0], g: [.10, .08, .16] }, lava: { n: 'Magma', p: 2000, d: 'lava', k: [1.8, 1, .45, 2.2], r: [.7, 0], g: [.09, .08, .08] },
-  circuito: { n: 'Circuito', p: 2200, d: 'circuito', k: [1.7, 1, .30, 1.5], r: [.45, .2], g: [.09, .11, .13] }, oro: { n: 'Re Mida', p: 3000, d: 'oro', k: [2, 1, .8, 0], r: [.30, .85], g: [.55, .36, .12] },
+  circuito: { n: 'Circuito', p: 2200, d: 'circuito', k: [1.7, 1, .30, 1.5], r: [.45, .2], g: [.09, .11, .13] }, galassia: { n: 'Galassia', p: 2500, d: 'galassia', k: [1.2, 1, .8, 1.5], r: [.5, 0], g: [.08, .06, .13] }, oro: { n: 'Re Mida', p: 3000, d: 'oro', k: [1.4, 1, .8, 0], r: [.30, .85], g: [.55, .36, .12] },
 };
 export const VERNICI = {
   serie: { n: 'Di serie', p: 0 },
   deserto: { n: 'Dune', p: 200, d: 'deserto', k: [5.5, 1, 0, 0], r: [.62, 0] }, neve: { n: 'Bufera', p: 200, d: 'neve', k: [5.5, 1, 0, 0], r: [.6, 0] }, urbano: { n: 'Asfalto', p: 250, d: 'urbano', k: [5.5, 1, 0, 0], r: [.6, 0] },
-  laguna: { n: 'Laguna', p: 450, d: 'laguna', k: [5, 1, 0, 0], r: [.45, .1] }, carbonio: { n: 'Carbonio', p: 500, d: 'carbonio', k: [11, 1, 0, 0], r: [.28, .1] }, noce: { n: 'Noce', p: 500, d: 'noce', k: [5, 1, 0, 0], r: [.5, 0] },
+  laguna: { n: 'Laguna', p: 450, d: 'laguna', k: [3.6, 1, 0, 0], r: [.45, .1] }, carbonio: { n: 'Carbonio', p: 500, d: 'carbonio', k: [11, 1, 0, 0], r: [.28, .1] }, noce: { n: 'Noce', p: 500, d: 'noce', k: [5, 1, 0, 0], r: [.5, 0] },
   tigre: { n: 'Tigre', p: 600, d: 'tigre', k: [5.5, 1, 0, 0], r: [.5, 0] }, corsa: { n: 'Corsa', p: 650, d: 'corsa', k: [4, 1, 0, 0], r: [.25, .1] }, leopardo: { n: 'Leopardo', p: 700, d: 'leopardo', k: [7, 1, 0, 0], r: [.55, 0] },
-  fiori: { n: 'Vacanza', p: 750, d: 'fiori', k: [6, 1, 0, 0], r: [.5, 0] }, damasco: { n: 'Damasco', p: 900, d: 'damasco', k: [6, 1, 0, 0], r: [.32, .9] }, ghiaccio: { n: 'Permafrost', p: 1000, d: 'ghiaccio', k: [6, 1, 0, 0], r: [.16, .1] },
-  fulmine: { n: 'Tempesta', p: 1400, d: 'fulmine', k: [4, 1, 0, 1.4], r: [.4, .2] }, lava: { n: 'Magma', p: 1600, d: 'lava', k: [6, 1, 0, 2.2], r: [.6, 0] }, circuito: { n: 'Circuito', p: 1800, d: 'circuito', k: [5, 1, 0, 1.5], r: [.35, .4] }, oro: { n: 'Re Mida', p: 2500, d: 'oro', k: [6, 1, 0, 0], r: [.22, 1] },
+  fiori: { n: 'Vacanza', p: 750, d: 'fiori', k: [5, 1, 0, 0], r: [.5, 0] }, damasco: { n: 'Damasco', p: 900, d: 'damasco', k: [3, 1, 0, 0], r: [.32, .9] }, ghiaccio: { n: 'Permafrost', p: 1000, d: 'ghiaccio', k: [6, 1, 0, 0], r: [.16, .1] },
+  pirata: { n: 'Pirata', p: 1050, d: 'pirata', k: [6, 1, 0, 0], r: [.5, 0] }, graffiti: { n: 'Graffiti', p: 1100, d: 'graffiti', k: [2.8, 1, 0, 0], r: [.4, 0] }, drago: { n: 'Drago', p: 1300, d: 'drago', k: [3.2, 1, 0, 0], r: [.28, .35] },
+  fulmine: { n: 'Tempesta', p: 1400, d: 'fulmine', k: [4, 1, 0, 1.4], r: [.4, .2] }, lava: { n: 'Magma', p: 1600, d: 'lava', k: [6, 1, 0, 2.2], r: [.6, 0] }, circuito: { n: 'Circuito', p: 1800, d: 'circuito', k: [4, 1, 0, 1.5], r: [.35, .4] }, galassia: { n: 'Galassia', p: 1900, d: 'galassia', k: [3.5, 1, 0, 1.5], r: [.3, .2] }, oro: { n: 'Re Mida', p: 2500, d: 'oro', k: [3, 1, 0, 0], r: [.22, 1] },
 };
 
 // --- pezzi della figura. pz: pezzi del modello base; a: accessorio del negozio; tutta: copre anche il viso; occhi: prende il posto degli occhiali; nudo: vuole il viso scoperto
@@ -45,7 +48,7 @@ const W = '#e9e4d6';
 export const VELE = {
   fiamma: { n: 'Fiamma', p: 0, c: ['#d94f30', W] }, grano: { n: 'Grano', p: 0, c: ['#e0a62b', W] }, cielo: { n: 'Cielo', p: 0, c: ['#3f7fb5', W] }, prato: { n: 'Prato', p: 0, c: ['#4f8f5a', W] },
   tricolore: { n: 'Tricolore', p: 300, c: ['#1f8a4c', '#f2efe6', '#c62d36'] }, notturno: { n: 'Notturno', p: 400, c: ['#15181c', '#15181c', '#ff6a2b'] }, arcobaleno: { n: 'Arcobaleno', p: 600, c: ['#d8352f', '#ee8a24', '#f3d034', '#43a552', '#2f7fd0', '#7a4bb8'] },
-  tigre: { n: 'Tigre', p: 700, c: [W], d: 'tigre', k: [.8, 1, 0, 0], r: [.8, 0] }, fiori: { n: 'Vacanza', p: 800, c: [W], d: 'fiori', k: [.7, 1, 0, 0], r: [.8, 0] }, fulmine: { n: 'Tempesta', p: 1300, c: [W], d: 'fulmine', k: [.45, 1, 0, 1.6], r: [.7, 0] }, lava: { n: 'Magma', p: 1500, c: [W], d: 'lava', k: [.6, 1, 0, 2], r: [.8, 0] }, oro: { n: 'Re Mida', p: 2200, c: [W], d: 'oro', k: [.8, 1, 0, 0], r: [.3, .8] },
+  tigre: { n: 'Tigre', p: 700, c: [W], d: 'tigre', k: [.8, 1, 0, 0], r: [.8, 0] }, fiori: { n: 'Vacanza', p: 800, c: [W], d: 'fiori', k: [.7, 1, 0, 0], r: [.8, 0] }, pirata: { n: 'Pirata', p: 1000, c: [W], d: 'pirata', k: [.6, 1, 0, 0], r: [.8, 0] }, fulmine: { n: 'Tempesta', p: 1300, c: [W], d: 'fulmine', k: [.45, 1, 0, 1.6], r: [.7, 0] }, galassia: { n: 'Galassia', p: 1600, c: [W], d: 'galassia', k: [.35, 1, 0, 1.4], r: [.7, 0] }, lava: { n: 'Magma', p: 1500, c: [W], d: 'lava', k: [.6, 1, 0, 2], r: [.8, 0] }, oro: { n: 'Re Mida', p: 2200, c: [W], d: 'oro', k: [.8, 1, 0, 0], r: [.3, .8] },
 };
 for (const l of [TESTE, VISI, SCHIENE, CIONDOLI]) for (const k in l) if (!l[k].pz && k !== 'niente') l[k].a = k;
 

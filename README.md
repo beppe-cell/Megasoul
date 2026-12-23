@@ -39,7 +39,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/blender/modelli.py`, `arredo.py` | mobili e auto: importazione e atlante delle texture; disposizione nelle stanze |
 | `tools/textures` | foto delle superfici (`_h` = rilievo) da cui `tools/blender/textures.py` ricava colore, normali e ruvidità |
 | `tools/blender/ripari.py` | ripari sparsi: sacchi, blocchi, cataste, balle, tubi, muretti, messi dove si resterebbe allo scoperto |
-| `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (bordi uniti, luce uniformata, parti che brillano) |
+| `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (riquadro che si ripete, luce, parti che brillano) |
 | `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli, tutti in `assets/ui/skin/accessori.bin` |
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone del negozio |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
@@ -57,7 +57,7 @@ Usano lo stesso corpo e le stesse armi del giocatore: urti, inerzia, scivolate, 
 
 ## Skin e accessori
 
-Un disegno è un riquadro ripetibile di 384-512 punti in `assets/ui/skin`: lo shader lo stende da tre lati sul corpo a riposo e lo mette solo su stoffa o metallo verniciato, così pelle, stivali, gomma e lenti restano come sono. Il canale alfa dice quanto brilla (0,4 niente, 1 tutto). Per aggiungerne uno basta il file più una riga in `DIVISE` o `VERNICI` di `js/skin.js`, poi `node tools/node/negozio.mjs icone sw nome`.
+Un disegno è un riquadro ripetibile di 512-768 punti in `assets/ui/skin`: lo shader lo stende da tre lati sul corpo a riposo e lo mette solo su stoffa o metallo verniciato, così pelle, stivali, gomma e lenti restano come sono. Il canale alfa dice quanto brilla (0,4 niente, 1 tutto). Per aggiungerne uno basta il file più una riga in `DIVISE` o `VERNICI` di `js/skin.js`, poi `node tools/node/negozio.mjs icone sw nome`.
 
 Gli accessori sono pezzi rigidi appesi a testa, busto o arma, colorati per vertice. Dopo una modifica: `node tools/node/negozio.mjs misure soldato.json`, `python tools/blender/accessori.py soldato.json assets/ui/skin/accessori.bin`, poi le icone.
 
