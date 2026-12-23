@@ -11,6 +11,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa bloccata, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
 - Tasto riparo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
 - Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
+- Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Si entra in tutti gli edifici.
 - Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
 
@@ -33,6 +34,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/hud.js`, `js/main.js` | interfaccia, menu, stanze, ciclo di disegno |
 | `css/menu.css`, `js/palco.js` | aspetto di menu, negozio e pannelli: il cerchio della zona su campi di colore, col personaggio che ne esce; pedana del negozio |
 | `js/skin.js`, `js/negozio.js` | catalogo e montaggio di divise, vernici e accessori; monete, acquisti, schermata del negozio |
+| `js/emote.js`, `js/ruota.js` | clip delle emote, oggetti di scena, effetti (cuori, lacrime, coriandoli, aura); ruota per sceglierle in partita |
+| `js/musica.js` | musiche delle emote, calcolate nota per nota al momento: nessun file audio |
 | `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
@@ -42,7 +45,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/blender/ripari.py` | ripari sparsi: sacchi, blocchi, cataste, balle, tubi, muretti, messi dove si resterebbe allo scoperto |
 | `tools/textures/disegni.py`, `disegni_foto.py` | disegni delle skin: calcolati, oppure ricavati da un'immagine quadrata (riquadro che si ripete, luce, parti che brillano) |
 | `tools/blender/personaggi.py`, `pg_<nome>.py` | personaggi interi del negozio: officina comune (scultura, modello leggero, pesi, cottura) e una scheda per personaggio |
-| `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli, tutti in `assets/ui/skin/accessori.bin` |
+| `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli e oggetti di scena delle emote, tutti in `assets/ui/skin/accessori.bin` |
+| `tools/blender/emote.py`, `gesti.py`, `ingombro.py` | emote: clip libere portate sul nostro scheletro (Mesh2Motion e Quaternius, CC0), coreografie nostre, braccia tenute fuori da tutti i corpi del gioco |
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone e le figure alte del negozio; le quote del terreno che stampa servono a `tools/textures/curve.py` per le curve di livello dei fondi |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
@@ -68,6 +72,19 @@ Gli accessori sono pezzi rigidi appesi a testa, busto o arma, colorati per verti
 I personaggi (`PERSONAGGI` in `js/skin.js`) prendono il posto del soldato con tutto quello che indossa; ciondolo, vernici e paracadute restano. Usano lo stesso scheletro, le stesse animazioni e la stessa sagoma per i colpi, quindi cambia solo l'aspetto. Ognuno ha due file in `assets/models/personaggi`: `<nome>.glb` (corpo, tre livelli di dettaglio) e `<nome>-braccia.glb` (prima persona, solo per chi lo indossa). Si scaricano quando servono: finché non arrivano si vede il soldato. In una partita i bot usano al massimo due personaggi diversi, per non riempire la memoria dei telefoni. Nella texture `orm` il canale blu porta il metallo fino a 0,8 e la luce propria da 0,9 in su.
 
 Per aggiungerne uno: `pg_<nome>.py` con la lista `capi()`, poi `personaggi.py scolpi`, `leggero`, `cuoci`, `unisci` (per `corpo` e per `braccia`), `node tools/node/pack-models.mjs <lavoro> assets/models/personaggi personaggi <nome>`, la riga nel catalogo e `node tools/node/negozio.mjs icone u <nome>`.
+
+## Emote
+
+Il catalogo è `EMOTE` in `js/skin.js`: nome, prezzo, musica (`m`), effetto (`fx`), spazio richiesto (`r`, `h`), se si sta a terra (`terra`) o sospesi (`su`). L'ordine conta, perché in rete viaggia il numero: le nuove vanno in fondo.
+
+Per aggiungerne una: la clip in `CLIPS` di `tools/blender/emote.py` (da un `.glb`) oppure una funzione in `gesti.py`, poi:
+
+1. `node tools/node/negozio.mjs ingombro corpi.json`, solo se sono cambiati soldato o personaggi;
+2. `python tools/blender/emote.py <cartella dei .glb> corpi.json assets/models/emote.bin`, che stampa anche quanto le mani entrano in ogni corpo;
+3. la riga nel catalogo, un brano in `js/musica.js` e l'istante della foto in `tools/node/negozio.mjs`;
+4. `node tools/node/negozio.mjs icone e <nome>`.
+
+I movimenti a ciclo e i loro brani durano un numero intero di battute, così restano a tempo. Un'emote si interrompe appena ci si muove, si spara o si viene colpiti.
 
 Ciò che indossano gli altri arriva dalla rete e passa da `pulisci()`, che scarta ogni valore fuori catalogo.
 

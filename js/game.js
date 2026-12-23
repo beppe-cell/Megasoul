@@ -10,7 +10,8 @@ import { I, S as OPT, drain } from './input.js';
 import * as snd from './audio.js';
 import { U } from './gfx.js';
 import { molla, spinta } from './pose.js';
-import { pulisci, aCaso, tipi, VELE } from './skin.js';
+import { pulisci, aCaso, tipi, VELE, EMOTE, EK } from './skin.js';
+import { emotePronte, pronta, clipDi, giroDi } from './emote.js';
 import { scordaCorpi } from './models.js';
 
 const v3 = () => new THREE.Vector3(), a = v3(), b = v3(), c = v3(), d = v3(), o = v3(), up = v3(), dn = v3(), q4 = new THREE.Quaternion(), eu = new THREE.Euler();
@@ -21,6 +22,7 @@ const NAMES = ['Corvo', 'Lupo', 'Aspide', 'Grifo', 'Tasso', 'Volpe', 'Falena', '
 export function makeRoster(humans, seed) {
   const R = rng(seed ^ 77), n = NAMES.slice(), out = humans.map((h) => ({ ...h })), tp = tipi(R); while (out.length < NP) out.push({ pid: null, name: n.splice((R() * n.length) | 0, 1)[0], bot: 1, e: aCaso(R, tp) }); return out;
 }
+const VIA = new Set(['press', 'reload', 'swap', 'w0', 'w1', 'plate', 'riparo', 'space', 'use']);   // comandi che interrompono un'emote
 const wrap = (x) => { x = (x + Math.PI) % (Math.PI * 2); return (x < 0 ? x + Math.PI * 2 : x) - Math.PI; };
 
 export class Game {
@@ -31,6 +33,7 @@ export class Game {
     this.pl = this.roster.map((r, i) => { const p = { i, pid: r.pid, name: r.name, bot: !!r.bot, me: r.pid === this.net.id, x: 0, y: ALT, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, cr: false, ads: false, sprint: false, fire: 0, rel: 0, mode: 'plane', hp: HP, ar: 50, plates: 1, w: [{ k: 'vespa', r: 0, n: 15 }, null], cur: 0, ammo: { leggere: 45, medie: 0, cartucce: 0, pesanti: 0, granate: 0 }, alive: true, kills: 0, dmg: 0, hurtT: -9, buf: [], ph: 0, le: 0 };
       p.e = r.e = pulisci(r.e, rng(this.seed + i * 131)); p.sol = new Soldier({ e: p.e }); p.sol.setWeapon('vespa'); p.sol.root.visible = false; this.scene.add(p.sol.root); p.r = r; return p; });
     this.me = this.pl.find((p) => p.me); this.B = new Body(this.w); this.B.mode = 'plane'; this.planeM = makePlane(); this.planeM.rotation.y = Math.atan2(-this.ph.x, -this.ph.z); this.scene.add(this.planeM); this.chutes = []; this.camY = EYE; this.rec = [0, 0]; this.shk = 0; this.cp = { p: 0, r: 0, f: 0, vp: 0, vr: 0, vf: 0, w: 28 }; this.burst = 0; this.bst = 0; this.volo = []; this.lastS = -9; this.cN = 0; this.cS = -9; this.fov = 72; this.adsK = 0; this.next = 0; this.press = 0; this.bloom = 0; this.plT = 0; this.dip = 0; this.spec = null; this.orbit = [0, .25]; this.near = null; this.wT = 0; this.tick = 0; this.st = 0; this.me.yaw = this.planeM.rotation.y; this.hitT = 9; this.frus = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.stepD = 0; this.lite = 0;
+    this.terza = false; emotePronte().then(() => { for (const k of this.me.e.g) if (k) snd.prepara(EMOTE[k].m, giroDi(k)); }).catch(() => {});
     this.bots = new Bots(this); if (this.host) this.startBots(false); this.bind(); this.hud.start(this);
   }
   startBots(mid) {
@@ -54,11 +57,11 @@ export class Game {
     N.onLeave((id) => { const p = P(id); if (this.dead_ || !p) return; p.gone = true; this.hud.note(`${p.name} ha lasciato la partita`); const h = this.pl.filter((q) => q.pid && !q.gone).sort((x, y) => x.i - y.i)[0]; if (h && h.me && !this.host) { this.host = true; this.startBots(true); this.hud.note('Ora ospiti tu la partita'); } if (this.host && p.alive) this.kill(p, null, null, 'left'); });
   }
   send(k, m, to) { this.net.send(k, m, to); }
-  pack(p) { const r = (x, n) => Math.round(x * n) / n; return [r(p.x, 100), r(p.y, 100), r(p.z, 100), r(p.yaw, 1000), r(p.pitch, 1000), r(p.vx, 10), r(p.vz, 10), (p.cr ? 1 : 0) | (p.ads ? 2 : 0) | (p.sprint ? 4 : 0) | (p.air ? 8 : 0) | (p.rel > 0 ? 16 : 0) | (Math.round((p.le || 0) * 7) + 8) << 8, MODE.indexOf(p.mode), p.w[p.cur] ? WK.indexOf(p.w[p.cur].k) : -1]; }
+  pack(p) { const r = (x, n) => Math.round(x * n) / n; return [r(p.x, 100), r(p.y, 100), r(p.z, 100), r(p.yaw, 1000), r(p.pitch, 1000), r(p.vx, 10), r(p.vz, 10), (p.cr ? 1 : 0) | (p.ads ? 2 : 0) | (p.sprint ? 4 : 0) | (p.air ? 8 : 0) | (p.rel > 0 ? 16 : 0) | (Math.round((p.le || 0) * 7) + 8) << 8 | EK.indexOf(p.em) + 1 << 12 | (p.volta ? 1 : 0) << 18, MODE.indexOf(p.mode), p.w[p.cur] ? WK.indexOf(p.w[p.cur].k) : -1]; }
   recv(p, m) { if (!p.alive) return; p.buf.push([performance.now(), ...m]); if (p.buf.length > 20) p.buf.shift(); p.hot = true; }
   interp(p, dt) {
     const B = p.buf, now = performance.now() - 125; if (!B.length) return; let i = B.length - 1; while (i > 0 && B[i][0] > now) i--; const A = B[i], C = B[Math.min(i + 1, B.length - 1)], k = C === A ? 1 : clamp((now - A[0]) / (C[0] - A[0]), 0, 1);
-    const ex = C === A ? clamp((now - A[0]) / 1000, 0, .25) : 0; p.x = lerp(A[1], C[1], k) + C[6] * ex; p.y = lerp(A[2], C[2], k); p.z = lerp(A[3], C[3], k) + C[7] * ex; p.yaw = A[4] + wrap(C[4] - A[4]) * k; p.pitch = lerp(A[5], C[5], k); p.vx = C[6]; p.vz = C[7]; const f = C[8]; p.cr = !!(f & 1); p.ads = !!(f & 2); p.sprint = !!(f & 4); p.air = !!(f & 8); p.rel = f & 16 ? 1 : 0; const q = f >> 8 & 15; p.le = damp(p.le, q ? (q - 8) / 7 : 0, 16, dt); if (p.alive) p.mode = MODE[C[9]]; p.wk = C[10] >= 0 ? WK[C[10]] : null; if (i > 2) B.splice(0, i - 1);
+    const ex = C === A ? clamp((now - A[0]) / 1000, 0, .25) : 0; p.x = lerp(A[1], C[1], k) + C[6] * ex; p.y = lerp(A[2], C[2], k); p.z = lerp(A[3], C[3], k) + C[7] * ex; p.yaw = A[4] + wrap(C[4] - A[4]) * k; p.pitch = lerp(A[5], C[5], k); p.vx = C[6]; p.vz = C[7]; const f = C[8]; p.cr = !!(f & 1); p.ads = !!(f & 2); p.sprint = !!(f & 4); p.air = !!(f & 8); p.rel = f & 16 ? 1 : 0; const q = f >> 8 & 15; p.le = damp(p.le, q ? (q - 8) / 7 : 0, 16, dt); p.em = EK[(f >> 12 & 63) - 1] || null; p.volta = f >> 18 & 1; if (p.alive) p.mode = MODE[C[9]]; p.wk = C[10] >= 0 ? WK[C[10]] : null; if (i > 2) B.splice(0, i - 1);
   }
 
   // --- danni e morti (solo chi ospita decide)
@@ -69,7 +72,7 @@ export class Game {
     const m = [to.i, hp, ar, from ? from.i : -1, part, Math.round(dmg)]; this.send('hp', m); this.onHp(...m); if (to.bot) this.bots.hurt(to, from); if (hp <= 0) this.kill(to, from, k, part);
   }
   onHp(i, hp, ar, fi, part, dmg) {
-    const p = this.pl[i], f = this.pl[fi]; if (!p) return; const brk = Math.ceil(ar / PLATE) < Math.ceil(p.ar / PLATE) && dmg > 0, cor = p.ar > 0, mio = f && f.me && p !== f; p.hp = hp; p.ar = ar; if (dmg > 0) { p.hurtT = this.t; if (!mio || this.host) this.urto(p, f, dmg, part); }
+    const p = this.pl[i], f = this.pl[fi]; if (!p) return; const brk = Math.ceil(ar / PLATE) < Math.ceil(p.ar / PLATE) && dmg > 0, cor = p.ar > 0, mio = f && f.me && p !== f; p.hp = hp; p.ar = ar; if (dmg > 0) { if (part !== 'zone') { if (p.me) this.finita(); else if (this.host) p.em = null; } p.hurtT = this.t; if (!mio || this.host) this.urto(p, f, dmg, part); }
     if (p.me && dmg > 0) { this.shk = Math.min(1, this.shk + .30 + dmg / 90); const da = f && f !== p ? wrap(Math.atan2(-(f.x - p.x), -(f.z - p.z)) - p.yaw) : 0, q = this.cp, k = Math.min(1.6, .5 + dmg / 45); q.vp += spinta(Math.cos(da) * .85 * k * RAD, q.w); q.vr += spinta(-Math.sin(da) * 1.6 * k * RAD, q.w); snd.preso(cor, brk); if (navigator.vibrate && I.touch && this.opt.vibra) navigator.vibrate(brk ? [40, 30, 40] : 30); this.hud.hurt(f && f !== p ? Math.atan2(-(f.x - p.x), -(f.z - p.z)) : null, dmg, part); this.plT = 0; }
     // chi ospita ha gia' il risultato; gli altri il colpo l'hanno sentito subito e qui arrivano solo piastra rotta ed eliminazione
     if (mio && dmg > 0 && (this.host || brk || hp <= 0)) this.segno(p, this.host ? dmg : 0, part === 'head', cor, brk, hp <= 0);
@@ -85,11 +88,11 @@ export class Game {
   urto(p, f, dmg, part) { if (f && f !== p && part !== 'zone' && part !== 'fall') p.sol.urto(wrap(Math.atan2(-(f.x - p.x), -(f.z - p.z)) - p.yaw), part === 'head', Math.min(1.8, .55 + dmg / 55)); }
   kill(p, by, k, part) { if (by === p) { by = null; part = 'boom'; } const place = this.alive(); const m = [p.i, by ? by.i : -1, k ? WK.indexOf(k) : -1, part, place]; this.send('kl', m); this.onKill(...m); if (p.bot) this.drop(this.drops(p)); if (this.alive() <= 1) { const w = this.pl.find((q) => q.alive); this.send('end', [w ? w.i : -1]); this.onEnd(w ? w.i : -1); } }
   onKill(i, bi, wi, part, place) {
-    const p = this.pl[i], by = this.pl[bi]; if (!p || !p.alive) return; p.alive = false; p.hp = 0; p.le = 0; p.place = place; if (p.me) { this.rip = null; this.copre = false; } const air = p.mode !== 'ground'; p.mode = 'dead'; p.deadT = this.t; p.sol.from = by && by !== p ? wrap(Math.atan2(-(by.x - p.x), -(by.z - p.z)) - p.yaw) : undefined; if (by && by !== p) by.kills++; if (air) { p.y = Math.max(this.w.height(p.x, p.z), p.y - 60); }
+    const p = this.pl[i], by = this.pl[bi]; if (!p || !p.alive) return; p.alive = false; p.hp = 0; p.le = 0; p.em = null; if (p.me) this.terza = false; p.place = place; if (p.me) { this.rip = null; this.copre = false; } const air = p.mode !== 'ground'; p.mode = 'dead'; p.deadT = this.t; p.sol.from = by && by !== p ? wrap(Math.atan2(-(by.x - p.x), -(by.z - p.z)) - p.yaw) : undefined; if (by && by !== p) by.kills++; if (air) { p.y = Math.max(this.w.height(p.x, p.z), p.y - 60); }
     if (this.w.height(p.x, p.z) > p.y) p.y = this.w.height(p.x, p.z); this.w.normal(p.x, p.z, a); p.nrm = Math.abs(p.y - this.w.height(p.x, p.z)) < .2 ? a.clone() : null;
     this.hud.kill(p, by, wi >= 0 ? WK[wi] : null, part); if (p.me) { this.send('pk', { add: this.host ? null : this.drops(p) }, this.hostId()); if (this.host) this.drop(this.drops(p)); this.killer = by; this.spec = by && by.alive ? by : null; this.specT = 0; snd.ui.lose(); this.B.mode = 'dead'; this.hud.dead(this, place, by); } else if (this.spec === p) this.spec = by && by.alive ? by : null;
   }
-  onEnd(i) { if (this.over) return; this.over = true; this.win = this.pl[i]; this.endT = this.t; const me = this.me; if (this.win === me) { me.place = 1; snd.ui.win(); } this.hud.end(this, this.win); }
+  onEnd(i) { if (this.over) return; this.over = true; this.win = this.pl[i]; this.endT = this.t; const me = this.me; if (this.win === me) { me.place = 1; snd.ui.win(); this.trionfo = true; } this.hud.end(this, this.win); }
   drops(p) { const l = [], at = (i, n) => { const q = i / n * 6.28, r = .55; const x = p.x + Math.cos(q) * r, z = p.z + Math.sin(q) * r, h = this.w.ray(x, p.y + .8, z, 0, -1, 0, 6, null); const ok = !this.w.blocked(p.x, p.y + .5, p.z, Math.cos(q), 0, Math.sin(q), r + .15); return { x: ok ? x : p.x, y: ok && h < 5.9 ? p.y + .8 - h : p.y, z: ok ? z : p.z, a: Math.random() * 6.28 }; }; const L = []; for (const w of p.w) if (w && !(w.k === 'vespa' && w.r === 0)) L.push({ t: 'w', k: w.k, r: w.r, n: w.n }); for (const k in p.ammo) if (p.ammo[k] > 0) L.push({ t: 'a', k, n: Math.min(p.ammo[k], AMMO[k].box * 2) }); L.push({ t: 'p', n: Math.max(1, Math.min(2, p.plates)) }); L.forEach((i, j) => l.push({ ...i, ...at(j, L.length) })); return l; }
   drop(l) { if (!l || !l.length || !this.host) return; for (const i of l) { i.id = this.nid++; this.items.set(i.id, i); } this.send('lt', { a: l }); this.fx.setItems(this.items.values()); }
 
@@ -173,7 +176,7 @@ export class Game {
     this.t += dt; const t = this.t, m = this.me, fl0 = U.uFl.value; fl0.w = fl0.w < .03 ? 0 : fl0.w * Math.exp(-(this.t < this.flL ? 7 : 38) * dt); U.uTime.value = t; this.press = Math.max(0, this.press - dt);
     this.z = zoneAt(this.zone, t - ZT0); if (t > ZT0 && this.z.i !== this.zi) { this.zi = this.z.i; this.zm = false; this.hud.zone(this.z, 'new'); } if (t > ZT0 && this.z.moving && !this.zm) { this.zm = true; snd.ui.siren(); this.hud.zone(this.z, 'move'); } this.fx.zone(this.z, t > ZT0 && (this.z.i > 0 || this.z.moving));
     if (this.host) this.hostTick(dt); for (const p of this.pl) if (!p.me && p.alive && (!this.host || !p.bot)) this.interp(p, dt);
-    for (const p of this.pl) if (p.fire > 0) p.fire -= dt;
+    for (const p of this.pl) if (p.fire > 0) p.fire -= dt; this.balli();
     if (m.alive) this.self(dt); else this.ghost(dt);
     this.voli(dt); this.planeUpd(dt); this.bodies(dt); this.fx.showItems(this.cam.position, dt); this.fx.light(this.cam.position); this.fx.update(dt, this.cam); this.netTick(dt);
     const H = this.cam.position.y - this.w.height(this.cam.position.x, this.cam.position.z), fl = m.alive && m.mode === 'fall', sea = clamp(1 - Math.abs(this.w.height(this.cam.position.x, this.cam.position.z) + .5) / 9, 0, 1); snd.listen(this.cam.position, this.camYaw || 0); const pd = this.planeM.visible ? this.planeM.position.distanceTo(this.cam.position) : 999; snd.ambient(fl ? 1 : m.mode === 'chute' ? .55 : .10 + clamp(H / 60, 0, .25), sea * .8, clamp(1 - pd / 190, 0, 1));
@@ -189,7 +192,7 @@ export class Game {
   self(dt) {
     const m = this.me, B = this.B, cam = this.cam, t = this.t; let ev = drain();
     // visuale, con aiuto alla mira al tocco
-    let sens = lerp(1, OPT.adsSens * (this.wp && this.wp.scope ? (.30 + this.wp.zoom * .0095) * OPT.otSens : .8), this.adsK), lx = I.lx * sens, ly = I.ly * sens * (OPT.inv ? -1 : 1); I.lx = I.ly = 0; this.look = [lx, ly];
+    let sens = lerp(1, OPT.adsSens * (this.wp && this.wp.scope ? (.30 + this.wp.zoom * .0095) * OPT.otSens : .8), this.adsK), lx = I.lx * sens, ly = I.ly * sens * (OPT.inv ? -1 : 1); I.lx = I.ly = 0; this.look = [lx, ly]; if (this.trionfo && m.mode === 'ground' && B.g) { this.trionfo = false; this.emote(m.e.g.find(Boolean) || 'applauso'); if (m.em) this.orb = [m.yaw + Math.PI + .45, .06]; } if (m.em && this.balla(dt, ev, lx, ly)) return;
     if (I.touch && OPT.assist && m.mode === 'ground') { const h = this.assist(dt); if (h) { lx *= h.slow; ly *= h.slow; m.yaw += h.dy; m.pitch += h.dp; } }
     // modo semplice: spara da solo quando il mirino resta sul nemico
     if (I.touch && OPT.autofire && m.mode === 'ground') { const w = this.wp, on = w && !w.nade && this.sotto(w); this.autT = on ? (this.autT || 0) + dt : 0; if (this.autT > .11) { if (w.auto) this.autF = t + .12; else if (t >= this.next) this.press = .18; } }
@@ -200,7 +203,7 @@ export class Game {
       const dive = clamp(-m.pitch - .55, 0, 1) * I.my; B.step({ x: fx, z: fz, dive }, dt); m.x = B.p.x; m.y = B.p.y; m.z = B.p.z; m.vx = B.v.x; m.vz = B.v.z; m.mode = B.mode; m.dive = dive; if (B.opened) { B.opened = false; snd.ui.open(); this.shk = .5; } if (B.landed) { B.landed = false; snd.ui.land(6); this.fx.dust(B.p, 1.5); this.dip = .22; this.equip(); I.fire = false; }
       if (m.mode !== 'ground') { this.fly(dt, m.mode === 'chute' ? 7.5 : 5.2, m.mode === 'chute' ? 2.6 : 1.4); return; } }
     // --- a terra
-    const W = m.w[m.cur], wp = this.wp = W ? WEAPONS[W.k] : null; for (const e of ev) { if (e === 'press') this.press = .18; else if (e === 'reload') this.reload(); else if (e === 'swap') this.swap(); else if (e === 'w0') this.swap(0); else if (e === 'w1') this.swap(1); else if (e === 'use' && this.near) this.ask(this.near); else if (e === 'plate' && m.ar <= PLATE * (PLATES - 1) + 49 && m.ar < PLATE * PLATES && m.plates > 0 && this.plT <= 0) { this.plT = 1.35; m.rel = 0; this.vm.rel = -1; snd.ui.plate(); } else if (e === 'riparo') this.copri(); }
+    const W = m.w[m.cur], wp = this.wp = W ? WEAPONS[W.k] : null; for (const e of ev) { if (e === 'press') this.press = .18; else if (e === 'reload') this.reload(); else if (e === 'swap') this.swap(); else if (e === 'w0') this.swap(0); else if (e === 'w1') this.swap(1); else if (e === 'use' && this.near) this.ask(this.near); else if (e === 'plate' && m.ar <= PLATE * (PLATES - 1) + 49 && m.ar < PLATE * PLATES && m.plates > 0 && this.plT <= 0) { this.plT = 1.35; m.rel = 0; this.vm.rel = -1; snd.ui.plate(); } else if (e === 'riparo') this.copri(); else if (e.startsWith('e:')) { this.emote(e.slice(2)); if (m.em) { this.balla(dt, [], 0, 0); return; } } }
     const firing = (I.fire || this.press > 0 || this.bst > 0 || this.autF > t) && this.plT <= 0, mirando = I.ads || I.adsF, ads = mirando && this.plT <= 0 && !(m.rel > 0 && wp && !wp.shell); const run = I.sprint && I.my > .3 && !firing && !ads && this.plT <= 0 && !I.crouch; if (this.sciv && !(B.slide > 0) && I.touch && I.sprint && I.crouch) I.crouch = false; this.sciv = B.slide > 0; // finita la scivolata si rialza e continua a correre
     const R = this.rip ? this.riparo(dt, fx, fz, ads || (firing && !!W && (W.n > 0 || !(m.rel > 0)) && !(m.rel > 0 && !wp.shell))) : null;
     const spd = (run ? 6.7 : m.cr ? 2.5 : 4.7) * (wp ? wp.move : 1.05) * lerp(1, .62, this.adsK) * (this.plT > 0 ? .62 : 1) * (B.wet ? .55 : 1); const jump = I.jump && !this.jw; this.jw = I.jump; if (jump && I.crouch) { I.crouch = false; } if (R) B.step({ x: R.x, z: R.z, sprint: false, crouch: R.cr, jump: false, speed: R.v }, dt); else B.step({ x: fx, z: fz, sprint: I.sprint || this.runK > .5, crouch: I.crouch, jump: jump && !(I.crouch), speed: spd }, dt);
@@ -231,6 +234,41 @@ export class Game {
     if ((this.lite -= dt) < 0) { this.lite = .1; this.sunny = this.w.sunVis(cam.position); this.roof = this.w.ray(cam.position.x, cam.position.y, cam.position.z, 0, 1, 0, 9, null) < 8.9; } this.w.probe(cam.position, up, dn); this.lu ||= up.clone(); this.ld ||= dn.clone(); this.lu.lerp(up, 1 - Math.exp(-8 * dt)); this.ld.lerp(dn, 1 - Math.exp(-8 * dt)); this.ls = damp(this.ls ?? 1, this.sunny, 10, dt);
     this.vm.update({ ads: this.adsK, sprint: m.sprint && this.runK > .3, speed: sp, ground: B.g, look: this.look, pitch: m.pitch, slide: B.slide > 0, plate: this.plT > 0, riparo: !!R && !this.rip.lato && !firing, shells: wp && wp.shell && m.rel > 0, n: W ? W.n : 0 }, dt, cam, cam.aspect); this.vm.light(this.lu, this.ld, this.ls);
   }
+  // --- emote: ci si vede da fuori e la visuale gira attorno. Muoversi, sparare o essere colpiti la interrompe
+  spazio(p, e) {
+    const w = this.w, r = e.r || .55, h = e.h || 2; if (w.ray(p.x, p.y + .9, p.z, 0, 1, 0, h, null) < h - .9) return 'Qui il soffitto è troppo basso';
+    for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, x = Math.cos(q), z = Math.sin(q); for (const y of [.5, 1.15]) if (w.ray(p.x, p.y + y, p.z, x, 0, z, r + .1, null) < r) return 'Serve più spazio attorno'; if (!(i & 1) && Math.abs(w.ray(p.x + x * .4, p.y + .7, p.z + z * .4, 0, -1, 0, 1.4, null) - .7) > .34) return 'Serve un punto più piano'; } return null;
+  }
+  emote(k) {
+    const m = this.me, B = this.B, e = EMOTE[k]; if (!e || !pronta(k) || !m.alive || m.mode !== 'ground' || !B.g || B.slide > 0) return; const no = this.spazio(m, e); if (no) { this.hud.note(no); return; }
+    if (!m.em) { let g = 0; this.orb = [m.yaw + .30, .10]; b.set(m.x, m.y + 1.3, m.z); for (const o of [.30, -.30, .75, -.75, 1.4, -1.4, 2.2, -2.2]) { const r = this.indietro(m.yaw + o, .10, 3); if (r > g + .4) { g = r; this.orb[0] = m.yaw + o; } if (r > 2.4) break; } this.emD = .2; m.sol.key = ''; if (!this.detto && !this.over) { this.detto = true; this.hud.note(I.touch ? 'Trascina a destra per girare attorno, muoviti per smettere' : 'Muovi il mouse per girare attorno, muoviti per smettere'); } } this.rip = null; this.copre = false; this.near = null; this.scoped = false;
+    m.em = k; m.volta = m.volta ? 0 : 1; this.emT = 0; this.emF = false; m.rel = this.plT = this.bst = this.adsK = this.press = this.runK = m.le = 0; m.ads = m.sprint = false; this.vm.rel = -1; I.ads = I.adsF = I.crouch = false; if (I.auto) { I.auto = I.sprint = false; I.mx = I.my = 0; } if (this.host && !m.cr) this.bots.hear(m.x, m.z, 14, m);
+  }
+  finita() { const m = this.me; if (!m.em) return; m.em = null; m.cr = false; this.terza = false; m.yaw = wrap(this.orb[0]); m.pitch = clamp(-this.orb[1], -1.2, 1.2); this.rec[0] = this.rec[1] = this.back = 0; if (m.alive) this.equip(); }
+  // quanto puo' allontanarsi la camera dal punto b, guardando verso o0 (giro) e o1 (altezza): la fermano i muri e i cespugli che coprirebbero la figura
+  indietro(o0, o1, D) {
+    const w = this.w, c = Math.cos(o1); a.set(-Math.sin(o0) * c, -Math.sin(o1), -Math.cos(o0) * c); let r = Math.min(D, w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, D + .3, null) - .25);
+    for (const q of w.cespugli || []) { const x = b.x - q[0], z = b.z - q[2], s = q[3]; if (Math.abs(x) > D + s || Math.abs(z) > D + s) continue; const y = b.y - q[1] - .45 * s, h = x * a.x + y * a.y + z * a.z, k = h * h - x * x - y * y - z * z + s * s, t = h - Math.sqrt(Math.max(0, k)); if (k > 0 && t > 0) r = Math.min(r, Math.max(1.4, t - .1)); } return r;
+  }
+  // un fotogramma di emote; falso quando finisce, e il fotogramma prosegue in prima persona
+  balla(dt, ev, lx, ly) {
+    const m = this.me, B = this.B, cam = this.cam, k = m.em, e = EMOTE[k], w = this.w, mv = Math.hypot(I.mx, I.my), n = ev.find((x) => x.startsWith('e:')); if (n && !this.over) { this.emote(n.slice(2)); if (m.em !== k) return this.balla(dt, [], lx, ly); } this.emT += dt; if (mv < .2) this.emF = true; const fine = !clipDi(k).l && this.emT > giroDi(k) + .12;
+    if (this.over) { if (fine && this.emT > giroDi(k) + 1.1) { m.volta = m.volta ? 0 : 1; this.emT = 0; } } else if (fine || !B.g || I.fire || I.ads || I.adsF || I.jump || I.crouch || mv > .3 && (this.emF || this.emT > .8) || ev.some((x) => VIA.has(x))) { this.finita(); return false; }
+    B.step({ x: 0, z: 0, sprint: false, crouch: false, jump: false, speed: 0 }, dt); m.x = B.p.x; m.y = B.p.y; m.z = B.p.z; m.vx = m.vz = 0; m.cr = !!e.terra; m.air = false;
+    const asp = cam.aspect, O = this.orb, D = asp < 1 ? 4 : 3.1; O[0] = wrap(O[0] - lx + (this.over ? dt * .16 : 0)); O[1] = clamp(O[1] + ly, -.45, 1.15); const u = ss(0, 1, this.emD / D); this.ey = damp(this.ey ?? m.y, m.y, 24, dt); b.set(m.x, this.ey + lerp(this.camY, e.terra ? .55 : e.su ? 1.1 : 1.15, u), m.z);
+    const q = this.indietro(O[0], O[1], D), r = this.emD = Math.min(q, damp(this.emD, D, 8, dt)); this.terza = r > .75; cam.position.copy(b).addScaledVector(a, -Math.max(.05, r)); cam.position.y = Math.max(cam.position.y, w.height(cam.position.x, cam.position.z) + .2); this.shk = damp(this.shk, 0, 7, dt); cam.quaternion.setFromEuler(eu.set(-O[1], O[0], 0, 'YXZ')); this.camYaw = O[0]; this.fov = damp(this.fov, asp < 1 ? 78 : 62, 10, dt); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return true;
+  }
+  // musica di chi balla, e pendenza sotto i suoi piedi
+  balli() {
+    for (const p of this.pl) {
+      if (!p.alive || !p.em || p.mode !== 'ground' || !pronta(p.em)) { if (p.mk) { p.mk = null; snd.ballo(p.i, null); } continue; } const k = p.em + (p.volta || 0); if (p.mk !== k) { p.mk = k; p.mt = this.t; }
+      snd.ballo(p.i, { id: EMOTE[p.em].m, giro: giroDi(p.em), volta: p.volta || 0, t: this.t - p.mt, p: p.me ? null : p, g: p.me ? .75 : 1 });
+    }
+  }
+  pendio(p, R, dt) {
+    const suolo = p.em && Math.abs(this.w.height(p.x, p.z) - p.y) < .15, terra = p.em && EMOTE[p.em].terra; if (suolo) this.w.normal(p.x, p.z, a); else a.set(0, 1, 0); if (terra || p.tn) { p.tn ||= new THREE.Vector3(0, 1, 0); p.tn.lerp(terra ? a : up.set(0, 1, 0), 1 - Math.exp(-9 * dt)).normalize(); if (!terra && p.tn.y > .9999) p.tn = null; else { q4.setFromUnitVectors(up.set(0, 1, 0), p.tn); R.quaternion.setFromAxisAngle(up, p.yaw).premultiply(q4); } }
+    if (!suolo || terra || a.y < .5) return null; const s = Math.sin(p.yaw), c = Math.cos(p.yaw), x = -a.x / a.y, z = -a.z / a.y; return [x * c - z * s, x * s + z * c];
+  }
   // --- riparo: il tasto entra ed esce; dentro, il corpo sta contro il muro e mira e fuoco lo fanno sporgere
   copri() {
     const m = this.me, B = this.B; if (this.rip) { const c = this.rip.c; this.rip = null; I.crouch = !c.alto; snd.ui.click(); return; } if (!B.g || B.slide > 0) return;
@@ -257,23 +295,23 @@ export class Game {
   fly(dt, dist, h) { const m = this.me, cam = this.cam; this.fd = damp(this.fd ?? dist, dist, 3, dt); this.fh = damp(this.fh ?? h, h, 3, dt); const p = clamp(m.pitch - .22, -1.2, .7); a.set(-Math.sin(m.yaw) * Math.cos(p), Math.sin(p), -Math.cos(m.yaw) * Math.cos(p)); b.set(m.x, m.y + (m.mode === 'plane' ? 2 : 1.2), m.z); const r = m.mode === 'plane' ? this.fd : Math.min(this.fd, this.w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, this.fd + .4, null) - .4); cam.position.copy(b).addScaledVector(a, -r); cam.position.y = Math.max(cam.position.y + this.fh * .25, this.w.height(cam.position.x, cam.position.z) + .4); this.shk = damp(this.shk, 0, 5, dt); const k = this.shk * .03 + (m.mode === 'fall' ? .0025 : 0); cam.quaternion.setFromEuler(eu.set(p + .02 + (Math.random() - .5) * k, m.yaw + (Math.random() - .5) * k, 0, 'YXZ')); this.camYaw = m.yaw; const f = damp(this.fov, m.mode === 'fall' ? 84 : 72, 4, dt); this.fov = f; cam.fov = f * (cam.aspect < 1 ? 1.15 : 1); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
   ghost(dt) { // dopo la morte: si guarda chi e' rimasto
     const cam = this.cam; for (const e of drain()) { if (e === 'press' || e === 'swap' || e === 'use') this.nextSpec(1); } this.specT = (this.specT || 0) + dt; this.orbit[0] -= I.lx; this.orbit[1] = clamp(this.orbit[1] + I.ly, -.3, 1.2); I.lx = I.ly = 0; if ((!this.spec || !this.spec.alive) && this.specT > 2.2 && !this.over) this.nextSpec(1); const s = this.spec && this.specT > 2.2 ? this.spec : this.over && this.win ? this.win : this.me; const dead = s === this.me && !s.alive; if (dead) this.orbit[0] += dt * .25;
-    const yaw = (dead ? 0 : s.yaw) + this.orbit[0], p = this.orbit[1] + (dead ? .25 : 0); this.sy = this.sLast === s ? this.sy + wrap(yaw - this.sy) * (1 - Math.exp(-7 * dt)) : yaw; this.sLast = s; a.set(-Math.sin(this.sy) * Math.cos(p), -Math.sin(p), -Math.cos(this.sy) * Math.cos(p)); b.set(s.x, s.y + (dead ? .6 : 1.5), s.z); const D = dead ? 3.6 : 3.1, r = Math.min(D, this.w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, D + .3, null) - .3); cam.position.copy(b).addScaledVector(a, -Math.max(.4, r)); cam.position.y = Math.max(cam.position.y, this.w.height(cam.position.x, cam.position.z) + .25); cam.quaternion.setFromEuler(eu.set(-p, this.sy, 0, 'YXZ')); this.camYaw = this.sy; if (Math.abs(cam.fov - 66) > .1) { cam.fov = 66; cam.updateProjectionMatrix(); } this.fov = 66; cam.updateMatrixWorld(); }
+    const yaw = (dead ? 0 : s.yaw) + this.orbit[0] + (this.over && !dead ? Math.PI + .4 : 0), p = this.orbit[1] + (dead ? .25 : 0); this.sy = this.sLast === s ? this.sy + wrap(yaw - this.sy) * (1 - Math.exp(-7 * dt)) : yaw; this.sLast = s; a.set(-Math.sin(this.sy) * Math.cos(p), -Math.sin(p), -Math.cos(this.sy) * Math.cos(p)); b.set(s.x, s.y + (dead ? .6 : 1.5), s.z); const D = dead ? 3.6 : 3.1, r = Math.min(D, this.w.ray(b.x, b.y, b.z, -a.x, -a.y, -a.z, D + .3, null) - .3); cam.position.copy(b).addScaledVector(a, -Math.max(.4, r)); cam.position.y = Math.max(cam.position.y, this.w.height(cam.position.x, cam.position.z) + .25); cam.quaternion.setFromEuler(eu.set(-p, this.sy, 0, 'YXZ')); this.camYaw = this.sy; if (Math.abs(cam.fov - 66) > .1) { cam.fov = 66; cam.updateProjectionMatrix(); } this.fov = 66; cam.updateMatrixWorld(); }
   nextSpec(k) { const l = this.pl.filter((p) => p.alive); if (!l.length) return; const i = l.indexOf(this.spec); this.spec = l[(i + k + l.length) % l.length]; this.orbit = [0, .25]; this.hud.watch(this.spec); }
 
   bodies(dt) {
     const cam = this.cam, cp = cam.position; this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); this.frus.setFromProjectionMatrix(this.m4); this.fr = (this.fr || 0) + 1; const sph = this.sph ||= new THREE.Sphere(); const zoom = 70 / cam.fov; this.fx.cs.count = 0;
     for (const p of this.pl) {
-      const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(VELE[p.e.p]); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { butta(p.ch); p.ch = null; }
+      const s = p.sol, R = s.root, fp = p.me && p.alive && (p.mode === 'ground' && !this.terza || p.mode === 'plane'); const hide = fp || p.mode === 'plane' || (!p.alive && this.t - p.deadT > 40) || p.gone && !p.alive; const ch = p.mode === 'chute' && p.alive; if (ch && !p.ch) { p.ch = makeChute(VELE[p.e.p]); this.scene.add(p.ch); p.chT = 0; } if (!ch && p.ch) { butta(p.ch); p.ch = null; }
       if (hide) { R.visible = false; continue; } const D = cp.distanceTo(sph.center.set(p.x, p.y + 1, p.z)); sph.radius = p.ch ? 6 : 1.7; const vis = D < 320 && this.frus.intersectsSphere(sph); R.visible = vis || D < 14; if (p.ch) { p.chT += dt; const k = ss(0, .5, p.chT); p.ch.visible = R.visible; p.ch.position.set(p.x, p.y, p.z); p.ch.scale.set(k, lerp(1.25, 1, k), k); p.ch.rotation.set(clamp(-(p.vz * Math.cos(p.yaw) + p.vx * Math.sin(p.yaw)) * -.012, -.2, .2), p.yaw, Math.sin(this.t * 1.1 + p.i) * .05); const u = p.ch.userData.mat.uniforms; u.uUp.value.set(.45, .54, .68); u.uDn.value.set(.42, .38, .32); }
       if (!R.visible) { if (!p.alive && s.dead < 1) { s.dead = 1; s.skip = s.need = true; } this.steps(p, dt, D); continue; }
       if (D < 70 && (p.alive ? p.mode === 'ground' && !p.air : p.nrm || p.mode === 'ground')) this.fx.contact(p, p.yaw, p.alive ? 1.05 : 1.2, p.alive ? 1.05 : 2.3);
       const e = D / zoom, skip = e > 110 ? 3 : e > 55 ? 2 : 1; p.acc = (p.acc || 0) + dt; R.position.set(p.x, p.y, p.z); if (!(!p.alive && p.nrm)) R.rotation.set(0, p.yaw, 0); else { q4.setFromUnitVectors(a.set(0, 1, 0), p.nrm); R.quaternion.setFromAxisAngle(a, p.yaw).premultiply(q4); }
-      s.setLod(e < 13 ? 0 : e < 42 ? 1 : 2); if ((this.fr + p.i) % skip) continue; const k = p.acc; p.acc = 0; if (!p.alive && s.dead >= 1 && !s.need) { continue; } s.need = false; const w = p.me || p.bot && this.host ? p.w[p.cur] && p.w[p.cur].k : p.wk || 'vespa'; s.setWeapon(w); const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), sl = p.mode === 'ground' ? this.feet(p, sn, cs, D) : null;
+      s.setLod(e < 13 ? 0 : e < 42 ? 1 : 2); if ((this.fr + p.i) % skip) continue; const k = p.acc; p.acc = 0; if (!p.alive && s.dead >= 1 && !s.need) { continue; } s.need = false; const w = p.me || p.bot && this.host ? p.w[p.cur] && p.w[p.cur].k : p.wk || 'vespa'; s.setWeapon(w); const sn = Math.sin(p.yaw), cs = Math.cos(p.yaw), sl = p.mode === 'ground' ? this.feet(p, sn, cs, D) : null, pi = p.alive && (p.em || p.tn) ? this.pendio(p, R, k) : null;
       if (!p.alive || p.mode !== 'ground' || e > 60) p.wl = undefined; else if ((this.fr + p.i) % 3 === 0 || skip > 1) { const c = Math.cos(p.pitch); corpo(p, p.cr ? .95 : 1.36, a); p.wl = this.w.ray(a.x, a.y, a.z, -sn * c, Math.sin(p.pitch), -cs * c, 1.6, null); }
-      s.update({ wall: p.wl, v: [p.vx * cs - p.vz * sn, p.vx * sn + p.vz * cs], pitch: p.pitch, crouch: p.cr, sprint: p.sprint, ground: !p.air, ads: p.ads, fire: p.fire > 0, reload: p.rel > 0, mode: p.alive ? p.mode : 'dead', dive: p.dive || 0, foot: sl, le: p.le }, k); s.light(this.w, p, k); this.steps(p, dt, D);
+      s.update({ wall: p.wl, v: [p.vx * cs - p.vz * sn, p.vx * sn + p.vz * cs], pitch: p.pitch, crouch: p.cr, sprint: p.sprint, ground: !p.air, ads: p.ads, fire: p.fire > 0, reload: p.rel > 0, mode: p.alive ? p.mode : 'dead', dive: p.dive || 0, foot: sl, le: p.le, emote: p.em, volta: p.volta, piano: pi }, k); s.light(this.w, p, k); this.steps(p, dt, D);
     }
   }
   feet(p, s, c, D) { if (D > 30 || Math.hypot(p.vx, p.vz) > .5) return null; const h = this.w.height(p.x, p.z); if (Math.abs(h - p.y) > .15) return null; const f = (k) => clamp(this.w.height(p.x + c * k * .13, p.z - s * k * .13) - h, -.2, .2); return [f(1), f(-1)]; }
   steps(p, dt, D) { if (p.me || !p.alive || D > 24 || p.mode !== 'ground') return; const v = Math.hypot(p.vx, p.vz); if (v < 1 || p.cr) return; p.sd = (p.sd || 0) + v * dt; if (p.sd > 2) { p.sd = 0; snd.step(this.under(p), p, v > 5.4, false); } }
-  dispose() { this.dead_ = true; for (const p of this.pl) { this.scene.remove(p.sol.root); p.sol.dispose(); if (p.ch) butta(p.ch); } scordaCorpi(); butta(this.planeM); this.fx.clear(); }
+  dispose() { this.dead_ = true; for (const p of this.pl) { this.scene.remove(p.sol.root); p.sol.dispose(); snd.ballo(p.i, null); if (p.ch) butta(p.ch); } scordaCorpi(); butta(this.planeM); this.fx.clear(); }
 }

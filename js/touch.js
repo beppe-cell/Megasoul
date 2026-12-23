@@ -6,10 +6,10 @@ const $ = (s) => document.querySelector(s), clamp = (x, a, b) => (x < a ? a : x 
 // (orizzontale) o largo 390 (verticale); `u` le adatta agli altri. Il pollice destro riposa sul fuoco e trova attorno mira, salto,
 // abbassati, ricarica e riparo; il sinistro ha la levetta e, sopra, il secondo fuoco.
 const POSTI = {
-  l: { base: ['l', 122, 100, 122], bFireL: ['l', 50, 188, 66], bFire: ['r', 108, 100, 80], bAds: ['r', 64, 177, 56], bJump: ['r', 34, 112, 50], bCrouch: ['r', 98, 32, 48], bReload: ['r', 172, 58, 46], bPlate: ['r', 224, 34, 46], bCover: ['r', 180, 116, 50], guns: ['c', 0, 57, 0] },
-  p: { base: ['l', 94, 150, 122], bFireL: ['l', 46, 262, 62], bFire: ['r', 86, 150, 78], bAds: ['r', 92, 236, 54], bJump: ['r', 32, 198, 50], bCrouch: ['r', 32, 108, 50], bReload: ['r', 112, 74, 46], bPlate: ['r', 172, 98, 46], bCover: ['r', 160, 160, 50], guns: ['c', 0, 327, 0] },
+  l: { base: ['l', 122, 100, 122], bFireL: ['l', 50, 188, 66], bFire: ['r', 108, 100, 80], bAds: ['r', 64, 177, 56], bJump: ['r', 34, 112, 50], bCrouch: ['r', 98, 32, 48], bReload: ['r', 172, 58, 46], bPlate: ['r', 224, 34, 46], bCover: ['r', 180, 116, 50], bEmote: ['r', 232, 88, 44], guns: ['c', 0, 57, 0] },
+  p: { base: ['l', 94, 150, 122], bFireL: ['l', 46, 262, 62], bFire: ['r', 86, 150, 78], bAds: ['r', 92, 236, 54], bJump: ['r', 32, 198, 50], bCrouch: ['r', 32, 108, 50], bReload: ['r', 112, 74, 46], bPlate: ['r', 172, 98, 46], bCover: ['r', 160, 160, 50], bEmote: ['r', 212, 186, 44], guns: ['c', 0, 327, 0] },
 };
-export const NOMI = { base: 'Levetta', bFireL: 'Fuoco sinistro', bFire: 'Fuoco', bAds: 'Mira', bJump: 'Salto', bCrouch: 'Abbassati', bReload: 'Ricarica', bPlate: 'Piastra', bCover: 'Riparo', guns: 'Armi' };
+export const NOMI = { base: 'Levetta', bFireL: 'Fuoco sinistro', bFire: 'Fuoco', bAds: 'Mira', bJump: 'Salto', bCrouch: 'Abbassati', bReload: 'Ricarica', bPlate: 'Piastra', bCover: 'Riparo', bEmote: 'Emote', guns: 'Armi' };
 let u = 1, verso = 'l', safe = [0, 0, 0], store = null, posti = { l: {}, p: {} };
 const centro = {};                                            // centro di ogni tasto in pixel, per la levetta e per il pannello
 
@@ -68,6 +68,12 @@ export function initTouch(ui) {
   gira($('#bCrouch'), () => { I.crouch = !I.crouch; });
   for (const [id, a] of [['#bReload', 'reload'], ['#bPlate', 'plate'], ['#bCover', 'riparo']]) { const el = $(id); gira(el, () => { act(a); cl(el, 'on', 1); }, () => cl(el, 'on', 0)); }
   for (const [id, a] of [['#g0', 'w0'], ['#g1', 'w1'], ['#bUse', 'use'], ['#bDrop', 'use']]) $(id).addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); act(a); }, { passive: false });
+
+  // --- emote: un tocco apre la ruota e la lascia aperta; trascinando fino a uno spicchio e lasciando parte subito
+  { const el = $('#bEmote'); let id = null, x0 = 0, y0 = 0, via = false; const mio = (e) => { for (const t of e.changedTouches) if (t.identifier === id) return t; return null; };
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0], r = ui.ruota; cl(el, 'on', 1); if (r.on) { r.chiudi(); return; } if (!ui.balla()) return; r.apri(); id = t.identifier; x0 = t.clientX; y0 = t.clientY; via = false; }, { passive: false });
+    el.addEventListener('touchmove', (e) => { e.preventDefault(); const t = mio(e); if (!t) return; via ||= Math.hypot(t.clientX - x0, t.clientY - y0) > 24 * u; if (via) ui.ruota.punta(t.clientX, t.clientY); }, { passive: false });
+    const su = (e) => { cl(el, 'on', 0); if (!mio(e)) return; id = null; if (via && ui.ruota.on && ui.ruota.s >= 0) ui.ruota.scegli(); }; el.addEventListener('touchend', su); el.addEventListener('touchcancel', su); }
 
   // --- giroscopio: gli assi del telefono girano con l'orientamento dello schermo
   addEventListener('devicemotion', (e) => {

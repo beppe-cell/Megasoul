@@ -83,6 +83,8 @@ export class Palco {
   spegni() { if (!this.su) return; U.uFog.value.w = this.su.n; U.uFosch.value.x = this.su.f; U.uZone.value.w = this.su.z; U.uFl.value.w = 0; U.uFlC.value.set(1, .64, .32); this.su = null; }
   tinta([c, d]) { const u = this.u; if (this.h === c + d && !this.primo) return; this.h = c + d; u.uC0.value.copy(u.uC.value); u.uD0.value.copy(u.uD.value); u.uC.value.copy(colore(c)); u.uD.value.copy(colore(d)); if (this.primo) { this.primo = false; u.uC0.value.copy(colore(CAMPO)); u.uD0.value.copy(u.uC0.value); } this.e = 0; }
   festa() { this.f = .001; }
+  // pedana piu' larga per chi si stende o gira molto
+  larga(k, dt) { const s = this.pedana.scale; s.x = s.z = s.x + (k - s.x) * (1 - Math.exp(-7 * dt)); }
   // c: punto guardato, h: mezza altezza visibile li', piedi: la pedana serve solo a figura intera
   frame(cam, c, h, piedi, dt) {
     const u = this.u; this.t += dt; if (this.f) this.f = this.f >= 1 ? 0 : Math.min(1, this.f + dt * 1.1); this.e = Math.min(1, this.e + dt * 1.7); u.uT.value = this.t; u.uF.value = this.f; u.uE.value = FERMO ? 1 : 1 - (1 - this.e) ** 3;

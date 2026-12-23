@@ -2,8 +2,9 @@
 // uso: node tools/node/negozio.mjs misure <soldato.json>          pezzi del soldato a riposo, letti poi da tools/blender/accessori.py
 //      node tools/node/negozio.mjs icone [rubriche] [nomi,...]    icone 192x150 a fondo trasparente in assets/ui/skin/ico
 //      node tools/node/negozio.mjs ritratti [nomi,...]            figure alte 360x720 dei personaggi in assets/ui/skin/ritratti
+//      node tools/node/negozio.mjs ingombro <corpi.json>          superfici a riposo di soldato e personaggi, lette poi da tools/blender/emote.py
 //      node tools/node/negozio.mjs quote <quote.json>             quote del terreno, lette poi da tools/textures/curve.py
-// rubriche: s divise, t testa, v viso, b schiena, w vernici, k ciondoli, p paracadute, u personaggi
+// rubriche: s divise, t testa, v viso, b schiena, w vernici, k ciondoli, p paracadute, u personaggi, e emote
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,11 @@ p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://lo
 
 if (cosa === 'misure') {
   const o = await p.evaluate(async () => { const { M } = await import('./js/models.js'), r = { pos: {}, p: {} }; for (const n in M.soldier.pos) r.pos[n] = M.soldier.pos[n].toArray(); for (const n of Object.keys(M.soldier.by).filter((n) => /_0$/.test(n))) { const g = M.soldier.by[n], a = g.attributes.position, P = []; for (let i = 0; i < a.count; i++) P.push(+a.getX(i).toFixed(4), +a.getY(i).toFixed(4), +a.getZ(i).toFixed(4)); r.p[n.slice(0, -2)] = { P, I: [...g.index.array] }; } const w = M.tp.falco; r.tp = Object.fromEntries(Object.entries(M.tp).map(([k, d]) => { d.geo.computeBoundingBox(); const b = d.geo.boundingBox; return [k, [b.min.toArray(), b.max.toArray(), d.pos.toArray(), d.scale.toArray()]]; })); return JSON.stringify(r); });
+  fs.writeFileSync(a1, o);
+} else if (cosa === 'ingombro') {
+  const o = await p.evaluate(async () => { const { M, persona, corpoDi } = await import('./js/models.js'), S = M.soldier, f = (v) => +v.toFixed(4), o = { ossa: S.names, pos: Object.fromEntries(S.names.map((n) => [n, S.pos[n].toArray()])), corpi: {} };
+    const leggi = (g) => { const p = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, P = [], B = []; for (let i = 0; i < p.count; i++) { P.push(f(p.getX(i)), f(p.getY(i)), f(p.getZ(i))); let b = 0, m = -1; for (const c of ['X', 'Y', 'Z', 'W']) { const w = W['get' + c](i); if (w > m) { m = w; b = I['get' + c](i); } } B.push(b); } return { P, B, T: [...g.index.array] }; };
+    o.corpi.soldato = leggi(corpoDi(['corpo', 'viso', 'helmet', 'cuffie', 'zaino'])[0]); const { PERSONAGGI } = await import('./js/skin.js'); for (const k in PERSONAGGI) if (PERSONAGGI[k].m) o.corpi[k] = leggi((await persona(k)).lod[0]); return JSON.stringify(o); });
   fs.writeFileSync(a1, o);
 } else if (cosa === 'quote') {
   fs.writeFileSync(a1, await p.evaluate(() => { const w = __uz.world, H = w.half, N = 513, a = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) a.push(+w.height(-H + 2 * H * i / (N - 1), -H + 2 * H * j / (N - 1)).toFixed(3)); return JSON.stringify({ H, N, a }); }));
@@ -37,13 +43,16 @@ if (cosa === 'misure') {
      if (q === 'v') { if (k === 'niente') { const g = pezzi(['viso']); g.add(vero('corti').children[0]); g.children[1].position.fromArray(S.pos.head.toArray()); return foto(g, [-.4, .02, -1]); } const d = K.VISI[k]; return d.a ? foto(vero(d.a), [-.42, .05, -1]) : foto(pezzi(d.pz), [-.42, .1, -1]); }
      if (q === 'b') { if (k === 'niente') return foto(pezzi(['corpo']), [.4, .1, 1], { box: box([-.32, 1.02, -.2], [.32, 1.6, .2]), r: .32 }); const d = K.SCHIENE[k]; return d.a ? foto(vero(d.a), [.5, .15, 1]) : foto(pezzi(d.pz), [.5, .15, 1]); }
      if (q === 'w') { await MM.loadWeapon('falco'); const g = MM.weaponMesh('falco', false); K.vernice(g.userData.mats.body, k); await attendi(300); return foto(g, [-1, .18, .28], { r: .175 }); }
+     if (q === 'e') { // un istante che racconta il gesto: [secondi, giro della figura, centro in altezza, mezza altezza, pendenza della camera]
+       const E = await import('./js/emote.js'); await E.emotePronte(); const [t, gi, y, r, su = .10] = ({ ciao: [2.0, .3, 1.25, .62], applauso: [.55, .5, 1.2, .62], attenti: [1.6, .5, 1.3, .60], passetto: [.45, .35, .95, .98], tifo: [.3, .3, 1.35, .78], boh: [.95, .2, 1.28, .60], nono: [.9, .3, 1.28, .60], flessioni: [.2, 1.0, .42, .60], saltelli: [.6, .2, 1.05, 1.12], confuso: [1.2, .4, 1.32, .58], rispetto: [1.7, .9, .98, .92], pugni: [.5, .4, 1.15, .75], pianto: [.6, .6, .46, .56], zombi: [.4, .7, 1.05, .85], machevuoi: [2.6, .35, 1.28, .56], bacio: [1.35, .6, 1.3, .58], calcio: [.58, .5, 1.0, 1.0], charleston: [.55, .35, .95, 1.0], cantante: [2.4, .5, 1.3, .60], disco: [1.75, .25, 1.1, 1.15], onda: [1.6, .7, .95, 1.0], lunare: [.35, 1.1, .92, 1.0], mortale: [.95, 1.2, 2.3, .85], assolo: [1.2, .4, 1.12, .74], tarantella: [.7, .3, 1.15, .92], vittoria: [.8, .3, 1.55, 1.1], aura: [.5, .4, .85, .90], nirvana: [1.4, .3, 1.0, .92], pizzaiolo: [1.05, .35, 1.62, .92, -.55] })[k] || [.5, .3, .95, 1];
+       const s = sold({ ...B, s: 'sabbia', t: 'cappellino' }); for (let z = 0; z < t; z += 1 / 60) { s.update({ v: [0, 0], pitch: 0, ground: 1, ads: false, emote: k }, 1 / 60); if (z < .04) await attendi(120); } E.UH.value = 200; const d = await foto(s.root, [-Math.sin(gi), su, -Math.cos(gi)], { box: box([-.4, y - .3, -.2], [.4, y + .3, .2]), r }); return d; }
      if (q === 'k') return k === 'niente' ? null : foto(vero(k), [.35, .1, -1]);
      if (q === 'p') { const g = FX.makeChute(K.VELE[k]); await attendi(300); return foto(g, [-.35, -.10, -1], { box: box([-2.6, 4.4, -2.6], [2.6, 6.6, 2.6]), r: 2.3 }); }
      return null; };
    window.K = K; });
- const L = await p.evaluate(() => ({ s: Object.keys(K.DIVISE), t: Object.keys(K.TESTE), v: Object.keys(K.VISI), b: Object.keys(K.SCHIENE), w: Object.keys(K.VERNICI), k: Object.keys(K.CIONDOLI), p: Object.keys(K.VELE), u: Object.keys(K.PERSONAGGI) }));
+ const L = await p.evaluate(() => ({ s: Object.keys(K.DIVISE), t: Object.keys(K.TESTE), v: Object.keys(K.VISI), b: Object.keys(K.SCHIENE), w: Object.keys(K.VERNICI), k: Object.keys(K.CIONDOLI), p: Object.keys(K.VELE), u: Object.keys(K.PERSONAGGI), e: Object.keys(K.EMOTE) }));
  if (cosa === 'ritratti') { const out = `${ROOT}/assets/ui/skin/ritratti`; fs.mkdirSync(out, { recursive: true }); for (const k of a1 ? a1.split(',') : L.u) { const b = Buffer.from((await p.evaluate((k) => window.fai('ritratto', k), k)).split(',')[1], 'base64'); fs.writeFileSync(`${out}/${k}.webp`, b); console.log(k, b.length); } }
- let n = 0, by = 0; const qs = cosa === 'ritratti' ? '' : a1 || 'ustvbwkp', solo = a2 ? a2.split(',') : null, out = `${ROOT}/assets/ui/skin/ico`; fs.mkdirSync(out, { recursive: true });
+ let n = 0, by = 0; const qs = cosa === 'ritratti' ? '' : a1 || 'ustvbwkpe', solo = a2 ? a2.split(',') : null, out = `${ROOT}/assets/ui/skin/ico`; fs.mkdirSync(out, { recursive: true });
  for (const q of qs) for (const k of L[q]) { if (solo && !solo.includes(k)) continue; const d = await p.evaluate(([q, k]) => window.fai(q, k), [q, k]); if (!d) continue; const b = Buffer.from(d.split(',')[1], 'base64'); fs.writeFileSync(`${out}/${q}-${k}.webp`, b); n++; by += b.length; }
  if (n) console.log(n, 'icone', by, 'byte');
 }

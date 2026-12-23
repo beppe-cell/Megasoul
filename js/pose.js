@@ -103,14 +103,14 @@ export function armHelp(Q, sd, S, E, H) {
 // --- clip: per fotogramma bacino (3) + rotazioni locali (4 per osso) in int16
 export function parseAnim(b) {
   const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
-  h.data = new Int16Array(b, 4 + n); h.nb = h.bones.length; h.st = 3 + h.nb * 4; return h;
+  h.data = new Int16Array(b, 4 + n); h.nb = h.bones.length; h.st = 3 + h.nb * 4 + (h.x || 0); return h; // x: parole in piu' per le dita (emote)
 }
 export class Mix {
   constructor(nb) { this.q = new Float32Array(nb * 4); this.h = [0, 0, 0]; this.nb = nb; }
   clear() { this.q.fill(0); this.h[0] = this.h[1] = this.h[2] = 0; }
   // aggiunge la clip al fotogramma f con peso w
-  add(name, f, w) {
-    if (w < .002) return; const A = M.anim, c = A.clips[name], n = c.n, D = A.data, q = this.q; let i, j;
+  add(name, f, w, A = M.anim) {
+    if (w < .002) return; const c = A.clips[name], n = c.n, D = A.data, q = this.q; let i, j;
     if (c.l) { f = ((f % n) + n) % n; i = f | 0; j = (i + 1) % n; } else { f = clamp(f, 0, n - 1); i = Math.min(f | 0, n - 1); j = Math.min(i + 1, n - 1); }
     const u = f - i; let a = (c.o + i) * A.st, b = (c.o + j) * A.st; for (let k = 0; k < 3; k++) this.h[k] += (D[a + k] * (1 - u) + D[b + k] * u) * w / 8192; a += 3; b += 3;
     for (let k = 0; k < this.nb * 4; k += 4) {

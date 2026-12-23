@@ -220,9 +220,8 @@ def cuori(s):        # occhiali a cuore
 # ---------- schiena (il giubbotto arriva a y = -0,143)
 Yb = -.150
 def cinghia(s, c='2a2b26'): pass
-@acc('chest', 'b')
-def chitarra(s):
-    M = T(.015, Yb + .0045, 1.235) @ ry(-.62); C = []
+def corpo_chitarra(s, M):
+    C = []
     for t in np.linspace(0, 2 * PI, 40, endpoint=False): z = -math.cos(t); C.append((math.sin(t) * (.112 - .022 * z - .030 * math.exp(-((z - .22) / .30) ** 2) + .0), z * .165))
     C = [(-x, z) for x, z in C]; N = M @ T(0, 0, -.06); s.lastra(C, -.055, '8a3f16', opa(.22), N, .004, ang=30); s.lastra([(x * .955, z * .965) for x, z in C], -.002, 'd99a4e', opa(.18), N @ T(0, -.0545, 0), 0)
     s.giro([(.037, 0), (.034, .0015), (0, .0015)], '120c08', opa(.7), 20, M=N @ T(0, -.0565, .035) @ rx(PI / 2)); s.giro([(.046, 0), (.041, .0012), (.036, .0012)], '3a1d0c', opa(.4), 20, M=N @ T(0, -.0562, .035) @ rx(PI / 2))
@@ -230,6 +229,8 @@ def chitarra(s):
     for k in range(9): s.cassa((0, 0, 0), (.040, .0014, .0018), 'c9c4b4', met(.3), 0, N @ T(0, -.0645, .335 - k * .026))
     for k in range(4): x = -.012 + k * .008; s.tubo([N @ Vector((x, -.0655, .44)), N @ Vector((x, -.0650, -.074))], .0008, 'd9d6cc', met(.25), 4, tappi=False)
     for k in range(6): m = 1 if k % 2 else -1; s.sfera(N @ Vector((m * .040, -.050, .455 + (k // 2) * .030)), (.008, .005, .006), 'c9a14a', met(.3), 8, 5)
+@acc('chest', 'b')
+def chitarra(s): corpo_chitarra(s, T(.015, Yb + .0045, 1.235) @ ry(-.62))
 @acc('chest', 'b')
 def katana(s):       # due spade incrociate nei foderi
     for m in (1, -1):
@@ -298,6 +299,29 @@ def pallone(s):
 
 
 # --- dal pezzo ai vertici: normali con spigoli vivi, ombra nei contatti, due livelli
+# ---------- oggetti di scena delle emote: origine nel punto che conta (corde sopra la buca, presa, centro), mossi dal gioco
+@acc('scena', 's')
+def assolo(s): corpo_chitarra(s, rz(PI) @ T(0, .0655, .025))
+@acc('scena', 's')
+def microfono(s):    # asse in alto, capsula in cima
+    s.giro([(0, -.098), (.0115, -.098), (.0125, -.095), (.0130, -.060), (.0155, .020), (.0190, .055), (.0190, .062), (0, .062)], '17181b', opa(.42), 20); s.giro([(.0196, .046), (.0202, .048), (.0202, .054), (.0196, .056)], 'c9a14a', met(.25), 20); s.giro([(.0134, -.090), (.0140, -.088), (.0140, -.082), (.0134, -.080)], 'c9a14a', met(.25), 18)
+    s.sfera((0, 0, .086), (.0262, .0262, .0280), '8d9196', met(.42), 20, 12); s.giro([(.0265, .079), (.0282, .081), (.0282, .090), (.0265, .092)], 'c9ccd0', met(.2), 24); s.cassa((0, .0150, .012), (.007, .005, .018), 'd8432a', opa(.4), .0012)
+    for k in range(7): t = k / 7 * PI; s.tubo([(math.cos(t) * math.sin(q) * .0268, math.sin(t) * math.sin(q) * .0268, .086 + math.cos(q) * .0286) for q in np.linspace(-PI * .82, PI * .82, 21)], .0007, 'd5d8dc', met(.2), 4, tappi=False)
+@acc('scena', 's')
+def tamburello(s):   # disco nel piano xz, pelle verso +y
+    R = .118; s.giro([(R, -.022), (R + .0045, -.0215), (R + .0055, 0), (R + .0045, .0215), (R, .022), (R - .0035, .0215), (R - .0035, -.0215), (R, -.022)], 'b5652a', opa(.35), 40, M=rx(-PI / 2)); s.giro([(R + .0052, .0085), (R + .0068, .0095), (R + .0068, .0205), (R + .0040, .0235), (R - .002, .0238)], 'c8102e', opa(.55), 40, M=rx(-PI / 2)); s.giro([(R - .001, .0228), (R * .55, .0232), (0, .0232)], 'efe3c8', opa(.8), 40, M=rx(-PI / 2)); s.giro([(0, .0205), (R * .55, .0205), (R - .003, .0200)], 'd9c8a2', opa(.85), 32, M=rx(-PI / 2), dentro=True)
+    s.giro([(R * .40, .0236), (R * .47, .0238), (R * .54, .0236)], '1f7a4a', opa(.7), 32, M=rx(-PI / 2)); s.giro([(R * .56, .0236), (R * .60, .0238), (R * .64, .0236)], 'c8102e', opa(.7), 32, M=rx(-PI / 2))
+    for k in range(8):
+        a = (k + .5) / 8 * 2 * PI; m = ry(a) @ T(0, -.004, R + .002)
+        for d in (-.0032, .0032): s.giro([(0, -.0008), (.0135, -.0012), (.0150, 0), (.0135, .0012), (.005, .0026), (0, .0028)], 'e0b04a', met(.22), 14, M=m @ T(0, d, 0) @ rx(-PI / 2))
+    for k, c in enumerate(('c8102e', 'f1e8d6', '1f7a4a')): x = .010 * (k - 1); s.tubo([(x, .012, -R - .004), (x * 2.2, .020, -R - .050), (x * 3.4 + .008, .010, -R - .100), (x * 4.4, .018, -R - .150)], [.0050, .0055, .0050, .0040], c, opa(.75), 6, su=(0, 1, 0), piatto=.22)
+@acc('scena', 's')
+def impasto(s):      # disco di pasta: bordo gonfio, centro sottile, infarinato
+    b = lambda t, j: (1 + .030 * math.sin(3 * t + .7) + .018 * math.sin(7 * t + 2.1), .0016 * math.sin(5 * t + j) * (j > 1))
+    s.giro([(0, -.0045), (.060, -.0048), (.118, -.0052), (.142, -.0090), (.158, -.0085), (.170, 0), (.164, .0088), (.150, .0110), (.136, .0075), (.120, .0030), (.060, .0024), (0, .0026)], 'ecd6a8', opa(.86), 44, onda=b, ang=75)
+    r = np.random.default_rng(5)
+    for k in range(26): t, q = r.uniform(0, 2 * PI), .130 * math.sqrt(r.uniform(.02, 1)); s.sfera((math.sin(t) * q, math.cos(t) * q, .0030), (r.uniform(.006, .016), r.uniform(.005, .012), .0006), 'fbf3e2', opa(.95), 8, 3, M=rz(r.uniform(0, 3)))
+
 def orienta(V, F):       # facce verso fuori, parte per parte; le lastre a una faccia restano come sono
     bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
     for f in F:
@@ -346,11 +370,11 @@ def ombra(P, N, I, X, n=48, dist=.10):     # quanto cielo vede ogni vertice, con
 def main():
     src, out = sys.argv[1:3]; ant = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else None; nomi = sys.argv[4:] or list(A); S = json.load(open(src)); g = lambda n: (np.array(S['p'][n]['P']).reshape(-1, 3)[:, [0, 2, 1]] * [1, -1, 1], np.array(S['p'][n]['I']).reshape(-1, 3))
     def unisci(*n): V, F, o = [], [], 0; [(V.append(g(k)[0]), F.append(g(k)[1])) for k in n]; q = np.cumsum([0] + [len(v) for v in V[:-1]]); return np.concatenate(V), np.concatenate([f + k for f, k in zip(F, q)])
-    base = {'t': unisci('viso'), 'T': None, 'v': unisci('viso'), 'b': unisci('corpo'), 'c': None}; pos = S['pos']; capo, dati, W = {}, b'', {}
+    base = {'t': unisci('viso'), 'T': None, 'v': unisci('viso'), 'b': unisci('corpo'), 'c': None, 's': None}; pos = S['pos']; capo, dati, W = {}, b'', {}
     for n in nomi:
-        osso, tipo, f = A[n]; s = Pezzo(); f(s); L = []; c0 = np.zeros(3) if osso == 'arma' else np.array(pos[osso]) * [1, 1, 1]
+        osso, tipo, f = A[n]; s = Pezzo(); f(s); L = []; c0 = np.zeros(3) if osso in ('arma', 'scena') else np.array(pos[osso]) * [1, 1, 1]
         for rid in (1., .30) if osso != 'arma' else (1.,):
-            P, N, C, I = mondo(s.p, 0, rid); ao = ombra(P, N, I, base[tipo], dist=.10 if osso != 'arma' else .012) if rid == 1. else None
+            P, N, C, I = mondo(s.p, 0, rid); ao = ombra(P, N, I, base[tipo], dist=.012 if osso == 'arma' else .10) if rid == 1. else None
             if ao is not None: tree = [(Vector(p), k) for p, k in zip(P, ao)]; from mathutils.kdtree import KDTree; kd = KDTree(len(P)); [kd.insert(v, i) for i, (v, _) in enumerate(tree)]; kd.balance(); ao0 = ao
             else: ao = np.array([ao0[kd.find(Vector(p))[1]] for p in P])
             C = C.copy(); em = C[:, 3] == 0; C[:, :3] *= np.where(em, 1, .30 + .70 * ao ** 1.3)[:, None]

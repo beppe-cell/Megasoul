@@ -6,6 +6,7 @@ import { WEAPONS, AMMO, damageAt, magSize, reloadT, PLATES, PLATE, HP } from './
 import { Body, hitPlayer, corpo } from './physics.js';
 import { Riparo, trova, punto } from './riparo.js';
 import { clamp, damp, lerp, ss } from './soldier.js';
+import { EMOTE } from './skin.js';
 
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), e1 = new THREE.Vector3();
 const RAD = Math.PI / 180, TAU = Math.PI * 2;
@@ -104,7 +105,14 @@ export class Bots {
     if ((B.think -= dt) < 0) { B.think = rnd(.35, .8); if (B.tgt) this.decidi(p, t); if (!B.tgt) { if (B.st !== 'libero' && B.st !== 'fuga') B.st = 'libero'; if (this.budget > 0) this.pensa(p, t); else B.think = rnd(.02, .12); } }
     M.x = M.z = 0; M.sp = 0; M.sprint = M.cr = M.jump = false; M.lento = 1; p.ads = false; B.mira = 0; if (B.R && B.st !== 'coperto' && B.st !== 'sporgi') B.R = null; const le0 = p.le; this[B.st](p, t, dt, W); if (!B.R || p.le === le0) p.le = Math.abs(p.le) < .01 ? 0 : damp(p.le, 0, 14, dt);
     if (B.ferma > t && B.st === 'libero') M.sp = 0; if (B.giu > t) M.cr = true; if (B.heal > 0) { M.sprint = false; M.sp = Math.min(M.sp, 2.7); p.ads = false; }
-    this.muovi(p, t, dt, W); this.guarda(p, t, dt, W); this.grilletto(p, t, dt, W); G.auto(p);
+    this.festeggia(p, t); this.muovi(p, t, dt, W); if (!p.em) this.guarda(p, t, dt, W); this.grilletto(p, t, dt, W); G.auto(p);
+  }
+
+  // chi ha appena eliminato qualcuno, ogni tanto, si concede un'emote; chi vince la fa di sicuro. Smette appena succede qualcosa
+  festeggia(p, t) {
+    const G = this.G, B = p.b, M = this.M, vinto = G.over && G.win === p; if (vinto && !p.em) B.emI = B.emI || t + .4;
+    if (B.emI && t > B.emI) { B.emI = 0; const pronto = !B.tgt && B.st === 'libero' && B.heal <= 0 && !p.air && t - B.hurt > 2, l = p.e.g.filter(Boolean), k = l[(Math.random() * l.length) | 0]; if (k && pronto && !G.spazio(p, EMOTE[k])) { p.em = k; p.volta = p.volta ? 0 : 1; B.emF = t + rnd(2.4, 5.5); B.emN = 0; } else if (k && pronto && (B.emN = (B.emN || 0) + 1) < 5) B.emI = t + .6; else B.emN = 0; }   // poco spazio: riprova qualche passo piu' in la'
+    if (!p.em) return; if (!vinto && (B.tgt || t > B.emF || B.st !== 'libero')) { p.em = null; return; } M.sp = 0; M.sprint = M.jump = false; M.cr = !!EMOTE[p.em].terra; B.ferma = t + .25;
   }
 
   // --- sensi: ogni avversario in vista fa salire un'attenzione; si accorge di lui solo quando e' piena
@@ -130,7 +138,7 @@ export class Bots {
   }
   nuovo(p, q, t) { // si accorge di qualcuno: sorpresa, tempo di reazione, mira ancora larga
     const B = p.b, D = Math.hypot(q.x - p.x, q.z - p.z), calmo = t - B.loud > 6 && t - B.hurt > 6; B.tgt = q; B.know = [q.x, q.y, q.z]; B.pp = [q.x + gau() * D * .035, q.y, q.z + gau() * D * .035]; B.pv = [0, 0]; B.react = lerp(.55, .22, B.s) * rnd(.75, 1.5) + (calmo ? rnd(.05, .4) : 0) + (dado(.12 * (1 - B.s)) ? .55 : 0); B.set = 1; B.lf = lerp(rnd(.1, 1.15), rnd(.7, 1.1), B.s); B.alt = dado(.62) ? 1.15 : dado(.2 + B.s * .6) ? 1.36 : .85; B.raff = 0; B.racc = null; B.heal = 0; B.ferma = 0; B.think = Math.min(B.think, B.react * .7); if (B.st === 'libero' || B.st === 'cerca') { B.st = 'scontro'; B.via = null; B.meta = null; } B.strT = 0; }
-  molla(p, t) { const B = p.b; if (B.tgt && !B.tgt.alive) B.ferma = t + rnd(.3, 1.3); B.tgt = null; B.vis = false; B.st = 'libero'; B.via = null; B.meta = null; B.think = Math.min(B.think, .3); B.oT = 0; }
+  molla(p, t) { const B = p.b; if (B.tgt && !B.tgt.alive) { B.ferma = t + rnd(.3, 1.3); if (dado(.12 + .3 * B.ag)) B.emI = t + rnd(.5, 1.4); } B.tgt = null; B.vis = false; B.st = 'libero'; B.via = null; B.meta = null; B.think = Math.min(B.think, .3); B.oT = 0; }
   udito(p, t) {
     const B = p.b; for (const [x, z, r, f] of this.noise) { if (f === p || (B.tgt && B.vis)) continue; const D = Math.hypot(x - p.x, z - p.z); if (D > r * lerp(.5, .95, B.s) * (p.sprint ? .7 : 1) || (t - B.loud < 1.2 && !dado(.3))) continue; const er = D * lerp(.32, .12, B.s); B.lx0 = x + gau() * er; B.lz0 = z + gau() * er; B.loud = t; B.vicino = D < 14; if (!B.tgt && (D < 45 || dado(.4))) { B.all = [B.lx0, B.lz0]; B.giraT = t + rnd(.15, .6); B.allT = B.giraT + rnd(.8, D < 25 ? 3 : 1.7); } if (!B.tgt && D < 25) B.think = Math.min(B.think, rnd(.2, .7)); }
   }

@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { M, LOOKS, tpWeapon, corpoDi, persona, lasciaPersona } from './models.js';
 import { litMaterial } from './gfx.js';
 import { WEAPONS } from './weapons.js';
-import { accessoriPronti, forma, divisa, pezziDi, verniceDi, PERSONAGGI } from './skin.js';
+import { accessoriPronti, forma, divisa, pezziDi, verniceDi, PERSONAGGI, EMOTE } from './skin.js';
+import { pronta, clipDi, giroDi, segui, Effetto } from './emote.js';
 import { v3, qt, ypr, aimFrom, twoBone, hinge, elbow, limit, armHelp, Mix, setBody, inside, front, D0, OFF, LEN, clamp, lerp, ss, damp, wrap, molla, spinta } from './pose.js';
 export { clamp, lerp, ss, damp } from './pose.js';
 
@@ -17,6 +18,8 @@ const POSE = { corsa: [.433, -.007, .128, .141, -.099, -.377], corsaP: [-.046, -
 const BLADE = col(2); // quanto si girano le spalle: piu' l'arma e' lunga, piu' la spalla sinistra va avanti
 export const SKINS = [[1, 1, 1], [.86, .74, .66], [.60, .44, .36], [.33, .24, .195], [1.06, .97, .90]];
 const PIEGA = .36;            // busto di chi si sporge da un riparo, in radianti
+const DITA = ['thb', 'idx', 'mid', 'rng', 'pin'], RACC = [0, -.62, -.20, .22, .66], C45 = Math.SQRT1_2; // RACC: verso il medio, con le dita a punta
+const ASSE = [new THREE.Vector3(C45, -C45, 0), new THREE.Vector3(-C45, -C45, 0)], DORSO = [new THREE.Vector3(C45, C45, 0), new THREE.Vector3(-C45, C45, 0)]; // assi delle mani a riposo: verso le dita, dorso
 const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 
 export class Soldier {
@@ -74,17 +77,17 @@ export class Soldier {
     S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); molla(S.cl, ['p', 'r', 'y'], 15, dt); molla(S.cl, ['h'], 20, dt); S.cl.p = clamp(S.cl.p, -.24, .24); S.cl.r = clamp(S.cl.r, -.18, .18); S.cl.y = clamp(S.cl.y, -.16, .16);
     S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
     if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
-    const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : 'g';
-    if (key !== S.key) { if (S.key) { S.fade = 1; S.fadeT = key === 'd' ? .16 : .35; S.now.forEach((q, i) => S.old[i].copy(q)); S.oldH.copy(S.P.hips); } S.key = key; S.dead = 0; S.clip = null; S.sw.R = S.sw.L = null; }
-    if (key === 'd') S.die(dt); else if (key === 'f') S.fly(s, dt); else S.walk(s, dt);
-    S.finish(dt);
+    const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : s.emote && pronta(s.emote) ? 'e' + s.emote + (s.volta || 0) : 'g';
+    if (key !== S.key) { if (S.key) { S.fade = 1; S.fadeT = key === 'd' ? .16 : .35; S.now.forEach((q, i) => S.old[i].copy(q)); S.oldH.copy(S.P.hips); } if (S.ogg) S.scena(null); if (S.ef) S.ef.gr = -1; S.key = key; S.dead = S.et = 0; S.clip = null; S.sw.R = S.sw.L = null; }
+    if (key === 'd') S.die(dt); else if (key === 'f') S.fly(s, dt); else if (key !== 'g') S.balla(s, dt); else S.walk(s, dt);
+    S.finish(dt); const fx = key[0] === 'e' ? EMOTE[s.emote].fx : null; if (fx && (!S.ef || S.ef.tipo !== fx)) { if (S.ef) S.ef.togli(); S.ef = new Effetto(fx, S.root); } if (S.ef && !S.ef.passo(S.P, S.Q, !!fx, S.et, fx ? giroDi(s.emote) : 1, dt, !fx || !!clipDi(s.emote).l)) { S.ef.togli(); S.ef = null; }
   }
   at(n, p) { return this.P[n].copy(OFF[n]).applyQuaternion(this.Q[p]).add(this.P[p]); }
   // posa della miscela di clip -> rotazioni e posizioni globali
   pose() { const { P, Q, N, pi, mix } = this; for (let i = 0; i < N.length; i++) { const q = Q[N[i]], p = pi[i]; mix.get(i, q); if (p < 0) P[N[i]].set(mix.h[0], mix.h[1], mix.h[2]); else { q.premultiply(Q[N[p]]); this.at(N[i], N[p]); } } }
 
   walk(s, dt) {
-    const S = this, { P, Q, mix } = S, F = M.anim.fps, C = M.anim.clips; if (!S.fk && S.wk) S.fingers(1); S.gun.visible = !!S.wk; S.sway = 0;
+    const S = this, { P, Q, mix } = S, F = M.anim.fps, C = M.anim.clips; if (S.fk !== 1 && S.wk || S.fk < 0) S.fingers(S.wk ? 1 : 0); S.gun.visible = !!S.wk; S.sway = 0;
     // direzione del passo: di lato il bacino si gira, all'indietro le gambe vanno al contrario
     const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.da += wrap(a - S.da) * (1 - Math.exp(-11 * dt)); S.da = clamp(S.da, -2, 2); }
     const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9, lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
@@ -192,6 +195,26 @@ export class Soldier {
       twoBone(T, A, LEN.thigh, LEN.shin, _e, P['shin' + sd], _n); hinge(sd, 'thigh', T, P['shin' + sd], _n, Q['thigh' + sd]); hinge(sd, 'shin', P['shin' + sd], A, _n, Q['shin' + sd]); Q['foot' + sd].copy(Q['shin' + sd]).multiply(_q.setFromAxisAngle(X, -.5)); Q['toe' + sd].copy(Q['foot' + sd]); S.at('toe' + sd, 'foot' + sd);
     }
   }
+  // emote: tutto il corpo viene dalla clip, dita comprese. s.piano: di quanto sale il suolo per metro verso destra e all'indietro
+  balla(s, dt) {
+    const S = this, { P } = S, c = clipDi(s.emote), A = M.emote; S.gun.visible = false; S.et += dt; const f = S.et * (c.f || A.fps); S.mix.clear(); S.mix.add(s.emote, f, 1, A); S.pose(); S.fk = -1; S.mano(A, c, f); if (s.piano) S.pendio(s.piano); const su = EMOTE[s.emote].su; if (su) { const y = (su + Math.sin(S.et * 1.6) * .035) * ss(0, .9, S.et); for (const n of S.N) P[n].y += y; }
+    if (c.s) { if (!S.ogg) S.scena(c.s); if (S.ogg.m && c.s.t) segui(S.ogg.m, c, f); }
+  }
+  // su un pendio ogni piede si sposta con il suolo sotto di lui: il corpo scende quanto il piede piu' basso, l'altra gamba si piega
+  pendio([gx, gz]) {
+    const { P, Q, N } = this, h = SIDES.map((sd) => clamp(P['foot' + sd].x * gx + P['foot' + sd].z * gz, -.24, .24)), m = Math.min(h[0], h[1]); if (Math.max(Math.abs(h[0]), Math.abs(h[1])) < .004) return; for (const n of N) P[n].y += m;
+    for (const [k, sd] of SIDES.entries()) { if (h[k] - m < .002) continue; const T = P['thigh' + sd], K = P['shin' + sd], A = P['foot' + sd]; _p.copy(K).sub(T).addScaledVector(_d.subVectors(A, T), -.5).addScaledVector(_e.set(0, 0, -1).applyQuaternion(Q.hips), .02); A.y += h[k] - m; twoBone(T, A, LEN.thigh, LEN.shin, _p, K, _n); hinge(sd, 'thigh', T, K, _n, Q['thigh' + sd]); hinge(sd, 'shin', K, A, _n, Q['shin' + sd]); this.at('toe' + sd, 'foot' + sd); }
+  }
+  // oggetto di scena dell'emote: chitarra, tamburello, microfono, impasto
+  scena(s) {
+    if (this.ogg && this.ogg.m) this.ogg.m.removeFromParent(); this.ogg = null; if (!s) return; const o = this.ogg = { m: null };
+    accessoriPronti().then(() => { if (this.ogg !== o || this.via) return; this.matA ||= litMaterial({ vertexColors: true, finitura: true }); const m = o.m = new THREE.Mesh(forma(s.id).l[0], this.matA); m.frustumCulled = false; m.layers.enable(1); if (s.p) { m.position.fromArray(s.p); m.quaternion.fromArray(s.q); } (s.osso ? this.B[s.osso] : this.root).add(m); this.lit = false; }).catch(() => {});
+  }
+  // dita dalla clip: nocca e seconda falange, la terza segue; pollice: opposizione e piega; undicesimo valore: dita raccolte a punta
+  mano(A, c, f) {
+    f = c.l ? f % c.n : Math.min(f, c.n - 1); const i = f | 0, j = c.l ? (i + 1) % c.n : Math.min(i + 1, c.n - 1), u = f - i, D = A.byte ||= new Int8Array(A.data.buffer, A.data.byteOffset), a = ((c.o + i + 1) * A.st - A.x) * 2, b = ((c.o + j + 1) * A.st - A.x) * 2;
+    for (let h = 0; h < 2; h++) for (let k = 0; k < 5; k++) { const o = h * 11, v = (n) => lerp(D[a + o + n], D[b + o + n], u) / 80, s = h ? 'L' : 'R', g = h ? 1 : -1, p = v(k * 2), q = v(k * 2 + 1), n = DITA[k], B1 = this.B[n + 1 + s].quaternion; if (k) B1.setFromAxisAngle(DORSO[h], -g * RACC[k] * v(10)).multiply(_q.setFromAxisAngle(Z, g * p)); else B1.setFromAxisAngle(ASSE[h], g * p); this.B[n + 2 + s].quaternion.setFromAxisAngle(Z, g * q); this.B[n + 3 + s].quaternion.setFromAxisAngle(Z, g * q * .7); }
+  }
   die(dt) { // caduta presa da una clip, scelta secondo da dove arriva il colpo (this.from: angolo rispetto al corpo)
     const S = this; if (S.fk) S.fingers(0); S.gun.visible = false; if (!S.clip) { const a = S.from ?? (Math.random() < .5 ? 0 : 3), l = Math.random() < .25 ? DIE.any : Math.abs(a) < 1.7 ? DIE.back : DIE.front; S.clip = l[(Math.random() * l.length) | 0]; S.from = undefined; S.dt0 = 0; }
     const c = M.anim.clips[S.clip]; S.dt0 += dt; S.dead = Math.min(1, S.dt0 * 1.15 / c.d + .0001); if (S.skip) { S.dead = 1; S.fade = S.fluid = 0; S.skip = false; } S.mix.clear(); S.mix.add(S.clip, S.dead * (c.n - 1), 1); S.pose(); for (const sd of SIDES) { limit(S.Q['foot' + sd], S.Q['shin' + sd], .95); limit(S.Q['toe' + sd], S.Q['foot' + sd], .8); S.at('toe' + sd, 'foot' + sd); H[sd].copy(S.P['hand' + sd]); HQ[sd].copy(S.Q['hand' + sd]); _p.copy(S.P['fore' + sd]).sub(S.P['arm' + sd]).addScaledVector(_d.subVectors(H[sd], S.P['arm' + sd]), -.5); S.arm(sd, 0, _p); }
@@ -227,7 +250,7 @@ export class Soldier {
     const u = this.mat.uniforms; for (const m of [this.matA, this.matP, this.w && this.w.children[0].material]) if (m) { const w = m.uniforms; w.uUp.value.copy(u.uUp.value); w.uDn.value.copy(u.uDn.value); w.uSun.value = u.uSun.value; }
   }
   muzzle(o) { if (!this.w) return o.setFromMatrixPosition(this.root.matrixWorld).setY(this.root.position.y + 1.4); return o.copy(this.w.userData.sock.muzzle).applyMatrix4(this.gun.matrixWorld); }
-  dispose() { this.via = true; if (this.per) { this.per.n--; this.per = null; this.matP.dispose(); } this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }
+  dispose() { this.via = true; if (this.ef) { this.ef.togli(); this.ef = null; } if (this.per) { this.per.n--; this.per = null; this.matP.dispose(); } this.nAcc = -1; if (this.corpo) { this.corpo.n--; this.corpo = null; } this.skel.dispose(); this.mat.dispose(); if (this.matA) this.matA.dispose(); }
 }
 // punti estremi dell'arma, fetta per fetta dal calcio in avanti: servono a tenerla fuori dal giubbotto
 const HULL = {};

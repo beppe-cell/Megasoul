@@ -75,3 +75,21 @@ export function ambient(w, s, m) {
   if (!C) return; if (!amb) { const mk = (f, q, type, lfo) => { const b = C.createBufferSource(); b.buffer = noise; b.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = C.createGain(); g.gain.value = 0; b.connect(fl); fl.connect(g); if (lfo) { const o = C.createOscillator(), k = C.createGain(), h = C.createGain(); o.frequency.value = lfo; k.gain.value = .4; h.gain.value = .6; o.connect(k); k.connect(h.gain); o.start(); g.connect(h); h.connect(out); } else g.connect(out); b.start(); return { g, fl }; }; const e = C.createOscillator(), eg = C.createGain(), ef = C.createBiquadFilter(); e.type = 'sawtooth'; e.frequency.value = 62; ef.type = 'lowpass'; ef.frequency.value = 260; eg.gain.value = 0; e.connect(ef); ef.connect(eg); eg.connect(out); e.start(); amb = { w: mk(420, .5, 'bandpass', .13), s: mk(700, .4, 'lowpass', .11), m: { g: eg } }; }
   const t = C.currentTime; amb.w.g.gain.setTargetAtTime(w * .5, t, .3); amb.w.fl.frequency.setTargetAtTime(350 + w * 700, t, .4); amb.s.g.gain.setTargetAtTime(s * .28, t, .5); amb.m.g.gain.setTargetAtTime(m * .22, t, .25);
 }
+// Musica delle emote (js/musica.js). I brani si calcolano in un filo a parte: a chi gioca non saltano fotogrammi. chi: chi balla.
+const balli = new Map(), brani = new Map(); let filo;
+function chiedi(id, giro) {
+  const k = id + '|' + giro.toFixed(3); if (brani.has(k)) return brani.get(k); if (filo === undefined) try { filo = new Worker(new URL('./musica.js' + V, import.meta.url), { type: 'module' }); filo.onmessage = (e) => { const f = filo.att.get(e.data.k); filo.att.delete(e.data.k); if (f) f(e.data); }; filo.onerror = () => { const l = [...filo.att.values()]; filo = null; for (const f of l) f(null); }; filo.att = new Map(); } catch (e) { filo = null; }
+  const fatto = (m) => { const b = C.createBuffer(1, m.x.length, m.sr); b.copyToChannel(m.x, 0); return { b, l: m.l, T: m.T }; }, qui = () => import('./musica.js').then((m) => fatto({ ...m.brano(id, giro), sr: m.SR }));
+  const p = filo ? new Promise((ok) => { filo.att.set(k, ok); filo.postMessage({ k, id, giro }); }).then((m) => m ? fatto(m) : qui()) : qui(); brani.set(k, p); p.catch(() => brani.delete(k)); return p;
+}
+export const prepara = (id, giro) => { if (C) chiedi(id, giro); };
+// si chiama a ogni fotogramma: o = { id, giro, volta, t secondi dall'inizio, p posizione (niente: sono io, o la prova nel negozio), g volume }; null la spegne
+export function ballo(chi, o) {
+  if (!C) return; const a = balli.get(chi), T = C.currentTime, q = o && place(o.p, 9); if (o && q.d > 46) o = null; const k = o && o.id + '|' + o.volta;
+  if (a && a.k !== k) { balli.delete(chi); a.via = true; if (a.n) { a.n.gain.setTargetAtTime(0, T, .06); a.s.stop(T + .4); } } if (!o) return; const g = (o.g ?? .9) * q.g * (o.p ? 1 - q.d / 48 : 1), pan = q.pan;
+  if (a && a.k === k) { if (a.n && T - a.T > .08) { a.T = T; a.n.gain.setTargetAtTime(g, T, .08); if (a.P) a.P.pan.setTargetAtTime(pan, T, .08); } a.g = g; return; }
+  const m = { k, T, g, t0: T - o.t }; balli.set(chi, m); chiedi(o.id, o.giro).then((x) => {
+    if (m.via) return; const n = m.n = C.createGain(), s = m.s = C.createBufferSource(); m.P = C.createStereoPanner ? C.createStereoPanner() : null; n.gain.value = m.g; s.buffer = x.b; s.loop = x.l; s.connect(n); if (m.P) { m.P.pan.value = pan; n.connect(m.P); m.P.connect(out); } else n.connect(out);
+    const da = C.currentTime - m.t0; if (!x.l && da >= x.T) { m.n = null; return; } s.start(0, x.l ? da % x.T : da);
+  }).catch(() => {});
+}
