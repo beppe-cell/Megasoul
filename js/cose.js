@@ -51,10 +51,10 @@ export class Cose {
     this.mod = C.mod.map(([n, lo, hi, s], k) => { const b = get('mv' + k); return { n, lo, hi, s, b, d: new DataView(b.buffer, b.byteOffset, b.byteLength), c: b.byteLength / 16, i: [u32(get('ma' + k)), u32(get('mb' + k))] }; });
     const ib = get('ci_'), d = new DataView(ib.buffer, ib.byteOffset, ib.byteLength), n = ib.byteLength / 36, L = this.luce = get('cl_'); this.sole = get('cs_'); this.co = []; let at = 0;
     for (let i = 0; i < n; i++) { const o = i * 36, m = new Float32Array(9), k = d.getUint8(o + 33); for (let j = 0; j < 9; j++) m[j] = d.getInt16(o + 12 + j * 2, true) / 8191; this.co.push({ p: [0, 4, 8].map((j) => d.getFloat32(o + j, true)), m, t: [ib[o + 30], ib[o + 31], ib[o + 32]], k, at, l: L.subarray(i * 144, i * 144 + 144) }); at += this.mod[k].c; }
-    this.gr = C.gr.map(([a, b, auto]) => {
+    this.gr = C.gr.map(([a, b, auto], n) => {
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let nv = 0; const ni = [0, 0];
       for (let i = a; i < b; i++) { const c = this.co[i], m = this.mod[c.k]; nv += m.c; ni[0] += m.i[0].length; ni[1] += m.i[1].length; for (let e = 0; e < 8; e++) { const x = e & 1 ? m.hi[0] : m.lo[0], y = e & 2 ? m.hi[1] : m.lo[1], z = e & 4 ? m.hi[2] : m.lo[2]; for (let j = 0; j < 3; j++) { const v = c.p[j] + c.m[j * 3] * x + c.m[j * 3 + 1] * y + c.m[j * 3 + 2] * z; if (v < lo[j]) lo[j] = v; if (v > hi[j]) hi[j] = v; } } }
-      return { a, b, auto, lo, hi, nv, ni, c: new THREE.Vector3(...lo.map((v, j) => (v + hi[j]) / 2)), r: Math.hypot(...lo.map((v, j) => hi[j] - v)) / 2, s: Math.max(...lo.map((v, j) => hi[j] - v)) / 2 + .001, d: 1e9, mesh: null, uso: 0 };
+      return { n, a, b, auto, lo, hi, nv, ni, c: new THREE.Vector3(...lo.map((v, j) => (v + hi[j]) / 2)), r: Math.hypot(...lo.map((v, j) => hi[j] - v)) / 2, s: Math.max(...lo.map((v, j) => hi[j] - v)) / 2 + .001, d: 1e9, mesh: null, uso: 0 };
     });
   }
 
@@ -77,9 +77,9 @@ export class Cose {
 
   via(g) { for (const m of g.mesh) { this.group.remove(m); m.geometry.dispose(); } g.mesh = null; }
 
-  // visibilita' e preparazione, una volta per fotogramma
-  update(cam, k) {
-    const [r0, r1, nmax, rc] = this.q.cose, p = cam.position, viste = this.viste ||= []; let att = null, n = 0; viste.length = 0;
+  // visibilita' e preparazione, una volta per fotogramma. v: che cosa si vede da qui (js/visto.js), i mobili stanno da n in poi
+  update(cam, k, v, n0) {
+    const [r0, r1, nmax, rc] = this.q.cose, p = cam.position, viste = this.viste ||= []; let att = null, aV = 0, n = 0, q = 0; viste.length = 0;
     for (const g of this.gr) {
       const x = Math.max(g.lo[0] - p.x, 0, p.x - g.hi[0]), y = Math.max(g.lo[1] - p.y, 0, p.y - g.hi[1] - .8), z = Math.max(g.lo[2] - p.z, 0, p.z - g.hi[2]); g.d = Math.hypot(x, y, z) + (y > 0 && !g.auto ? 4 : 0);      // un altro piano: basta il modello leggero
       if (g.mesh) g.mesh[0].visible = g.mesh[1].visible = false;
@@ -87,16 +87,16 @@ export class Cose {
     }
     viste.sort((a, b) => a.d - b.d);
     for (const g of viste) {
-      if (!g.auto && ++n > nmax) continue;
-      if (!g.mesh) { if (!att) att = g; continue; }
-      g.uso = ++this.t; if (!g.auto && g.d > r1 * k) continue;
+      const si = !v || v[n0 + g.n >> 3] >> (n0 + g.n & 7) & 1; if (!g.auto) q++;
+      if (!g.mesh) { if (si ? !att || !aV : !att && (g.auto || q <= nmax * 2)) { att = g; aV = si; } continue; }      // prima chi si vede; chi sta dietro il muro accanto si prepara lo stesso, cosi' e' pronto quando si svolta
+      g.uso = ++this.t; if (!si || !g.auto && (++n > nmax || g.d > r1 * k)) continue;
       const m = g.mesh[g.d < (g.auto ? rc * k : r0) ? 0 : 1]; m.visible = true; m.renderOrder = Math.max(g.d - 1, 0) * .001;
     }
     if (this.filo === undefined) this.avvia();
     if (this.arrivo) {      // una maglia per fotogramma: sale sulla scheda gia' pronta
       const { n: j, r } = this.arrivo, g = this.gr[j]; this.arrivo = null; this.coda = null; if (!g.mesh) this.monta(g, r);
       const v = this.gr.filter((g) => g.mesh && !g.auto && g.d > r1 * k + 10); if (v.length > 26) this.via(v.sort((a, b) => a.uso - b.uso)[0]);
-    } else if (att && !this.coda) { if (this.filo) { this.coda = att; this.codaT = performance.now(); this.filo.postMessage({ n: this.gr.indexOf(att), g: this.dati(att) }); } else this.monta(att, unisci(this, this.dati(att))); }
+    } else if (att && !this.coda) { if (this.filo) { this.coda = att; this.codaT = performance.now(); this.filo.postMessage({ n: att.n, g: this.dati(att) }); } else this.monta(att, unisci(this, this.dati(att))); }
     else if (this.coda && performance.now() - this.codaT > 4000) { this.filo = null; this.coda = null; }      // il filo non risponde piu'
   }
   // tutto e subito, per le prove e per l'inizio

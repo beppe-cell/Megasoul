@@ -104,15 +104,17 @@ vec3 tone(vec3 c) {
 // ultimo passo di ogni superficie piena: nell'alfa quanto supera il bianco (1 = niente), lo raccoglie bagliore.js
 vec4 chiudi(vec3 c) { return vec4(tone(c), 1.0 - uAl * clamp((max(c.r, max(c.g, c.b)) * uExpo - 1.7) * .20, 0.0, 1.0)); }`;
 
-export const SHADOW = /* glsl */`
-uniform highp sampler2D uShadow; uniform mat4 uShadowM; uniform float uShadowOn;
+// Ombre in tempo reale: la scheda confronta e sfuma da sola quattro punti a lettura, quindi quattro letture bastano per un bordo morbido.
+// Senza DynShadow (qualita' bassa) la funzione non fa niente.
+export let SHADOW = 'float dynShadow(vec3 wp) { return 1.0; }';
+const OMBRE = /* glsl */`
+uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform float uShadowOn;
 float dynShadow(vec3 wp) {
   if (uShadowOn < .5) return 1.0;
   vec3 p = (uShadowM * vec4(wp, 1.0)).xyz;
   if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0)))) return 1.0;
-  float z = p.z - .0022, s = 0.0; vec2 e = vec2(1.0 / 1024.0);
-  s += step(z, texture(uShadow, p.xy + e * vec2(-.6, -.6)).r); s += step(z, texture(uShadow, p.xy + e * vec2(.8, -.4)).r);
-  s += step(z, texture(uShadow, p.xy + e * vec2(-.4, .8)).r);  s += step(z, texture(uShadow, p.xy + e * vec2(.6, .6)).r);
+  const float e = 1.0 / 1024.0; p.z -= .0022;
+  float s = texture(uShadow, p + vec3(-.35, -.95, 0.0) * e) + texture(uShadow, p + vec3(.95, -.35, 0.0) * e) + texture(uShadow, p + vec3(.35, .95, 0.0) * e) + texture(uShadow, p + vec3(-.95, .35, 0.0) * e);
   vec2 b = smoothstep(vec2(0.0), vec2(.08), p.xy) * smoothstep(vec2(0.0), vec2(.08), 1.0 - p.xy);
   return mix(1.0, s * .25, b.x * b.y);
 }`;
@@ -195,7 +197,7 @@ export function worldMaterial(tex, nrm, lmI, lmD, imax, L, H, half, q, ril) {
   const N = Object.keys(L).length, P = [], W = [], Z = [], C = [];
   for (const [k, i] of Object.entries(L)) { P[i] = new THREE.Vector4(...LAY[k]); W[i] = new THREE.Vector3(...(WEAR[k] || [0, 0, 0])); Z[i] = SIZE[k]; C[i] = new THREE.Vector3(...(TONE[k] || [1, 1, 1])); }
   return new THREE.ShaderMaterial({
-    defines: { ARIAV: 1, ...(q.normals ? { NRM: 1 } : {}), ...(ril ? { POM: 1 } : {}), NL: N, STONE: L.stone, BRICK: L.brick, COBB: L.cobble },
+    defines: { ARIAV: 1, ...(q.normals ? { NRM: 1 } : {}), ...(ril ? { POM: 1 } : {}), NL: N, STONE: L.stone, BRICK: L.brick, COBB: L.cobble, LEGNO: L.wood, FERRO: L.metal, VERN: L.paint },
     uniforms: { ...U, uTex: { value: tex }, uNrm: { value: nrm }, uLmI: { value: lmI }, uLmD: { value: lmD }, uImax: { value: imax }, uLay: { value: P }, uWear: { value: W }, uSize: { value: Z }, uTone: { value: C }, uH: { value: H }, uHalf: { value: half }, uRil: { value: ril } },
     vertexShader: /* glsl */`
       attribute vec4 aTan; attribute vec2 aLm; attribute vec4 aCol; uniform vec4 uLay[NL]; uniform vec3 uWear[NL], uTone[NL]; uniform float uSize[NL], uHalf; uniform sampler2D uH;
@@ -241,6 +243,11 @@ export function worldMaterial(tex, nrm, lmI, lmD, imax, L, H, half, q, ril) {
         #ifdef NRM
           t = texture(uNrm, a).rgb; if (seam) t = textureGrad(uNrm, a, dx, dy).rgb;
         #endif
+        // scheggiature di legno, ferro e vernice: la foto ne ha poche e scure, e ripetute si riconoscono. Restano solo a chiazze, altrove si richiudono
+        int ly = int(vLay); if (ly == LEGNO || ly == FERRO || ly == VERN) {
+          vec3 md = textureLod(uTex, a, 5.0).rgb; float q = smoothstep(.80, .52, dot(alb, vec3(.333)) / max(dot(md, vec3(.333)), .01)) * (1.0 - .7 * smoothstep(.64, .78, z.a));
+          alb = mix(alb, md, q); t.xy = mix(t.xy, vec2(.5), q);
+        }
         alb *= vCol;
         vec3 ind = texture(uLmI, vLm).rgb; ind = ind * ind * uImax;
         float open = .25 + .75 * smoothstep(.12, .34, dot(ind, vec3(.2, .3, .5)));        // al chiuso i muri restano puliti
@@ -366,11 +373,12 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril
         n = normalize(mix(n, N, acqua)); r = mix(r * (1.0 - umido * .35), .04, acqua); om = mix(om, 1.0, acqua);
         float sh = vis > .01 ? dynShadow(vW) * NUBE(vW) * om : 1.0;
         vec3 c = alb * (ind + uSunCol * vis * max(dot(n, uSunDir), 0.0) * sh + lampo(vW, n));
+        // l'acqua a filo d'occhio, cioe' lontana, riflette case e alberi e non il cielo: niente macchie bianche in fondo alla strada
         #ifdef NRM
-          c += (uSunCol * glint(n, V, r) * vis * sh + mirror(n, V, r, ind)) * (1.0 - .75 * wg / tw);
-          if (acqua > .0) { float fr = pow(1.0 - max(dot(N, V), 0.0), 4.0); vec3 R = reflect(-V, N); vec3 ci = skyAt(vec3(R.x, abs(R.y) + .02, R.z), .6); ci = mix(vec3(dot(ci, vec3(.3, .59, .11))), ci, .5); c += acqua * (ci * (.06 + .62 * fr) * smoothstep(.10, .55, dot(ind, vec3(.333))) - c * fr * .55); }
+          c += (uSunCol * glint(n, V, r) * vis * sh + mirror(n, V, r, ind) * (1.0 - acqua)) * (1.0 - .75 * wg / tw);
+          if (acqua > .0) { float fr = pow(1.0 - max(dot(N, V), 0.0), 4.0); vec3 R = reflect(-V, N); vec3 ci = skyAt(vec3(R.x, abs(R.y) + .02, R.z), .6); ci = mix(vec3(dot(ci, vec3(.3, .59, .11))), ci, .5); ci = mix(ind * vec3(.46, .43, .37), ci, smoothstep(.015, .17, R.y + (n2 - .5) * .05)); c += acqua * (ci * (.06 + .62 * fr) * smoothstep(.10, .55, dot(ind, vec3(.333))) - c * fr * .55); }
         #else
-          { float fr = pow(1.0 - max(V.y, 0.0), 4.0); c += acqua * (vec3(.62, .72, .84) * (.05 + .55 * fr) * smoothstep(.10, .55, ind.g) - c * fr * .55); }   // Bassa: cielo di un colore solo
+          { float fr = pow(1.0 - max(V.y, 0.0), 4.0); c += acqua * (mix(ind * vec3(.46, .43, .37), vec3(.62, .72, .84), smoothstep(.015, .17, V.y)) * (.05 + .55 * fr) * smoothstep(.10, .55, ind.g) - c * fr * .55); }   // Bassa: cielo di un colore solo
         #endif
         gl_FragColor = chiudi(fogged(zoneGlow(c, vW), vW));
       }`,
@@ -631,11 +639,11 @@ export class DynShadow {
   constructor() {
     const s = 1024;
     this.rt = new THREE.WebGLRenderTarget(s, s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    this.rt.depthTexture = new THREE.DepthTexture(s, s, THREE.UnsignedIntType);
+    const d = this.rt.depthTexture = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     this.cam = new THREE.OrthographicCamera(-22, 22, 22, -22, 1, 90);
     this.cam.layers.set(1);
     this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
-    U.uShadow.value = this.rt.depthTexture;
+    U.uShadow.value = d; SHADOW = OMBRE;      // va creata prima dei materiali
     this.ord = (a, b) => !!a.object.isSkinnedMesh - !!b.object.isSkinnedMesh || a.id - b.id;     // figure e oggetti usano due shader: tenerli separati evita di cambiarlo a ogni pezzo
     this.v = new THREE.Vector3(); this.m = new THREE.Matrix4(); this.b = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   }

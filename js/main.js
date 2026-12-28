@@ -30,14 +30,18 @@ const err = async (t) => { if (await window.nuova) return; const e = $('#err'); 
 $('#ver').textContent = window.VER || '';
 
 const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, numeri: true, vol: .8, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));
-const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 32, lod: 22, px: 1, sh: false, erba: [13, .30], cose: [3, 13, 3, 14] }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 48, lod: 34, px: 1.6, sh: true, erba: [22, .62], cose: [6, 20, 5, 28], alone: true }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 75, lod: 50, px: 2, sh: true, erba: [32, 1], cose: [9, 30, 8, 45], alone: true, rilievo: true }];
+const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 42, lod: 25, px: 1, sh: false, erba: [13, .30], cose: [4, 16, 4, 18] }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 85, lod: 46, px: 1.6, sh: true, erba: [24, .62], cose: [8, 28, 7, 38], alone: true }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 130, lod: 68, px: 2, sh: true, erba: [34, 1], cose: [11, 40, 10, 55], alone: true, rilievo: true }];
 const shop = new Negozio(store), q = { ...QL[clamp((Q.has('q') ? Q.get('q') : opt.q) | 0, 0, 2)] }; if (Q.has('px')) q.px = +Q.get('px');
 
 const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow() : null, alone = q.alone ? new Bagliore(R, q.aa ? 4 : 0) : null; if (alone) U.uAl.value = 1; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null, sez = 'load', ruota = null; const cer = new Cerchio(R);
-function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, q.px); R.setPixelRatio(alone ? d : d * scale); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); punti(); }
+// la tela ha i punti veri dello schermo (fino a 2,6 milioni), il mondo se ne disegna di meno: li raccorda la chiusura di js/bagliore.js
+const TELA = Q.has('tela') ? +Q.get('tela') : Q.has('px') ? 0 : 3;
+function size() { const w = innerWidth, h = innerHeight; const v = devicePixelRatio || 1, d = Math.min(v, q.px); R.setPixelRatio(alone ? Math.max(d, Math.min(v, TELA, Math.sqrt(2.6e6 / (w * h)))) : d * scale); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); punti(); }
 // punti disegnati: con l'alone cambia solo quanto si usa dei bersagli, senza rifarli
 function punti() { const d = Math.min(devicePixelRatio || 1, q.px); if (alone) alone.size(innerWidth * d, innerHeight * d, scale); UH.value = (alone ? alone.alto : R.domElement.height) * .5; if (fx) fx.pm.material.uniforms.uH.value = UH.value; }
 const riposa = () => { if (state === 'menu' && !shop.on) cer.va($('#' + sez)); else if (G) centra(); }; addEventListener('resize', () => { size(); riposa(); }); size();
+// stanza in verticale: il cerchio prende lo spazio che resta sotto i nomi e il messaggio (--giu, css/menu.css)
+{ const m = $('#rmsg'), o = new ResizeObserver(() => { if (sez !== 'room' || !m.offsetHeight) return; $('#room').style.setProperty('--giu', m.offsetTop + m.offsetHeight + 'px'); cer.va($('#room'), .4); }); o.observe(m); o.observe($('#rlist')); }
 
 // una schermata alla volta; fuori dalla partita il cerchio corre al posto che la schermata gli da'
 const show = (id, s = .75, da) => { sez = id; for (const x of document.querySelectorAll('section')) if (x.id !== 'load') x.classList.toggle('on', x.id === id); document.body.classList.toggle('fermo', !!id); if (id && id !== 'shop' && !G) cer.va($('#' + id), s, da); centra(); };
@@ -48,7 +52,7 @@ function iride() { const e = $('#iride'), k = cer.k; if (matchMedia('(prefers-re
 const playing = () => state === 'game' && !document.querySelector('section.on:not(#load)');
 
 (async () => {
-  const TOT = 28.8e6; let got = 0; const segna = (p) => { $('#load').style.setProperty('--p', p); for (const e of document.querySelectorAll('.lperc')) e.textContent = Math.round(p * 100); }, dico = (t) => { for (const e of document.querySelectorAll('.lmsg')) e.textContent = t; }, pr = (n) => { got += n; segna(Math.min(.96, got / TOT)); }; const car = document.fonts ? document.fonts.load('italic 800 60px "Barlow C"').catch(() => {}) : 0;
+  const TOT = 29.4e6; let got = 0; const segna = (p) => { $('#load').style.setProperty('--p', p); for (const e of document.querySelectorAll('.lperc')) e.textContent = Math.round(p * 100); }, dico = (t) => { for (const e of document.querySelectorAll('.lmsg')) e.textContent = t; }, pr = (n) => { got += n; segna(Math.min(.96, got / TOT)); }; const car = document.fonts ? document.fonts.load('italic 800 60px "Barlow C"').catch(() => {}) : 0;
   let wg = 0; await Promise.all([world.load(R, (n) => { pr(n - wg); wg = n; }), loadModels(pr)]); dico('Accendo le luci'); await new Promise((r) => setTimeout(r, 20));
   initRig(); scene.add(world.group); world.lightPlants(); const cielo = makeSky(R, q.sky); scene.add(cielo); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(await createImageBitmap(im).catch(() => im), world.half); hud.show = show; hud.paga = (g, posto) => shop.paga(g, posto); hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene(); avvia(R);
   // prova generale: tutto cio' che comparira' in partita si disegna una volta adesso, dietro la schermata di caricamento
@@ -65,7 +69,7 @@ const MEZZA = .56, CUORE = 1.27, DIST = 2.3, guarda = new THREE.Vector3();
 function menuFrame(dt) {
   cer.passo(dt); const b = bg, p = b.s.root.position, W = innerWidth, H = innerHeight, k = cer.k; b.t += dt; U.uTime.value += dt; const B = 1.62 + Math.sin(b.t * .13) * .05;
   b.s.root.rotation.y = B + .34 + Math.sin(b.t * .25) * .05; b.s.update({ v: [0, 0], pitch: Math.sin(b.t * .4) * .03, ground: 1, ads: (b.t % 13) > 9 }, dt); b.s.light(world, p, dt);
-  guarda.set(p.x, p.y + CUORE, p.z); cam.position.set(p.x - Math.sin(B) * DIST, 0, p.z - Math.cos(B) * DIST); cam.position.y = Math.max(p.y + 1.16, world.height(cam.position.x, cam.position.z) + .4); cam.lookAt(guarda); cam.fov = 2 * Math.atan(MEZZA * H / 2 / Math.max(24, k.z) / DIST) * 180 / Math.PI; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - k.x, H / 2 - k.y, W, H); cam.updateMatrixWorld();
+  guarda.set(p.x, p.y + CUORE, p.z); cam.position.set(p.x - Math.sin(B) * DIST, 0, p.z - Math.cos(B) * DIST); cam.position.y = Math.max(p.y + 1.16, world.height(cam.position.x, cam.position.z) + .4); cam.lookAt(guarda); cam.fov = 2 * Math.atan(MEZZA * H / 2 / Math.max(3, k.z) / DIST) * 180 / Math.PI; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - k.x, H / 2 - k.y, W, H); cam.updateMatrixWorld();
 }
 
 // --- ciclo

@@ -6,6 +6,8 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { prendi } from './carica.js';
 import { Prato } from './prato.js';
 import { Cose } from './cose.js';
+import { Visto } from './visto.js';
+import { lanterna } from './faro.js';
 import { worldMaterial, glassMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING, NUBE, nubeAt } from './gfx.js';
 
 const V = window.ASSET_V || '', LAYERS = 25, OGGETTI = 14;      // l'ultimo strato e' la corteccia dei tronchi; OGGETTI: atlante di mobili e auto
@@ -78,8 +80,8 @@ export class World {
     let got = 0; const onp = (n) => { got += n; progress(got); };
     const col = Array.from({ length: LAYERS }, (_, i) => prendi(url(`tex/${String(i).padStart(2, '0')}.ktx2`)).then((b) => { onp(b.byteLength); return b; }));
     const ogg = Array.from({ length: OGGETTI }, (_, i) => prendi(url(`cose/${String(i).padStart(2, '0')}.ktx2`)).then((b) => { onp(b.byteLength); return b; }));
-    const [bin, wn, lv, lmi, lmd, tri, trd, trs, prb, ri] = await Promise.all([
-      prendi(url('world.bin')).then((b) => { onp(b.byteLength); return b; }),
+    const [bin, vis, wn, lv, lmi, lmd, tri, trd, trs, prb, ri] = await Promise.all([
+      ...['world', 'visto'].map((f) => prendi(url(f + '.bin')).then((b) => { onp(b.byteLength); return b; })),
       ...['world_n', 'leaves', 'lm_i', 'lm_d', 'tr_i', 'tr_d', 'tr_s', 'probes', ...(this.q.rilievo ? ['rilievo'] : [])].map((f) => image(f + '.webp', onp, f === 'tr_d' && (this.q.tex < 1024 || renderer.capabilities.maxTextureSize < 4096) ? 2048 : 0))]);
     const hl = new Uint32Array(bin, 0, 2)[1];
     const man = this.man = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 8, hl)));
@@ -127,9 +129,11 @@ export class World {
       m.userData = { d: c.d, c: new THREE.Vector3(...c.lo.map((a, i) => (a + c.hi[i]) / 2)), r: Math.hypot(...ce) * c.s };
       this.group.add(m); this.chunks.push(m);
     }
+    this.blF = man.chunks.findIndex((c) => !c.d && c.lo[0] < 152 && c.hi[0] > 152 && c.lo[2] < 141 && c.hi[2] > 141 && c.hi[1] > 25);      // il blocco con la cima del faro: se si vede lui, si vede la lanterna
     // --- terreno
     this.terrain(terrainMaterial(T, Nn, tex2d(trs), TI, TD, man.imax, man.layers, man.half, q, RI));
     this.vetri(get('gl'));
+    this.lanterna = lanterna(152, 20.98, 141); this.group.add(this.lanterna);
     // --- mare
     const sea = this.sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400, 1, 1).rotateX(-Math.PI / 2), seaMaterial(ht, this.half)); sea.renderOrder = 11; sea.frustumCulled = false; this.group.add(sea);
     this.plants(get, f32, u32, lv, T, Nn);
@@ -144,7 +148,7 @@ export class World {
     this.navGrid(); const lo = f32(get('lo')); this.loot = []; for (let i = 0; i < lo.length; i += 4) this.loot.push([lo[i], lo[i + 1], lo[i + 2], lo[i + 3]]);
     this.splat = pixels(trs); this.splatN = trs.width;
     this.cose = new Cose(this, man, get, await compressed(ogg, q.tex, Math.min(an, 4), renderer), q);
-    this.ray0 = new THREE.Ray(); if (q.erba) this.prato = new Prato(this, q, TI, TD, this.group);
+    this.visto = new Visto(vis, this.half); this.ray0 = new THREE.Ray(); if (q.erba) this.prato = new Prato(this, q, TI, TD, this.group);
     return this;
   }
 
@@ -157,7 +161,7 @@ export class World {
   chiome(x, z, r) { return this.alberi.filter((t) => t[5] !== 1 && Math.hypot(t[0] - x, t[2] - z) < r + 5); }
 
   terrain(mat) {
-    const n = this.hn, c = this.cell, h = this.half, H = this.H, K = 30;
+    const n = this.hn, c = this.cell, h = this.half, H = this.H, K = 30; this.tiles = [];
     const nor = (i, j) => { const a = H[j * n + Math.max(i - 1, 0)], b = H[j * n + Math.min(i + 1, n - 1)], d = H[Math.max(j - 1, 0) * n + i], e = H[Math.min(j + 1, n - 1) * n + i]; const v = new THREE.Vector3(a - b, 2 * c, d - e).normalize(); return v; };
     for (let cj = 0; cj < (n - 1) / K; cj++) for (let ci = 0; ci < (n - 1) / K; ci++) {
       const m = K + 1, P = new Float32Array(m * m * 3), N = new Int8Array(m * m * 4), I = new Uint16Array(K * K * 6);
@@ -171,7 +175,7 @@ export class World {
       // la diagonale e' la stessa del calcolo delle quote: da (0, 0) sud-ovest a ... in righe nord-sud la cella si spezza sull'altra
       for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const a = j * m + i; I[q++] = a; I[q++] = a + m; I[q++] = a + m + 1; I[q++] = a; I[q++] = a + m + 1; I[q++] = a + 1; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1));
-      const me = new THREE.Mesh(g, mat); me.matrixAutoUpdate = false; me.renderOrder = 5; this.group.add(me);
+      const me = new THREE.Mesh(g, mat); me.matrixAutoUpdate = false; me.renderOrder = 5; this.group.add(me); this.tiles.push(me);
     }
     // cornice di colline e fondale lontano: il mondo non finisce di colpo
     const g = new THREE.BufferGeometry(), P = [], I = [];
@@ -200,7 +204,9 @@ export class World {
   plants(get, f32, u32, lv, tex, nrm) {
     const t = tex2d(lv, { mip: true, srgb: true }); t.anisotropy = 4;
     const mat = this.leaf = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, defines: { BARK: LAYERS - 1, ...(nrm ? { NRM: 1 } : {}) }, uniforms: { ...U, uMap: { value: t }, uTex: { value: tex }, uNrm: { value: nrm } },
+      // orlo delle foglie: il ritaglio decide quanti dei quattro campioni del pixel coprire, cosi' non e' piu' a scaletta. L'alfa sotto, che porta il bagliore, non si tocca
+      ...(this.q.alone ? { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : {}),
+      side: THREE.DoubleSide, defines: { BARK: LAYERS - 1, ...(nrm ? { NRM: 1 } : {}), ...(this.q.alone ? { ORLO: 1 } : {}) }, uniforms: { ...U, uMap: { value: t }, uTex: { value: tex }, uNrm: { value: nrm } },
       vertexShader: /* glsl */`
         attribute vec4 aC; attribute vec4 aP; attribute vec2 aQ; attribute vec4 aL; uniform float uTime;
         varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
@@ -220,9 +226,14 @@ export class World {
         uniform sampler2D uMap; uniform sampler2DArray uTex, uNrm; uniform vec3 uSunCol; varying vec2 vUv; varying vec4 vC; varying vec3 vW, vN, vL; varying float vS;
         ${FINISH}${TILING}
         void main() {
-          vec3 a = vC.rgb, n = normalize(vN), V = normalize(vW - cameraPosition); float tr = 0.0, sp = 0.0;
+          vec3 a = vC.rgb, n = normalize(vN), V = normalize(vW - cameraPosition); float tr = 0.0, sp = 0.0, co = 1.0;
           if (vC.a > .5) {
-            vec4 t = texture2D(uMap, vUv); if (t.a < .42) discard;
+            vec4 t = texture2D(uMap, vUv);
+            #ifdef ORLO
+              co = clamp((t.a - .42) / max(fwidth(t.a), 1e-3) + .5, 0.0, 1.0); if (co < .06) discard;
+            #else
+              if (t.a < .42) discard;
+            #endif
             a *= t.rgb; a = mix(vec3(dot(a, vec3(.3, .6, .1))), a, .86) * vec3(.90, .84, .74); tr = 1.0;
           } else {
             // la foto divisa per il suo colore medio: la tinta la da' la specie
@@ -239,17 +250,20 @@ export class World {
           vec3 c = a * (vL * mix(.62 + .38 * n.y, .50 + .50 * smoothstep(-.6, .9, n.y), tr) + uSunCol * d * vS
                  + uSunCol * vec3(.80, 1.05, .28) * tr * (pow(v, 3.0) * .75 + max(-nl, 0.0) * .16) * vS);
           gl_FragColor = chiudi(fogged(c, vW));
+          #ifdef ORLO
+            gl_FragColor.a = co;
+          #endif
         }`,
     });
     const tr = f32(get('tr')), by = [[], [], [], []];
     for (let i = 0; i < tr.length; i += 6) by[tr[i + 5]].push(tr.subarray(i, i + 6));
-    this.trees = []; this.alberi = by[0].concat(by[2]); this.cespugli = by[3];
+    this.trees = []; this.piante = []; this.alberi = by[0].concat(by[2]); this.cespugli = by[3];
     const S = 60;
     for (let ty = 0; ty < 4; ty++) for (let l = 0; l < 2; l++) {
       const k = `${ty}${l}`, v = f32(get('pv' + k)), n = v.length / 12, ib = new THREE.InterleavedBuffer(v, 12);
       const cells = new Map();
       for (const t of by[ty]) { const key = Math.floor((t[0] + this.half) / S) + ',' + Math.floor((t[2] + this.half) / S); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(t); }
-      const ix = new THREE.BufferAttribute(new Uint16Array(u32(get('pi' + k))), 1);
+      const ix = new THREE.BufferAttribute(new Uint16Array(u32(get('pi' + k))), 1); let z = this.piante.length - (l ? cells.size : 0);
       for (const list of cells.values()) {
         const g = new THREE.InstancedBufferGeometry(); g.setIndex(ix);
         g.setAttribute('position', new THREE.InterleavedBufferAttribute(ib, 3, 0)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(ib, 3, 3));
@@ -261,7 +275,7 @@ export class World {
         g.instanceCount = list.length;
         let r = 0; for (const t of list) r = Math.max(r, Math.hypot(t[0] - c.x, t[1] - c.y, t[2] - c.z) + 10);
         const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; g.boundingSphere = new THREE.Sphere(c, r); m.renderOrder = 4;
-        m.userData = { l, ty, c, r, P, al }; this.group.add(m); this.trees.push(m);
+        m.userData = { l, ty, c, r, P, al }; this.group.add(m); if (l) this.piante[z++][1] = m; else this.piante[z++] = [m]; this.trees.push(m);
       }
     }
   }
@@ -280,9 +294,11 @@ export class World {
 
   // visibilita' per distanza, una volta per fotogramma
   cull(cam, k = 1, pie = null) {
-    const p = cam.position; if (this.prato) { this.prato.update(cam, pie, !this.nato); this.nato = true; } this.cose.update(cam, k);
-    for (const m of this.chunks) { const u = m.userData; const d = p.distanceTo(u.c) - u.r; m.visible = !u.d || d < this.q.detail * k; m.renderOrder = Math.max(d + u.r * .6, 0) * .001; }      // dal piu' vicino: i muri coprono e il resto non si calcola
-    for (const m of this.trees) { const u = m.userData, d = p.distanceTo(u.c) - u.r, near = d < this.q.lod * k * (u.ty === 3 ? .7 : 1); m.visible = (u.l === 0 ? near : !near) && (u.ty !== 3 || d < 170 * k); }
+    const p = cam.position, v = this.visto.da(p), si = (i) => !v || (v[i >> 3] >> (i & 7) & 1) === 1, [n0, n1, n2] = this.visto.h.nomi; if (this.prato) { this.prato.update(cam, pie, !this.nato); this.nato = true; } this.cose.update(cam, k, v, n1);
+    this.chunks.forEach((m, i) => { const u = m.userData; const d = p.distanceTo(u.c) - u.r; m.visible = si(i) && (!u.d || d < this.q.detail * k); m.renderOrder = Math.max(d + u.r * .6, 0) * .001; });      // dal piu' vicino: i muri coprono e il resto non si calcola
+    this.lanterna.visible = si(this.blF) && p.distanceTo(this.lanterna.position) < 260;
+    this.tiles.forEach((m, i) => { m.visible = si(n0 + i); });
+    this.piante.forEach((l, i) => { const u = l[0].userData, d = p.distanceTo(u.c) - u.r, near = d < this.q.lod * k * (u.ty === 3 ? .7 : 1), s = si(n2 + i); l[0].visible = s && near; l[1].visible = s && !near && (u.ty !== 3 || d < 170 * k); });
   }
 
   height(x, z) {

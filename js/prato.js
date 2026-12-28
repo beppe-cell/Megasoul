@@ -38,7 +38,7 @@ function modelli() {
   return M;
 }
 
-const VERT = /* glsl */`
+const vert = () => /* glsl */`
 attribute vec4 aB, iP, iQ;                       // iP: posto e giro; iQ: misura, seme, inclinazione del terreno
 uniform sampler2D uLmI, uLmD; uniform float uHalf, uImax, uTime, uR; uniform vec3 uSunCol, uPie; uniform mat4 uProj;
 varying vec3 vC, vW; varying float vE;
@@ -80,7 +80,7 @@ export class Prato {
       const o = M[k], g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(o.b, 4)); g.setIndex(o.i);
       const n = Math.ceil(PIENO[t] * this.k * Math.PI * (this.R + S) ** 2 / S / S * .62), b = new THREE.InstancedInterleavedBuffer(new Float32Array(n * 8), 8).setUsage(THREE.DynamicDrawUsage);
       g.setAttribute('iP', new THREE.InterleavedBufferAttribute(b, 4, 0)); g.setAttribute('iQ', new THREE.InterleavedBufferAttribute(b, 4, 4)); g.instanceCount = 0;
-      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { TIPO: t }, side: t === 2 ? THREE.FrontSide : THREE.DoubleSide, vertexShader: VERT, fragmentShader: `varying vec3 vC, vW; ${FINISH} void main() { gl_FragColor = chiudi(vC); }`,
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { TIPO: t }, side: t === 2 ? THREE.FrontSide : THREE.DoubleSide, vertexShader: vert(), fragmentShader: `varying vec3 vC, vW; ${FINISH} void main() { gl_FragColor = chiudi(vC); }`,
         uniforms: { ...U, uLmI: { value: tri }, uLmD: { value: trd }, uHalf: { value: w.half }, uImax: { value: w.man.imax }, uR: { value: this.R * (t === 2 ? .8 : t === 3 ? .6 : 1) }, uPie: this.pie } }));
       m.frustumCulled = false; m.renderOrder = 4.5; m.userData = { b, n }; gruppo.add(m); return m;
     });

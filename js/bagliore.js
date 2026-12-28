@@ -7,6 +7,7 @@ import { SUN_DIR } from './gfx.js';
 // all'altro senza rifare niente. uS_ e' la parte usata (xy) e l'ultimo punto buono (zw), per ogni immagine letta.
 const VS = 'varying vec2 v; void main() { v = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0.0, 1.0); }', LEGGI = 'vec4 leggi(sampler2D s, vec4 p, vec2 v) { return texture2D(s, clamp(v * p.xy, vec2(0.0), p.zw)); }\n';
 const passo = (fs, u, o = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: LEGGI + fs, uniforms: u, depthTest: false, depthWrite: false, ...o });
+const NETTO = '-.62';      // -.5: morbido, -1: affilato
 const bersaglio = () => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: false });
 
 export class Bagliore {
@@ -20,7 +21,15 @@ export class Bagliore {
     this.sali = passo(`uniform sampler2D uS; uniform vec4 uS_; uniform vec2 uP; varying vec2 v; void main() { gl_FragColor = (leggi(uS, uS_, v + uP * vec2(-.5, -.5)) + leggi(uS, uS_, v + uP * vec2(.5, -.5)) + leggi(uS, uS_, v + uP * vec2(-.5, .5)) + leggi(uS, uS_, v + uP * .5)) * .25; }`, { uS: T(), uS_: Z(), uP: P() }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
     // raggi: dal punto si cammina verso il sole; dove qualcosa lo copre la luce manca
     this.raggi = passo(`uniform sampler2D uS; uniform vec4 uS_; uniform vec3 uSole; varying vec2 v; void main() { vec2 d = (uSole.xy - v) / 18.0; float o = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), s = 0.0, w = 1.0; for (int i = 0; i < 16; i++) { s += leggi(uS, uS_, clamp(v + d * (float(i) + o), 0.0, 1.0)).a * w; w *= .94; } gl_FragColor = vec4(s / 10.5); }`, { uS: T(), uS_: Z(), uSole: { value: new THREE.Vector3() } });
-    this.fine = passo(`uniform sampler2D uS, uB, uG; uniform vec4 uS_, uB_, uG_; uniform vec3 uK; varying vec2 v; void main() { vec3 c = leggi(uS, uS_, v).rgb, b = leggi(uB, uB_, v).rgb * uK.x + vec3(1.0, .80, .52) * leggi(uG, uG_, v).r * uK.y; gl_FragColor = vec4(1.0 - (1.0 - c) * (1.0 - min(b, vec3(.92))), 1.0); }`, { uS: T(), uB: T(), uG: T(), uS_: Z(), uB_: Z(), uG_: Z(), uK: { value: new THREE.Vector3(.36, 0, 0) } });
+    // chiusura: la tela e' piu' fitta di quanto si disegna, e l'immagine si allarga con una curva cubica che tiene netti i bordi (nove letture ridotte a cinque)
+    this.fine = passo(/* glsl */`uniform sampler2D uS, uB, uG; uniform vec4 uS_, uB_, uG_, uPx; uniform vec3 uK; varying vec2 v; vec3 t(float x, float y) { return texture2D(uS, clamp(vec2(x, y) * uPx.zw, vec2(0.0), uS_.zw)).rgb; }
+      void main() {
+        vec2 P = v * uPx.xy, i = floor(P - .5) + .5, f = P - i, g = f * f, h = g * f; const float A = ${NETTO};
+        vec2 w0 = A * (h - 2.0 * g + f), w1 = (A + 2.0) * h - (A + 3.0) * g + 1.0, w3 = A * (g - h), wm = 1.0 - w0 - w1 - w3, w = w1 + wm, m = i + wm / w;
+        vec3 q = t(m.x, m.y), a = t(m.x, i.y - 1.0), b = t(i.x - 1.0, m.y), d = t(i.x + 2.0, m.y), e = t(m.x, i.y + 2.0); vec4 k = vec4(w.x * w0.y, w0.x * w.y, w3.x * w.y, w.x * w3.y); float kq = w.x * w.y;
+        vec3 c = (q * kq + a * k.x + b * k.y + d * k.z + e * k.w) / (kq + k.x + k.y + k.z + k.w); c = mix(c, clamp(c, min(q, min(min(a, b), min(d, e))), max(q, max(max(a, b), max(d, e)))), .7);      // niente aloni attorno ai contrasti forti
+        vec3 l = leggi(uB, uB_, v).rgb * uK.x + vec3(1.0, .80, .52) * leggi(uG, uG_, v).r * uK.y; gl_FragColor = vec4(1.0 - (1.0 - c) * (1.0 - min(l, vec3(.92))), 1.0);
+      }`, { uS: T(), uB: T(), uG: T(), uS_: Z(), uB_: Z(), uG_: Z(), uPx: Z(), uK: { value: new THREE.Vector3(.36, 0, 0) } });
     this.p = new THREE.Vector3(); this.f = new THREE.Vector3();
   }
   // w, h: misura piena; k: quanta se ne usa adesso
@@ -38,6 +47,6 @@ export class Bagliore {
     const G = this.giu; this.passa(this.scegli, t, G[0], 1); for (let i = 1; i < 4; i++) this.passa(this.scendi, G[i - 1], G[i], 1);
     const a = this.f.set(0, 0, -1).transformDirection(cam.matrixWorld).dot(SUN_DIR), k = THREE.MathUtils.smoothstep(a, .35, .85); if (k > .01) { this.p.copy(SUN_DIR).multiplyScalar(500).add(cam.position).project(cam); this.raggi.uniforms.uSole.value.set(this.p.x * .5 + .5, this.p.y * .5 + .5, 0); this.passa(this.raggi, G[0], this.rg); }
     for (let i = 3; i > 0; i--) this.passa(this.sali, G[i], G[i - 1], 1);
-    const u = this.fine.uniforms; u.uB.value = G[0].texture; u.uG.value = this.rg.texture; u.uB_.value.copy(G[0].uso); u.uG_.value.copy(this.rg.uso); u.uK.value.y = k * .20; this.passa(this.fine, t, null);
+    const u = this.fine.uniforms; u.uB.value = G[0].texture; u.uG.value = this.rg.texture; u.uB_.value.copy(G[0].uso); u.uG_.value.copy(this.rg.uso); u.uK.value.y = k * .20; u.uPx.value.set(w, h, 1 / t.width, 1 / t.height); this.passa(this.fine, t, null);
   }
 }

@@ -24,12 +24,14 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/bots.js` | avversari: percorsi, vista, udito, ricerca, ripari, mira con ritardo ed errore |
 | `js/riparo.js` | ripari: trova spigoli e muretti con i raggi, muove chi ci sta a ridosso (giocatore e bot) |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
+| `js/visto.js` | che cosa si vede da ogni casella della mappa: ciò che i muri nascondono non si disegna |
+| `js/faro.js` | la lanterna in cima al faro |
 | `js/cose.js` | mobili, oggetti e auto: un gruppo per piano, preparato quando ci si avvicina |
 | `js/unisci.js` | unisce i mobili di un piano in una maglia sola, in un filo a parte |
 | `js/scalda.js`, `js/comparse.js` | contro i fermi in partita: prova generale di tutti gli effetti durante il caricamento, poi texture e maglie nuove una per fotogramma |
 | `js/immagini.js` | filo a parte che decomprime le texture di armi, personaggi e skin |
 | `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
-| `js/bagliore.js` | alone delle luci forti e raggi di sole |
+| `js/bagliore.js` | alone delle luci forti, raggi di sole, ingrandimento nitido fino ai punti dello schermo |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
 | `js/pose.js` | scheletro: gambe e braccia a due ossa, gomiti comodi, ossa di aiuto, clip di movimento, ingombro del busto |
 | `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
@@ -56,6 +58,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/blender/accessori.py` | cappelli, maschere, oggetti da schiena e ciondoli e oggetti di scena delle emote, tutti in `assets/ui/skin/accessori.bin` |
 | `tools/blender/emote.py`, `gesti.py`, `ingombro.py` | emote: clip libere portate sul nostro scheletro (Mesh2Motion e Quaternius, CC0), coreografie nostre, braccia tenute fuori da tutti i corpi del gioco |
 | `tools/node` | compressione dei modelli, della mappa e delle texture (KTX2); `icone.mjs` disegna le icone delle armi dai modelli; `cammina.mjs` prova ogni tratto dei percorsi col corpo del gioco; `negozio.mjs` misura il soldato per gli accessori e disegna le icone e le figure alte del negozio; le quote del terreno che stampa servono a `tools/textures/curve.py` per le curve di livello dei fondi |
+| `tools/node/ripulisci.mjs`, `visibili.mjs` | dopo `pack-world.mjs`, in quest'ordine: il primo toglie da `world.bin` facce sepolte e doppie e chiude le giunture, il secondo prepara `assets/world/visto.bin`. `visibili.mjs` va rifatto ogni volta che cambia la mappa |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
 Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.

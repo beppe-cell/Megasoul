@@ -12,7 +12,7 @@ const GRANA = '(fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .0
 
 export class Cerchio {
   constructor(R) {
-    this.R = R; this.k = new THREE.Vector3(); this.da = new THREE.Vector3(); this.a = new THREE.Vector3(); this.t = 1; this.dura = 1; this.f0 = new THREE.Vector3(); this.f1 = new THREE.Vector3(); this.tit = 0; this.titA = 0;
+    this.R = R; this.k = new THREE.Vector3(); this.da = new THREE.Vector3(); this.a = new THREE.Vector3(); this.t = 1; this.dura = 1; this.f0 = new THREE.Vector3(); this.f1 = new THREE.Vector3(); this.i0 = new THREE.Vector3(); this.i1 = new THREE.Vector3(); this.tit = 0; this.titA = 0;
     this.u = { uK: { value: this.k }, uH: { value: 1 }, uP: { value: 1 }, uT: { value: 0 }, uG: { value: 0 }, uN: { value: .2 }, tC: { value: linee() }, uC: { value: colore(CAMPO) }, uI: { value: new THREE.Vector3() }, tT: { value: null }, uR: { value: new THREE.Vector4(0, 0, 1, 1) }, uV: { value: 0 } };
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
@@ -20,10 +20,10 @@ export class Cerchio {
       fragmentShader: /* glsl */`uniform vec3 uK, uC, uI; uniform vec4 uR; uniform float uH, uP, uT, uG, uV, uN; uniform sampler2D tC, tT;
         float riga(float d, float w) { return 1.0 - smoothstep(w - .5 / uP, w + .5 / uP, abs(d)); }
         void main() {
-          vec2 p = vec2(gl_FragCoord.x, 0.0) / uP; p.y = uH - gl_FragCoord.y / uP; vec2 q = p - uK.xy; float r = length(q), d = r - uK.z, an = atan(q.y, q.x) / 6.2831853, fuori = smoothstep(-.6, .6, d * uP);
+          vec2 p = vec2(gl_FragCoord.x, 0.0) / uP; p.y = uH - gl_FragCoord.y / uP; vec2 q = p - uK.xy; float r = length(q), d = r - uK.z + 4.0 * step(uK.z, 2.0), an = atan(q.y, q.x) / 6.2831853, fuori = smoothstep(-.6, .6, d * uP);
           if (uG > .5 && q.y < 0.0) discard;
           vec3 cr = vec3(.945, .91, .84), c = mix(uC, uI, uN * texture2D(tC, p / ${LATO.toFixed(1)}).a);
-          float l = riga(d - 11.0, .8) * step(.5, fract(an * 60.0 + uT * .15)); l = max(l, riga(d - 11.0, 2.2) * step(.965, fract(an * 4.0 + .5)));
+          float l = riga(d - 11.0, .8) * step(.5, fract(an * 60.0 + uT * .15)); l = max(l, riga(d - 11.0, 2.2) * step(.965, fract(an * 4.0 + .5))) * smoothstep(8.0, 40.0, uK.z);
           c = mix(c, mix(cr, uI, step(.6, uC.b)), l * .85);
           // titolo: scuro sul campo, del colore del campo dove entra nel cerchio
           vec2 t = (p - uR.xy) / uR.zw; float k = t.x > 0.0 && t.y > 0.0 && t.x < 1.0 && t.y < 1.0 ? texture2D(tT, t).a * uV : 0.0;
@@ -32,19 +32,20 @@ export class Cerchio {
         }` })); this.m.frustumCulled = false; this.s = new THREE.Scene(); this.s.add(this.m); this.c = new THREE.Camera(); this.x = document.createElement('canvas').getContext('2d');
   }
   // legge posto e colore dal segnaposto .zc della schermata: l'impaginazione sta tutta nel foglio di stile
-  legge(sez) { const e = sez.querySelector('.zc'), q = e.getBoundingClientRect(), n = getComputedStyle(e), v = (c, o) => { const m = c.match(/[\d.]+/g).map(Number); return o.set(m[0], m[1], m[2]).divideScalar(255); }; v(n.backgroundColor, this.f1); v(n.color, this.u.uI.value); return [q.left + q.width / 2, q.top + q.height / 2, q.width / 2]; }
+  legge(sez) { const e = sez.querySelector('.zc'), q = e.getBoundingClientRect(), n = getComputedStyle(e), v = (c, o) => { const m = c.match(/[\d.]+/g).map(Number); return o.set(m[0], m[1], m[2]).divideScalar(255); }; v(n.backgroundColor, this.f1); v(n.color, this.i1); return [q.left + q.width / 2, q.top + q.height / 2, q.width / 2]; }
   // porta il cerchio al segnaposto in tanti secondi; s = 0 subito. da: raggio di partenza
-  va(sez, s = 0, da) { const [x, y, r] = this.legge(sez); if (da !== undefined) this.k.set(x, y, da); this.da.copy(this.k); this.f0.copy(this.u.uC.value); this.a.set(x, y, r); this.dura = FERMO ? 0 : s; this.t0 = performance.now(); this.v0 = this.u.uV.value; this.t = this.dura ? 0 : 1; if (this.t) { this.k.copy(this.a); this.u.uC.value.copy(this.f1); } this.titolo(sez.querySelector('h1')); }
+  va(sez, s = 0, da) { const [x, y, r] = this.legge(sez); if (da !== undefined) this.k.set(x, y, da); this.da.copy(this.k); this.f0.copy(this.u.uC.value); this.i0.copy(this.u.uI.value); this.a.set(x, y, r); this.dura = FERMO ? 0 : s; this.t0 = performance.now(); this.v0 = this.u.uV.value; this.t = this.dura ? 0 : 1; if (this.t) { this.k.copy(this.a); this.u.uC.value.copy(this.f1); this.u.uI.value.copy(this.i1); } this.titolo(sez.querySelector('h1')); }
   // il titolo e' disegnato qui, fra il mondo e la figura: stesse righe, stesso carattere e stesso posto dell'h1 della pagina, che resta li' trasparente
   titolo(h) {
     this.titA = h ? 1 : 0; if (!h) return; const q = h.getBoundingClientRect(), n = getComputedStyle(h), fs = parseFloat(n.fontSize), p = Math.min(2, devicePixelRatio || 1), x = this.x, m = fs * .2, W = Math.ceil((q.width + 2 * m) * p), H = Math.ceil((q.height + 2 * m) * p); if (!q.width) return; const chi = [W, H, q.left, q.top, fs].join(); if (chi === this.chi) return; this.chi = chi;
     x.canvas.width = W; x.canvas.height = H; x.scale(p, p); x.font = `${n.fontStyle} ${n.fontWeight} ${fs}px ${n.fontFamily}`; x.fillStyle = '#fff'; for (const l of h.children) { const b = l.getBoundingClientRect(), e = x.measureText(l.textContent), A = e.fontBoundingBoxAscent, D = e.fontBoundingBoxDescent; x.fillText(l.textContent.toUpperCase(), b.left - q.left + m, b.top - q.top + m + (b.height - A - D) / 2 + A); }
     const u = this.u; if (u.tT.value) u.tT.value.dispose(); const t = u.tT.value = new THREE.CanvasTexture(x.canvas); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; u.uR.value.set(q.left - m, q.top - m, q.width + 2 * m, q.height + 2 * m);
   }
-  passo(dt) { const u = this.u; u.uT.value += dt; if (this.t >= 1) u.uV.value = this.titA; else { this.t = Math.min(1, (performance.now() - this.t0) / 1000 / this.dura); const e = 1 - (1 - this.t) ** 4; this.k.lerpVectors(this.da, this.a, e); u.uV.value = this.v0 + (this.titA - this.v0) * Math.min(1, e * 1.5); u.uC.value.lerpVectors(this.f0, this.f1, e); } u.uN.value = u.uC.value.z > .6 ? .10 : .17; }
+  passo(dt) { const u = this.u; u.uT.value += dt; if (this.t >= 1) u.uV.value = this.titA; else { this.t = Math.min(1, (performance.now() - this.t0) / 1000 / this.dura); const e = 1 - (1 - this.t) ** 4; this.k.lerpVectors(this.da, this.a, e); u.uV.value = this.v0 + (this.titA - this.v0) * Math.min(1, e * 1.5); u.uC.value.lerpVectors(this.f0, this.f1, e); u.uI.value.lerpVectors(this.i0, this.i1, e); } u.uN.value = u.uC.value.z > .6 ? .10 : .17; }
   // mondo (solo dentro il cerchio, il resto non si disegna nemmeno), campo e titolo, poi la figura davanti a tutto: in alto esce dal bordo, in basso la taglia il cerchio
   disegna(scena, cam, figura, alone) {
     const R = this.R, H = innerHeight, u = this.u, t = alone && alone.rt, p = (t ? alone.alto : R.domElement.height) / H, k = this.k, z = t ? 1 : R.getPixelRatio(); u.uP.value = p; u.uH.value = H;
+    if (k.z < 2) { u.uG.value = 0; R.render(this.s, this.c); return; }      // le schermate senza cerchio: solo il campo
     const x = Math.max(0, Math.floor((k.x - k.z - 1) * p)), y = Math.max(0, Math.floor((H - k.y - k.z - 1) * p)), w = Math.ceil((k.z * 2 + 3) * p), taglia = (si) => { if (t) { t.scissor.set(x, y, w, w); t.scissorTest = si; alone.apri(); } else { R.setScissor(x / z, y / z, w / z, w / z); R.setScissorTest(si); } };
     figura.visible = false; taglia(true); R.render(scena, cam); taglia(false); figura.visible = true; u.uG.value = 0; R.render(this.s, this.c); R.clearDepth(); R.render(figura, cam); u.uG.value = 1; R.render(this.s, this.c);
   }
