@@ -2,7 +2,7 @@
 // Due strade sullo stesso collegamento: i messaggi sicuri (send/on: colpi, morti, bottino) arrivano sempre e in ordine;
 // quelli veloci (fast/onFast: posizioni) possono perdersi, ma un pacchetto perso non fa aspettare i successivi.
 // "local" usa BroadcastChannel fra due schede dello stesso browser, per le prove: ?net=local, con ?lag=ms e ?perdi=0..1 per imitare una rete cattiva.
-const APP = 'ultima-zona-2';
+const APP = 'ultima-zona-3';
 const NS = ['hi', 'lb', 'go', 'ra', 'ft', 'no', 'ch', 'sl', 'via', 'ce', 'of', 'sh', 'hit', 'hp', 'kl', 'ko', 'su', 'pk', 'lt', 'iv', 'rq', 'tm', 'end', 'vv'];
 const STUN = ['stun.cloudflare.com:3478', 'stun.l.google.com:19302', 'stun1.l.google.com:19302', 'global.stun.twilio.com:3478'];
 const PING = 250, PONG = 251;

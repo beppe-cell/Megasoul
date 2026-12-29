@@ -15,7 +15,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino e la nota, accanto alla pausa, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Fra l'uno e l'altro le contrade: trulli, mulino a vento, cantiere con la gru, segheria, officina, masseria, serre, acquedotto, capanni dei pescatori, torre d'avvistamento, cappella, vigna e tre casematte. Si entra in tutti gli edifici.
 - Due modalità: tutti contro tutti e coop, dove le persone sono una squadra sola contro squadre di bot; chi cade si può rialzare finché un compagno resta in piedi.
-- Lobby: prima del via tutti vedono ritratto e nome di chi sarà in partita, persone e bot. "Gioca" cerca altri giocatori, "Crea stanza" è per gli amici con un codice. I posti vuoti li prendono i bot, fino a sedici.
+- Lobby: prima del via tutti vedono ritratto e nome delle persone presenti. "Gioca" cerca altri giocatori finché si è soli, "Crea stanza" è per gli amici con un codice. I bot entrano solo quando la partita parte e riempiono i posti rimasti, fino a sedici.
 
 ## Struttura
 
