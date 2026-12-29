@@ -10,7 +10,7 @@ export function initInput(ui) {
   const K = {};
   I.touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window && navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches;
   document.body.classList.toggle('touch', I.touch); if (I.touch) initTouch(ui);
-  for (const [id, a] of [['#bUse', 'use'], ['#bDrop', 'use']]) $(id).addEventListener('click', (e) => { e.preventDefault(); act(a); });
+  for (const [id, a] of [['#bUse', 'use'], ['#bDrop', 'use'], ['#bRia', 'use']]) $(id).addEventListener('click', (e) => { e.preventDefault(); act(a); });
   // --- tasti sempre raggiungibili: stanno sopra a tutto e rispondono al primo tocco
   for (const [id, a] of [['#gPause', 'pause'], ['#gMap', 'map'], ['#bMap', 'map']]) { const el = $(id); el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); act(a); }, { passive: false }); el.addEventListener('click', () => act(a)); }
   document.addEventListener('touchmove', (e) => { if (ui.playing() && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('gesturestart', (e) => e.preventDefault());

@@ -53,6 +53,35 @@ export class Bots {
       via: null, i: 0, tp: 0, meta: null, skip: new Set(), raff: 0, cool: 0, ak: 0, scat: 0, str: 0, strT: 0, giu: 0, heal: 0, rip: null, esp: null, ripT: -9, loud: -9, lx0: 0, lz0: 0, all: null, allT: -9, hurt: -99, chi: null, land: this.aperto(land), land0: land,
       wy: 0, wp: 0, n1: 0, n2: 0, oc: 0, op: 0, oT: rnd(.5, 2), osc: 0, dx: 0, dz: 0, ferma: 0, fiato: rnd(4, 9), sT: 0, sx: 0, sz: 0, inc: 0, scarto: 0, scartoT: -9, racc: null, rit: rnd(-8, 9), corpo: null, R: null }; this.l.push(p);
   }
+  togli(p) { const i = this.l.indexOf(p); if (i >= 0) this.l.splice(i, 1); p.b = null; p.aiuta = false; }
+  vuota() { for (const p of this.l) p.b = null; this.l.length = 0; }
+
+  // --- squadra (coop): si segue chi guida, cioe' la persona piu' vicina, o il primo ancora in piedi se persone non ce ne sono
+  capo(p) {
+    if (!this.G.coop) return null; let best = null, bd = 1e9; for (const q of this.G.pl) { if (q.sq !== p.sq || !q.alive || q.ko) continue; const D = q.me || q.pid ? Math.hypot(q.x - p.x, q.z - p.z) : 1e6 + q.i; if (D < bd) { bd = D; best = q; } } return best === p ? null : best;
+  }
+  // in volo i bot della squadra saltano dietro alla persona che guida e le atterrano vicino
+  scorta(p, dt) {
+    const G = this.G, B = p.b, t = G.t; if (p.sq !== 0 || B.sc === undefined && p.mode !== 'plane') return false; const c = B.sc === 2 ? null : this.capo(p), u = p.i * 2.4, tx = c && c.x + Math.cos(u) * 7, tz = c && c.z + Math.sin(u) * 7;
+    if (p.mode === 'plane') { const q = G.plane(t); if (!c || !(c.me || c.pid)) return false; if (c.mode === 'plane' && !q.end) { p.x = q.x; p.z = q.z; p.y = q.y; return true; } B.sT0 ??= t + .3 + (p.i % 4) * .3; if (t < B.sT0 && !q.end) return true; p.mode = 'fall'; p.x = q.x; p.z = q.z; p.y = q.y - 3; p.vx = G.ph.x * 24; p.vz = G.ph.z * 24; B.sc = 1; return true; }
+    if (B.sc === 1) {
+      const su = p.y - Math.max(0, this.w.height(p.x, p.z)); if (!c || su < 42 || c.mode === 'ground') { B.sc = 2; const g = c ? [tx, this.w.height(tx, tz), tz] : [p.x, this.w.height(p.x, p.z), p.z]; B.land = this.aperto(g); B.f = [p.x, p.y, p.z]; B.t0 = t; B.T = Math.max(2.5, (p.y - B.land[1]) / 9, Math.hypot(p.x - B.land[0], p.z - B.land[2]) / 11); return true; }
+      const k = 1 - Math.exp(-2.2 * dt), lim = 30, vx = clamp((tx - p.x) * .9 + c.vx, -lim, lim), vz = clamp((tz - p.z) * .9 + c.vz, -lim, lim); p.vx += (vx - p.vx) * k; p.vz += (vz - p.vz) * k; p.x += p.vx * dt; p.z += p.vz * dt; p.y += clamp((c.y + 3 + p.i % 4 * 2 - p.y) * 1.5, -58, -4) * dt; p.mode = c.mode === 'chute' ? 'chute' : 'fall';
+    } else {
+      const k = clamp((t - B.t0) / B.T, 0, 1), q = ss(0, 1, k), [x, y, z] = B.land, px = p.x, pz = p.z; p.x = lerp(B.f[0], x, q); p.z = lerp(B.f[2], z, q); p.y = lerp(B.f[1], y, k); p.mode = 'chute'; p.vx = (p.x - px) / dt; p.vz = (p.z - pz) / dt; if (k >= 1) { p.mode = 'ground'; p.y = y; p.vx = p.vz = 0; B.giu = t + rnd(.1, .4); B.ferma = t + rnd(.2, .7); B.think = rnd(.3, .8); return true; }
+    }
+    if (Math.hypot(p.vx, p.vz) > .5) p.yaw += wrap(Math.atan2(-p.vx, -p.vz) - p.yaw) * (1 - Math.exp(-3 * dt)); return true;
+  }
+  // un compagno a terra: ci va il piu' vicino fra i bot, se nessuno gli sta sparando
+  chiamata(p, t) {
+    const B = p.b, G = this.G; if (!G.coop || p.sq !== 0 || t < (B.soT || 0)) return; B.soT = t + rnd(.4, .7); if (B.st === 'soccorri' || B.vis && t - B.seen < 1) return; for (const q of G.pl) {
+      if (!q.ko || !q.alive || q.sq !== p.sq) continue; const D = Math.hypot(q.x - p.x, q.z - p.z); if (D > 90 || this.l.some((o) => o !== p && o.alive && !o.ko && o.sq === p.sq && (o.b.soc === q || !o.b.soc && Math.hypot(q.x - o.x, q.z - o.z) < D - 1))) continue; if (this.budget <= 0) { B.soT = 0; return; } if (this.vai(p, q.x, q.y, q.z)) { B.soc = q; B.soV = false; B.st = 'soccorri'; B.soN = 0; B.soF = t + 25; B.racc = null; B.meta = null; B.ferma = 0; } return; }
+  }
+  soccorri(p, t, dt) {
+    const B = p.b, q = B.soc, M = this.M; if (!q || !q.ko || !q.alive || t > B.soF || B.vis && t - B.hurt < .8) { B.soc = null; B.st = B.tgt ? 'scontro' : 'libero'; B.via = null; return; } const D = Math.hypot(q.x - p.x, q.z - p.z);
+    if (D > (B.soV ? 2.8 : 1.5)) { B.soN = 0; const arr = this.segui(p, dt); B.soV = arr && D < 2.6; M.sp = D > 6 ? 6.7 : 3.6; M.sprint = D > 6; if (arr && !(t < B.soR)) { B.soR = t + 1; if (!this.vai(p, q.x, q.y, q.z)) B.soF = 0; } return; }
+    M.cr = true; p.aiuta = true; B.all = [q.x, q.z]; B.giraT = 0; B.allT = t + .5; if ((B.soN += dt) > 3.2) { this.G.rianima(q, p); B.soN = 0; }
+  }
   // si atterra all'aperto e si entra a piedi: mai attraverso un tetto
   aperto(land) {
     const w = this.w, N = w.nn, s = w.nearNode(...land), libero = (i) => w.ray(N[i * 4], N[i * 4 + 1] + 1, N[i * 4 + 2], 0, 1, 0, 60, null) > 59; if (s < 0) return land; const Q = [s], V = new Set(Q);
@@ -63,8 +92,8 @@ export class Bots {
   hear(x, z, r, from) { if (this.noise.length < 24) this.noise.push([x, z, r, from]); }
   // un colpo gli e' passato vicino: si spaventa e capisce piu' o meno da dove veniva
   sfiora(from, o, f) {
-    const dx = f[0] - o.x, dy = f[1] - o.y, dz = f[2] - o.z, L = dx * dx + dy * dy + dz * dz || 1; for (const p of this.l) { if (p === from || !p.alive || p.mode !== 'ground') continue; const k = clamp(((p.x - o.x) * dx + (p.y + 1.1 - o.y) * dy + (p.z - o.z) * dz) / L, 0, 1); if (k < .02 || Math.hypot(o.x + dx * k - p.x, o.y + dy * k - p.y - 1.1, o.z + dz * k - p.z) > 1.7) continue; this.allarme(p, from, .5); } }
-  hurt(p, from) { const B = p.b; if (!B) return; B.hurt = this.G.t; B.raff = Math.min(B.raff, 3); B.n1 += gau() * lerp(2.6, 1.0, B.s) * RAD; B.n2 += gau() * lerp(2.0, .8, B.s) * RAD; B.set = Math.min(1, B.set + .35); B.racc = null; if (B.heal > 0 && dado(.7)) B.heal = 0; if (from && from !== p && from.alive) this.allarme(p, from, 1); }
+    const dx = f[0] - o.x, dy = f[1] - o.y, dz = f[2] - o.z, L = dx * dx + dy * dy + dz * dz || 1; for (const p of this.l) { if (p.sq === from.sq || !p.alive || p.mode !== 'ground') continue; const k = clamp(((p.x - o.x) * dx + (p.y + 1.1 - o.y) * dy + (p.z - o.z) * dz) / L, 0, 1); if (k < .02 || Math.hypot(o.x + dx * k - p.x, o.y + dy * k - p.y - 1.1, o.z + dz * k - p.z) > 1.7) continue; this.allarme(p, from, .5); } }
+  hurt(p, from) { const B = p.b; if (!B) return; B.hurt = this.G.t; B.raff = Math.min(B.raff, 3); B.n1 += gau() * lerp(2.6, 1.0, B.s) * RAD; B.n2 += gau() * lerp(2.0, .8, B.s) * RAD; B.set = Math.min(1, B.set + .35); B.racc = null; if (B.heal > 0 && dado(.7)) B.heal = 0; if (from && from.sq !== p.sq && from.alive) { this.allarme(p, from, 1); if (this.G.coop) for (const q of this.l) if (q !== p && q.sq === p.sq && q.alive && !q.ko && Math.hypot(q.x - p.x, q.z - p.z) < 45) this.allarme(q, from, .35); } }
   allarme(p, from, k) {
     const B = p.b, t = this.G.t, D = Math.hypot(from.x - p.x, from.z - p.z); B.chi = from; B.nota[from.i] = Math.min(1.2, B.nota[from.i] + .55 * k); B.ferma = 0; B.strT = Math.min(B.strT, rnd(0, .25)); if (B.tgt && B.vis) { if (B.tgt !== from && dado(.25)) B.think = 0; return; }
     const er = (lerp(.42, .16, B.s) * D) * k; B.all = [from.x + gau() * er * .6, from.z + gau() * er * .6]; B.allT = t + rnd(1.6, 3.2); B.giraT = Math.max(B.giraT || 0, t + rnd(.12, .45) * (1.3 - B.s)); B.lx0 = B.all[0]; B.lz0 = B.all[1]; B.loud = t; if (B.st === 'libero' || B.st === 'cerca') B.think = Math.min(B.think, rnd(.15, .5));
@@ -96,7 +125,7 @@ export class Bots {
   update(dt) {
     const G = this.G; this.budget = 1; this.cerche = 1; this.addosso.fill(0); for (const p of this.l) if (p.alive && p.b.tgt && p.b.vis) this.addosso[p.b.tgt.i]++;
     // il primo a pensare cambia ogni volta: i calcoli lunghi si dividono fra i fotogrammi
-    const n = this.l.length; this.giro = (this.giro || 0) + 1; for (let k = 0; k < n; k++) { const p = this.l[(k + this.giro) % n]; if (!p.alive) continue; if (p.mode === 'plane') this.jump(p); else if (p.mode === 'fall' || p.mode === 'chute') this.drop(p, dt); else this.uno(p, dt); } this.noise.length = 0;
+    const n = this.l.length; this.giro = (this.giro || 0) + 1; for (let k = 0; k < n; k++) { const p = this.l[(k + this.giro) % n]; if (!p.alive) continue; if (p.mode !== 'ground' && this.scorta(p, dt)) continue; if (p.mode === 'plane') this.jump(p); else if (p.mode === 'fall' || p.mode === 'chute') this.drop(p, dt); else this.uno(p, dt); } this.noise.length = 0;
   }
   jump(p) { const G = this.G, B = p.b, q = G.plane(G.t); const [x, , z] = B.land, e = Math.hypot(q.x - x, q.z - z); if (B.pd === undefined) B.pd = 1e9; if ((e > B.pd && G.t > .5) || e < 45 || q.end) { p.mode = 'fall'; p.x = q.x; p.z = q.z; p.y = q.y - 3; B.t0 = G.t; B.f = [p.x, p.y, p.z]; B.T = Math.max(8.5, e / 13); B.py = p.y; } B.pd = e; }
   drop(p, dt) { // plana con una curva larga, gli ultimi metri scende quasi a piombo
@@ -105,11 +134,13 @@ export class Bots {
     if (k >= 1) { p.mode = 'ground'; p.y = y; p.vx = p.vz = 0; B.giu = G.t + rnd(.15, .5); B.ferma = G.t + rnd(.3, 1.1); B.think = rnd(.3, 1); }
   }
 
+  aTerra(p, dt) { const B = p.b, M = this.M; M.x = M.z = M.sp = 0; M.sprint = M.jump = false; M.cr = true; M.lento = 1; B.tgt = B.soc = B.racc = B.R = null; B.vis = false; B.st = 'libero'; B.via = null; B.raff = 0; p.ads = false; this.muovi(p, this.G.t, dt, null); }
   uno(p, dt) {
-    const G = this.G, B = p.b, t = G.t, W = p.w[p.cur], M = this.M; B.cool -= dt; this.vista(p, dt); this.udito(p, t);
+    p.aiuta = false; if (p.ko) { this.aTerra(p, dt); return; }
+    const G = this.G, B = p.b, t = G.t, W = p.w[p.cur], M = this.M; B.cool -= dt; this.vista(p, dt); this.udito(p, t); this.chiamata(p, t);
     if (p.rel > 0 && (p.rel -= dt) <= 0) { const am = WEAPONS[W.k].ammo, n = Math.min(magSize(W) - W.n, p.ammo[am]); W.n += n; p.ammo[am] -= n; }
     if (B.heal > 0 && (B.heal -= dt) <= 0) G.plate(p);
-    if ((B.think -= dt) < 0) { B.think = rnd(.35, .8); if (B.tgt) this.decidi(p, t); if (!B.tgt) { if (B.st !== 'libero' && B.st !== 'fuga') B.st = 'libero'; if (this.budget > 0) this.pensa(p, t); else B.think = rnd(.02, .12); } }
+    if ((B.think -= dt) < 0) { B.think = rnd(.35, .8); if (B.tgt) this.decidi(p, t); if (!B.tgt) { if (B.st !== 'libero' && B.st !== 'fuga' && B.st !== 'soccorri') B.st = 'libero'; if (this.budget > 0) this.pensa(p, t); else B.think = rnd(.02, .12); } }
     M.x = M.z = 0; M.sp = 0; M.sprint = M.cr = M.jump = false; M.lento = 1; p.ads = false; B.mira = 0; if (B.R && B.st !== 'coperto' && B.st !== 'sporgi') B.R = null; const le0 = p.le; this[B.st](p, t, dt, W); if (!B.R || p.le === le0) p.le = Math.abs(p.le) < .01 ? 0 : damp(p.le, 0, 14, dt);
     if (B.ferma > t && B.st === 'libero') M.sp = 0; if (B.giu > t) M.cr = true; if (B.heal > 0) { M.sprint = false; M.sp = Math.min(M.sp, 2.7); p.ads = false; }
     this.festeggia(p, t); this.muovi(p, t, dt, W); if (!p.em) this.guarda(p, t, dt, W); this.grilletto(p, t, dt, W); G.auto(p);
@@ -117,7 +148,7 @@ export class Bots {
 
   // chi ha appena eliminato qualcuno, ogni tanto, si concede un'emote; chi vince la fa di sicuro. Smette appena succede qualcosa
   festeggia(p, t) {
-    const G = this.G, B = p.b, M = this.M, vinto = G.over && G.win === p; if (vinto && !p.em) B.emI = B.emI || t + .4;
+    const G = this.G, B = p.b, M = this.M, vinto = G.over && !!G.win && G.win.sq === p.sq; if (vinto && !p.em) B.emI = B.emI || t + .4;
     if (B.emI && t > B.emI) { B.emI = 0; const pronto = !B.tgt && B.st === 'libero' && B.heal <= 0 && !p.air && t - B.hurt > 2, l = p.e.g.filter(Boolean), k = l[(Math.random() * l.length) | 0]; if (k && pronto && !G.spazio(p, EMOTE[k])) { p.em = k; p.volta = p.volta ? 0 : 1; B.emF = t + rnd(2.4, 5.5); B.emN = 0; } else if (k && pronto && (B.emN = (B.emN || 0) + 1) < 5) B.emI = t + .6; else B.emN = 0; }   // poco spazio: riprova qualche passo piu' in la'
     if (!p.em) return; if (!vinto && (B.tgt || t > B.emF || B.st !== 'libero')) { p.em = null; return; } M.sp = 0; M.sprint = M.jump = false; M.cr = !!EMOTE[p.em].terra; B.ferma = t + .25;
   }
@@ -127,14 +158,14 @@ export class Bots {
     const B = p.b; if ((B.see -= dt) > 0) return; const G = this.G, w = this.w, t = G.t, k = rnd(.10, .17); B.see = k; const N = B.nota, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), cr = p.cr; corpo(p, cr ? OCCHIC : OCCHI, a);
     const sv = lerp(2.4, 6, B.s) * (p.sprint ? .6 : 1) * (B.racc || B.heal > 0 ? .5 : 1) * (t - B.loud < 4 || t - B.hurt < 6 ? 1.4 : 1); let bs = null, bd = 1e9, vedo = false;
     for (const q of G.pl) {
-      const i = q.i; if (q === p) continue; if (!q.alive || q.mode === 'plane' || q.mode === 'fall') { N[i] = 0; continue; } const dx = q.x - p.x, dz = q.z - p.z, D = Math.hypot(dx, dz), sp = q.fire > 0 && !q.muto, mx = (sp ? 130 : q.cr ? 55 : 90) * (q.me || q.pid ? 1 : .55), mio = q === B.tgt, f = (dx * fx + dz * fz) / (D || 1);
+      const i = q.i; if (q.sq === p.sq) continue; if (!q.alive || q.mode === 'plane' || q.mode === 'fall' || q.ko && B.ag < .6) { N[i] = 0; continue; } const dx = q.x - p.x, dz = q.z - p.z, D = Math.hypot(dx, dz), sp = q.fire > 0 && !q.muto, mx = (sp ? 130 : q.cr ? 55 : 90) * (q.me || q.pid ? 1 : .55), mio = q === B.tgt, f = (dx * fx + dz * fz) / (D || 1);
       const fo = D < 2.2 ? 1 : f > .87 ? 1 : f > .5 ? .6 : f > .05 ? .25 : 0; let v = 0;
       if (D < mx && (fo > 0 || mio)) { corpo(q, q.cr ? .75 : 1.2, b); if (w.clear(a, b)) v = 1; else if (D < 60 && w.clear(a, corpo(q, q.cr ? 1.12 : 1.64, b))) v = .45; if (v && D > 5 && !sp && this.coperto_(a, b)) v *= .1; }
       if (!v) { N[i] = Math.max(0, N[i] - k * .3); continue; }
       N[i] = Math.min(1.5, N[i] + k * sv * (mio ? Math.max(fo, .6) * 2 : fo) * v * Math.max(.05, 1.15 - D / mx) ** 1.5 * (q.cr ? .55 : 1) * (.5 + .5 * Math.min(1, Math.hypot(q.vx, q.vz) / 4)) * (sp ? 3 : 1) * (D < 16 ? 1.6 : 1));
       if (N[i] > .4 && N[i] < 1 && !B.tgt && t > (B.dubbio || 0)) { B.dubbio = t + 1.5; B.all = [q.x + gau() * D * .05, q.z + gau() * D * .05]; B.giraT = t + rnd(.08, .3); B.allT = t + rnd(1.2, 2.4); if (dado(.6)) B.ferma = B.allT - .5; }   // gli e' parso di vedere qualcosa: si gira a controllare
       if (N[i] < (mio ? .5 : 1)) continue; if (mio) vedo = v > .2;
-      const s = D * (mio ? .6 : 1) * (sp ? .7 : 1) * (q === B.chi && t - B.hurt < 4 ? .5 : 1); if (s < bd) { bd = s; bs = q; }
+      const s = D * (mio ? .6 : 1) * (sp ? .7 : 1) * (q.ko ? 4 : 1) * (q === B.chi && t - B.hurt < 4 ? .5 : 1); if (s < bd) { bd = s; bs = q; }
     }
     if (bs && bs !== B.tgt) { this.nuovo(p, bs, t); vedo = true; } else if (vedo && !B.vis && t - B.seen > .8) { B.react = Math.max(B.react, rnd(.12, .32) * (1.4 - B.s)); B.set = Math.max(B.set, .65); }
     if (B.vis && !vedo && B.know) { B.know[0] += B.pv[0] * .35; B.know[2] += B.pv[1] * .35; B.persoT = t; B.ins = dado(.25 + .5 * B.ne) ? rnd(.15, .7) : 0; }   // l'ultima direzione che ha visto, non dove sei davvero
@@ -147,7 +178,7 @@ export class Bots {
     const B = p.b, D = Math.hypot(q.x - p.x, q.z - p.z), calmo = t - B.loud > 6 && t - B.hurt > 6; B.tgt = q; B.know = [q.x, q.y, q.z]; B.pp = [q.x + gau() * D * .035, q.y, q.z + gau() * D * .035]; B.pv = [0, 0]; B.react = lerp(.55, .22, B.s) * rnd(.75, 1.5) + (calmo ? rnd(.05, .4) : 0) + (dado(.12 * (1 - B.s)) ? .55 : 0); B.set = 1; B.lf = lerp(rnd(.1, 1.15), rnd(.7, 1.1), B.s); B.alt = dado(.62) ? 1.15 : dado(.2 + B.s * .6) ? 1.36 : .85; B.raff = 0; B.racc = null; B.heal = 0; B.ferma = 0; B.think = Math.min(B.think, B.react * .7); if (B.st === 'libero' || B.st === 'cerca') { B.st = 'scontro'; B.via = null; B.meta = null; } B.strT = 0; }
   molla(p, t) { const B = p.b; if (B.tgt && !B.tgt.alive) { B.ferma = t + rnd(.3, 1.3); if (dado(.12 + .3 * B.ag)) B.emI = t + rnd(.5, 1.4); } B.tgt = null; B.vis = false; B.st = 'libero'; B.via = null; B.meta = null; B.think = Math.min(B.think, .3); B.oT = 0; }
   udito(p, t) {
-    const B = p.b; for (const [x, z, r, f] of this.noise) { if (f === p || (B.tgt && B.vis)) continue; const D = Math.hypot(x - p.x, z - p.z); if (D > r * lerp(.5, .95, B.s) * (p.sprint ? .7 : 1) || (t - B.loud < 1.2 && !dado(.3))) continue; const er = D * lerp(.32, .12, B.s); B.lx0 = x + gau() * er; B.lz0 = z + gau() * er; B.loud = t; B.vicino = D < 14; if (!B.tgt && (D < 45 || dado(.4))) { B.all = [B.lx0, B.lz0]; B.giraT = t + rnd(.15, .6); B.allT = B.giraT + rnd(.8, D < 25 ? 3 : 1.7); } if (!B.tgt && D < 25) B.think = Math.min(B.think, rnd(.2, .7)); }
+    const B = p.b; for (const [x, z, r, f] of this.noise) { if (f && f.sq === p.sq || (B.tgt && B.vis)) continue; const D = Math.hypot(x - p.x, z - p.z); if (D > r * lerp(.5, .95, B.s) * (p.sprint ? .7 : 1) || (t - B.loud < 1.2 && !dado(.3))) continue; const er = D * lerp(.32, .12, B.s); B.lx0 = x + gau() * er; B.lz0 = z + gau() * er; B.loud = t; B.vicino = D < 14; if (!B.tgt && (D < 45 || dado(.4))) { B.all = [B.lx0, B.lz0]; B.giraT = t + rnd(.15, .6); B.allT = B.giraT + rnd(.8, D < 25 ? 3 : 1.7); } if (!B.tgt && D < 25) B.think = Math.min(B.think, rnd(.2, .7)); }
   }
 
   // --- scelte in combattimento
@@ -203,7 +234,7 @@ export class Bots {
     const arr = this.segui(p, dt); if (arr) { if (B.meta) { if (B.meta[0] === 'l' && this.G.items.has(B.meta[1])) B.racc = { id: B.meta[1], t: t + rnd(.3, .85) }; else if (B.meta[0] === 'w') { B.ferma = t + (dado(.35) ? rnd(1.5, 4.5) : rnd(.2, 1.4)); B.oT = 0; if (dado(.25 * B.ca)) B.giu = B.ferma; } B.meta = null; B.think = Math.min(B.think, rnd(.1, .4)); } return; }
     // passo: scatta a tratti, cammina quando ha sentito qualcuno vicino, non corre in casa
     const zona = B.meta && B.meta[0] === 'z', cauto = t - B.loud < 5 && B.vicino && !zona; if ((B.fiato -= dt) < -rnd(1.5, 4)) B.fiato = rnd(4, 10); if ((B.casaT = (B.casaT || 0) - dt) < 0) { B.casaT = rnd(.4, .7); B.casa = this.w.ray(p.x, p.y + 1.7, p.z, 0, 1, 0, 6, null) < 5.9; }
-    const V = B.via, lungo = V && (V.length - B.i > 2 || Math.hypot(V[B.i][0] - p.x, V[B.i][2] - p.z) > 7); M.sprint = lungo && !B.casa && !cauto && (B.fiato > 0 || (zona && this.G.z.moving)); M.sp = M.sprint ? 6.7 : cauto ? lerp(4.2, 2.4, B.ca) : B.casa ? 3.9 : 4.7; if (cauto) { p.ads = B.ca > .5; }
+    const V = B.via, lungo = V && (V.length - B.i > 2 || Math.hypot(V[B.i][0] - p.x, V[B.i][2] - p.z) > 7); M.sprint = lungo && !B.casa && !cauto && (B.fiato > 0 || (zona && this.G.z.moving) || !!B.meta && B.meta[0] === 'c'); M.sp = M.sprint ? 6.7 : cauto ? lerp(4.2, 2.4, B.ca) : B.casa ? 3.9 : 4.7; if (cauto) { p.ads = B.ca > .5; }
   }
 
   // --- il corpo: stesse regole del giocatore, con l'inerzia di chi corre
@@ -275,7 +306,7 @@ export class Bots {
     const sp = Math.hypot(p.vx, p.vz), dv = (lerp(wp.hip, wp.ads, ss(.2, 1, B.ak)) + (sp * .16 * (1 - B.ak * .75) + (p.air ? 2.2 : 0)) * (wp.pellets ? .3 : 1)) * (p.cr ? wp.cr || .75 : 1) * RAD, n = wp.pellets || 1, ends = [], hits = new Map(); corpo(p, p.cr ? OCCHIC : OCCHI, a);
     for (let i = 0; i < n; i++) {
       const r = Math.sqrt(Math.random()) * dv * .5, q = Math.random() * TAU, y = p.yaw + Math.cos(q) * r, f = p.pitch + Math.sin(q) * r, c = Math.cos(f); d.set(-Math.sin(y) * c, Math.sin(f), -Math.cos(y) * c); let L = this.w.ray(a.x, a.y, a.z, d.x, d.y, d.z, 260, G.H), hp = null, part = null;
-      for (const o of G.pl) { if (o === p || !o.alive || o.mode === 'plane') continue; const h = hitPlayer(a, d, o, L); if (h) { L = h.d; hp = o; part = h.part; } } b.copy(a).addScaledVector(d, L);
+      for (const o of G.pl) { if (o.sq === p.sq || !o.alive || o.mode === 'plane') continue; const h = hitPlayer(a, d, o, L); if (h) { L = h.d; hp = o; part = h.part; } } b.copy(a).addScaledVector(d, L);
       if (hp) { const g = hits.get(hp) || { dmg: 0, head: false }; g.dmg += damageAt(W.k, W.r, L, part === 'head') * (part === 'leg' ? .8 : 1); g.head ||= part === 'head'; hits.set(hp, g); } if (i < 3 || hp) ends.push([b.x, b.y, b.z, hp ? 1 : 0]);
     }
     G.shotFx(p, W.k, a, ends, true); this.hear(p.x, p.z, wp.quiet || 75, p); for (const [o, g] of hits) G.damage(p, o, g.dmg * .86, g.head ? 'head' : 'body', W.k); if (!hits.has(T) && T.bot) this.sfiora(p, a, ends[0]);
@@ -291,14 +322,16 @@ export class Bots {
 
   // --- cosa fare quando non c'e' nessuno: piastre, zona, bottino, curiosita', case da visitare
   pensa(p, t) {
-    const B = p.b, G = this.G, w = this.w, best = p.w[1] ? 1 : 0; if (B.st === 'fuga') return; if (p.cur !== best && p.w[best] && (p.w[best].n > 0 || p.ammo[WEAPONS[p.w[best].k].ammo] > 0)) p.cur = best; if (B.racc) return;
+    const B = p.b, G = this.G, w = this.w, best = p.w[1] ? 1 : 0; if (B.st === 'fuga' || B.st === 'soccorri') return; if (p.cur !== best && p.w[best] && (p.w[best].n > 0 || p.ammo[WEAPONS[p.w[best].k].ammo] > 0)) p.cur = best; if (B.racc) return;
     if (B.heal <= 0 && !(p.rel > 0) && p.plates > 0 && p.ar <= PLATE * (PLATES - 1) && t - B.hurt > 2 + 3 * (1 - B.s)) { B.heal = 1.5; if (dado(.5)) B.ferma = t + 1.5; if (dado(.4)) B.giu = t + 1.4; return; }
     const z = G.z, nx = z.n, fuori = Math.hypot(p.x - nx.x, p.z - nx.z) - nx.r + 3, dOut = Math.hypot(p.x - z.x, p.z - z.z) - z.r;
     if (fuori > 0 && (dOut > -5 || z.moving || z.left < fuori / 4.5 + 10 + B.rit) && !(B.meta && B.meta[0] === 'z' && B.via && Math.hypot(B.meta[1] - nx.x, B.meta[2] - nx.z) < nx.r)) { let k = null, kd = 1e9; for (let i = 0; i < 6; i++) { const q = Math.random() * TAU, m = Math.sqrt(Math.random()) * nx.r * .85, x = nx.x + Math.cos(q) * m, y = nx.z + Math.sin(q) * m, D = Math.hypot(x - p.x, y - p.z) * rnd(.7, 1.3); if (D < kd && w.height(x, y) > .8) { kd = D; k = [x, y]; } } if (k && this.vai(p, k[0], w.height(...k), k[1], false)) { B.meta = ['z', ...k]; return; } }
+    // chi e' in squadra non si allontana da chi guida: lo raggiunge, e vicino a lui raccoglie e si guarda attorno
+    const c = this.capo(p), giro = p.sq === 0 ? 13 : 20; if (c) { const D = Math.hypot(c.x - p.x, c.z - p.z); if (D > giro && c.mode !== 'plane' && !(B.via && B.meta && B.meta[0] === 'c' && Math.hypot(B.meta[1] - c.x, B.meta[2] - c.z) < 9)) { if (this.budget <= 0) { B.think = rnd(.02, .1); return; } const u = Math.random() * TAU, m = rnd(2.5, 7), x = c.x + Math.cos(u) * m, z = c.z + Math.sin(u) * m; if (this.vai(p, x, c.y, z, false)) { B.meta = ['c', c.x, c.z]; B.ferma = 0; return; } } if (B.via && B.meta && B.meta[0] === 'c' && D < giro * .45) { B.via = null; B.meta = null; } }
     if (B.via && B.meta && B.meta[0] !== 'w') { if (B.meta[0] === 'l' && !G.items.has(B.meta[1])) B.via = null; else return; }
-    if (t - B.hurt > 3 && this.budget > 0) { let bi = null, bv = 0; for (const i of G.items.values()) { const D = Math.hypot(i.x - p.x, i.z - p.z) + Math.abs(i.y - p.y) * 3; if (D > 42 || Math.hypot(i.x - nx.x, i.z - nx.z) > nx.r + 25 || B.skip.has(i.id)) continue; const v = G.worth(p, i) / (D + 6); if (v > bv) { bv = v; bi = i; } } if (bi && bv > .05 && this.vai(p, bi.x, bi.y, bi.z)) { B.meta = ['l', bi.id]; B.skip.add(bi.id); return; } }
+    if (t - B.hurt > 3 && this.budget > 0) { let bi = null, bv = 0; for (const i of G.items.values()) { const D = Math.hypot(i.x - p.x, i.z - p.z) + Math.abs(i.y - p.y) * 3; if (D > 42 || c && Math.hypot(i.x - c.x, i.z - c.z) > giro + 12 || Math.hypot(i.x - nx.x, i.z - nx.z) > nx.r + 25 || B.skip.has(i.id)) continue; const v = G.worth(p, i) / (D + 6); if (v > bv) { bv = v; bi = i; } } if (bi && bv > .05 && this.vai(p, bi.x, bi.y, bi.z)) { B.meta = ['l', bi.id]; B.skip.add(bi.id); return; } }
     if (B.via || B.ferma > t || this.budget <= 0) return;
     if (t - B.loud < 5 && dado(.15 + .55 * B.cu * B.ag + (B.vicino ? .3 : 0)) && this.vai(p, B.lx0, w.height(B.lx0, B.lz0), B.lz0)) { B.meta = ['w']; return; }
-    for (let i = 0; i < 5 && this.budget > 0; i++) { const L = w.loot, q = dado(.65) ? L[(Math.random() * L.length) | 0] : null, an = Math.random() * TAU, m = rnd(12, 55), x = q ? q[0] : p.x + Math.cos(an) * m, y = q ? q[2] : p.z + Math.sin(an) * m, D = Math.hypot(x - p.x, y - p.z); if (q && (D > 75 || D < 6)) continue; if ((Math.hypot(x - nx.x, y - nx.z) > nx.r * .95 && dado(.9)) || Math.abs(x) > 200 || Math.abs(y) > 200 || w.height(x, y) < .8) continue; if (this.vai(p, x, q ? q[1] : w.height(x, y), y, false)) { B.meta = ['w']; return; } }
+    for (let i = 0; i < 5 && this.budget > 0; i++) { const L = w.loot, q = dado(.65) ? L[(Math.random() * L.length) | 0] : null, an = Math.random() * TAU, m = rnd(12, 55), x = q ? q[0] : p.x + Math.cos(an) * m, y = q ? q[2] : p.z + Math.sin(an) * m, D = Math.hypot(x - p.x, y - p.z); if (q && (D > 75 || D < 6) || c && Math.hypot(x - c.x, y - c.z) > giro) continue; if ((Math.hypot(x - nx.x, y - nx.z) > nx.r * .95 && dado(.9)) || Math.abs(x) > 200 || Math.abs(y) > 200 || w.height(x, y) < .8) continue; if (this.vai(p, x, q ? q[1] : w.height(x, y), y, false)) { B.meta = ['w']; return; } }
   }
 }

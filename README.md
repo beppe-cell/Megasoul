@@ -14,7 +14,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
 - Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino e la nota, accanto alla pausa, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
 - Isola di 420 × 420 m con borgo, porto, fabbrica, avamposto, fattoria, motel, villa e faro. Fra l'uno e l'altro le contrade: trulli, mulino a vento, cantiere con la gru, segheria, officina, masseria, serre, acquedotto, capanni dei pescatori, torre d'avvistamento, cappella, vigna e tre casematte. Si entra in tutti gli edifici.
-- Da soli contro quindici avversari, oppure con gli amici tramite codice stanza. I posti vuoti li prendono i bot.
+- Due modalità: tutti contro tutti e coop, dove le persone sono una squadra sola contro squadre di bot; chi cade si può rialzare finché un compagno resta in piedi.
+- Lobby: prima del via tutti vedono ritratto e nome di chi sarà in partita, persone e bot. "Gioca" cerca altri giocatori, "Crea stanza" è per gli amici con un codice. I posti vuoti li prendono i bot, fino a sedici.
 
 ## Struttura
 
@@ -61,7 +62,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/node/ripulisci.mjs`, `visibili.mjs` | dopo `pack-world.mjs`, in quest'ordine: il primo toglie da `world.bin` facce sepolte e doppie e chiude le giunture, il secondo prepara `assets/world/visto.bin`. `visibili.mjs` va rifatto ogni volta che cambia la mappa |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
-Chi crea la stanza decide danni, bottino e zona. Se esce, il ruolo passa al giocatore successivo.
+Chi ospita decide danni, bottino e zona. Se esce o il suo telefono si blocca, il ruolo passa al giocatore successivo; chi perde la connessione può rientrare al proprio posto. La lista dei posti nasce in `makeRoster` (`js/game.js`), la lobby è in `js/main.js`, i ritratti in `js/volti.js`.
 
 ## I bot
 

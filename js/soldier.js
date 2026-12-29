@@ -22,6 +22,7 @@ const DITA = ['thb', 'idx', 'mid', 'rng', 'pin'], RACC = [0, -.62, -.20, .22, .6
 const ASSE = [new THREE.Vector3(C45, -C45, 0), new THREE.Vector3(-C45, -C45, 0)], DORSO = [new THREE.Vector3(C45, C45, 0), new THREE.Vector3(-C45, C45, 0)]; // assi delle mani a riposo: verso le dita, dorso
 const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 
+const GIU = [.25, .06];           // punto della clip delle flessioni usato da chi e' a terra, e quanto ondeggia
 export class Soldier {
   constructor(o = {}) {
     const S = M.soldier, B = this.B = {}; this.N = M.anim.bones; this.pi = this.N.map((n) => this.N.indexOf(S.par[n]));
@@ -77,9 +78,9 @@ export class Soldier {
     S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); molla(S.cl, ['p', 'r', 'y'], 15, dt); molla(S.cl, ['h'], 20, dt); S.cl.p = clamp(S.cl.p, -.24, .24); S.cl.r = clamp(S.cl.r, -.18, .18); S.cl.y = clamp(S.cl.y, -.16, .16);
     S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
     if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
-    const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : s.emote && pronta(s.emote) ? 'e' + s.emote + (s.volta || 0) : 'g';
+    const key = s.mode === 'dead' ? 'd' : s.mode === 'fall' || s.mode === 'chute' ? 'f' : s.ko && pronta('flessioni') ? 'k' : s.emote && pronta(s.emote) ? 'e' + s.emote + (s.volta || 0) : 'g';
     if (key !== S.key) { if (S.key) { S.fade = 1; S.fadeT = key === 'd' ? .16 : .35; S.now.forEach((q, i) => S.old[i].copy(q)); S.oldH.copy(S.P.hips); } if (S.ogg) S.scena(null); if (S.ef) S.ef.gr = -1; S.key = key; S.dead = S.et = 0; S.clip = null; S.sw.R = S.sw.L = null; }
-    if (key === 'd') S.die(dt); else if (key === 'f') S.fly(s, dt); else if (key !== 'g') S.balla(s, dt); else S.walk(s, dt);
+    if (key === 'd') S.die(dt); else if (key === 'f') S.fly(s, dt); else if (key === 'k') S.striscia(s, dt); else if (key !== 'g') S.balla(s, dt); else S.walk(s, dt);
     S.finish(dt); const fx = key[0] === 'e' ? EMOTE[s.emote].fx : null; if (fx && (!S.ef || S.ef.tipo !== fx)) { if (S.ef) S.ef.togli(); S.ef = new Effetto(fx, S.root); } if (S.ef && !S.ef.passo(S.P, S.Q, !!fx, S.et, fx ? giroDi(s.emote) : 1, dt, !fx || !!clipDi(s.emote).l)) { S.ef.togli(); S.ef = null; }
   }
   at(n, p) { return this.P[n].copy(OFF[n]).applyQuaternion(this.Q[p]).add(this.P[p]); }
@@ -200,6 +201,8 @@ export class Soldier {
     const S = this, { P } = S, c = clipDi(s.emote), A = M.emote; S.gun.visible = false; S.et += dt; const f = S.et * (c.f || A.fps); S.mix.clear(); S.mix.add(s.emote, f, 1, A); S.pose(); S.fk = -1; S.mano(A, c, f); if (s.piano) S.pendio(s.piano); const su = EMOTE[s.emote].su; if (su) { const y = (su + Math.sin(S.et * 1.6) * .035) * ss(0, .9, S.et); for (const n of S.N) P[n].y += y; }
     if (c.s) { if (!S.ogg) S.scena(c.s); if (S.ogg.m && c.s.t) segui(S.ogg.m, c, f); }
   }
+  // ferito a terra: basso sulle braccia, si trascina quando si muove
+  striscia(s, dt) { const S = this, c = clipDi('flessioni'), n = c.n; S.gun.visible = false; S.et += dt * (.5 + Math.min(1.2, S.sp) * 2.2); const f = n * (GIU[0] + GIU[1] * Math.sin(S.et * 2)); S.mix.clear(); S.mix.add('flessioni', f, 1, M.emote); S.pose(); S.fk = -1; S.mano(M.emote, c, f); if (s.piano) S.pendio(s.piano); }
   // su un pendio ogni piede si sposta con il suolo sotto di lui: il corpo scende quanto il piede piu' basso, l'altra gamba si piega
   pendio([gx, gz]) {
     const { P, Q, N } = this, h = SIDES.map((sd) => clamp(P['foot' + sd].x * gx + P['foot' + sd].z * gz, -.24, .24)), m = Math.min(h[0], h[1]); if (Math.max(Math.abs(h[0]), Math.abs(h[1])) < .004) return; for (const n of N) P[n].y += m;
