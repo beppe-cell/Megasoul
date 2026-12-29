@@ -22,8 +22,8 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | Percorso | Contenuto |
 |---|---|
 | `js/game.js` | partita: danni, bottino, zona, morti, messaggi di rete |
+| `js/conto.js` | account: nickname, chiavi sul telefono, sigla e controllo della firma |
 | `js/ponte.js` | rete attraverso un server, cifrata da giocatore a giocatore |
-| `server` | il nostro server (Cloudflare Workers): passa i pacchi cifrati fra chi è nella stessa stanza |
 | `js/bots.js` | avversari: percorsi, vista, udito, ricerca, ripari, mira con ritardo ed errore |
 | `js/riparo.js` | ripari: trova spigoli e muretti con i raggi, muove chi ci sta a ridosso (giocatore e bot) |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
@@ -47,7 +47,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/musica.js` | musiche delle emote, calcolate nota per nota al momento: nessun file audio |
 | `sw.js` | toglie il service worker di un gioco precedente dai telefoni che lo hanno ancora: non va cancellato |
 | `js/carica.js` | file indispensabili con nuovi tentativi se la rete cade; il controllo della versione sta in `index.html` |
-| `js/net.js` | collegamento diretto fra i giocatori (WebRTC) |
+| `js/net.js` | messaggi fra i giocatori, veloci e sicuri; canale di prova fra schede dello stesso browser |
 | `tools/blender/weapons.py`, `weapons_b.py`, `weapon_parts.py` | armi: cinque di base, sette aggiunte, pezzi e materiali comuni |
 | `tools/blender` | sorgenti dei modelli, della mappa, delle prese e della luce (Python con `bpy`) |
 | `tools/blender/strutture.py` | strutture delle contrade: mulino, trulli, cantiere e gru, segheria, officina, serre, cappella, torre, casematte, capanni, acquedotto |
@@ -64,18 +64,15 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `tools/node/ripulisci.mjs`, `visibili.mjs` | dopo `pack-world.mjs`, in quest'ordine: il primo toglie da `world.bin` facce sepolte e doppie e chiude le giunture, il secondo prepara `assets/world/visto.bin`. `visibili.mjs` va rifatto ogni volta che cambia la mappa |
 | `tools/suoni` | montaggio dei suoni di spari e colpi da registrazioni libere (Free Firearm Sound Library, qubodup Impact, Thwack, Impacts/Gun SFX, tutte su opengameart.org) |
 
-Con l'indirizzo del nostro server in `CASA` (`js/ponte.js`) passa tutto da lì. Finché è vuoto i telefoni provano il collegamento diretto (WebRTC) e, se non si apre, passano da server MQTT pubblici. `?net=ponte` prova solo il ponte.
+I telefoni non si collegano mai fra loro: i messaggi passano da server MQTT pubblici, con ripiego da uno all'altro.
 
 ### Dati dei giocatori
 
 - I pacchi del ponte sono cifrati da giocatore a giocatore (ECDH P-256, AES-GCM) con chiavi nuove a ogni ingresso: il server non le ha.
-- Il server non scrive dati, non tiene registri, sta nell'Unione Europea e accetta solo il sito del gioco. Chi manda troppi messaggi viene scollegato.
-- Col nostro server i giocatori non vedono l'indirizzo IP degli altri; col collegamento diretto sì.
-- Il numero che serve a rientrare al proprio posto cambia da una stanza all'altra. Agli altri arrivano solo nome scelto, aspetto e azioni di gioco.
-
-### Pubblicare il server
-
-Nel pannello Cloudflare: Workers, Create, Import a repository, cartella `server`, nome `ultima-zona`. In locale: `cd server && npm install && npm run prova`, poi `?casa=ws://127.0.0.1:8799` nell'indirizzo del gioco.
+- I giocatori non vedono l'indirizzo IP degli altri. Lo vedono, come per ogni sito, i gestori dei server.
+- L'argomento e la chiave della stanza nascono dal codice con PBKDF2, per rendere costoso indovinarlo.
+- Il numero che serve a rientrare al proprio posto cambia da una stanza all'altra. Agli altri arrivano solo nickname, sigla, aspetto e azioni di gioco.
+- L'account è un nickname più una sigla (`#K7Q2P`) che nasce da una chiave creata sul telefono: niente email né password. La sigla resta la stessa in ogni stanza, così ci si riconosce; chi si presenta con una firma sbagliata compare come "Sconosciuto". Cancellando i dati del browser, o cambiando telefono, la sigla cambia.
 
 Chi ospita decide danni, bottino e zona. Se esce o il suo telefono si blocca, il ruolo passa al giocatore successivo; chi perde la connessione può rientrare al proprio posto. La lista dei posti nasce in `makeRoster` (`js/game.js`), la lobby è in `js/main.js`, i ritratti in `js/volti.js`.
 
