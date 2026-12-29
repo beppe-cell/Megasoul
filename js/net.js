@@ -1,11 +1,12 @@
 // Rete: ogni telefono parla direttamente con gli altri (WebRTC, libreria Trystero); i relay Nostr pubblici servono solo a trovarsi.
 // Due strade sullo stesso collegamento: i messaggi sicuri (send/on: colpi, morti, bottino) arrivano sempre e in ordine;
 // quelli veloci (fast/onFast: posizioni) possono perdersi, ma un pacchetto perso non fa aspettare i successivi.
+// Col nostro server (CASA in ponte.js) passa tutto da li' e il collegamento diretto non si usa.
 // Se le due reti non si lasciano collegare, gli stessi messaggi passano dal ponte (ponte.js). Ci si trova di solito prima da li', poi si passa alla strada diretta appena si apre;
 // se cade, si torna al ponte senza uscire dalla stanza. Per provare solo il ponte: ?net=ponte
 // "local" usa BroadcastChannel fra due schede dello stesso browser, per le prove: ?net=local, con ?lag=ms e ?perdi=0..1 per imitare una rete cattiva.
-import { ponte } from './ponte.js';
-const APP = 'ultima-zona-3';
+import { ponte, CASA } from './ponte.js';
+const APP = 'ultima-zona-4';
 const NS = ['hi', 'lb', 'go', 'ra', 'ft', 'no', 'ch', 'sl', 'via', 'ce', 'of', 'sh', 'hit', 'hp', 'kl', 'ko', 'su', 'pk', 'lt', 'iv', 'rq', 'tm', 'end', 'vv'];
 const STUN = ['stun.cloudflare.com:3478', 'stun.l.google.com:19302', 'stun1.l.google.com:19302', 'global.stun.twilio.com:3478'];
 const PING = 250, PONG = 251;
@@ -18,7 +19,7 @@ export function makeCode() {
 }
 
 export async function createNet(code, mode = 'p2p') {
-  return mode === 'local' ? localNet(code) : p2pNet(code, mode !== 'ponte');
+  return mode === 'local' ? localNet(code) : p2pNet(code, mode !== 'ponte' && !CASA);
 }
 
 // parte comune: chi ascolta cosa, chi c'e', quanto ci mette un pacchetto ad andare e tornare

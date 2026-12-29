@@ -104,7 +104,8 @@ function begin(o) { iride(); if (bg) scene.remove(bg.s.root); cam.clearViewOffse
 // si smonta la partita e si torna alle schermate
 function smonta() { if (G) { if (G.coop && !G.premio && !G.me.alive) shop.paga(G, G.squadre(G.me.sq) + 1); G.dispose(); G = null; } hud.stop(); resetInput(); ruota.chiudi(); if (document.pointerLockElement) document.exitPointerLock(); state = 'menu'; scale = 1; size(); menuScene(); snd.ambient(0, 0, 0); document.body.classList.remove('gioco'); }
 function toMenu() { const era = !!G; lascia(); store.set('ult', null); smonta(); $('#mRie').hidden = true; show('menu', era ? .9 : .75, era ? Math.hypot(innerWidth, innerHeight) : undefined); }
-const uid = store.get('uid', '') || ((u) => { store.set('uid', u); return u; })([...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join(''));      // numero a caso, serve a ritrovare il proprio posto
+const uid0 = store.get('uid', '') || ((u) => { store.set('uid', u); return u; })([...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join(''));      // numero a caso, serve a ritrovare il proprio posto. Resta sul telefono: agli altri va un'impronta diversa per ogni stanza, che non permette di riconoscere qualcuno da una all'altra
+let uid = ''; const impronta = async (code) => { uid = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${uid0}/${code}`)))].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); };
 let modo = store.get('modo', 'tutti') === 'coop' ? 'coop' : 'tutti', piazza = null; const rete = Q.get('net') || 'p2p';
 const nick = () => ($('#nick').value.trim() || 'Soldato').slice(0, 14), io = () => ({ uid, name: nick(), e: shop.e }), seme = () => Q.has('seed') ? +Q.get('seed') : (Math.random() * 1e9) | 0, attendi = (ms) => new Promise((k) => setTimeout(k, ms)), entro = (p, ms) => Promise.race([p, attendi(ms).then(() => { throw new Error('tempo scaduto'); })]);
 const niente = () => () => {}, sola = () => ({ id: 'me', solo: true, send() {}, fast() {}, on: niente, onFast: niente, onJoin: niente, onLeave: niente, onErr: niente, peers: () => [], rtt() {}, leave() {} });
@@ -148,7 +149,7 @@ function collega(r, N) {
 }
 async function stanza(code, o = {}) {
   snd.unlock(); lascia(); const r = room = lobby({ code, ...o, capo: null }); show('room'); disegna();
-  let N; try { N = await entro(createNet(code, rete), 12000); } catch (e) { console.error(e); if (room === r) { r.guasto = 'rete'; disegna(); } return null; } if (room !== r) { N.leave(); return null; } net = N; if (o.capo) r.capo = N.id; collega(r, N); aggiorna(); setTimeout(() => { if (room === r) disegna(); }, 9000); return N;
+  let N; try { await impronta(code); N = await entro(createNet(code, rete), 12000); } catch (e) { console.error(e); if (room === r) { r.guasto = 'rete'; disegna(); } return null; } if (room !== r) { N.leave(); return null; } net = N; if (o.capo) r.capo = N.id; collega(r, N); aggiorna(); setTimeout(() => { if (room === r) disegna(); }, 9000); return N;
 }
 // il tasto grande: chi comanda da' il via con chi c'e', chi trova una partita appena cominciata ci entra
 function via() {
@@ -200,7 +201,7 @@ async function passa(r, o) {
 }
 async function gioca(fisso = false) {
   snd.unlock(); lascia(); const r = room = lobby({ pub: true, fisso: fisso === true }), chiusa = () => { net = sola(); r.capo = net.id; r.cerca = false; r.pl.set(net.id, { ...io(), pid: net.id }); aggiorna(); }, senza = () => { r.guasto = 'rete'; chiusa(); setTimeout(() => { if (room === r && !G) gioca(fisso); }, 6000); }; show('room'); if (!opt.aperta) { chiusa(); return; } if (navigator.onLine === false) { senza(); return; } r.cerca = true; aggiorna();
-  const code = makeCode(), N = await entro(createNet(code, rete), 15000).catch((e) => { console.warn(e); return null; }); if (room !== r || net) { if (N) N.leave(); return; }      // nel frattempo si e' usciti, o partiti da soli
+  const code = makeCode(); await impronta(code); const N = await entro(createNet(code, rete), 15000).catch((e) => { console.warn(e); return null; }); if (room !== r || net) { if (N) N.leave(); return; }      // nel frattempo si e' usciti, o partiti da soli
   if (!N) { senza(); return; } net = N; r.code = code; r.capo = N.id; collega(r, N); aggiorna(); await apri(r); if (room !== r) return;
   for (let i = 0; i < 20 && room === r && !G && !(r.scelta && r.scelta()); i++) await attendi(150);      // un attimo per sentire chi c'e' gia', poi ci si annuncia
   if (room !== r || G) return; const o = r.scelta && r.scelta(); if (o && r.pl.size < 2) { passa(r, o); return; } r.cerca = false; aggiorna();

@@ -1,13 +1,17 @@
-// Ponte: la strada di riserva quando due reti non si lasciano collegare direttamente (tipico di 4G/5G, Wi-Fi pubblici, router severi).
-// Passa da server MQTT pubblici su WebSocket: ci si iscrive all'argomento della stanza e ognuno sente gli altri. E' anche la via piu' svelta per trovarsi.
+// Ponte: i giocatori si parlano attraverso un server.
+// Con CASA scritto qui sotto si usa solo il nostro server (cartella server/): niente collegamenti diretti, quindi nessuno vede l'indirizzo IP degli altri.
+// Senza, fa da riserva quando due reti non si lasciano collegare (tipico di 4G/5G, Wi-Fi pubblici, router severi) e passa da server MQTT pubblici.
+// In tutti e due i casi i pacchi sono cifrati da giocatore a giocatore: a ogni ingresso ognuno crea chiavi nuove, che spariscono all'uscita. Il server non le ha.
 // Si usano piu' server insieme: su tutti ci si annuncia, i dati vanno sul primo dell'elenco dove l'altro si e' fatto sentire da poco.
 // Quei server chiudono la porta a chi manda troppi messaggi: tutto cio' che c'e' da dire parte in un pacco solo, al massimo ogni PASSO millisecondi.
+const Q = new URLSearchParams(location.search).get('casa');
+export const CASA = /^ws:\/\/127\.0\.0\.1:\d+$/.test(Q || '') ? Q : '';      // per esempio 'wss://ultima-zona.nome.workers.dev'
 const SERVER = [
   { u: 'wss://public.cloud.shiftr.io/', nome: 'public', chiave: 'public' },
   { u: 'wss://broker.hivemq.com:8884/mqtt' },
   { u: 'wss://broker.emqx.io:8084/mqtt' },
 ];
-const PASSO = 75, BATTITO = 2500, PERSO = 8500, enc = new TextEncoder(), dec = new TextDecoder(), ora = () => performance.now();
+const PASSO = CASA ? 45 : 75, BATTITO = 2500, PERSO = 8500, enc = new TextEncoder(), dec = new TextDecoder(), ora = () => performance.now();
 const testo = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
 function pacchetto(tipo, testa, corpo) {
   let n = testa.length + (corpo ? corpo.length : 0); const l = [tipo]; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; l.push(d); } while (n);
@@ -43,37 +47,67 @@ class Server {
     this.buf = a.slice(o);
   }
 }
-const server = SERVER.map((s, i) => new Server(s, i));
-addEventListener('online', () => { for (const s of server) { s.prove = 0; s.apri(); } }); document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const s of server) { s.prove = 0; if (s.w && ora() - s.sentito > 15000) s.caduto(s.w); s.apri(); } });
+// il nostro server: un collegamento per stanza, i pacchi viaggiano senza altra busta
+class Casa {
+  constructor(tipo) { this.i = 0; this.tipo = tipo; this.ok = false; this.prove = 0; this.arg = new Map(); }
+  prendi(t, f) { this.arg.set(t, f); this.t = t; this.f = f; aperte.add(this); this.apri(); }
+  lascia() { this.arg.clear(); aperte.delete(this); clearTimeout(this.riT); this.chiudi(); }
+  pubblica(t, b) { if (this.ok) try { this.w.send(b); } catch (e) { /* si riapre */ } }
+  apri() {
+    if (this.w || !this.arg.size) return; clearTimeout(this.riT); let w; try { w = new WebSocket(`${CASA}/${this.tipo}/${this.t}`); } catch (e) { this.riprova(); return; } this.w = w; w.binaryType = 'arraybuffer';
+    const lim = setTimeout(() => { if (!this.ok) this.caduto(w); }, 10000);
+    w.onopen = () => { clearTimeout(lim); this.ok = true; this.nato = this.sentito = ora(); this.ping = setInterval(() => { if (ora() - this.sentito > 25000) this.caduto(w); else w.send('p'); }, 10000); this.f(null, 0); };
+    w.onmessage = (e) => { this.sentito = ora(); if (typeof e.data !== 'string') { this.prove = 0; this.f(new Uint8Array(e.data), 0); } }; w.onclose = w.onerror = () => { clearTimeout(lim); this.caduto(w); };
+  }
+}
+for (const k of ['caduto', 'chiudi', 'riprova']) Casa.prototype[k] = Server.prototype[k];
+const aperte = new Set(), server = CASA ? [] : SERVER.map((s, i) => new Server(s, i)), vive = () => CASA ? [...aperte] : server;
+addEventListener('online', () => { for (const s of vive()) { s.prove = 0; s.apri(); } }); document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const s of vive()) { s.prove = 0; if (s.w && ora() - s.sentito > 15000) s.caduto(s.w); s.apri(); } });
+
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))), un64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)), S = crypto.subtle, aes = (b) => S.importKey('raw', b, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const chiudi = async (k, b) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, b)), p = new Uint8Array(12 + c.length); p.set(iv); p.set(c, 12); return p; }, apriB = async (k, p) => new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: p.subarray(0, 12) }, k, p.subarray(12)));
 
 // una stanza sul ponte. o: { id, entra(id), esce(id), dato(ns, d, da), veloce(buffer, da) }
+// Due tipi di pacco. 0, il saluto, chiuso con una chiave che nasce dal codice: porta solo la chiave pubblica e la sigla di chi arriva. 1, tutto il resto, chiuso con la chiave
+// di chi manda: ognuno la crea entrando e la consegna agli altri uno per uno, dentro una busta che solo loro possono aprire (ECDH P-256). Chi conosce il codice ma ascolta soltanto non legge niente.
 export async function ponte(app, code, o) {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(`${app}/${code}/argomento`))), arg = 'uz/' + [...h.slice(0, 12)].map((x) => x.toString(16).padStart(2, '0')).join('');
-  const K = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(`${app}/${code}/chiave`)), 'AES-GCM', false, ['encrypt', 'decrypt']);
-  const pari = new Map(); let msg = [], vel = [], pos = null, ult = -1e9, timer = 0, chiuso = false, fuori = Promise.resolve(), dentro = Promise.resolve(), num = 0;
-  // pacco: [4 byte: lunghezza del testo][testo JSON][pacchetti veloci uno in fila all'altro], cifrato con una chiave che nasce dal codice
-  const spedisci = (t, veloci, quali) => { const j = enc.encode(JSON.stringify({ ...t, f: o.id, n: ++num, v: veloci.map(([b, a]) => [b.byteLength, a]) })), tot = new Uint8Array(4 + j.length + veloci.reduce((s, [b]) => s + b.byteLength, 0)); new DataView(tot.buffer).setUint32(0, j.length); tot.set(j, 4); let q = 4 + j.length; for (const [b] of veloci) { tot.set(new Uint8Array(b), q); q += b.byteLength; }
-    fuori = fuori.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, K, tot)), p = new Uint8Array(12 + c.length); p.set(iv); p.set(c, 12); for (const i of quali) server[i].pubblica(arg, p); }).catch((e) => console.warn('ponte', e)); };
-  const tutti = () => server.map((s) => s.i), ciao = (q) => { if (!chiuso) spedisci({ c: q ? 2 : 1 }, [], tutti()); };
+  const h = new Uint8Array(await S.digest('SHA-256', enc.encode(`${app}/${code}/argomento`))), esa = [...h.slice(0, 16)].map((x) => x.toString(16).padStart(2, '0')).join(''), arg = CASA ? esa : 'uz/' + esa, server_ = CASA ? [new Casa(code === 'piazza' ? 'p' : 'r')] : server;
+  const K = await aes(await S.digest('SHA-256', enc.encode(`${app}/${code}/chiave`))), coppia = await S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']), pub = b64(await S.exportKey('raw', coppia.publicKey)), mia = crypto.getRandomValues(new Uint8Array(32)), MIA = await aes(mia), sigla = crypto.getRandomValues(new Uint8Array(8)), SG = b64(sigla);
+  const pari = new Map(), sigle = new Map(); let msg = [], vel = [], pos = null, ult = -1e9, timer = 0, chiuso = false, fuori = Promise.resolve(), dentro = Promise.resolve(), num = 0;
+  const parti = (f, quali) => { fuori = fuori.then(async () => { const p = await f(); if (p) for (const i of quali) server_[i].pubblica(arg, p); }).catch((e) => console.warn('ponte', e)); }, tutti = () => server_.map((s) => s.i);
+  // pacco: [1][sigla][cifrato: 4 byte di lunghezza, testo JSON, pacchetti veloci in fila]
+  const spedisci = (t, veloci, quali) => { const j = enc.encode(JSON.stringify({ ...t, n: ++num, v: veloci.map(([b, a]) => [b.byteLength, a]) })), tot = new Uint8Array(4 + j.length + veloci.reduce((s, [b]) => s + b.byteLength, 0)); new DataView(tot.buffer).setUint32(0, j.length); tot.set(j, 4); let q = 4 + j.length; for (const [b] of veloci) { tot.set(new Uint8Array(b), q); q += b.byteLength; }
+    parti(async () => { const c = await chiudi(MIA, tot), p = new Uint8Array(9 + c.length); p[0] = 1; p.set(sigla, 1); p.set(c, 9); return p; }, quali); };
+  // saluto: chi sono, di chi ho gia' la chiave (h), e la mia chiave per chi ancora non ce l'ha (w)
+  const ciao = () => { if (!chiuso) parti(async () => { const w = {}, ho = []; for (const [id, p] of pari) { if (p.k) ho.push(id); if (!p.sa) w[id] = b64(await chiudi(p.busta, mia)); } const c = await chiudi(K, enc.encode(JSON.stringify({ f: o.id, k: pub, g: SG, h: ho, w }))), p = new Uint8Array(1 + c.length); p.set(c, 1); return p; }, tutti()); };
   // il primo server dove l'altro si e' sentito da poco
-  const strada = (p) => { for (const s of server) if (s.ok && ora() - (p.s[s.i] ?? -1e9) < BATTITO * 2.4) return s.i; return -1; };
-  const vuota = () => { clearTimeout(timer); timer = 0; if (pos) { if (!server.some((s) => s.ok && s.w.bufferedAmount > 16000)) vel.push(pos); pos = null; } if (!msg.length && !vel.length) return; ult = ora(); const q = new Set(); for (const p of pari.values()) { const s = strada(p); if (s >= 0) q.add(s); } if (!q.size && pari.size && msg.length && msg.length < 400) { vel = []; timer = setTimeout(vuota, 300); return; }      // nessun server aperto in questo momento: i messaggi sicuri aspettano
+  const strada = (p) => { for (const s of server_) if (s.ok && ora() - (p.s[s.i] ?? -1e9) < BATTITO * 2.4) return s.i; return -1; };
+  const vuota = () => { clearTimeout(timer); timer = 0; if (pos) { if (!server_.some((s) => s.ok && s.w.bufferedAmount > 16000)) vel.push(pos); pos = null; } if (!msg.length && !vel.length) return; ult = ora(); const q = new Set(); for (const p of pari.values()) if (p.su) { const s = strada(p); if (s >= 0) q.add(s); }
+    if (!q.size && pari.size && msg.length && msg.length < 400) { vel = []; timer = setTimeout(vuota, 300); return; }      // nessun server aperto in questo momento: i messaggi sicuri aspettano
     if (q.size) spedisci({ m: msg }, vel, q); msg = []; vel = []; }, presto = () => { if (!timer) timer = setTimeout(vuota, Math.max(0, ult + PASSO - ora())); };
-  const arriva = (b, i) => { if (!b) { ciao(true); return; } if (b.length < 30) return; dentro = dentro.then(async () => {
-    let a; try { a = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, K, b.subarray(12))); } catch (e) { return; } if (chiuso) return; const n = new DataView(a.buffer).getUint32(0); let t; try { t = JSON.parse(dec.decode(a.subarray(4, 4 + n))); } catch (e) { return; } const da = t && t.f; if (typeof da !== 'string' || da === o.id || da.length > 80) return;
-    if (t.x) { if (pari.delete(da)) o.esce(da); return; } let p = pari.get(da); const nuovo = !p; if (nuovo) pari.set(da, p = { s: {}, n: new Set() }); p.t = p.s[i] = ora(); if (t.c === 2 || nuovo) ciao(); if (nuovo) o.entra(da);
-    if (!t.c) { if (p.n.has(t.n)) return; p.n.add(t.n); if (p.n.size > 200) p.n.delete(p.n.values().next().value); }      // lo stesso pacco arrivato da due server vale una volta
+  const via = (id) => { const p = pari.get(id); if (!p) return; pari.delete(id); sigle.delete(p.g); if (p.su) o.esce(id); }, su = (id, p) => { if (!p.su) { p.su = true; o.entra(id); } };
+  const saluto = async (b, i) => {
+    let t; try { t = JSON.parse(dec.decode(await apriB(K, b.subarray(1)))); } catch (e) { return; } const da = t && t.f; if (chiuso || typeof da !== 'string' || da === o.id || da.length > 80 || typeof t.k !== 'string' || typeof t.g !== 'string' || t.k.length > 100 || t.g.length !== 12) return;
+    let p = pari.get(da), rispondi = false; if (p && (p.pub !== t.k || p.g !== t.g)) return;      // il primo che si presenta con un nome lo tiene: nessuno puo' prenderne il posto
+    if (!p) { if (pari.size > 300 || sigle.has(t.g) || t.g === SG) return; const bit = new Uint8Array(await S.deriveBits({ name: 'ECDH', public: await S.importKey('raw', un64(t.k), { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, coppia.privateKey, 256)), lato = enc.encode([o.id + pub, da + t.k].sort().join('|') + code), x = new Uint8Array(bit.length + lato.length); x.set(bit); x.set(lato, bit.length); p = { s: {}, n: new Set(), pub: t.k, g: t.g, busta: await aes(await S.digest('SHA-256', x)), k: null, sa: false, su: false }; pari.set(da, p); sigle.set(t.g, da); rispondi = true; }
+    p.t = p.s[i] = ora(); const w = t.w && typeof t.w === 'object' && t.w[o.id]; if (!p.k && typeof w === 'string') try { p.k = await aes(await apriB(p.busta, un64(w))); rispondi = true; } catch (e) { return; }
+    const sa = Array.isArray(t.h) && t.h.includes(o.id); if (!sa) rispondi = true; p.sa = sa; if (rispondi && !(ora() - p.ri < 250 && !w)) { p.ri = ora(); ciao(); } if (p.k && p.sa) su(da, p);
+  };
+  const dati = async (b, i) => {
+    const da = sigle.get(b64(b.subarray(1, 9))), p = pari.get(da); if (!p || !p.k) return; let a; try { a = await apriB(p.k, b.subarray(9)); } catch (e) { return; } if (chiuso || pari.get(da) !== p) return; const n = new DataView(a.buffer).getUint32(0); let t; try { t = JSON.parse(dec.decode(a.subarray(4, 4 + n))); } catch (e) { return; }
+    p.t = p.s[i] = ora(); if (!t || p.n.has(t.n)) return; p.n.add(t.n); if (p.n.size > 200) p.n.delete(p.n.values().next().value); if (t.x) { via(da); return; } su(da, p);      // lo stesso pacco arrivato da due server vale una volta
     const mio = (x) => !x || x === o.id || Array.isArray(x) && x.includes(o.id); if (Array.isArray(t.m)) for (const x of t.m) if (Array.isArray(x) && typeof x[0] === 'string' && mio(x[2])) o.dato(x[0], x[1], da);
     let q = 4 + n; if (Array.isArray(t.v)) for (const [l, a_] of t.v) { if (!(l > 0) || q + l > a.length) break; if (mio(a_)) o.veloce(a.slice(q, q + l).buffer, da); q += l; }
-  }).catch((e) => console.warn('ponte', e)); };
-  for (const s of server) s.prendi(arg, arriva);
-  let g = 0; const giro = setInterval(() => { const n = ora(); if (++g % 5 === 0) ciao(); for (const [id, p] of pari) if (n - p.t > PERSO) { pari.delete(id); o.esce(id); } }, BATTITO / 5);
+  };
+  const arriva = (b, i) => { if (!b) { ciao(); return; } if (b.length < 30) return; dentro = dentro.then(() => b[0] === 0 ? saluto(b, i) : b[0] === 1 ? dati(b, i) : 0).catch((e) => console.warn('ponte', e)); };
+  for (const s of server_) s.prendi(arg, arriva);
+  let g = 0; const giro = setInterval(() => { const n = ora(); if (++g % 5 === 0) ciao(); for (const [id, p] of pari) if (n - p.t > PERSO) via(id); }, BATTITO / 5);
   return {
-    ha: (id) => pari.has(id), aperto: () => server.some((s) => s.ok),
+    ha: (id) => !!(pari.get(id) && pari.get(id).su), aperto: () => server_.some((s) => s.ok),
     // l'altro e' sparito dalla strada diretta: qui ha pochi secondi per farsi sentire
     dubbio(id) { const p = pari.get(id); if (p) p.t = Math.min(p.t, ora() - PERSO + BATTITO * 1.5); },
     manda(ns, d, a) { msg.push(a ? [ns, d, a] : [ns, d]); if (ns === 'via') vuota(); else presto(); },
     veloce(b, a) { if (new Uint8Array(b, 0, 1)[0] === 1 && !a) pos = [b, 0]; else if (vel.length < 40) vel.push([b, a || 0]); presto(); },      // delle posizioni conta solo l'ultima
-    chiudi() { if (chiuso) return; vuota(); spedisci({ x: 1 }, [], tutti()); chiuso = true; clearInterval(giro); fuori.then(() => { for (const s of server) if (s.arg.get(arg) === arriva) s.lascia(arg); }); },
+    chiudi() { if (chiuso) return; vuota(); spedisci({ x: 1 }, [], tutti()); chiuso = true; clearInterval(giro); fuori.then(() => { for (const s of server_) if (s.arg.get(arg) === arriva) s.lascia(arg); }); },
   };
 }

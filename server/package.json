@@ -1,0 +1,1 @@
+{ "name": "ultima-zona-server", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "prova": "wrangler dev --port 8799 --var PROVE:1" }, "devDependencies": { "wrangler": "^4.36.0" } }
