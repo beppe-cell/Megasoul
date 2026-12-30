@@ -28,6 +28,14 @@ I bot si muovono con [Recast Navigation](https://github.com/recastnavigation/rec
 ogni volta che cambia `world.bin`**. `js/strada.js` lo carica dopo l'avvio e cerca i percorsi. Il grafo dei nodi resta come
 riserva: se il file manca o la libreria non parte, e per chi si incastra.
 
+### Passo dei personaggi
+
+In `js/soldier.js`. `APPOGGI` dice, per ogni clip, in quale parte del ciclo ciascun piede è a terra: **va aggiornato se cambia
+`anim.bin`**. Durante l'appoggio `aggancia` tiene la punta del piede ferma sullo stesso punto del mondo; lo scarto rispetto alla
+clip si smaltisce mentre il piede è in aria. Da fermi il piede rimasto indietro fa un passetto, uno per volta. `tallone` alza il
+tallone quando la gamba non arriva più al piede dietro. `BACINO` regola giro, cedimento del fianco, spostamento del peso e
+rotazione contraria delle spalle per ogni andatura. Il rumore dei passi degli altri parte quando il piede tocca (`passi`).
+
 ### Terreno
 
 Il materiale (`terrainMaterial` in `js/gfx.js`) riscrive per WebGL2 alcune tecniche di
