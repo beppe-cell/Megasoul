@@ -35,6 +35,7 @@ In `js/soldier.js`. `APPOGGI` dice, per ogni clip, in quale parte del ciclo cias
 clip si smaltisce mentre il piede è in aria. Da fermi il piede rimasto indietro fa un passetto, uno per volta. `tallone` alza il
 tallone quando la gamba non arriva più al piede dietro. `BACINO` regola giro, cedimento del fianco, spostamento del peso e
 rotazione contraria delle spalle per ogni andatura. Il rumore dei passi degli altri parte quando il piede tocca (`passi`).
+`inerzia` limita l'accelerazione del piede in aria (`SPINTA`): partenze e inversioni non fanno più scattare il ginocchio.
 
 ### Terreno
 

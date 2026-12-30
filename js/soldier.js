@@ -26,6 +26,7 @@ const DIE = { back: ['dieB', 'dieC'], front: ['dieA'], any: ['dieD'] };
 const APPOGGI = { walk: [.03, .55, .53, 1.05], run: [.10, .48, .60, .98], sprint: [.11, .37, .58, .84], cwalk: [0, .50, .52, 1.01] };
 // bacino, per andatura (cammina, corre, scatta, accucciato): giro verso la gamba avanti, fianco che cede, peso verso il piede a terra, giro delle spalle al contrario
 const BACINO = [[.015, .035, .016, -.03], [.115, .050, .010, 0], [.165, .055, .006, 0], [.085, .030, .018, -.07]];
+const SPINTA = 120; // accelerazione massima del piede in aria, metri al secondo quadrato
 const giro = (x) => x - Math.floor(x), GI = 6.283185;
 // la clip da accucciato porta avanti il piede di scatto e poi aspetta: qui il tempo rallenta mentre il piede passa e recupera dopo
 const basso = (p) => { const h = p < .5 ? 0 : .5, u = (p - h) * 2; return h + (u - .0875 * (Math.sin(GI * (u - .44)) + Math.sin(GI * .44))) / 2; };
@@ -43,7 +44,7 @@ export class Soldier {
     this.P = {}; this.Q = {}; this.help = []; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.Q[n] = qt(); if (this.N.includes(n)) this.P[n] = v3(); else this.help.push(n); }
     this.mix = new Mix(this.N.length); this.old = this.N.map(qt); this.now = this.N.map(qt); this.oldH = v3(); this.fade = 0; this.fadeT = .2; this.key = '';
     this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.fq = qt(); this.cl = { p: 0, r: 0, y: 0, h: 0, vp: 0, vr: 0, vy: 0, vh: 0 }; this.sl = 0;
-    this.sw = { R: null, L: null }; this.slow = qt(); this.piedi = SIDES.map(() => ({ on: false, no: false, x: 0, z: 0, y: 0, ex: 0, ez: 0, ey: 0, vx: 0, vz: 0, p: 1, t: 1, k: 0 })); this.c = [0, .5, .5, 1]; this.fermo = true; this.passi = 0;
+    this.sw = { R: null, L: null }; this.slow = qt(); this.piedi = SIDES.map(() => ({ on: false, no: false, x: 0, z: 0, y: 0, ex: 0, ez: 0, ey: 0, p: 1, t: 1, k: 0, g: null, v: v3(), m: v3(), n: v3(), q: v3() })); this.c = [0, .5, .5, 1]; this.fermo = true; this.passi = 0;
     this.gun = new THREE.Group(); this.root.add(this.gun); this.wk = null; this.lod = 0; if (o.e) this.vesti(o.e);
   }
   // tutto l'aspetto in un colpo solo, anche a figura gia' in scena (il negozio lo cambia mentre lo si guarda)
@@ -100,14 +101,15 @@ export class Soldier {
   walk(s, dt) {
     const S = this, { P, Q, mix } = S, F = M.anim.fps, C = M.anim.clips; if (S.fk !== 1 && S.wk || S.fk < 0) S.fingers(S.wk ? 1 : 0); S.gun.visible = !!S.wk; S.sway = 0;
     // direzione del passo: di lato il bacino si gira, all'indietro le gambe vanno al contrario
-    const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.da += wrap(a - S.da) * (1 - Math.exp(-11 * dt)); S.da = clamp(S.da, -2, 2); }
+    const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.dm = a; }
+    { const w = 12, x = S.da - (S.dm || 0), h = Math.min(dt, .1), q = Math.exp(-w * h), b = (S.dv || 0) + w * x; S.da = clamp((S.dm || 0) + (x + b * h) * q, -2, 2); S.dv = (b - w * (x + b * h)) * q; } // molla senza rimbalzo: anche quando la marcia si inverte la direzione dei piedi non cambia velocita' di colpo
     const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9 * (1 - S.tk), lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
     const W = [0, 0, 0, 0], V = ['idle', 'walk', 'run', 'sprint'], sv = [0, C.walk.v, C.run.v, C.sprint.v]; let i = 1; while (i < 3 && v > sv[i]) i++; const u = clamp((v - sv[i - 1]) / (sv[i] - sv[i - 1]), 0, 1); W[i - 1] = 1 - u; W[i] = u;
     let len = 0, wm = 0; for (let j = 1; j < 4; j++) { len += W[j] * sv[j] * C[V[j]].d; wm += W[j]; } len = wm > .001 ? len / wm : C.walk.v * C.walk.d;
     const cw = clamp(v / .8, 0, 1), ks = lerp(1, lerp(1, 1.55, ss(.6, 2.3, v)), cr); len = lerp(len, C.cwalk.v * C.cwalk.d * ks, cr);
     // appoggi e bacino dell'andatura di adesso, mescolati come le clip
     const c = S.c, B4 = S.b4 ||= [0, 0, 0, 0], wt = [0, 0, 0, 0]; for (let j = 0; j < 3; j++) wt[j] = wm > .001 ? W[j + 1] / wm * (1 - cr) : j ? 0 : 1 - cr; wt[3] = cr; c.fill(0); B4.fill(0); ['walk', 'run', 'sprint', 'cwalk'].forEach((n, j) => { for (let q = 0; q < 4; q++) { c[q] += APPOGGI[n][q] * wt[j]; B4[q] += BACINO[j][q] * wt[j]; } });
-    const fermo = v < (S.fermo ? .35 : .22); if (S.fermo && !fermo) S.ph = giro(S.back > 0 ? c[1] : c[0]); S.fermo = fermo; // si parte staccando il piede destro, con il sinistro che regge
+    const fermo = v < (S.fermo ? .35 : .22); if ((S.v0 || 0) < .06 && v > (S.v0 || 0)) S.ph = giro(S.back > 0 ? c[1] : c[0]); S.v0 = v; S.fermo = fermo; // si parte staccando il piede destro, con il sinistro che regge: solo da fermi davvero, quando la clip del passo ancora non pesa
     S.ph = giro(S.ph + S.back * v * dt / len);
     mix.clear(); mix.add('idle', S.t * F, W[0] * (1 - cr) * g); for (let j = 1; j < 4; j++) mix.add(V[j], S.ph * C[V[j]].n, W[j] * (1 - cr) * g);
     mix.add('cidle', S.t * F, (1 - cw) * cr * g); mix.add('cwalk', basso(S.ph) * C.cwalk.n, cw * cr * g); mix.add('slide', S.t * F, sl * (1 - air) * (1 - lk)); mix.add('air', S.t * F, air); mix.add('land', (.10 + S.land * 1.5) * F, lk); S.pose();
@@ -133,8 +135,8 @@ export class Soldier {
     ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); if (Math.abs(S.le) > .004) { Q.chest.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA)); P.hips.x += S.le * .07; ypr(_q, 0, 0, -S.le * .10); Q.hips.premultiply(_q); } S.fq.premultiply(Q.chest);
     Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
     ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); if (S.le) Q.head.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA * .45)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
-    for (const [k, sd] of SIDES.entries()) { const e = S.piedi[k], f = S.fA[sd]; f.on = e.on; f.te = e.k = e.on ? 1 : e.k * Math.exp(-9 * dt); if (f.te > .02) S.tallone(sd, f); }
-    for (let i = 0; i < 3; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 2 || !S.apart()) break; }
+    S.hy = hy; for (const [k, sd] of SIDES.entries()) { const e = S.piedi[k], f = S.fA[sd]; f.on = e.on; f.te = e.k = e.on ? 1 : e.k * Math.exp(-9 * dt); if (f.te > .02) S.tallone(sd, f); }
+    for (let i = 0; i < 6; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 5 || !S.apart()) break; }
     const kn = (s.ground && air < .3 ? .088 + (s.foot ? Math.min(s.foot[0], s.foot[1]) : 0) : -9) - Math.min(P.shinR.y, P.shinL.y); if (kn > .003) { for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) P[n].y += kn * 1.15; for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0); } // ginocchio sopra il suolo
     if (G) S.armed(s, dt, G, pis, sprint); else S.empty(sprint);
   }
@@ -142,10 +144,10 @@ export class Soldier {
   // Lo scarto rispetto alla clip (e) si smaltisce mentre il piede e' in aria, cosi' riatterra dove la clip lo vuole.
   aggancia(k, f, l, ry, dt, tiene, sd) {
     const S = this, e = S.piedi[k], u = S.piedi[1 - k], c = S.c, r = S.root.position, co = Math.cos(ry), si = Math.sin(ry), T = _p.copy(OFF['toe' + sd]).applyQuaternion(f.f).add(f.a);
-    const pianta = () => { const x = T.x + e.ex, z = T.z + e.ez; e.x = r.x + x * co + z * si; e.z = r.z - x * si + z * co; e.y = ry + l + e.ey; e.on = true; }, smaltisci = (p) => { const g = (q) => 1 - ss(0, .62, q), m = p > e.p ? g(p) / Math.max(g(e.p), .001) : 1; e.ex *= m; e.ez *= m; e.ey *= m; e.p = p; if (e.vx || e.vz) { const w = Math.exp(-30 * dt); e.ex += e.vx * dt; e.ez += e.vz * dt; e.vx *= w; e.vz *= w; if (Math.abs(e.vx) + Math.abs(e.vz) < .02) e.vx = e.vz = 0; } }; // vx, vz: al distacco il piede non cambia velocita' di colpo
-    if (e.on) { const x = e.x - r.x, z = e.z - r.z, x0 = e.ex, z0 = e.ez; e.ex = x * co - z * si - T.x; e.ez = x * si + z * co - T.z; e.ey = wrap(e.y - ry - l); if (dt > 0) { e.vx = clamp((e.ex - x0) / dt, -2.5, 2.5); e.vz = clamp((e.ez - z0) / dt, -2.5, 2.5); } if (Math.hypot(e.ex, e.ez) > 1.2) { e.on = false; e.ex = e.ez = e.ey = e.vx = e.vz = 0; } }
+    const pianta = () => { e.ex += e.m.x; e.ez += e.m.z; e.m.x = e.m.z = e.n.x = e.n.z = 0; const x = T.x + e.ex, z = T.z + e.ez; e.x = r.x + x * co + z * si; e.z = r.z - x * si + z * co; e.y = ry + l + e.ey; e.on = true; }, smaltisci = (p) => { const g = (q) => 1 - ss(0, .62, q), m = p > e.p ? g(p) / Math.max(g(e.p), .001) : 1; e.ex *= m; e.ez *= m; e.ey *= m; e.p = p; };
+    if (e.on) { const x = e.x - r.x, z = e.z - r.z; e.ex = x * co - z * si - T.x; e.ez = x * si + z * co - T.z; e.ey = wrap(e.y - ry - l); if (Math.hypot(e.ex, e.ez) > 1.2) { e.on = false; e.ex = e.ez = e.ey = 0; } }
     const d = Math.hypot(e.ex, e.ez), a = Math.abs(e.ey); let su = 0;
-    if (!tiene) { const m = Math.exp(-12 * dt); e.on = false; e.no = false; e.ex *= m; e.ez *= m; e.ey *= m; e.p = e.t = e.vx = e.vz = 0; }
+    if (!tiene) { const m = Math.exp(-12 * dt); e.on = false; e.no = false; e.ex *= m; e.ez *= m; e.ey *= m; e.p = e.t = 0; }
     else if (S.fermo) { // da fermo: un passetto quando il piede e' rimasto indietro, uno per volta
       if (e.on && (d > .34 || a > 1.1 || (d > .09 || a > (k ? .42 : .60)) && u.on)) { e.on = false; e.t = e.p = 0; }
       if (!e.on) { e.t = Math.min(1, e.t + dt / .26); smaltisci(e.t); su = Math.sin(e.t * Math.PI) * .07; if (e.t >= 1) pianta(); }
@@ -154,14 +156,22 @@ export class Soldier {
       const la = (e.ex * Math.cos(S.da) - e.ez * Math.sin(S.da)) * (k ? 1 : -1); // quanto il piede e' finito verso l'altra gamba
       if (e.on && (!giu || d > .34 || a > .8 || la > .11)) { e.on = false; e.no = giu; e.p = 0; }
       if (!giu) { e.no = false; const p = (q - n) / (1 - n); smaltisci(S.back > 0 ? p : 1 - p); su = Math.max(S.cr * .055, Math.min(.05, d * .25)) * Math.sin(p * Math.PI); }
-      else if (e.no) { const m = Math.exp(-14 * dt); e.ex *= m; e.ez *= m; e.ey *= m; } else if (!e.on) { e.vx = e.vz = 0; pianta(); S.passi++; }
+      else if (e.no) { const m = Math.exp(-14 * dt); e.ex *= m; e.ez *= m; e.ey *= m; } else if (!e.on) { pianta(); S.passi++; }
     }
     if (e.ey) { _q.setFromAxisAngle(Y, e.ey); f.a.sub(T).applyQuaternion(_q).add(T); f.f.premultiply(_q); f.t.premultiply(_q); f.k.applyQuaternion(_q); }
-    f.a.x += e.ex; f.a.z += e.ez; f.a.y += su;
+    f.a.x += e.ex; f.a.z += e.ez; f.a.y += su; S.inerzia(e, f, dt);
+  }
+  // Inerzia del piede in aria: quando il bersaglio cambia velocita' di colpo (partenze, inversioni, distacco) l'eccesso finisce in uno
+  // scarto (m, con velocita' n) che una molla riassorbe. A terra resta solo la parte verticale. Anche il verso del ginocchio cambia per gradi.
+  inerzia(e, f, dt) {
+    const h = Math.min(dt, .1), l = f.k.length(); f.k.multiplyScalar(1 / Math.max(l, .1)); if (!e.g) { e.g = f.a.clone(); e.q.copy(f.k); return; } if (h <= 0) return;
+    _d.subVectors(f.a, e.g).divideScalar(h); _e.subVectors(_d, e.v); e.v.copy(_d); e.g.copy(f.a); const x = _e.length(), mx = SPINTA * h; if (x > mx) e.n.addScaledVector(_e, mx / x - 1);
+    if (e.on) e.m.x = e.m.z = e.n.x = e.n.z = 0; const w = 15, q = Math.exp(-w * h); for (const c of ['x', 'y', 'z']) { const m = e.m[c], b = e.n[c] + w * m; e.m[c] = (m + b * h) * q; e.n[c] = (b - w * (m + b * h)) * q; }
+    f.a.add(e.m); e.q.lerp(f.k, 1 - Math.exp(-24 * h)); f.k.copy(e.q);
   }
   // gamba che non arriva al piede rimasto indietro: si alza il tallone e la punta resta dov'e'. Con il piede davanti non serve
   tallone(sd, f) {
-    const o = OFF['toe' + sd], m = (LEN.thigh + LEN.shin) * lerp(1.12, .972, f.te), T = this.at('thigh' + sd, 'hips'); if (T.distanceTo(f.a) < m) return; _d.set(0, 0, -1).applyQuaternion(f.f); if ((f.a.x - T.x) * _d.x + (f.a.z - T.z) * _d.z > 0) return; _e.copy(o).applyQuaternion(f.f).add(f.a);
+    const o = OFF['toe' + sd], m = (LEN.thigh + LEN.shin) * lerp(1.12, .955, f.te), T = this.at('thigh' + sd, 'hips'); if (T.distanceTo(f.a) < m) return; _d.set(0, 0, -1).applyQuaternion(f.f); if ((f.a.x - T.x) * _d.x + (f.a.z - T.z) * _d.z > 0) return; _e.copy(o).applyQuaternion(f.f).add(f.a);
     for (let i = 0; i < 6 && T.distanceTo(f.a) > m; i++) { f.f.multiply(_q.setFromAxisAngle(X, -.11)); f.a.copy(_e).sub(_d.copy(o).applyQuaternion(f.f)); }
   }
   // le gambe non si attraversano: se due punti sono troppo vicini, i piedi si allargano (soprattutto quello sollevato)
@@ -169,12 +179,13 @@ export class Soldier {
     const { P } = this, R = this.fA.R, L = this.fA.L; let mx = .004; for (const [a, b, k] of [['R', 'L', 1], ['L', 'R', -1]]) { const T = P['thigh' + a], K = P['shin' + a], A = P['foot' + a];
       for (const [u, v, t, r] of [[T, K, .55, .083], [T, K, .8, .074], [T, K, 1, .068], [K, A, .4, .066], [K, A, .8, .056], [K, A, 1, .055]]) { _p.lerpVectors(u, v, t); for (const [c, d, r0, r1] of [[P['thigh' + b], P['shin' + b], .094, .068], [P['shin' + b], P['foot' + b], .068, .055]]) {
         _d.subVectors(d, c); const q = clamp(_e.subVectors(_p, c).dot(_d) / _d.lengthSq(), 0, 1); _e.copy(c).addScaledVector(_d, q); _d.subVectors(_p, _e); const g = r + lerp(r0, r1, q) - _d.length(); if (g > mx) { mx = g; _d.y = 0; _f.copy(_d).multiplyScalar(k); } } } }
-    if (mx <= .004 || _f.lengthSq() < 1e-8) return false; _f.normalize(); const h = R.on !== L.on ? (R.on ? .1 : .9) : clamp((R.a.y - L.a.y) * 4 + .5, .15, .85); R.a.addScaledVector(_f, mx * 1.15 * h); L.a.addScaledVector(_f, -mx * 1.15 * (1 - h)); R.k.addScaledVector(_f, mx * 2); L.k.addScaledVector(_f, -mx * 2); return true;
+    if (mx <= .004 || _f.lengthSq() < 1e-8) return false; _f.normalize(); { const x = Math.cos(this.hy), z = -Math.sin(this.hy), l = _f.x * x + _f.z * z, q = clamp(.6 - l, 0, 1.6); _f.x += x * q; _f.z += z * q; _f.normalize(); } // la destra va sempre verso destra: se le gambe si sono gia' scavalcate non si spinge dal lato sbagliato
+    const h = R.on !== L.on ? (R.on ? .1 : .9) : clamp((R.a.y - L.a.y) * 4 + .5, .15, .85); R.a.addScaledVector(_f, mx * 1.15 * h); L.a.addScaledVector(_f, -mx * 1.15 * (1 - h)); R.k.addScaledVector(_f, mx * 2); L.k.addScaledVector(_f, -mx * 2); return true;
   }
   leg(sd, f, yaw, cr, fl, n = 0) {
     const { P, Q } = this, k = sd === 'R' ? 1 : -1, T = this.at('thigh' + sd, 'hips'), A = P['foot' + sd].copy(f.a);
-    _e.set(-Math.sin(yaw) + k * (.10 + cr * .22) * Math.cos(yaw), 0, -Math.cos(yaw) - k * (.10 + cr * .22) * Math.sin(yaw)); if (f.k.lengthSq() > 1e-5) _e.addScaledVector(f.k, .8 / Math.max(f.k.length(), .1)); _e.y = .05;
-    const m = LEN.thigh + LEN.shin, a = m * lerp(.94, .975, f.te || 0), b = m * lerp(.985, .994, f.te || 0) - a, l = T.distanceTo(A); if (l > a && this.mv > 0) A.sub(T).multiplyScalar(lerp(1, (a + b * (1 - Math.exp((a - l) / b))) / l, this.mv)).add(T); // in moto la gamba non arriva mai dritta di colpo: il ginocchio non scatta
+    _e.set(-Math.sin(yaw) + k * (.10 + cr * .22) * Math.cos(yaw), 0, -Math.cos(yaw) - k * (.10 + cr * .22) * Math.sin(yaw)); _e.addScaledVector(f.k, .8); _e.y = .05;
+    const m = LEN.thigh + LEN.shin, a = m * lerp(.94, .955, f.te || 0), b = m * lerp(.985, .990, f.te || 0) - a, l = T.distanceTo(A); if (l > a && this.mv > 0) A.sub(T).multiplyScalar(lerp(1, (a + b * (1 - Math.exp((a - l) / b))) / l, this.mv)).add(T); // in moto la gamba non arriva mai dritta di colpo: il ginocchio non scatta
     twoBone(T, A, LEN.thigh, LEN.shin, _e, P['shin' + sd], _n); hinge(sd, 'thigh', T, P['shin' + sd], _n, Q['thigh' + sd]); hinge(sd, 'shin', P['shin' + sd], A, _n, Q['shin' + sd]);
     Q['foot' + sd].copy(f.f); limit(Q['foot' + sd], Q['shin' + sd], .95); Q['toe' + sd].copy(f.t); limit(Q['toe' + sd], Q['foot' + sd], .8); this.at('toe' + sd, 'foot' + sd);
     if (fl !== undefined && n < 3) { const lo = fl - this.sole(sd); if (lo > .003) { f.a.y += lo * 1.2; this.leg(sd, f, yaw, cr, fl, n + 1); } }
