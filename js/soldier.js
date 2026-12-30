@@ -103,14 +103,14 @@ export class Soldier {
     // direzione del passo: di lato il bacino si gira, all'indietro le gambe vanno al contrario
     const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.dm = a; }
     { const w = 12, x = S.da - (S.dm || 0), h = Math.min(dt, .1), q = Math.exp(-w * h), b = (S.dv || 0) + w * x; S.da = clamp((S.dm || 0) + (x + b * h) * q, -2, 2); S.dv = (b - w * (x + b * h)) * q; } // molla senza rimbalzo: anche quando la marcia si inverte la direzione dei piedi non cambia velocita' di colpo
-    const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9 * (1 - S.tk), lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
+    const mv = S.mv = ss(.05, .7, v), cr = S.cr, sl = S.sl * .85, air = S.air * .9 * (1 - S.tk), lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
     const W = [0, 0, 0, 0], V = ['idle', 'walk', 'run', 'sprint'], sv = [0, C.walk.v, C.run.v, C.sprint.v]; let i = 1; while (i < 3 && v > sv[i]) i++; const u = clamp((v - sv[i - 1]) / (sv[i] - sv[i - 1]), 0, 1); W[i - 1] = 1 - u; W[i] = u;
     let len = 0, wm = 0; for (let j = 1; j < 4; j++) { len += W[j] * sv[j] * C[V[j]].d; wm += W[j]; } len = wm > .001 ? len / wm : C.walk.v * C.walk.d;
     const cw = clamp(v / .8, 0, 1), ks = lerp(1, lerp(1, 1.55, ss(.6, 2.3, v)), cr); len = lerp(len, C.cwalk.v * C.cwalk.d * ks, cr);
     // appoggi e bacino dell'andatura di adesso, mescolati come le clip
     const c = S.c, B4 = S.b4 ||= [0, 0, 0, 0], wt = [0, 0, 0, 0]; for (let j = 0; j < 3; j++) wt[j] = wm > .001 ? W[j + 1] / wm * (1 - cr) : j ? 0 : 1 - cr; wt[3] = cr; c.fill(0); B4.fill(0); ['walk', 'run', 'sprint', 'cwalk'].forEach((n, j) => { for (let q = 0; q < 4; q++) { c[q] += APPOGGI[n][q] * wt[j]; B4[q] += BACINO[j][q] * wt[j]; } });
-    const fermo = v < (S.fermo ? .35 : .22); if ((S.v0 || 0) < .06 && v > (S.v0 || 0)) S.ph = giro(S.back > 0 ? c[1] : c[0]); S.v0 = v; S.fermo = fermo; // si parte staccando il piede destro, con il sinistro che regge: solo da fermi davvero, quando la clip del passo ancora non pesa
-    S.ph = giro(S.ph + S.back * v * dt / len);
+    if ((S.v0 || 0) < .06 && raw > .25) { S.da = clamp(S.dm, -2, 2); S.dv = 0; S.ph = S.parti(cr); } S.v0 = v; S.fermo = raw < .25 && v < (S.fermo ? .35 : .22);
+    S.ph = giro(S.ph + S.back * v * dt / len); const da = S.da * mv;
     mix.clear(); mix.add('idle', S.t * F, W[0] * (1 - cr) * g); for (let j = 1; j < 4; j++) mix.add(V[j], S.ph * C[V[j]].n, W[j] * (1 - cr) * g);
     mix.add('cidle', S.t * F, (1 - cw) * cr * g); mix.add('cwalk', basso(S.ph) * C.cwalk.n, cw * cr * g); mix.add('slide', S.t * F, sl * (1 - air) * (1 - lk)); mix.add('air', S.t * F, air); mix.add('land', (.10 + S.land * 1.5) * F, lk); S.pose();
     const ry = S.root.rotation.y, still = (1 - mv) * (1 - air), tiene = s.ground && air < .3 && sl < .25;
@@ -135,10 +135,20 @@ export class Soldier {
     ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); if (Math.abs(S.le) > .004) { Q.chest.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA)); P.hips.x += S.le * .07; ypr(_q, 0, 0, -S.le * .10); Q.hips.premultiply(_q); } S.fq.premultiply(Q.chest);
     Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
     ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); if (S.le) Q.head.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA * .45)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');
-    S.hy = hy; for (const [k, sd] of SIDES.entries()) { const e = S.piedi[k], f = S.fA[sd]; f.on = e.on; f.te = e.k = e.on ? 1 : e.k * Math.exp(-9 * dt); if (f.te > .02) S.tallone(sd, f); }
+    S.hy = da; for (const [k, sd] of SIDES.entries()) { const e = S.piedi[k], f = S.fA[sd]; f.on = e.on; f.te = e.k = e.on ? 1 : e.k * Math.exp(-9 * dt); if (f.te > .02) S.tallone(sd, f); }
     for (let i = 0; i < 6; i++) { for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.ground && air < .3 ? (s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0) : undefined); if (i === 5 || !S.apart()) break; }
     const kn = (s.ground && air < .3 ? .088 + (s.foot ? Math.min(s.foot[0], s.foot[1]) : 0) : -9) - Math.min(P.shinR.y, P.shinL.y); if (kn > .003) { for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) P[n].y += kn * 1.15; for (const sd of SIDES) S.leg(sd, S.fA[sd], hy, cr, s.foot ? s.foot[sd === 'R' ? 0 : 1] : 0); } // ginocchio sopra il suolo
     if (G) S.armed(s, dt, G, pis, sprint); else S.empty(sprint);
+  }
+  // Partenza da fermo: fra le fasi con un piede a terra e l'altro da poco in aria, quella piu' vicina a come sono messi i piedi adesso.
+  parti(cr) {
+    const S = this, { P, mix } = S, n = cr > .5 ? 'cwalk' : 'walk', c = S.c, C = M.anim.clips[n], ca = Math.cos(S.da), sa = Math.sin(S.da), ks = lerp(1, 1.3, cr), X0 = SIDES.map((d) => [P['foot' + d].x, P['foot' + d].z]); let best = S.ph, bc = 1e9;
+    for (let j = 0; j < 20; j++) {
+      const ph = j / 20, a = SIDES.map((_, k) => { const q = giro(ph - c[k * 2]), w = c[k * 2 + 1] - c[k * 2]; return q < w ? -1 : S.back > 0 ? (q - w) / (1 - w) : 1 - (q - w) / (1 - w); }), k = a[0] < 0 ? 1 : 0; if (a[1 - k] >= 0 || a[k] < .05 || a[k] > .6) continue;
+      mix.clear(); mix.add(n, (cr > .5 ? basso(ph) : ph) * C.n, 1); S.pose(); let co = a[k] * .1; for (let q = 0; q < 2; q++) { const A = P['foot' + SIDES[q]], x = A.x - P.hips.x, z = (A.z - P.hips.z) * ks; co += Math.hypot(x * ca + z * sa - X0[q][0], z * ca - x * sa - X0[q][1]) * (q === k ? .6 : 1.4); }
+      if (co < bc) { bc = co; best = ph; }
+    }
+    return best;
   }
   // Piede a terra: la punta resta sullo stesso punto del mondo finche' dura l'appoggio, anche se il corpo gira o cambia passo.
   // Lo scarto rispetto alla clip (e) si smaltisce mentre il piede e' in aria, cosi' riatterra dove la clip lo vuole.
@@ -154,7 +164,7 @@ export class Soldier {
     } else {
       const on = c[k * 2], n = c[k * 2 + 1] - on, q = giro(S.ph - on), giu = q < n; e.t = 0;
       const la = (e.ex * Math.cos(S.da) - e.ez * Math.sin(S.da)) * (k ? 1 : -1); // quanto il piede e' finito verso l'altra gamba
-      if (e.on && (!giu || d > .34 || a > .8 || la > .11)) { e.on = false; e.no = giu; e.p = 0; }
+      if (e.on && (!giu || (d > .34 || a > .8 || la > .11))) { e.on = false; e.no = giu; e.p = 0; }
       if (!giu) { e.no = false; const p = (q - n) / (1 - n); smaltisci(S.back > 0 ? p : 1 - p); su = Math.max(S.cr * .055, Math.min(.05, d * .25)) * Math.sin(p * Math.PI); }
       else if (e.no) { const m = Math.exp(-14 * dt); e.ex *= m; e.ez *= m; e.ey *= m; } else if (!e.on) { pianta(); S.passi++; }
     }
