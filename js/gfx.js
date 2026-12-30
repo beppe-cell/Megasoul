@@ -282,9 +282,20 @@ export function worldMaterial(tex, nrm, lmI, lmD, imax, L, H, half, q, ril) {
   });
 }
 
+// Terreno. Fusione per altezza, ritagli girati, doppia scala da lontano e variazione larga vengono da Terrain3D
+// (github.com/TokisanGames/Terrain3D, licenza MIT, (c) Cory Petkovsek, Roope Palmroos e collaboratori), riscritte per le nostre texture.
+// CHIAZZE: dove l'erba e' secca o folta (largo) e dove manca (nuda), a macchie di decine di metri; la usano il terreno e i ciuffi di prato.js
+export const CHIAZZE = `
+float chiazze(vec2 p, float n1, float n2, out float nuda, out float sasso) {
+  float a = textureLod(uNoi, (p * .047 + 57.0) / 128.0, 0.0).r, l; vec4 b = textureLod(uNoi, (p * .13 + 91.0) / 128.0, 0.0); l = a * .65 + b.r * .35; sasso = b.g;
+  nuda = smoothstep(.60, .78, b.b * .52 + n1 * .26 + n2 * .22 + (l - .5) * .25) * .85; return l;
+}
+vec3 tintaErba(float l) { return mix(mix(vec3(.80, .94, .76), vec3(1.0), smoothstep(.28, .50, l)), vec3(1.30, 1.09, .85), smoothstep(.50, .72, l)); }`;
+// CHIARO: luce media di ogni foto, serve a ricavarne l'altezza (chiaro = sporge)
+const CHIARO = { grass: .1176, dirt: .1871, asphalt: .1082, cobble: .1548, sand: .428, rock: .2388 };
 export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril) {
   return new THREE.ShaderMaterial({
-    defines: { ARIAV: 1, ...(q.normals ? { NRM: 1 } : {}), ...(ril ? { POM: 1 } : {}), GRASS: L.grass, DIRT: L.dirt, ASPH: L.asphalt, COBB: L.cobble, SAND: L.sand, ROCK: L.rock },
+    defines: { ARIAV: 1, ...(q.normals ? { NRM: 1 } : {}), ...(ril ? { POM: 1 } : {}), GRASS: L.grass, DIRT: L.dirt, ASPH: L.asphalt, COBB: L.cobble, SAND: L.sand, ROCK: L.rock, ...Object.fromEntries([['GRASS', 'grass'], ['DIRT', 'dirt'], ['ASPH', 'asphalt'], ['COBB', 'cobble'], ['SAND', 'sand'], ['ROCK', 'rock']].map(([k, n]) => ['M_' + k, CHIARO[n].toFixed(4)])) },
     uniforms: { ...U, uTex: { value: tex }, uNrm: { value: nrm }, uSplat: { value: splat }, uLmI: { value: lmI }, uLmD: { value: lmD }, uImax: { value: imax }, uHalf: { value: half }, uRil: { value: ril } },
     vertexShader: /* glsl */`
       varying vec3 vW, vN;${ARIA_V}
@@ -293,13 +304,41 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril
       precision highp sampler2DArray;
       uniform sampler2DArray uTex, uNrm; uniform sampler2D uSplat, uLmI, uLmD; uniform float uImax, uHalf; uniform vec3 uSunCol;
       varying vec3 vW, vN;
-      ${FINISH}${SHADOW}${ZONE}${TILING}${SPEC}
+      ${FINISH}${SHADOW}${ZONE}${TILING}${CHIAZZE}${SPEC}
       #ifdef POM
       ${RILIEVO}
       #endif
       vec3 alb, nr, V; vec2 dx, dy; vec4 z1; float om = 1.0;
-      void lay(int l, float s, float w) {
-        if (w < .02) return;
+float tot = 0.0, ds, cav = 0.0;
+      const vec3 LUM = vec3(.3, .6, .1);
+      vec2 gira(vec2 v, vec2 c) { return vec2(c.x * v.x + c.y * v.y, c.x * v.y - c.y * v.x); }
+      // peso di una superficie: vince quella che li' sporge di piu', cosi' i sassi escono dalla terra e l'erba dalla sabbia
+      float peso(float w, float h) { h = w + h * .85 + .02; h *= h; h *= h; return h * h * h * w; }
+      void posa(vec3 c, vec3 t, float w, float h) { float p = peso(w, h); alb += c * p; nr += t * p; cav += h * p; tot += p; }
+      // erba, terra, sabbia, roccia. m = luce media, giro = quanto si puo' girare la foto. Si legge per intero solo il ritaglio che pesa di piu'
+      void suolo(int l, float s, float w, float m, float giro) {
+        if (w < .04) return; vec2 g = vW.xz / s, cs; vec4 o; vec3 a, c, t = vec3(0.0, 0.0, 1.0);
+        float n = z1.b * 9.0 + float(l) * .37, k = cuts(n, vec2(1.0), o), i = floor(n), lo = smoothstep(26.0, 38.0, ds + z1.a * 14.0), e = k < .5 ? k : 1.0 - k; bool B = k >= .5, lon = lo > .5;
+        // da lontano la foto si allarga: il disegno non si ripete piu' a vista
+        float sc = lon ? .27 : 1.0, ang = (h1(vec2(B ? i + 1.0 : i, 4.7)) - .5) * giro; cs = vec2(cos(ang), sin(ang));
+        a = vec3(gira(g * sc, cs) + (B ? o.zw : o.xy), float(l)); vec2 gx = gira(dx, cs) / s, gy = gira(dy, cs) / s;
+        // le derivate esplicite costano molto: servono solo dove il ritaglio cambia fra un punto e il vicino
+        vec2 fa = fwidth(a.xy); bool cuc = max(fa.x, fa.y) > (length(gx) + length(gy)) * 1.5 + .001; c = texture(uTex, a).rgb; if (cuc) c = textureGrad(uTex, a, gx * sc, gy * sc).rgb;
+        #ifdef NRM
+          t = texture(uNrm, a).rgb; if (cuc) t = textureGrad(uNrm, a, gx * sc, gy * sc).rgb; t = vec3(gira((t.xy * 2.0 - 1.0) * vec2(1.0, -1.0), vec2(cs.x, -cs.y)) * vec2(1.0, -1.0), t.z);
+        #endif
+        float mi = lon ? 1.0 - lo : lo;
+        if (mi > .02) { sc = lon ? 1.0 : .27; c = mix(c, textureGrad(uTex, vec3(gira(g * sc, cs) + (B ? o.zw : o.xy), float(l)), gx * sc, gy * sc).rgb, mi); }
+        else if (e > .02) {
+          ang = (h1(vec2(B ? i : i + 1.0, 4.7)) - .5) * giro; cs = vec2(cos(ang), sin(ang));
+          vec3 c1 = textureGrad(uTex, vec3(gira(g * sc, cs) + (B ? o.xy : o.zw), float(l)), gira(dx, cs) * sc / s, gira(dy, cs) * sc / s).rgb;
+          c = mix(c, c1, clamp(e + dot(c1 - c, LUM) / m * e * (1.0 - e) * 2.0 * (1.0 - 2.0 * e), 0.0, 1.0));
+        }
+        posa(c, t, w, clamp(dot(c, LUM) / m * .5, 0.0, 1.0));
+      }
+      // asfalto e sampietrini: il verso conta, non si girano
+      void lay(int l, float s, float w, float m) {
+        if (w < .04) return;
         vec2 u = vW.xz / s, gx = dx / s, gy = dy / s; vec4 o = vec4(0.0); float k = 0.0; bool seam = false; vec3 c;
         if (l == COBB) {
           // sampietrini ad archi, mai con lo stesso passo ne' la stessa curva
@@ -310,7 +349,7 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril
         vec3 a = vec3(u + (k < .5 ? o.xy : o.zw), float(l));
         #ifdef POM
           if (l == COBB) {
-            float dc = distance(cameraPosition, vW), f = 1.0 - smoothstep(9.0, 16.0, dc);
+            float f = 1.0 - smoothstep(9.0, 16.0, ds);
             if (f > 0.0) {
               vec3 g = scava(a.xy, -V.xz / max(V.y, .30) * .030 * f / s, vec4(1.0, 0.0, 0.0, 0.0), gx, gy); a.xy += g.xy; seam = true;
               om = mix(1.0, bordo(a.xy, uSunDir.xz / uSunDir.y * .030 / s, vec4(1.0, 0.0, 0.0, 0.0), g.z, gx, gy), f * w);
@@ -322,36 +361,41 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril
           vec3 c1 = textureGrad(uTex, vec3(u + (k < .5 ? o.zw : o.xy), float(l)), gx, gy).rgb; float h = k < .5 ? k : 1.0 - k;
           c = mix(c, c1, clamp(h + dot(c1 - c, vec3(.9)) * h * 2.0, 0.0, 1.0));
         }
-        if (l == ASPH) c *= vec3(1.047, .992, .92);      // TONE.asphalt
-        alb += c * w;
+        float h = clamp(dot(c, LUM) / m * .5, 0.0, 1.0); if (l == ASPH) c *= vec3(1.047, .992, .92);      // TONE.asphalt
+        vec3 t = vec3(0.0, 0.0, 1.0);
         #ifdef NRM
-          vec3 t = texture(uNrm, a).rgb; if (seam) t = textureGrad(uNrm, a, gx, gy).rgb;
-          nr += vec3(t.xy * 2.0 - 1.0, t.z) * w;
+          t = texture(uNrm, a).rgb; if (seam) t = textureGrad(uNrm, a, gx, gy).rgb; t.xy = t.xy * 2.0 - 1.0;
         #endif
+        posa(c, t, w, h);
       }
       void main() {
-        dx = dFdx(vW.xz); dy = dFdy(vW.xz); V = normalize(cameraPosition - vW);
+        dx = dFdx(vW.xz); dy = dFdy(vW.xz); V = cameraPosition - vW; ds = length(V); V /= ds;
         vec2 q = vW.xz / (2.0 * uHalf) + .5;
         vec3 N = normalize(vN);
         vec3 s = texture(uSplat, q).rgb;
         z1 = vn4(vW.xz * .30 + 7.3); float n1 = z1.g, n2 = vn4(vW.xz * 2.9 + 3.0).g;
-        s = clamp(s + (n2 - .5) * .9 * s * (1.0 - s), 0.0, 1.0); s = smoothstep(.25, .75, s);      // bordi frastagliati fra una superficie e l'altra
+        s = clamp(s + (n2 - .5) * .9 * s * (1.0 - s), 0.0, 1.0); s = smoothstep(.20, .80, s);      // bordi frastagliati fra una superficie e l'altra; li rifinisce peso()
+        float nuda = 0.0, sasso = 0.0, largo = .5; if (max(s.g, s.b) < .97) largo = chiazze(vW.xz, n1, n2, nuda, sasso);
         float slope = 1.0 - N.y;
-        float rock = smoothstep(.13, .26, slope + (n2 - .5) * .06) * (1.0 - s.g) * (1.0 - s.b);
+        float rock = max(smoothstep(.13, .26, slope + (n2 - .5) * .06), smoothstep(.045, .085, slope) * smoothstep(.60, .72, sasso * .84 + n2 * .16 + .03) * .8) * (1.0 - s.g) * (1.0 - s.b);
         float sand = (1.0 - smoothstep(1.1, 2.3, vW.y + (n2 - .5) * .8)) * (1.0 - rock);
         float hard = max(s.g, s.b);
         float w1 = s.r * (1.0 - hard) * (1.0 - sand) * (1.0 - rock);
-        float wg = max(0.0, 1.0 - hard - w1 - rock - sand * (1.0 - hard));
+        // dove l'erba e' consumata spunta la terra
+        float liscio = max(0.0, 1.0 - hard - w1 - rock - sand * (1.0 - hard)); nuda *= liscio; w1 += nuda;
+        float wg = liscio - nuda;
         // terra che affiora nel selciato e sull'asfalto, a chiazze
         float mud = smoothstep(.50, .78, n1 * .55 + n2 * .5) * hard;
         alb = vec3(0.0); nr = vec3(0.0);
-        lay(GRASS, 4.0, wg); lay(DIRT, 4.0, w1); lay(ASPH, 4.0, s.g); lay(COBB, 2.4, s.b * (1.0 - s.g)); lay(SAND, 4.0, sand * (1.0 - hard)); lay(ROCK, 5.0, rock);
+        suolo(GRASS, 4.0, wg, M_GRASS, 6.28); suolo(DIRT, 4.0, w1, M_DIRT, 6.28); lay(ASPH, 4.0, s.g, M_ASPH); lay(COBB, 2.4, s.b * (1.0 - s.g), M_COBB); suolo(SAND, 4.0, sand * (1.0 - hard), M_SAND, .7); suolo(ROCK, 5.0, rock, M_ROCK, 6.28);
         float tw = wg + w1 + s.g + s.b * (1.0 - s.g) + sand * (1.0 - hard) + rock;
-        alb /= tw; nr /= tw;
+        alb /= tot; nr /= tot; cav /= tot;
         // chiazze larghe: erba secca, pietra consumata, asfalto rappezzato
         float dry = smoothstep(.50, .76, n1) * wg / tw, l = dot(alb, vec3(.3, .6, .1));
-        alb *= mix(vec3(1.0), vec3(1.30, 1.10, .95), dry) * mix(1.0, .66 + n1 * .62, (wg + w1 * .6) / tw) * mix(vec3(1.0), (.62 + n1 * .50 + n2 * .24) * mix(vec3(.96, .99, 1.06), vec3(1.10, 1.0, .88), z1.r), hard);
-        alb = mix(alb, vec3(.235, .175, .115) * (.7 + .6 * n2), mud * (1.0 - smoothstep(.06, .26, l)) * .9);     // la terra riempie prima le fughe
+        alb *= mix(vec3(1.0), vec3(1.30, 1.10, .95), dry) * mix(1.0, .66 + n1 * .62, (wg + w1 * .6) / tw) * mix(vec3(1.0), tintaErba(largo), wg / tw) * mix(1.0, .80 + largo * .40, (w1 + rock) / tw) * mix(vec3(1.0), (.62 + n1 * .50 + n2 * .24) * mix(vec3(.96, .99, 1.06), vec3(1.10, 1.0, .88), z1.r), hard);
+        alb *= mix(vec3(1.0), vec3(.82, .77, .69), rock / tw);      // la roccia si scalda e non spicca come neve
+        alb *= mix(1.0, .70 + .52 * cav, 1.0 - smoothstep(18.0, 45.0, ds));      // ombra nelle cavita'
+        alb = mix(alb, vec3(.235, .175, .115) * (.7 + .6 * n2), mud * smoothstep(-.05, .22, mud * .95 - cav * .85) * .9);     // la terra riempie prima le fughe
         // pozzanghere nei punti bassi di selciato, asfalto e terra battuta, con l'orlo umido; crepe nell'asfalto
         vec4 z3 = vn4(vW.xz * .34 + 31.0); float pz = (z3.g * .72 + z3.r * .10 + n2 * .13 + .02) * smoothstep(.9985, .9997, N.y) * min(1.0, (hard + s.r * .9) / 1.0) * step(1.2, vW.y);
         float umido = smoothstep(.56, .68, pz), acqua = smoothstep(.665, .685, pz);
@@ -366,7 +410,7 @@ export function terrainMaterial(tex, nrm, splat, lmI, lmD, imax, L, half, q, ril
         float dir = texture(uLmD, q).r, ng = max(dot(N, uSunDir), 0.0), vis = smoothstep(.14, .86, dir / max(ng, .08)) * step(.004, dir);
         float wet = 1.0 - smoothstep(.15, .75, vW.y), r = .9; vec3 n = N;
         #ifdef NRM
-          n = normalize(N + vec3(nr.x, 0.0, -nr.y) * 1.25); r = clamp(nr.z, .2, 1.0);
+          n = normalize(N + vec3(nr.x, 0.0, -nr.y) * mix(1.35, 1.9, smoothstep(20.0, 80.0, ds))); r = clamp(nr.z, .2, 1.0);
           ind *= 1.0 + dot(n - N, vec3(.25, .85, .1)) * .8;
         #endif
         alb *= mix(1.0, .55, wet); r = mix(r, .3, wet * .8);

@@ -1,7 +1,7 @@
 // Sottobosco attorno a chi guarda: ciuffi d'erba, fiori, sassi e foglie secche. Celle di 8 metri seminate una volta sola,
 // sempre uguali per tutti; ogni fotogramma si disegnano solo quelle davanti all'occhio, un disegno per tipo.
 import * as THREE from 'three';
-import { U, FINISH, SHADOW } from './gfx.js';
+import { U, FINISH, SHADOW, CHIAZZE } from './gfx.js';
 
 const S = 8, TIPI = ['erba', 'fiori', 'sassi', 'foglie'];
 // quanti ne porta al massimo una cella
@@ -42,17 +42,18 @@ const vert = () => /* glsl */`
 attribute vec4 aB, iP, iQ;                       // iP: posto e giro; iQ: misura, seme, inclinazione del terreno
 uniform sampler2D uLmI, uLmD; uniform float uHalf, uImax, uTime, uR; uniform vec3 uSunCol, uPie; uniform mat4 uProj;
 varying vec3 vC, vW; varying float vE;
-${FINISH}${SHADOW}
+${FINISH}${SHADOW}${CHIAZZE}
 void main() {
   float c = cos(iP.w), s = sin(iP.w), d = distance(cameraPosition, iP.xyz), via = 1.0 - smoothstep(uR * .62, uR, d + iQ.y * uR * .30); mat2 R = mat2(c, s, -s, c);
   vec2 q = iP.xz / (2.0 * uHalf) + .5; vec3 N = normalize(vec3(iQ.z, 1.0, iQ.w)), p = position * iQ.x, n = N, alb; float cre = 1.0, tr = 0.0, sp = 0.0;
   vec4 z1 = textureLod(uNoi, (iP.xz * .30 + 7.3) / 128.0, 0.0); float seme = fract(iQ.y * 17.3);
   #if TIPO < 2
+    float nuda, sasso, largo = chiazze(iP.xz, z1.g, .5, nuda, sasso); via *= 1.0 - .8 * smoothstep(.2, .6, nuda) * step(.25, seme);
     float t = aB.z; p.xz = R * p.xz; vec2 lat = R * aB.xy * iQ.x * (1.0 + d * .085);        // da lontano i fili si allargano: niente scintillio
     float ra = textureLod(uNoi, (iP.xz * .055 - uTime * vec2(.30, .22)) / 128.0 * 4.0, 0.0).g;          // raffiche che attraversano il prato
     vec2 ve = vec2(.8, .6) * (ra * ra * .30 + sin(uTime * 2.3 + iP.x * 1.7 + iP.z * 1.3 + aB.w * 6.0) * .035) * t * t * position.y / .3;
     vec2 pi = iP.xz + p.xz - uPie.xz; float dp = length(pi), sc = (1.0 - smoothstep(.12, .62, dp)) * step(abs(iP.y - uPie.y), .6); p.xz += lat + ve + pi / max(dp, .05) * sc * .22 * t; p.y *= (1.0 - .55 * sc * t) * via;
-    float dry = smoothstep(.50, .76, z1.g); vec3 terra = vec3(.105, .118, .030) * mix(vec3(1.0), vec3(1.42, 1.12, .95), dry) * (.66 + z1.g * .62);
+    float dry = smoothstep(.50, .76, z1.g); vec3 terra = vec3(.105, .118, .030) * mix(vec3(1.0), vec3(1.42, 1.12, .95), dry) * (.66 + z1.g * .62) * tintaErba(largo);
     alb = terra * mix(.80, 1.45, t) * (.72 + .56 * aB.w) * mix(vec3(1.0), vec3(1.50, 1.16, .88), step(.72, fract(aB.w * 7.1 + seme)) * t);
     #if TIPO == 1
       if (aB.w > 1.5) alb = aB.w > 2.5 ? vec3(.62, .40, .05) : seme < .45 ? vec3(.78, .76, .70) : seme < .75 ? vec3(.80, .58, .06) : seme < .9 ? vec3(.62, .05, .03) : vec3(.30, .22, .62);

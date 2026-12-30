@@ -20,6 +20,14 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 
 ## Struttura
 
+### Terreno
+
+Il materiale (`terrainMaterial` in `js/gfx.js`) riscrive per WebGL2 alcune tecniche di
+[Terrain3D](https://github.com/TokisanGames/Terrain3D) (MIT, © Cory Petkovsek, Roope Palmroos e collaboratori), che essendo
+un'estensione di Godot non può girare nel browser: fusione delle superfici per altezza, ritagli girati contro la ripetizione,
+doppia scala da lontano, roccia automatica sui pendii, variazione larga del colore. `CHIAZZE` decide dove l'erba è secca o
+manca, e vale anche per i ciuffi di `js/prato.js`. Altezze, luce cotta e percorsi non cambiano.
+
 | Percorso | Contenuto |
 |---|---|
 | `js/game.js` | partita: danni, bottino, zona, morti, messaggi di rete |
