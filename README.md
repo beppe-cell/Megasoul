@@ -20,6 +20,14 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 
 ## Struttura
 
+### Percorsi dei bot
+
+I bot si muovono con [Recast Navigation](https://github.com/recastnavigation/recastnavigation), nella versione WebAssembly
+[recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) (`vendor/recast.js`, `vendor/recast.wasm`).
+`tools/node/navmesh.mjs` ricava le zone calpestabili dalla collisione del gioco e scrive `assets/world/strade.bin`: **va rifatto
+ogni volta che cambia `world.bin`**. `js/strada.js` lo carica dopo l'avvio e cerca i percorsi. Il grafo dei nodi resta come
+riserva: se il file manca o la libreria non parte, e per chi si incastra.
+
 ### Terreno
 
 Il materiale (`terrainMaterial` in `js/gfx.js`) riscrive per WebGL2 alcune tecniche di

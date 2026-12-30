@@ -7,6 +7,7 @@ import { prendi } from './carica.js';
 import { Prato } from './prato.js';
 import { Cose } from './cose.js';
 import { Visto } from './visto.js';
+import { Strade } from './strada.js';
 import { lanterna } from './faro.js';
 import { worldMaterial, glassMaterial, terrainMaterial, seaMaterial, litMaterial, U, SUN_DIR, FINISH, TILING, NUBE, nubeAt } from './gfx.js';
 
@@ -354,6 +355,9 @@ export class World {
       up.x += f(d[k]); up.y += f(d[k + 1]); up.z += f(d[k + 2]); dn.x += f(d[k2]); dn.y += f(d[k2 + 1]); dn.z += f(d[k2 + 2]);
     }
   }
+
+  // percorsi con Recast, caricati una volta sola e senza far aspettare nessuno
+  preparaStrade() { return this.strP ||= Strade.carica(url).then((s) => { this.strade = s; }).catch((e) => { console.warn('strade', e); }); }
 
   // --- grafo
   navGrid() {

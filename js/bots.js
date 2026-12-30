@@ -101,10 +101,18 @@ export class Bots {
 
   // --- percorsi
   vai(p, x, y, z, fine = true) {
-    const w = this.w, B = p.b, n = w.nearNode(x, y, z); if (n < 0) return false; this.budget--; const s = w.nearNode(p.x, p.y, p.z, true), q = this.P.find(s < 0 ? w.nearNode(p.x, p.y, p.z) : s, n); if (!q || !q.length) return false;
+    const w = this.w, B = p.b;
+    // strada di Recast; chi si e' incastrato (piano) torna ai tratti provati del grafo
+    if (w.strade && !(B.piano > this.G.t)) {
+      this.budget--; const V = this.strada(() => w.strade.cerca(p.x, p.y, p.z, x, y, z)); if (V) { const u = V[V.length - 1]; if (fine && Math.hypot(u[0] - x, u[2] - z) > .5 && this.sgombro(...u, x, y, z)) V.push([x, y, z]); V.recast = true; B.via = V; B.i = V.length > 1 ? 1 : 0; B.tp = rnd(.2, .4); B.perso = 0; return true; }
+      this.budget++;
+    }
+    const n = w.nearNode(x, y, z); if (n < 0) return false; this.budget--; const s = w.nearNode(p.x, p.y, p.z, true), q = this.P.find(s < 0 ? w.nearNode(p.x, p.y, p.z) : s, n); if (!q || !q.length) return false;
     const N = w.nn, V = q.map((i) => [N[i * 4], N[i * 4 + 1], N[i * 4 + 2], i]); if (fine && Math.hypot(V[V.length - 1][0] - x, V[V.length - 1][2] - z) > .5 && this.sgombro(...V[V.length - 1], x, y, z)) V.push([x, y, z]);
     B.via = V; B.i = 0; B.tp = 0; if (V.length > 1 && !(B.piano > this.G.t) && Math.hypot(V[0][0] - p.x, V[0][2] - p.z) < 2.5 && this.sgombro(p.x, p.y, p.z, ...V[1])) B.i = 1; return true;
   }
+  // se la libreria si rompe si torna al grafo per tutta la partita
+  strada(f) { try { return f(); } catch (e) { console.warn('strade', e); this.w.strade = null; return null; } }
   // si puo' andare dritti da qui a li'? Due file di raggi alle spalle e il suolo passo per passo
   sgombro(ax, ay, az, x, y, z) {
     const w = this.w, dx = x - ax, dz = z - az, L = Math.hypot(dx, dz); if (L < .3) return true; if (Math.abs(y - ay) > L * .9 + .5) return false; const nx = dx / L, nz = dz / L, sl = (y - ay) / L, k = 1 / Math.hypot(1, sl);
@@ -115,7 +123,10 @@ export class Bots {
   // segue il percorso tagliando gli angoli che vede liberi. Vero quando e' arrivato
   segui(p, dt) {
     const B = p.b, V = B.via, M = this.M; if (!V) return true; let q = V[B.i], dx = q[0] - p.x, dz = q[2] - p.z, D = Math.hypot(dx, dz); const ult = B.i >= V.length - 1;
-    if (ult) { if (D < .4) { B.via = null; return true; } } else if (D < .45 && Math.abs(q[1] - p.y) < 1.3) B.i++; else if ((B.tp -= dt) < 0) { B.tp = rnd(.10, .18); const n = V[B.i + 1]; if (!(B.piano > this.G.t) && Math.hypot(n[0] - p.x, n[2] - p.z) < 15 && this.sgombro(p.x, p.y, p.z, ...n)) B.i++; }
+    if (ult) { if (D < .4) { B.via = null; return true; } } else if (D < .45 && Math.abs(q[1] - p.y) < 1.3) B.i++; else if ((B.tp -= dt) < 0 && V.recast && this.w.strade) {
+      // spinto fuori strada (schivate, urti): se il prossimo angolo non si vede piu' si rifa' il conto da qui
+      B.tp = rnd(.18, .32); const s = this.w.strade, n = V[B.i + 1]; if (this.strada(() => s.dritto(p.x, p.y, p.z, ...n))) { B.i++; B.perso = 0; } else if (this.strada(() => s.dritto(p.x, p.y, p.z, ...q))) B.perso = 0; else if (++B.perso > 2 && this.budget > 0) { const f = V[V.length - 1]; this.vai(p, f[0], f[1], f[2]); return false; }
+    } else if (B.tp < 0) { B.tp = rnd(.10, .18); const n = V[B.i + 1]; if (!(B.piano > this.G.t) && Math.hypot(n[0] - p.x, n[2] - p.z) < 15 && this.sgombro(p.x, p.y, p.z, ...n)) B.i++; }
     q = V[B.i]; dx = q[0] - p.x; dz = q[2] - p.z; D = Math.hypot(dx, dz) || 1; M.x = dx / D; M.z = dz / D; if (ult && D < 1.3) M.lento = clamp(D / 1.3, .35, 1);
     // nessuno cammina dritto come un filo: la rotta ondeggia quando c'e' spazio
     if (D > 5) { B.onda = clamp((B.onda || 0) + gau() * dt * .8 - (B.onda || 0) * dt * .7, -.16, .16); const c = Math.cos(B.onda), s = Math.sin(B.onda), x = M.x; M.x = x * c - M.z * s; M.z = x * s + M.z * c; } return false;
