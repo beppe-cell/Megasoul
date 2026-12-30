@@ -10,6 +10,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 - Dodici armi, quattro rarità, tre piastre di corazza. Fucili: Falco 27, Vipera 3 (raffica da tre), Airone 7 (semiautomatico con ottica), Lince 50 (precisione). Mitra e mitragliatrice: Nibbio 9, Gufo 9 (silenziato), Orso 60. Da vicino: Toro 12, Cinghiale 2 (doppietta). Pistole: Vespa 45, Ariete 44 (revolver). Riccio 40 lancia granate.
 - Comandi a tocco nello stile degli sparatutto per telefono: due tasti di fuoco, corsa con la levetta al bordo del cerchio, mira e fuoco insieme, sparo automatico e giroscopio a scelta, tasti spostabili e ingrandibili.
 - Mira: alzandola la visuale si stringe, e tenendola ancora un po'; la sensibilità scende insieme all'ingrandimento, uguale per ogni arma. Al tocco un aiuto rallenta il dito sul nemico e lo accompagna quando si sposta.
+- Davanti a una finestra il tasto Salto si accende: si scavalca il davanzale, da dentro a fuori e viceversa, anche dai piani alti.
 - Tasto riparo, che compare solo quando ce n'è uno a un passo: vicino a uno spigolo, uno stipite, un muretto o una cassa ci si mette a ridosso; mirando o sparando ci si sporge di lato o ci si alza sopra, poi si torna nascosti. Vale per ogni angolo della mappa, senza punti prestabiliti.
 - Negozio: personaggi interi, divise, copricapi, maschere, oggetti da schiena, vernici per ogni arma, ciondoli e paracadute, provati dal vero prima dell'acquisto. Si paga con le monete guadagnate giocando; cambia solo l'aspetto, mai la forza.
 - Emote: ventinove fra saluti e balli, ognuna con la sua musica e molte con un effetto. Se ne portano sei su una ruota (tasto con l'omino e la nota, accanto alla pausa, oppure `B`); mentre si balla ci si vede da fuori. Chi vince fa la prima della sua ruota.
@@ -25,6 +26,7 @@ Si gioca qui: https://beppe-cell.github.io/Megasoul/
 | `js/conto.js` | account: nickname, chiavi sul telefono, sigla e controllo della firma |
 | `js/ponte.js` | rete attraverso un server, cifrata da giocatore a giocatore |
 | `js/bots.js` | avversari: percorsi, vista, udito, ricerca, ripari, mira con ritardo ed errore |
+| `js/finestra.js` | finestre: le riconosce con i raggi e ci fa passare il corpo |
 | `js/riparo.js` | ripari: trova spigoli e muretti con i raggi, muove chi ci sta a ridosso (giocatore e bot) |
 | `js/world.js`, `js/gfx.js` | mappa, luce cotta, ombre, foschia, nuvole, pozzanghere, cielo, mare, piante |
 | `js/visto.js` | che cosa si vede da ogni casella della mappa: ciò che i muri nascondono non si disegna |

@@ -24,6 +24,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .btn:before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.30);border-top-color:rgba(255,255,255,.75);border-bottom-color:rgba(255,255,255,.75);transform:rotate(38deg)}
 .btn svg{width:66%;height:66%;pointer-events:none;fill:currentColor;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}.btn .s,.btn .t{fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.btn .t{stroke-width:1.3;opacity:.45}.btn .g{stroke-width:5}
 .btn.on{background:rgba(255,255,255,.30)}
+#bJump.fin:not(.on){background:#ffb52e;color:#14191b}
 #bFire,#bFireL{color:#fff3d8}#bFire svg,#bFireL svg{width:80%;height:80%;filter:drop-shadow(0 0 5px rgba(255,170,70,.75))}#bFire:before,#bFireL:before{border-width:2px}#bFire.on,#bFireL.on{background:radial-gradient(circle,rgba(255,130,50,.62),rgba(255,96,30,.30));color:#fff}
 #bAds.on,#bCrouch.on{color:var(--gold);background:radial-gradient(circle,rgba(255,179,71,.26),rgba(8,11,13,.5))}#bAds.on:before,#bCrouch.on:before{border-color:var(--gold)}
 #bCrouch .sci,body.corre #bCrouch .giu{display:none}body.corre #bCrouch .sci{display:block}#bCrouch svg{grid-area:1/1}

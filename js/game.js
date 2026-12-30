@@ -6,6 +6,7 @@ import { WEAPONS, WK, reloadT, AMMO, RARITY, HP, PLATE, PLATES, magSize, damageA
 import { Soldier, clamp, damp, lerp, ss } from './soldier.js';
 import { Body, hitPlayer, corpo, EYE, EYEC, ALT, SPORTO } from './physics.js';
 import { Riparo, trova } from './riparo.js';
+import { davanti, Scavalca } from './finestra.js';
 import { Bots } from './bots.js';
 import { makeChute, makePlane, butta } from './fx.js';
 import { I, S as OPT, drain } from './input.js';
@@ -136,7 +137,7 @@ export class Game {
     const m = this.pl.find((p) => p.me); if (!m) return; const cambia = m !== era || !f.tuo; this.me = m; if (cambia) { this.borsa(m, f.inv); this.prendi(m); } if (!m.alive && !this.over && (cambia || vivo)) { this.B.mode = 'dead'; this.hud.dead(this, m.place, null); }
   }
   // questo soldato adesso lo guido io
-  prendi(m) { const B = this.B; B.mode = m.alive ? m.mode : 'dead'; B.p.set(m.x, m.y, m.z); B.v.set(0, 0, 0); B.g = false; B.slide = 0; this.rip = null; this.copre = this.terza = false; this.spec = null; this.ey = undefined; m.em = null; m.le = m.rel = 0; m.pitch = 0; this.plT = this.aiT = 0; this.aiP = null; if (m.alive) { this.hud.vivo(); if (m.mode === 'ground') this.equip(); } }
+  prendi(m) { const B = this.B; B.mode = m.alive ? m.mode : 'dead'; B.p.set(m.x, m.y, m.z); B.v.set(0, 0, 0); B.g = false; B.slide = 0; B.scav = null; this.rip = null; this.copre = this.terza = false; this.spec = null; this.ey = undefined; m.em = null; m.le = m.rel = 0; m.pitch = 0; this.plT = this.aiT = 0; this.aiP = null; if (m.alive) { this.hud.vivo(); if (m.mode === 'ground') this.equip(); } }
 
   // --- danni e morti (solo chi ospita decide)
   damage(from, to, dmg, part, k) { if (this.host) this.apply(from, to, dmg, part, k); else this.send('hit', [to.i, Math.round(dmg * 10) / 10, part, WK.indexOf(k)], this.hid); }
@@ -306,10 +307,10 @@ export class Game {
       if (m.mode !== 'ground') { this.fly(dt, m.mode === 'chute' ? 7.5 : 5.2, m.mode === 'chute' ? 2.6 : 1.4); return; } }
     // --- a terra
     const W = m.w[m.cur], wp = this.wp = W ? WEAPONS[W.k] : null, cura = this.coop && this.soccorri(dt, ev, I.fire); if (cura || this.ferito) ev = ev.filter((e) => e !== 'use'); for (const e of ev) { if (e === 'press') this.press = .18; else if (e === 'reload') this.reload(); else if (e === 'swap') this.swap(); else if (e === 'w0') this.swap(0); else if (e === 'w1') this.swap(1); else if (e === 'use' && this.near) this.ask(this.near); else if (e === 'plate' && m.ar <= PLATE * (PLATES - 1) + 49 && m.ar < PLATE * PLATES && m.plates > 0 && this.plT <= 0) { this.plT = 1.35; m.rel = 0; this.vm.rel = -1; snd.ui.plate(); } else if (e === 'riparo') this.copri(); else if (e.startsWith('e:')) { this.emote(e.slice(2)); if (m.em) { this.balla(dt, [], 0, 0); return; } } }
-    const firing = (I.fire || this.press > 0 || this.bst > 0 || this.autF > t) && this.plT <= 0 && !cura, mirando = I.ads || I.adsF, ads = mirando && this.plT <= 0 && !(m.rel > 0 && wp && !wp.shell); this.riT = firing || ads ? .35 : Math.max(0, (this.riT || 0) - dt); const run = I.sprint && I.my > .3 && !firing && !ads && this.plT <= 0 && !I.crouch && !(I.touch && this.riT > 0);   // la levetta resta al bordo anche sparando: fra un colpo e l'altro l'arma non torna giu'
+    const firing = (I.fire || this.press > 0 || this.bst > 0 || this.autF > t) && this.plT <= 0 && !cura && !B.scav, mirando = (I.ads || I.adsF) && !B.scav, ads = mirando && this.plT <= 0 && !(m.rel > 0 && wp && !wp.shell); this.riT = firing || ads ? .35 : Math.max(0, (this.riT || 0) - dt); const run = I.sprint && I.my > .3 && !firing && !ads && this.plT <= 0 && !I.crouch && !(I.touch && this.riT > 0);   // la levetta resta al bordo anche sparando: fra un colpo e l'altro l'arma non torna giu'
     if (this.sciv && !(B.slide > 0) && I.touch && I.sprint && I.crouch) I.crouch = false; this.sciv = B.slide > 0; // finita la scivolata si rialza e continua a correre
     const R = this.rip ? this.riparo(dt, fx, fz, ads || (firing && !!W && (W.n > 0 || !(m.rel > 0)) && !(m.rel > 0 && !wp.shell))) : null;
-    const spd = (run ? 6.7 : m.cr ? 2.5 : 4.7) * (wp ? wp.move : 1.05) * lerp(1, .62, this.adsK) * (this.plT > 0 ? .62 : 1) * (B.wet ? .55 : 1); const jump = I.jump && !this.jw; this.jw = I.jump; if (jump && I.crouch) { I.crouch = false; } if (R) B.step({ x: R.x, z: R.z, sprint: false, crouch: R.cr, jump: false, speed: R.v }, dt); else B.step({ x: fx, z: fz, sprint: I.sprint || this.runK > .5, crouch: I.crouch, jump: jump && !(I.crouch), speed: spd }, dt); if (cura) B.cr = true;
+    const spd = (run ? 6.7 : m.cr ? 2.5 : 4.7) * (wp ? wp.move : 1.05) * lerp(1, .62, this.adsK) * (this.plT > 0 ? .62 : 1) * (B.wet ? .55 : 1); const jump = I.jump && !this.jw; this.jw = I.jump; if (jump && I.crouch) { I.crouch = false; } if (jump && !R && B.g && !B.scav && !(B.slide > 0) && I.my > -.2) { const f = davanti(this.w, m, m.yaw); if (f) { B.scav = new Scavalca(B, f, run); this.press = this.bst = 0; snd.step('legno', null, false, true); if (this.host) this.bots.hear(m.x, m.z, 14, m); } } if (R) B.step({ x: R.x, z: R.z, sprint: false, crouch: R.cr, jump: false, speed: R.v }, dt); else B.step({ x: fx, z: fz, sprint: I.sprint || this.runK > .5, crouch: I.crouch, jump: jump && !(I.crouch), speed: spd }, dt); if (cura) B.cr = true;
     if (B.fallV) { const v = B.fallV; B.fallV = 0; if (v > 3) { snd.ui.land(v); this.dip = Math.min(.3, v * .018); if (v > 13.5) { const h = (v - 13.5) * 9; if (this.host) this.apply(null, m, h, 'fall', null); else this.send('rq', ['self', h], this.hid); } } }
     m.x = B.p.x; m.y = B.p.y; m.z = B.p.z; m.vx = B.v.x; m.vz = B.v.z; m.cr = B.cr; m.air = !B.g; m.ads = ads; const sp = Math.hypot(m.vx, m.vz); m.sprint = run && sp > 5; this.runK = damp(this.runK || 0, run ? 1 : 0, 10, dt);
     // passi
@@ -324,7 +325,7 @@ export class Game {
     if (this.vm.via === 1) { this.vm.via = 2; this.vuoti(wp); }
     if (this.ferito) this.near = null; else this.loot(dt); this.vicino(dt);
     // --- occhio
-    const eye = lerp(EYE, EYEC, clamp((1.78 - B.h) / .56, 0, 1)); this.camY = damp(this.camY, eye, 18, dt); this.dip = damp(this.dip, 0, 7, dt); const rk = 1 - Math.exp(-44 * dt), rx = this.rec[0] * rk, ry = this.rec[1] * rk; this.rec[0] -= rx; this.rec[1] -= ry; m.pitch = clamp(m.pitch + rx, -1.45, 1.42); m.yaw += ry; 
+    const eye = lerp(EYE, EYEC, clamp((1.78 - B.h) / .56, 0, 1)) - Math.max(0, 1.22 - B.h); this.camY = damp(this.camY, eye, 18, dt); this.dip = damp(this.dip, 0, 7, dt); const rk = 1 - Math.exp(-44 * dt), rx = this.rec[0] * rk, ry = this.rec[1] * rk; this.rec[0] -= rx; this.rec[1] -= ry; m.pitch = clamp(m.pitch + rx, -1.45, 1.42); m.yaw += ry; 
     // ritorno: finita la raffica la mira scende da sola, meno quello che hai gia' corretto col dito
     this.back = Math.max(0, (this.back || 0) + rx * .85 - Math.max(0, ly)); const bk = t - this.lastS > (wp && wp.auto ? Math.max(.10, 66 / wp.rpm) : .12) ? this.back * (1 - Math.exp(-7.5 * dt)) : 0; this.back -= bk; m.pitch -= bk;
     // sporgersi: la testa si sposta di lato e il busto si piega; mai dentro un muro
@@ -337,7 +338,7 @@ export class Game {
     const asp = cam.aspect, base = asp < 1 ? 86 : 70, z = wp ? wp.zoom * (asp < 1 ? 1.25 : 1) * .96 * str : base; this.largo = Math.tan(base * Math.PI / 360); this.scoped = wp && wp.scope && this.adsK > .85; const e = ss(0, 1, this.adsK), f = wp && wp.scope ? (this.scoped ? z : lerp(base, 50, e)) : lerp(base * str, z, e); this.fov = wp && wp.scope && this.scoped ? f : damp(this.fov > 100 || this.fov < 20 ? base : this.fov, f + this.runK * 6 + (B.slide > 0 ? 6 : 0), 22, dt); const F = this.fov + q.f * (this.scoped ? .3 : 1); if (Math.abs(cam.fov - F) > .01) { cam.fov = F; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
     // luce sulle mani
     if ((this.lite -= dt) < 0) { this.lite = .1; this.sunny = this.w.sunVis(cam.position); this.roof = this.w.ray(cam.position.x, cam.position.y, cam.position.z, 0, 1, 0, 9, null) < 8.9; } this.w.probe(cam.position, up, dn); this.lu ||= up.clone(); this.ld ||= dn.clone(); this.lu.lerp(up, 1 - Math.exp(-8 * dt)); this.ld.lerp(dn, 1 - Math.exp(-8 * dt)); this.ls = damp(this.ls ?? 1, this.sunny, 10, dt);
-    this.vm.update({ ads: this.adsK, sprint: m.sprint && this.runK > .3, speed: sp, ground: B.g, look: this.look, pitch: m.pitch, slide: B.slide > 0, plate: this.plT > 0, riparo: !!R && !this.rip.lato && !firing, shells: wp && wp.shell && m.rel > 0, n: W ? W.n : 0 }, dt, cam, cam.aspect); this.vm.light(this.lu, this.ld, this.ls);
+    this.vm.update({ ads: this.adsK, sprint: m.sprint && this.runK > .3 || !!B.scav, speed: sp, ground: B.g, look: this.look, pitch: m.pitch, slide: B.slide > 0, plate: this.plT > 0, riparo: !!R && !this.rip.lato && !firing, shells: wp && wp.shell && m.rel > 0, n: W ? W.n : 0 }, dt, cam, cam.aspect); this.vm.light(this.lu, this.ld, this.ls);
   }
   // --- emote: ci si vede da fuori e la visuale gira attorno. Muoversi, sparare o essere colpiti la interrompe
   spazio(p, e) {
@@ -388,7 +389,7 @@ export class Game {
     const m = this.me, B = this.B, k = this.copre ? 1.35 : 1; if (!B.g || B.slide > 0) return null; const dx = Math.sin(m.yaw), dz = Math.cos(m.yaw), f = m.sprint ? .35 : this.copre ? -.55 : -.3;
     return trova(this.w, m.x, m.y, m.z, m.yaw, 1.0 * k, (c, o) => dx * c.nx + dz * c.nz > f && Math.hypot(o[0] - m.x, o[1] - m.z) < 1.15 * k);
   }
-  vicino(dt) { if ((this.vT = (this.vT || 0) - dt) > 0) return; this.vT = .12; if (this.rip || this.aPortata()) { this.copre = true; this.vN = 0; } else if (this.copre && ++this.vN > 1) this.copre = false; }
+  vicino(dt) { if ((this.vT = (this.vT || 0) - dt) > 0) return; this.vT = .12; const m = this.me; this.fin = this.B.g && !!davanti(this.w, m, m.yaw); if (this.rip || this.aPortata()) { this.copre = true; this.vN = 0; } else if (this.copre && ++this.vN > 1) this.copre = false; }
   under(p) { const r = this.w.ray(p.x, p.y + .4, p.z, 0, -1, 0, 1, this.H); return r < 1 ? this.w.surf(this.H.layer) : 'terra'; }
   // c'e' un nemico proprio sotto il mirino, in vista e a portata?
   sotto(w) {

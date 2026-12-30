@@ -74,7 +74,8 @@ export class Soldier {
 
   // s: { v:[x,z] velocita' nel riferimento del corpo, pitch, crouch, sprint, ground, ads, fire, reload, mode:'ground'|'fall'|'chute'|'dead', foot, dive }
   update(s, dt) {
-    const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10, dt); S.le = damp(S.le || 0, s.le || 0, 20, dt);
+    const S = this, sp = Math.hypot(s.v[0], s.v[1]); S.t += dt; S.sp = damp(S.sp, sp, 11, dt); S.tk = damp(S.tk || 0, s.crouch && !s.ground && s.mode === 'ground' ? 1 : 0, s.ground ? 12 : 20, dt); S.cr = damp(S.cr, s.crouch ? 1 : 0, 10 + S.tk * 10, dt);      // tk: raccolto in aria, mentre passa da una finestra
+    S.le = damp(S.le || 0, s.le || 0, 20, dt);
     S.ai = damp(S.ai, s.ads || s.fire ? 1 : 0, 12, dt); S.run = damp(S.run, s.sprint && sp > 2 ? 1 : 0, 8, dt); S.kick = damp(S.kick, 0, 14, dt); molla(S.cl, ['p', 'r', 'y'], 15, dt); molla(S.cl, ['h'], 20, dt); S.cl.p = clamp(S.cl.p, -.24, .24); S.cl.r = clamp(S.cl.r, -.18, .18); S.cl.y = clamp(S.cl.y, -.16, .16);
     S.fall = damp(S.fall, s.mode === 'fall' ? 1 : 0, 5, dt); S.chute = damp(S.chute, s.mode === 'chute' ? 1 : 0, 6, dt); S.rel = damp(S.rel, s.reload ? 1 : 0, 10, dt); S.rt = s.reload ? S.rt + dt : 0; S.sl = damp(S.sl, s.crouch && s.ground && sp > 4.1 ? 1 : 0, 12, dt);
     if (s.ground && S.airT > .25) { S.land = 0; S.landK = clamp(S.airT * .9, .25, 1); } S.airT = s.ground ? 0 : (S.airT || 0) + dt; S.land += dt; S.air = damp(S.air, s.ground ? 0 : 1, 9, dt);
@@ -91,7 +92,7 @@ export class Soldier {
     const S = this, { P, Q, mix } = S, F = M.anim.fps, C = M.anim.clips; if (S.fk !== 1 && S.wk || S.fk < 0) S.fingers(S.wk ? 1 : 0); S.gun.visible = !!S.wk; S.sway = 0;
     // direzione del passo: di lato il bacino si gira, all'indietro le gambe vanno al contrario
     const v = S.sp, raw = Math.hypot(s.v[0], s.v[1]); if (raw > .25) { let a = Math.atan2(-s.v[0], -s.v[1]); const lim = S.back > 0 ? 1.92 : 1.40; S.back = Math.abs(a) > lim ? -1 : 1; if (S.back < 0) a = wrap(a + Math.PI); S.da += wrap(a - S.da) * (1 - Math.exp(-11 * dt)); S.da = clamp(S.da, -2, 2); }
-    const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9, lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
+    const mv = S.mv = ss(.05, .7, v), da = S.da * mv, cr = S.cr, sl = S.sl * .85, air = S.air * .9 * (1 - S.tk), lk = S.landK * (1 - ss(.05, .5, S.land)) * (1 - .65 * mv) * (1 - air), g = (1 - air) * (1 - lk) * (1 - sl);
     const W = [0, 0, 0, 0], V = ['idle', 'walk', 'run', 'sprint'], sv = [0, C.walk.v, C.run.v, C.sprint.v]; let i = 1; while (i < 3 && v > sv[i]) i++; const u = clamp((v - sv[i - 1]) / (sv[i] - sv[i - 1]), 0, 1); W[i - 1] = 1 - u; W[i] = u;
     let len = 0, wm = 0; for (let j = 1; j < 4; j++) { len += W[j] * sv[j] * C[V[j]].d; wm += W[j]; } len = wm > .001 ? len / wm : C.walk.v * C.walk.d;
     const cw = clamp(v / .8, 0, 1), ks = lerp(1, lerp(1, 1.55, ss(.6, 2.3, v)), cr); len = lerp(len, C.cwalk.v * C.cwalk.d * ks, cr);
@@ -111,11 +112,11 @@ export class Soldier {
     }
     // bacino: segue il passo, ma fra bacino e spalle non piu' di un radiante
     const pis = !!S.wk && !!WEAPONS[S.wk].pistol, sprint = S.run * mv * (1 - cr) * (1 - sl), blade = lerp(S.wk ? -BLADE[S.wk] : 0, -.12, sprint) + da * .22 + lag * .15, hy = clamp(da * .62 + lag * .55, blade - 1, blade + 1);
-    P.hips.x = 0; P.hips.z = 0; if (s.foot) P.hips.y += Math.min(0, s.foot[0], s.foot[1]) * .8; ypr(_q, hy, 0); Q.hips.premultiply(_q); if (cr > .01) { ypr(_q, hy * .85 - .25, -.12); Q.hips.slerp(_q, cr * .5 * (1 - sl)); }
+    P.hips.x = 0; P.hips.z = 0; P.hips.y -= S.tk * .15; if (s.foot) P.hips.y += Math.min(0, s.foot[0], s.foot[1]) * .8; ypr(_q, hy, 0); Q.hips.premultiply(_q); if (cr > .01) { ypr(_q, hy * .85 - .25, -.12); Q.hips.slerp(_q, cr * .5 * (1 - sl)); }
     // tronco: segue la mira; dalla clip restano le oscillazioni
     const G = S.wk && M.grips[S.wk]; _qc.copy(Q.chest); if (S.slow0) S.slow.slerp(_qc, 1 - Math.exp(-2.2 * dt)); else S.slow.copy(_qc); S.slow0 = 1;
     _q.copy(S.slow).invert().premultiply(_qc); _q2.identity().slerp(_q, .75); limit(_q2, _id, .35);
-    const lean = -(v * .020 * (S.back > 0 ? 1 : -.5) * mv + sprint * .10 + cr * .22 + lk * .25) + sl * .25 + air * .03;
+    const lean = -(v * .020 * (S.back > 0 ? 1 : -.5) * mv + sprint * .10 + cr * .22 + lk * .25 + S.tk * .42) + sl * .25 + air * .03;
     ypr(S.fq, blade, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045).premultiply(_q2).invert(); ypr(Q.chest, blade + S.cl.y, lean + s.pitch * (s.pitch > 0 ? .44 : .48) - S.kick * .045 + S.cl.p, S.cl.r).premultiply(_q2); if (Math.abs(S.le) > .004) { Q.chest.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA)); P.hips.x += S.le * .07; ypr(_q, 0, 0, -S.le * .10); Q.hips.premultiply(_q); } S.fq.premultiply(Q.chest);
     Q.spine.copy(Q.hips).slerp(Q.chest, .5); S.at('spine', 'hips'); S.at('chest', 'spine'); S.at('neck', 'chest');
     ypr(Q.head, S.cl.y * 1.4, s.pitch * .85 - .02 - S.ai * .08 + S.cl.p * .5 + S.cl.h, -S.ai * (pis ? 0 : .16)); if (S.le) Q.head.premultiply(_q.setFromAxisAngle(Z, -S.le * PIEGA * .45)); limit(Q.head, Q.chest, 1.05); Q.neck.copy(Q.chest).slerp(Q.head, .5); S.at('head', 'neck');

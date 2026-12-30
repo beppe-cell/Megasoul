@@ -7,8 +7,14 @@ export const R = .34, STAND = 1.78, CROUCH = 1.22, EYE = 1.64, EYEC = 1.06;
 export const SPORTO = .30;                        // di quanto si sposta la testa di chi si sporge da un riparo
 export const ALT = 190, CHUTE = 46;            // quota di volo e altezza a cui si apre il paracadute
 
+// il corpo, alto h e largo r, sta in (x, y, z) senza toccare niente?
+export function vuoto(w, x, y, z, h, r) {
+  seg.start.set(x, y + r, z); seg.end.set(x, y + h - r, z); box.makeEmpty(); box.expandByPoint(seg.start); box.expandByPoint(seg.end); box.min.addScalar(-r); box.max.addScalar(r); let ok = true;
+  w.bvh.shapecast({ intersectsBounds: (b) => b.intersectsBox(box), intersectsTriangle: (t) => { if (t.closestPointToSegment(seg, tp, cp) < r) { ok = false; return true; } return false; } }); return ok;
+}
+
 export class Body {
-  constructor(w) { this.w = w; this.p = new THREE.Vector3(); this.v = new THREE.Vector3(); this.g = false; this.mode = 'ground'; this.h = STAND; this.cr = false; this.slide = 0; this.nrm = new THREE.Vector3(0, 1, 0); this.jt = 0; this.fallV = 0; this.vy0 = 0; this.stepOff = 0; }
+  constructor(w) { this.w = w; this.p = new THREE.Vector3(); this.v = new THREE.Vector3(); this.g = false; this.mode = 'ground'; this.h = STAND; this.cr = false; this.slide = 0; this.nrm = new THREE.Vector3(0, 1, 0); this.jt = 0; this.fallV = 0; this.vy0 = 0; this.stepOff = 0; this.scav = null; }
   // spinge fuori la capsula dai triangoli che tocca
   collide() {
     const p = this.p, h = this.h; let gnd = false;
@@ -39,6 +45,8 @@ export class Body {
   // i: { x, z direzione voluta nel mondo (0..1), sprint, crouch, jump, speed }
   step(i, dt) {
     if (this.mode !== 'ground') return this.air(i, dt);
+    // sta passando da una finestra: comanda js/finestra.js
+    if (this.scav) { this.cr = true; this.g = false; this.slide = this.jt = this.co = 0; if (!this.scav.passo(this, dt)) this.scav = null; return; }
     const p = this.p, v = this.v, w = this.w;
     const wantC = i.crouch || (this.cr && !this.free(STAND)); if (wantC && !this.cr && i.sprint && this.g && Math.hypot(v.x, v.z) > 5.2) this.slide = .62; this.cr = wantC; if (!wantC) this.slide = 0;
     this.h += clamp((this.cr ? CROUCH : STAND) - this.h, -dt * 5, dt * 5);
