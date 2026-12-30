@@ -24,6 +24,7 @@ import { Ruota } from './ruota.js';
 import { UH, emotePronte } from './emote.js';
 import { createNet, makeCode } from './net.js';
 import { Volti } from './volti.js';
+import { Campo } from './campo.js';
 import * as snd from './audio.js';
 
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search);
@@ -33,7 +34,7 @@ const err = async (t) => { if (await window.nuova) return; const e = $('#err'); 
 $('#ver').textContent = window.VER || '';
 
 const mobile = matchMedia('(pointer: coarse)').matches, opt = { q: mobile ? 1 : 2, vibra: true, numeri: true, vol: .8, aperta: true, ...store.get('opt', {}) }; Object.assign(OPT, store.get('ctl', {}));
-const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 36, lod: 23, px: 1, sh: false, erba: [13, .30], cose: [3, 13, 3, 14] }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 58, lod: 36, px: 1.6, sh: true, erba: [22, .62], cose: [7, 23, 6, 32], alone: true, passi: 16 }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 90, lod: 54, px: 2, sh: true, erba: [32, 1], cose: [10, 34, 9, 50], alone: true, passi: 28, rilievo: true }];
+const QL = [{ n: 'Bassa', aa: false, normals: false, tex: 512, sky: 512, aniso: 2, detail: 36, lod: 23, px: 1, sh: false, erba: [13, .30], cose: [3, 13, 3, 14] }, { n: 'Media', aa: true, normals: true, tex: 1024, sky: 1024, aniso: 4, detail: 58, lod: 36, px: 1.6, sh: true, erba: [22, .62], cose: [7, 23, 6, 32], alone: true, passi: 16, campo: [48, 1.2] }, { n: 'Alta', aa: true, normals: true, tex: 1024, aniso: 8, detail: 90, lod: 54, px: 2, sh: true, erba: [32, 1], cose: [10, 34, 9, 50], alone: true, passi: 28, campo: [76, 1], rilievo: true }];
 const shop = new Negozio(store), q = { ...QL[clamp((Q.has('q') ? Q.get('q') : opt.q) | 0, 0, 2)] }; if (Q.has('px')) q.px = +Q.get('px');
 
 const cv = $('#view'), R = makeRenderer(cv, q), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, 1, .08, 1900); const world = new World(q), shadow = q.sh ? new DynShadow(R) : null, alone = q.alone ? new Bagliore(R, q.aa ? 4 : 0) : null; if (alone) U.uAl.value = 1; let scale = 1, G = null, hud, vm, fx, net = null, room = null, last = 0, state = 'load', bg = null, sez = 'load', ruota = null; const cer = new Cerchio(R);
@@ -58,7 +59,7 @@ const playing = () => state === 'game' && !document.querySelector('section.on:no
   initRig(); scene.add(world.group); world.lightPlants(); const cielo = makeSky(R, q.sky); scene.add(cielo); vm = new ViewModel(); fx = new FX(scene, world); const im = new Image(); im.src = 'assets/ui/map.webp' + (window.ASSET_V || ''); await im.decode().catch(() => {}); hud = new Hud(await createImageBitmap(im).catch(() => im), world.half); hud.show = show; hud.dopo = dopo; hud.paga = (g, posto) => shop.paga(g, posto); hud.pads = world.man.pads; for (const k of WK) icons[k] = `assets/ui/armi/${k}.webp${window.ASSET_V || ''}`; size(); menuScene(); avvia(R);
   // prova generale: tutto cio' che comparira' in partita si disegna una volta adesso, dietro la schermata di caricamento
   const via = comparse(scene, vm, fx, world); cam.position.set(97, world.height(97, -66) + 1.6, -66); cam.lookAt(sv.copy(SUN_DIR).multiplyScalar(500).add(cam.position)); cam.updateMatrixWorld();
-  if (alone) { alone.sole = new Sole(world, q.passi); alone.sole.mappa(R); }
+  if (alone) { alone.sole = new Sole(world, q.passi); alone.sole.mappa(R); if (q.campo && world.prato) world.campo = new Campo(world, q, world.suolo, alone.sole.ingombri.texture, world.prato.pie); }
   await prova(R, [[scene, cam], [vm.scene, vm.cam]], alone && alone.rt, () => { if (shadow) shadow.render(R, scene, cam.position); if (alone) alone.apri(); R.clear(); R.render(scene, cam); R.render(vm.scene, vm.cam); if (alone) { alone.chiudi(cam); alone.apri(); R.clear(); alone.chiudi(cam, true); } }).catch((e) => console.warn(e)); via(); U.uShadowOn.value = 0; scene.updateMatrixWorld(true); scene.matrixAutoUpdate = scene.matrixWorldAutoUpdate = world.group.matrixWorldAutoUpdate = false; cv.addEventListener('webglcontextrestored', () => { ridai(); cielo.userData.rifai(); if (alone) alone.sole.mappa(R); });
   ruota = new Ruota({ lista: () => shop.e.g, si: (k) => act('e:' + k), nota: (t) => hud.note(t) }); ui(); initInput({ playing, store, ruota, balla: () => !!G && G.me.alive && !G.me.ko && G.me.mode === 'ground' && !G.over, arma: () => G && G.wp, lock: () => cv.requestPointerLock && cv.requestPointerLock() }); await car; state = 'menu'; segna(1); dico(''); $('#load').style.pointerEvents = 'none'; show('menu', 0); document.body.classList.add('ready'); setTimeout(() => $('#load').classList.add('out'), 420); setTimeout(() => $('#load').classList.remove('on'), 1000); setTimeout(() => world.preparaStrade(), 300); setTimeout(() => fetchAll().then(() => emotePronte()).catch(() => {}), 600);
   const c = (Q.get('s') || '').toUpperCase(), invito = () => { if (c.length === 5) { $('#code').value = c; stanza(c); } }; if (store.get('acc', 0) || Q.has('solo')) invito(); else crea(invito); if (Q.has('coop')) modo = 'coop'; if (Q.has('solo')) solo(); Object.assign(window, { __uz: { get G() { return G; }, get net() { return net; }, get stanza() { return room; }, get piazza() { return piazza; }, solo, world, cam, R, vm, fx, hud, alone, scala: (v) => { scale = v; punti(); }, U, THREE, I, OPT, act, scene, info: () => R.info.render } }); requestAnimationFrame(loop);
@@ -91,14 +92,18 @@ function adatta(ms) {
     else if (buona && buona < scale) { scale = tetto = buona; buona = 0; sosta = riposo; riposo = Math.min(600, riposo * 2); }
     else if (scale > .55) { prima.n++; buona = 0; scale = Math.max(.55, scale * (m > 31 ? .8 : .9)); }
   } else { prima = null; if (m < 17.6) { if (buona !== scale) store.set('ris', [opt.q, buona = scale]); if (scale < tetto && ++bene > 3) { bene = 0; scale = Math.min(tetto, scale * 1.06); } } }
-  if (o !== scale) { if (alone) punti(); else size(); }
+  if (o !== scale) { world.campoK = clamp(.5 + (scale - .55) / .7, .5, 1); if (alone) punti(); else size(); }
 }
 function frame(dt) {
   passo();
   if (!G && shop.on) { shop.frame(dt); R.info.reset(); if (alone) alone.apri(); R.clear(); R.render(shop.palco.scena, cam); if (alone) alone.chiudi(cam); return; }
   if (G) { G.update(dt); hud.update(dt); } else if (bg) { menuFrame(dt); if (sez === 'room') volti.passo(dt); } vento(U.uTime.value); cam.updateMatrixWorld(); world.cull(cam, clamp(70 / cam.fov, .8, 3.2), G && G.me.alive && G.me.mode === 'ground' ? G.B.p : null); R.info.reset(); scene.updateMatrixWorld();
   if (shadow) { let on = !G; if (G) for (const p of G.pl) if (p.sol.root.visible && p.sol.root.position.distanceToSquared(cam.position) < 900) { on = true; break; } if (on) { cam.getWorldDirection(sv).setY(0).normalize().multiplyScalar(G ? 12 : 2).add(cam.position); sv.y = Math.max(world.height(sv.x, sv.z), cam.position.y - 6); shadow.render(R, scene, sv); } else U.uShadowOn.value = 0; }
-  if (alone) alone.apri(); R.setClearColor(0x9fb4c4, 1); R.clear(); if (!G && bg) cer.disegna(scene, cam, bg.s.root, alone); else R.render(scene, cam); if (G && G.me.alive && !G.me.ko && G.me.mode === 'ground' && vm.w && !G.scoped && !G.terza) { if (alone) alone.davanti(true); else R.clearDepth(); R.render(vm.scene, vm.cam); if (alone) alone.davanti(false); } if (alone) alone.chiudi(cam, !!G);
+  if (alone) alone.apri(); R.setClearColor(0x9fb4c4, 1); R.clear(); if (!G && bg) cer.disegna(scene, cam, bg.s.root, alone); else R.render(scene, cam); if (G && G.me.alive && !G.me.ko && G.me.mode === 'ground' && vm.w && !G.scoped && !G.terza) { if (alone) alone.davanti(true); else R.clearDepth(); R.render(vm.scene, vm.cam); if (alone) alone.davanti(false); } if (alone) { tinta(dt); alone.chiudi(cam, !!G); }
+}
+// colori: in partita la correzione, che si spegne verso il grigio fuori dalla zona, feriti a terra o con poca vita. Menu e negozio restano com'erano
+function tinta(dt) {
+  const m = G && G.me, z = G && G.z, su = m && m.alive && m.mode === 'ground', fuori = su && G.t > 24 && Math.hypot(m.x - z.x, m.z - z.z) > z.r, a = !su ? 0 : m.ko ? .75 : Math.max(fuori ? .55 : 0, clamp((40 - m.hp) / 40, 0, 1) * .7), u = alone.fine.uniforms.uCol.value; u.x = G ? 1 : 0; u.y = damp(u.y, G ? a : 0, 3, dt);
 }
 window.__frame = frame;
 

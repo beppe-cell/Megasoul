@@ -28,6 +28,16 @@ I bot si muovono con [Recast Navigation](https://github.com/recastnavigation/rec
 ogni volta che cambia `world.bin`**. `js/strada.js` lo carica dopo l'avvio e cerca i percorsi. Il grafo dei nodi resta come
 riserva: se il file manca o la libreria non parte, e per chi si incastra.
 
+### Vegetazione procedurale e colori
+
+`js/campo.js` disegna tre tipi di pianta con una chiamata ciascuno. Non esiste un elenco delle piante: ogni istanza è una casella di una griglia
+fissa sul mondo e lo shader ne ricava posto, misura e colore dal numero della casella, dal tipo di suolo, dalla pendenza e dalla mappa degli
+ingombri (`js/sole.js`, venti centimetri a punto), che la tiene fuori da muri, auto e oggetti. La distanza sta in `campo` dentro le qualità di
+`js/main.js` e si accorcia da sola, insieme alla risoluzione, se il telefono fatica. Con la qualità Bassa il campo e la correzione del colore non ci sono.
+
+Gli aspetti dei colori sono in `ASPETTI` di `js/colori.js`: `partita`, e `spento` verso cui si scivola fuori dalla zona, a terra o con poca vita.
+Menu e negozio non vengono corretti.
+
 ### Passo dei personaggi
 
 In `js/soldier.js`. `APPOGGI` dice, per ogni clip, in quale parte del ciclo ciascun piede è a terra: **va aggiornato se cambia
@@ -62,6 +72,8 @@ manca, e vale anche per i ciuffi di `js/prato.js`. Altezze, luce cotta e percors
 | `js/scalda.js`, `js/comparse.js` | contro i fermi in partita: prova generale di tutti gli effetti durante il caricamento, poi texture e maglie nuove una per fotogramma |
 | `js/immagini.js` | filo a parte che decomprime le texture di armi, personaggi e skin |
 | `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
+| `js/campo.js` | erba lontana, ciuffi con spighe e cespi: istanze procedurali, calcolate per intero nello shader |
+| `js/colori.js` | correzione del colore: tabelle 3D calcolate all'avvio, applicate nell'ultimo passo da `js/bagliore.js` |
 | `js/bagliore.js` | alone delle luci forti, unione della luce volumetrica, ingrandimento nitido fino ai punti dello schermo |
 | `js/sole.js` | luce volumetrica: mappa del sole su tutto il mondo e cammino nell'aria, più pulviscolo in casa e sotto gli alberi |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |

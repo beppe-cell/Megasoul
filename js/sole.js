@@ -14,6 +14,7 @@ export class Sole {
     this.w = world;
     const tela = (w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), d = t.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedShortType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return { t, M: { value: new THREE.Matrix4() } }; };
     this.sole = tela(LARGA, ALTA); this.tetti = new THREE.WebGLRenderTarget(TETTI, TETTI, { depthBuffer: false, generateMipmaps: false });
+    this.ingombri = new THREE.WebGLRenderTarget(TETTI * 2, TETTI * 2, { depthBuffer: false, generateMipmaps: false, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });      // venti centimetri a punto: i muri sottili ci devono stare
     this.piani = { value: new THREE.Vector2(.08, 1900) }; const V = () => ({ value: new THREE.Vector3() }), Q = () => ({ value: new THREE.Vector4() });
     const base = { vertexShader: VERTICE, depthTest: false, depthWrite: false };
     this.cammina = new THREE.ShaderMaterial({ ...base, defines: { PASSI: passi }, uniforms: { uZ: { value: null }, uZ_: Q(), uMappa: { value: this.sole.t.depthTexture }, uMs: this.sole.M, uTetti: { value: this.tetti.texture }, uMeta: { value: world.half }, uPiani: this.piani, uPr: Q(), uA: V(), uDx: V(), uDy: V(), uDz: V(), uSole: { value: SUN_DIR } },
@@ -54,7 +55,9 @@ export class Sole {
     // dall'alto: x a destra, z in su, come le coordinate della mappa
     for (const [o, i, suolo] of O) { o.material = M[i + 2]; o.visible = !suolo; }
     c.position.set(0, 0, 0); c.quaternion.identity(); c.updateMatrixWorld(); Object.assign(c, { left: -1, right: 1, bottom: -1, top: 1, near: 0, far: 1 }); c.updateProjectionMatrix(); c.projectionMatrix.set(1 / h, 0, 0, 0, 0, 0, 1 / h, 0, 0, 1e-3, 0, 0, 0, 0, 0, 1);
-    R.setRenderTarget(this.tetti); R.setClearColor(0, 1); R.clear(); R.render(s, c); R.setClearColor(cc, 1);
+    R.setRenderTarget(this.tetti); R.setClearColor(0, 1); R.clear(); R.render(s, c);
+    // gli ingombri di js/campo.js: come sopra senza le chiome, piu' auto e oggetti, ciascuno con il suo scatolone
+    for (const [o, i] of O) if (i) o.visible = false; const co = new THREE.Mesh(w.cose.scatole(), M[2]); co.frustumCulled = false; s.add(co); R.setRenderTarget(this.ingombri); R.clear(); R.render(s, c); co.geometry.dispose(); R.setClearColor(cc, 1);
     R.setRenderTarget(prima); for (const m of M) m.dispose();
   }
   prepara(cam) {

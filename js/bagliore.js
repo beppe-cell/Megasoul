@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { SUN_DIR } from './gfx.js';
 import { PROF } from './sole.js';
+import { ASPETTI, COLORI, tabella } from './colori.js';
 
 // I bersagli hanno sempre la misura piena e se ne usa solo una parte, l'angolo in basso a sinistra: cosi' la risoluzione cambia da un fotogramma
 // all'altro senza rifare niente. uS_ e' la parte usata (xy) e l'ultimo punto buono (zw), per ogni immagine letta.
@@ -26,7 +27,7 @@ export class Bagliore {
     // raggi: dal punto si cammina verso il sole; dove qualcosa lo copre la luce manca
     this.raggi = passo(`uniform sampler2D uS; uniform vec4 uS_; uniform vec3 uSole; varying vec2 v; void main() { vec2 d = (uSole.xy - v) / 18.0; float o = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), s = 0.0, w = 1.0; for (int i = 0; i < 16; i++) { s += leggi(uS, uS_, clamp(v + d * (float(i) + o), 0.0, 1.0)).a * w; w *= .94; } gl_FragColor = vec4(s / 10.5); }`, { uS: T(), uS_: Z(), uSole: { value: new THREE.Vector3() } });
     // chiusura: la tela e' piu' fitta di quanto si disegna, e l'immagine si allarga con una curva cubica che tiene netti i bordi (nove letture ridotte a cinque)
-    this.fine = passo(/* glsl */`uniform sampler2D uS, uB, uG, uV; uniform highp sampler2D uZ; uniform vec4 uS_, uB_, uG_, uPx, uVd; ${PROF} uniform vec3 uK; varying vec2 v; vec3 t(float x, float y) { return texture2D(uS, clamp(vec2(x, y) * uPx.zw, vec2(0.0), uS_.zw)).rgb; }
+    this.fine = passo(/* glsl */`uniform sampler2D uS, uB, uG, uV; uniform highp sampler2D uZ; uniform vec4 uS_, uB_, uG_, uPx, uVd; ${PROF} ${COLORI} uniform vec3 uK; varying vec2 v; vec3 t(float x, float y) { return texture2D(uS, clamp(vec2(x, y) * uPx.zw, vec2(0.0), uS_.zw)).rgb; }
       // la luce nell'aria e' calcolata a un quarto dei punti: fra i quattro vicini conta chi sta alla stessa distanza, cosi' i bordi restano netti
       float raggi() {
         float d = texture2D(uZ, v * uS_.xy).r; if (d < .02) return 0.0; float z = corta(prof(d)); vec2 P = v * uVd.xy - .5, i = floor(P), f = P - i; float n = 0.0, w = 0.0;
@@ -38,8 +39,8 @@ export class Bagliore {
         vec2 w0 = A * (h - 2.0 * g + f), w1 = (A + 2.0) * h - (A + 3.0) * g + 1.0, w3 = A * (g - h), wm = 1.0 - w0 - w1 - w3, w = w1 + wm, m = i + wm / w;
         vec3 q = t(m.x, m.y), a = t(m.x, i.y - 1.0), b = t(i.x - 1.0, m.y), d = t(i.x + 2.0, m.y), e = t(m.x, i.y + 2.0); vec4 k = vec4(w.x * w0.y, w0.x * w.y, w3.x * w.y, w.x * w3.y); float kq = w.x * w.y;
         vec3 c = (q * kq + a * k.x + b * k.y + d * k.z + e * k.w) / (kq + k.x + k.y + k.z + k.w); c = mix(c, clamp(c, min(q, min(min(a, b), min(d, e))), max(q, max(max(a, b), max(d, e)))), .7);      // niente aloni attorno ai contrasti forti
-        vec3 l = leggi(uB, uB_, v).rgb * uK.x + vec3(1.0, .80, .52) * leggi(uG, uG_, v).r * uK.y; if (uK.z > 0.0) l += vec3(1.0, .82, .58) * raggi() * uK.z; gl_FragColor = vec4(1.0 - (1.0 - c) * (1.0 - min(l, vec3(.92))), 1.0);
-      }`, { uS: T(), uB: T(), uG: T(), uS_: Z(), uB_: Z(), uG_: Z(), uPx: Z(), uV: T(), uVd: Z(), uZ: T(), uPiani: { value: new THREE.Vector2(.08, 1900) }, uK: { value: new THREE.Vector3(.36, 0, 0) } });
+        vec3 l = leggi(uB, uB_, v).rgb * uK.x + vec3(1.0, .80, .52) * leggi(uG, uG_, v).r * uK.y; if (uK.z > 0.0) l += vec3(1.0, .82, .58) * raggi() * uK.z; gl_FragColor = vec4(colori(1.0 - (1.0 - c) * (1.0 - min(l, vec3(.92)))), 1.0);
+      }`, { uS: T(), uB: T(), uG: T(), uS_: Z(), uB_: Z(), uG_: Z(), uPx: Z(), uV: T(), uVd: Z(), uZ: T(), uPiani: { value: new THREE.Vector2(.08, 1900) }, uK: { value: new THREE.Vector3(.36, 0, 0) }, uLa: { value: tabella(ASPETTI.partita) }, uLb: { value: tabella(ASPETTI.spento) }, uCol: { value: new THREE.Vector2() } });
     this.p = new THREE.Vector3(); this.f = new THREE.Vector3();
   }
   // w, h: misura piena; k: quanta se ne usa adesso

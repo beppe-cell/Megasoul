@@ -78,6 +78,12 @@ export class Cose {
   via(g) { for (const m of g.mesh) { this.group.remove(m); m.geometry.dispose(); } g.mesh = null; }
 
   // visibilita' e preparazione, una volta per fotogramma. v: che cosa si vede da qui (js/visto.js), i mobili stanno da n in poi
+  // ogni oggetto come scatola piena: per la mappa degli ingombri di js/sole.js
+  scatole() {
+    const n = this.co.length, P = new Float32Array(n * 24), I = new Uint32Array(n * 36), F = [0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3];
+    this.co.forEach((c, i) => { const m = this.mod[c.k]; for (let e = 0; e < 8; e++) { const x = e & 1 ? m.hi[0] : m.lo[0], y = e & 2 ? m.hi[1] : m.lo[1], z = e & 4 ? m.hi[2] : m.lo[2]; for (let j = 0; j < 3; j++) P[(i * 8 + e) * 3 + j] = c.p[j] + c.m[j * 3] * x + c.m[j * 3 + 1] * y + c.m[j * 3 + 2] * z; } F.forEach((f, k) => { I[i * 36 + k] = i * 8 + f; }); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+  }
   update(cam, k, v, n0) {
     const [r0, r1, nmax, rc] = this.q.cose, p = cam.position, viste = this.viste ||= []; let att = null, aV = 0, n = 0, q = 0; viste.length = 0;
     for (const g of this.gr) {

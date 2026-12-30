@@ -132,7 +132,7 @@ export class World {
     }
     this.blF = man.chunks.findIndex((c) => !c.d && c.lo[0] < 152 && c.hi[0] > 152 && c.lo[2] < 141 && c.hi[2] > 141 && c.hi[1] > 25);      // il blocco con la cima del faro: se si vede lui, si vede la lanterna
     // --- terreno
-    this.terrain(terrainMaterial(T, Nn, tex2d(trs), TI, TD, man.imax, man.layers, man.half, q, RI));
+    const TS = tex2d(trs); this.suolo = { lmI: TI, lmD: TD, splat: TS, alt: ht }; this.terrain(terrainMaterial(T, Nn, TS, TI, TD, man.imax, man.layers, man.half, q, RI));
     this.vetri(get('gl'));
     this.lanterna = lanterna(152, 20.98, 141); this.group.add(this.lanterna);
     // --- mare
@@ -295,7 +295,7 @@ export class World {
 
   // visibilita' per distanza, una volta per fotogramma
   cull(cam, k = 1, pie = null) {
-    const p = cam.position, v = this.visto.da(p), si = (i) => !v || (v[i >> 3] >> (i & 7) & 1) === 1, [n0, n1, n2] = this.visto.h.nomi; if (this.prato) { this.prato.update(cam, pie, !this.nato); this.nato = true; } this.cose.update(cam, k, v, n1);
+    const p = cam.position, v = this.visto.da(p), si = (i) => !v || (v[i >> 3] >> (i & 7) & 1) === 1, [n0, n1, n2] = this.visto.h.nomi; if (this.prato) { this.prato.update(cam, pie, !this.nato); this.nato = true; } if (this.campo) this.campo.update(cam, this.campoK); this.cose.update(cam, k, v, n1);
     this.chunks.forEach((m, i) => { const u = m.userData; const d = p.distanceTo(u.c) - u.r; m.visible = si(i) && (!u.d || d < this.q.detail * k); m.renderOrder = Math.max(d + u.r * .6, 0) * .001; });      // dal piu' vicino: i muri coprono e il resto non si calcola
     this.lanterna.visible = si(this.blF) && p.distanceTo(this.lanterna.position) < 260;
     this.tiles.forEach((m, i) => { m.visible = si(n0 + i); });
