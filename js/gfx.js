@@ -11,7 +11,7 @@ export const SUN_COL = new THREE.Vector3(1.0, 0.81, 0.58).multiplyScalar(3.7 / M
 export const U = {
   uSunDir: { value: SUN_DIR }, uSunCol: { value: SUN_COL }, uTime: { value: 0 },
   uFog: { value: new THREE.Vector4(0.56, 0.68, 0.85, 0.00105) }, uFogSun: { value: new THREE.Vector3(1.12, 0.86, 0.58) },
-  uExpo: { value: 1.12 }, uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
+  uExpo: { value: 1.12 }, uShadow: { value: null }, uPen: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
   uSky: { value: null }, uSkyK: { value: 1 }, uFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlC: { value: new THREE.Vector3(1, .64, .32) },   // uFl: vampata piu' vicina, posto e forza; uFlC: colore
   uZone: { value: new THREE.Vector4(0, 0, 9999, 0) },
   uNoi: { value: noiseTex() },
@@ -104,19 +104,24 @@ vec3 tone(vec3 c) {
 // ultimo passo di ogni superficie piena: nell'alfa quanto supera il bianco (1 = niente), lo raccoglie bagliore.js
 vec4 chiudi(vec3 c) { return vec4(tone(c), 1.0 - uAl * clamp((max(c.r, max(c.g, c.b)) * uExpo - 1.7) * .20, 0.0, 1.0)); }`;
 
-// Ombre in tempo reale: la scheda confronta e sfuma da sola quattro punti a lettura, quindi quattro letture bastano per un bordo morbido.
+// Ombre in tempo reale a penombra vera: nette dove il corpo tocca terra, larghe e sfumate lontano da chi le fa. uPen e' la mappa delle ombre
+// rimpicciolita otto volte: in r la distanza media dal sole di chi copre (gia' pesata), in g quanto copre. Dove g e' zero non c'e' nessuno e una
+// lettura basta; altrove la distanza da chi copre decide quanto aprire dodici letture, che la scheda confronta e sfuma da sola.
 // Senza DynShadow (qualita' bassa) la funzione non fa niente.
 export let SHADOW = 'float dynShadow(vec3 wp) { return 1.0; }';
-const OMBRE = /* glsl */`
-uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform float uShadowOn;
+const DISCO = Array.from({ length: 12 }, (_, i) => { const r = Math.sqrt((i + .5) / 12), a = i * 2.399963; return `vec2(${(r * Math.cos(a)).toFixed(4)}, ${(r * Math.sin(a)).toFixed(4)})`; });
+const OMBRE = (pen) => /* glsl */`
+uniform highp sampler2DShadow uShadow; uniform highp sampler2D uPen; uniform mat4 uShadowM; uniform float uShadowOn;
 float dynShadow(vec3 wp) {
   if (uShadowOn < .5) return 1.0;
   vec3 p = (uShadowM * vec4(wp, 1.0)).xyz;
   if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0)))) return 1.0;
-  const float e = 1.0 / 1024.0; p.z -= .0022;
-  float s = texture(uShadow, p + vec3(-.35, -.95, 0.0) * e) + texture(uShadow, p + vec3(.95, -.35, 0.0) * e) + texture(uShadow, p + vec3(.35, .95, 0.0) * e) + texture(uShadow, p + vec3(-.95, .35, 0.0) * e);
+  ${pen ? `vec2 q = textureLod(uPen, p.xy, 0.0).rg; if (q.g < .002) return 1.0;
+  float e = clamp((p.z - q.r / q.g) * 135.0, .95, 5.5) / 1024.0;` : 'float e = 1.1 / 1024.0;'}
+  p.z -= .0022; float s = 0.0;
+  ${DISCO.map((d) => `s += texture(uShadow, vec3(p.xy + ${d} * e, p.z));`).join(' ')}
   vec2 b = smoothstep(vec2(0.0), vec2(.08), p.xy) * smoothstep(vec2(0.0), vec2(.08), 1.0 - p.xy);
-  return mix(1.0, s * .25, b.x * b.y);
+  return mix(1.0, s / 12.0, b.x * b.y);
 }`;
 
 // Bordo della zona sicura disegnato sulle superfici che attraversa.
@@ -680,14 +685,21 @@ export function makeRenderer(canvas, q) {
 
 // Ombra in tempo reale dei soli personaggi, attorno al punto di vista.
 export class DynShadow {
-  constructor() {
-    const s = 1024;
+  constructor(R) {
+    const s = 1024, pen = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
     this.rt = new THREE.WebGLRenderTarget(s, s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     const d = this.rt.depthTexture = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
     this.cam = new THREE.OrthographicCamera(-22, 22, 22, -22, 1, 90);
     this.cam.layers.set(1);
-    this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
-    U.uShadow.value = d; SHADOW = OMBRE;      // va creata prima dei materiali
+    this.mat = pen ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+    if (pen) {
+      const n = s / 8, t = this.pen = new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); U.uPen.value = t.texture;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.c0 = new THREE.Camera(); this.s0 = new THREE.Scene();
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uS: { value: this.rt.texture } }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: `#include <packing>
+          uniform highp sampler2D uS; void main() { ivec2 o = ivec2(gl_FragCoord.xy) * 8 - 4; vec2 a = vec2(0.0); for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) { float d = unpackRGBAToDepth(texelFetch(uS, clamp(o + ivec2(i, j) * 2 + (j & 1), ivec2(0), ivec2(${s - 1})), 0)); if (d < .999) a += vec2(d, 1.0); } gl_FragColor = vec4(a / 64.0, 0.0, 1.0); }` })); m.frustumCulled = false; this.s0.add(m);
+    }
+    U.uShadow.value = d; SHADOW = OMBRE(pen);      // va creata prima dei materiali
     this.ord = (a, b) => !!a.object.isSkinnedMesh - !!b.object.isSkinnedMesh || a.id - b.id;     // figure e oggetti usano due shader: tenerli separati evita di cambiarlo a ogni pezzo
     this.v = new THREE.Vector3(); this.m = new THREE.Matrix4(); this.b = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   }
@@ -700,7 +712,7 @@ export class DynShadow {
     c.translateX(dx); c.translateY(dy); c.updateMatrixWorld();
     U.uShadowM.value.copy(this.b).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse.copy(c.matrixWorld).invert());
     const o = scene.overrideMaterial; scene.overrideMaterial = this.mat;
-    renderer.setOpaqueSort(this.ord); renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null); renderer.setOpaqueSort(null);
-    scene.overrideMaterial = o; U.uShadowOn.value = 1;
+    renderer.setOpaqueSort(this.ord); renderer.setRenderTarget(this.rt); renderer.getClearColor(this.cc ||= new THREE.Color()); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, c); renderer.setClearColor(this.cc, 1); renderer.setOpaqueSort(null);
+    scene.overrideMaterial = o; if (this.pen) { renderer.setRenderTarget(this.pen); renderer.render(this.s0, this.c0); } renderer.setRenderTarget(null); U.uShadowOn.value = 1;
   }
 }

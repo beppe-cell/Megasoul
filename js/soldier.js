@@ -32,7 +32,7 @@ export class Soldier {
     this.root.add(B.hips); this.skel = new THREE.Skeleton(bones, S.inv);
     this.mat = litMaterial({ ...S.maps, tint: true }); const u = this.mat.uniforms; if (o.suit) u.uSuit.value.set(...o.suit); if (o.vest) u.uVest.value.set(...o.vest); u.uSkin.value.set(...SKINS[(o.skin || 0) % SKINS.length]);
     this.corpo = corpoDi(o.e ? pezziDi(o.e).pz : o.pezzi || LOOKS[(o.look || 0) % LOOKS.length]); this.lods = this.corpo.map((g, i) => { const m = new THREE.SkinnedMesh(g, this.mat); m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.visible = i === 0; this.root.add(m); return m; });
-    this.lods[Math.min(1, this.lods.length - 1)].layers.enable(1);
+    this.lod = 0; this.ombra();
     this.P = {}; this.Q = {}; this.help = []; for (const n of S.names) if (!/^(thb|idx|mid|rng|pin)/.test(n)) { this.Q[n] = qt(); if (this.N.includes(n)) this.P[n] = v3(); else this.help.push(n); }
     this.mix = new Mix(this.N.length); this.old = this.N.map(qt); this.now = this.N.map(qt); this.oldH = v3(); this.fade = 0; this.fadeT = .2; this.key = '';
     this.t = Math.random() * 9; this.ph = Math.random(); this.sp = 0; this.cr = 0; this.ai = 0; this.run = 0; this.air = 0; this.land = 9; this.landK = 0; this.da = 0; this.back = 1; this.kick = 0; this.rel = 0; this.rt = 0; this.fall = 0; this.chute = 0; this.dead = 0; this.fq = qt(); this.cl = { p: 0, r: 0, y: 0, h: 0, vp: 0, vr: 0, vy: 0, vh: 0 }; this.sl = 0;
@@ -67,7 +67,9 @@ export class Soldier {
     for (const s of SIDES) for (const f of ['thb', 'idx', 'mid', 'rng', 'pin']) for (let i = 1; i < 4; i++) { const b = this.B[f + i + s]; if (g) b.quaternion.fromArray(g[s][f + i]); else b.quaternion.setFromAxisAngle(Z, (s === 'R' ? -1 : 1) * (f === 'thb' ? .15 : .35)); }
     this.fk = k;
   }
-  setLod(l) { if (l === this.lod) return; this.lod = l; this.lods.forEach((m, i) => { m.visible = i === l; }); for (const a of this.acc || []) a.forEach((m, i) => { m.visible = !this.per && i === Math.min(l, 1); }); }
+  // l'ombra la fa sempre il corpo di mezzo, anche quando da vicino si vede quello fine: in quel caso lo guarda solo il sole (strato 1)
+  ombra() { const k = Math.min(1, this.lods.length - 1); this.lods.forEach((m, i) => { m.visible = i === this.lod || (i === k && this.lod < k); if (i !== k) return; m.layers.set(1); if (i === this.lod) m.layers.enable(0); }); }
+  setLod(l) { if (l === this.lod) return; this.lod = l; this.ombra(); for (const a of this.acc || []) a.forEach((m, i) => { m.visible = !this.per && i === Math.min(l, 1); }); }
 
   // proiettile addosso: da = lato da cui arriva rispetto a dove guarda (0 davanti), testa, forza
   urto(da, testa, f) { const c = this.cl, k = Math.max(0, 1 - Math.hypot(c.p, c.r) / .26), q = Math.min(1.3, f) * k; c.vp += spinta(Math.cos(da) * (testa ? .09 : .16) * q, 15); c.vr += spinta(-Math.sin(da) * .13 * q, 15); c.vy += spinta((Math.random() < .5 ? -1 : 1) * .12 * q, 15); if (testa) c.vh += spinta(Math.cos(da) * .34 * Math.min(1.2, f) * Math.max(0, 1 - Math.abs(c.h) / .5), 20); }

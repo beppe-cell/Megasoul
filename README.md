@@ -52,7 +52,8 @@ manca, e vale anche per i ciuffi di `js/prato.js`. Altezze, luce cotta e percors
 | `js/scalda.js`, `js/comparse.js` | contro i fermi in partita: prova generale di tutti gli effetti durante il caricamento, poi texture e maglie nuove una per fotogramma |
 | `js/immagini.js` | filo a parte che decomprime le texture di armi, personaggi e skin |
 | `js/prato.js` | erba, foglie, sassi e detriti attorno al giocatore |
-| `js/bagliore.js` | alone delle luci forti, raggi di sole, ingrandimento nitido fino ai punti dello schermo |
+| `js/bagliore.js` | alone delle luci forti, unione della luce volumetrica, ingrandimento nitido fino ai punti dello schermo |
+| `js/sole.js` | luce volumetrica: mappa del sole su tutto il mondo e cammino nell'aria, più pulviscolo in casa e sotto gli alberi |
 | `js/soldier.js`, `js/viewmodel.js` | soldato in terza persona, braccia e arma in prima persona |
 | `js/pose.js` | scheletro: gambe e braccia a due ossa, gomiti comodi, ossa di aiuto, clip di movimento, ingombro del busto |
 | `js/weapons.js` | tabella delle armi, rarità, bottino, fasi della zona |
